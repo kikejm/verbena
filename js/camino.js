@@ -46,7 +46,7 @@
   const DESV = [[0.10, 0], [0.09, 1.6], [0.11, 3.1], [0.10, 4.4], [0.12, 0.8], [0.08, 2.4], [0.10, 5.2]];
   const curva = (f, t) => { const [a, q] = DESV[f - 1]; return 0.5 + 0.255 * Math.sin(4 * Math.PI * t) + a * Math.sin(Math.PI * t) ** 2 * Math.sin(6 * Math.PI * t + q); };
   /* En apaisado el pueblo llega de lado a lado: se le suman unas tiras pintadas aparte (arte/mapa.py, lados). */
-  const LADO = 0.28;
+  const LADO = 0.28, RIBETE = 0.045;
   function medidas() {
     const ap = VB.W > VB.H, W = Math.round(ap ? Math.min(VB.W, Math.max(VB.H * 1.05, VB.W / (1 + LADO * 2 - 0.02))) : VB.W), Hz = W * ALTO, cima = Math.max(W * 0.8, 260), base = 132; return { W, Hz, cima, base, alto: Math.round(cima + Hz * ZONAS.length + base), r: clamp(W * 0.076, 27, 46), ap, X: Math.max(0, (VB.W - W) / 2) };
   }
@@ -75,8 +75,8 @@
       for (let z = 0; z < ZONAS.length; z++) {
         const yz = M.cima + (ZONAS.length - 1 - z) * Hz - y0; if (yz > this.H + Hz * 0.5 || yz + Hz < -Hz * 0.5) continue; const f = ZONAS[z].f, u = `img/mapa/z${f}.webp`, v = `img/mapa/v${f}.webp`; if (!this.a[z]) continue; const an = M.X > 0, T = an ? G.ancha(u, `img/mapa/l${f}.webp`, LADO) : G.need(u), Mk = an ? G.ancha(v, `img/mapa/w${f}.webp`, LADO) : G.need(v), fx = an ? -LADO * W : 0, fw = an ? W * (1 + LADO * 2) : W; for (const q of [u, v]) cerca.add(an ? q + '+' : q);
         if (T.ok && z !== this.lento) this.p[z] = Math.min(1, this.p[z] + dt * (calm ? 9 : 1.5)); if (!T.ok || this.p[z] <= 0 || yz > this.H || yz + Hz < 0) continue;
-        if (z < ZONAS.length - 1) G.fondo(T, Mk, fx, yz - Hz * 0.02, fw, Hz * 0.02 + 1, { T: t, uv: [0, 0.02, 1, 0] }); if (!z) G.fondo(T, Mk, fx, yz + Hz - 1, fw, M.base + 2, { T: t, uv: [0, 1, 1, 1 - M.base / Hz] });
-        G.fondo(T, Mk, fx, yz, fw, Hz + (z ? 0 : 0.5), { T: t, g: this.g, o1: z ? 0.02 : 0 }); G.vivas(V['z' + f], 0, 0, yz, W, t, { v: this.v, clave: 'z' + f }); G.vivas(V['z' + f], 1, 0, yz, W, t, { v: this.v, clave: 'z' + f }); if (!calm) this.aire(ZONAS[z].k, yz, W, Hz, t);
+        if (z < ZONAS.length - 1) G.fondo(T, Mk, fx, yz - Hz * RIBETE, fw, Hz * RIBETE + 1, { T: t, uv: [0, RIBETE, 1, 0] }); if (!z) G.fondo(T, Mk, fx, yz + Hz - 1, fw, M.base + 2, { T: t, uv: [0, 1, 1, 1 - M.base / Hz] });
+        G.fondo(T, Mk, fx, yz, fw, Hz + (z ? 0 : 0.5), { T: t, g: this.g, o1: z ? RIBETE : 0 }); G.vivas(V['z' + f], 0, 0, yz, W, t, { v: this.v, clave: 'z' + f }); G.vivas(V['z' + f], 1, 0, yz, W, t, { v: this.v, clave: 'z' + f }); if (!calm) this.aire(ZONAS[z].k, yz, W, Hz, t);
       }
       /* arcos de entrada y nubes, encima de los pueblos */
       const A_ = G.need('img/vivas.webp'); for (let z = 0; z < ZONAS.length; z++) if (this.a[z] && (!z || this.p[z] > 0.5) && V.arco) { const y = M.cima + (ZONAS.length - z) * Hz - y0; if (y > -W * 0.1 && y < this.H + W * 0.5) { const s = W * 0.122; G.quad(G.dot, W * 0.5 - s * 2.6, y - s * 0.35, s * 5.2, s * 0.9, { c: [0.12, 0.05, 0.2], a: 0.3 }); G.pieza(A_, V.arco, W * 0.5, y - s * 1.45, s, { a: z ? clamp(this.p[z] * 2 - 1, 0, 1) : 1 }); for (let k = 0; k < 9; k++) { const on = 0.5 + 0.5 * Math.sin(t * 5 - k * 0.8), q = (k - 4) / 4; G.glow(W * 0.5 + q * s * 1.6, y - s * (2.16 - q * q * 0.2), s * 0.26, [1, 0.8, 0.45], 0.12 + 0.34 * on); } } }

@@ -5,16 +5,17 @@
   const VS = 'attribute vec2 p;attribute vec2 u;attribute vec4 c;varying vec2 v;varying vec4 k;uniform vec3 r;void main(){v=u;k=c;gl_Position=vec4((p.x+r.z)/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);}';
   const FS = HP + 'varying vec2 v;varying vec4 k;uniform sampler2D t;uniform vec4 m;void main(){vec4 a=texture2D(t,v);vec3 q=mix(a.rgb,m.rgb*a.a,m.a);gl_FragColor=vec4(q*k.rgb,a.a)*k.a;}';
   const FV = 'attribute vec2 p;varying vec2 v;uniform vec4 q;uniform vec4 w;uniform vec3 r;void main(){v=mix(w.xy,w.zw,p);vec2 o=q.xy+p*q.zw;gl_Position=vec4((o.x+r.z)/r.x*2.-1.,1.-o.y/r.y*2.,0.,1.);}';
-  /* T tiempo, g ráfaga, n noche (0 a 1), al alto/ancho, o fundido de los bordes de arriba y abajo. */
+  /* T tiempo, g ráfaga, n noche (0 a 1), al alto/ancho, o fundido de los bordes: arriba liso, abajo a manchas, como la hierba que se come la arena. */
   const FF = HP + `varying vec2 v;uniform sampler2D t,m;uniform float T,g,n,al;uniform vec2 o;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
 void main(){vec3 k=texture2D(m,v).rgb;k*=k;float y=v.y*al;
 float s=sin(T*1.4+v.x*9.+y*5.)+.5*sin(T*2.9+v.x*27.-y*13.);vec2 d=vec2(s,s*.22/al)*k.r*(.0062+g*.012);
 d+=k.g*vec2(sin(y*230.+T*2.1)*.0012+sin(v.x*46.+y*120.-T*1.3)*.0017,sin(v.x*70.+T*1.7)*.0012/al);
 vec4 a=texture2D(t,v+d);vec3 c=a.rgb;float z=sin(v.x*150.+T*1.3+sin(y*210.)*1.6)*sin(y*330.-T*1.9+v.x*52.);c+=k.g*a.a*smoothstep(.80,1.,z)*.55;
 float f=.5+.5*sin(T*(1.2+3.2*h(floor(v*vec2(46.,46.*al))))+40.*h(floor(v*vec2(46.,46.*al))+3.));
 vec3 di=c+c*k.b*.5*(f-.5),no=c*vec3(.25,.24,.50)+a.a*k.b*vec3(1.,.70,.32)*(.7+.4*f);
-float e=smoothstep(0.,max(o.x,1e-4),v.y)*smoothstep(0.,max(o.y,1e-4),1.-v.y);gl_FragColor=vec4(mix(di,no,n),a.a)*e;}`;
+float e=smoothstep(0.,max(o.x,1e-4),v.y);if(o.y>0.){float q=(1.-v.y)/o.y;if(q<1.){vec2 w=vec2(v.x,y);float u=.12+.7*(.6*ru(w*vec2(11.,13.)+7.)+.28*ru(w*34.)+.12*ru(w*90.));e*=smoothstep(u-.09,u+.09,q)*smoothstep(0.,.05,q);}}gl_FragColor=vec4(mix(di,no,n),a.a)*e;}`;
 
   VB.pincel = (cv, alpha = false) => {
     const gl = cv.getContext('webgl', { alpha, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); if (!gl) throw Error('sin contexto');

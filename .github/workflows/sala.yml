@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [pruebas]
+    paths: ["pruebas/sala.mjs", ".github/workflows/sala.yml"]
 jobs:
   sala:
     runs-on: ubuntu-latest

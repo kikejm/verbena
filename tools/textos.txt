@@ -3888,3 +3888,59 @@ Combien de manches
 Wie viele Runden
 Quanti round
 Quantas rondas
+
+Avisar de versiones nuevas
+Avisa’m de les versions noves
+Tell me about new versions
+Me prévenir des nouvelles versions
+Über neue Versionen informieren
+Avvisami delle nuove versioni
+Avisar de versões novas
+
+Toca para actualizar.
+Toca per actualitzar.
+Tap to update.
+Touche pour mettre à jour.
+Zum Aktualisieren tippen.
+Tocca per aggiornare.
+Toca para atualizar.
+
+Versiones nuevas
+Versions noves
+New versions
+Nouvelles versions
+Neue Versionen
+Nuove versioni
+Versões novas
+
+¿Te avisamos?
+T’avisem?
+Shall we tell you?
+On te prévient ?
+Sollen wir dir Bescheid sagen?
+Ti avvisiamo?
+Queres que te avisemos?
+
+Cuando haya una versión nueva te llegará una notificación. Nada más.
+Quan hi hagi una versió nova t’arribarà una notificació. Res més.
+You’ll get a notification when there’s a new version. Nothing else.
+Tu recevras une notification quand il y aura une nouvelle version. Rien d’autre.
+Du bekommst eine Mitteilung, wenn es eine neue Version gibt. Sonst nichts.
+Ti arriverà una notifica quando c’è una nuova versione. Nient’altro.
+Vais receber uma notificação quando houver uma versão nova. Mais nada.
+
+Sí, avísame
+Sí, avisa’m
+Yes, tell me
+Oui, préviens-moi
+Ja, gern
+Sì, avvisami
+Sim, avisem-me
+
+Ahora no
+Ara no
+Not now
+Pas maintenant
+Jetzt nicht
+Non ora
+Agora não

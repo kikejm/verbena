@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Farolillo en silueta para la barra de estado: Android solo usa la transparencia. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M11.3,1h1.4v2.2h2.6v1.7H8.7V3.2h2.6z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M7.4,6h9.2c0.9,0.6 1.7,1.3 2.3,2.1H5.1C5.7,7.3 6.5,6.6 7.4,6z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M4.5,9.2h15c0.3,0.7 0.5,1.4 0.5,2.2H4C4,10.6 4.2,9.9 4.5,9.2z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M4,12.5h16c-0.1,0.8 -0.3,1.5 -0.6,2.2H4.6C4.3,14 4.1,13.3 4,12.5z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M5.2,15.8h13.6c-0.6,0.8 -1.3,1.5 -2.2,2.1H7.4C6.5,17.3 5.8,16.6 5.2,15.8z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M8.7,19h6.6v1.6h-2.6V23h-1.4v-2.4H8.7z" />
+</vector>

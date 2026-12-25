@@ -2,10 +2,13 @@ package es.verbena.juego;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -33,6 +36,7 @@ public class Juego extends Activity {
     private WebView web;
     private Novedades nov;
     private float arriba, abajo;
+    private boolean volver;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -47,7 +51,27 @@ public class Juego extends Activity {
             w.setAttributes(p);
         }
         monta();
-        nov.busca(false);
+        if (b == null && getIntent().getBooleanExtra("actualiza", false)) nov.actualizaYa();
+        else nov.busca(false);
+        Aviso.programa(this);
+    }
+
+    /** Se ha tocado la notificación con el juego ya abierto. */
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (i.getBooleanExtra("actualiza", false)) nov.actualizaYa();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int n, String[] p, int[] r) {
+        super.onRequestPermissionsResult(n, p, r);
+        avisos();
+    }
+
+    private void avisos() {
+        Aviso.programa(this);
+        js("window.VB&&VB.app&&VB.app.aviso('avisos')");
     }
 
     private void monta() {
@@ -135,11 +159,18 @@ public class Juego extends Activity {
             web.onResume();
             web.resumeTimers();
         }
+        Aviso.delante = true;
+        Aviso.retira(this);
+        if (volver) {
+            volver = false;
+            avisos();
+        }
         nov.busca(false);
     }
 
     @Override
     protected void onPause() {
+        Aviso.delante = false;
         if (web != null) {
             web.onPause();
             web.pauseTimers();
@@ -155,6 +186,22 @@ public class Juego extends Activity {
             web = null;
         }
         super.onDestroy();
+    }
+
+    /** Desde Android 13 hay que pedirlo. Si ya se negó para siempre, o en Android anteriores, se abre la página de ajustes de la app. */
+    private void pidePermiso(SharedPreferences p) {
+        String q = "android.permission.POST_NOTIFICATIONS";
+        if (Build.VERSION.SDK_INT >= 33 && (!p.getBoolean("pedido", false) || shouldShowRequestPermissionRationale(q))) {
+            p.edit().putBoolean("pedido", true).apply();
+            requestPermissions(new String[]{q}, Aviso.TAREA);
+            return;
+        }
+        volver = true;
+        try {
+            startActivity(Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()) : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            volver = false;
+        }
     }
 
     /** El juego decide si «atrás» cierra una hoja o vuelve de pantalla; en la portada, la app se aparta. */
@@ -249,6 +296,32 @@ public class Juego extends Activity {
         @JavascriptInterface
         public void aplicar() {
             nov.aplica();
+        }
+
+        /** Notificación de versión nueva: «si», «no» (apagada en el juego) o «falta» (Android no la deja pasar). */
+        @JavascriptInterface
+        public String avisosEstado() {
+            if (!getSharedPreferences("novedades", 0).getBoolean("avisar", true)) return "no";
+            return Aviso.permitido(Juego.this) ? "si" : "falta";
+        }
+
+        /** Textos de la notificación en el idioma del juego. */
+        @JavascriptInterface
+        public void textosAviso(String titulo, String texto, String canal, boolean es) {
+            getSharedPreferences("novedades", 0).edit().putString("titulo", titulo).putString("texto", texto).putString("canal", canal).putBoolean("en_es", es).apply();
+        }
+
+        @JavascriptInterface
+        public void avisar(final boolean si) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    SharedPreferences p = getSharedPreferences("novedades", 0);
+                    p.edit().putBoolean("avisar", si).apply();
+                    if (!si || Aviso.permitido(Juego.this)) avisos();
+                    else pidePermiso(p);
+                }
+            });
         }
 
         @JavascriptInterface

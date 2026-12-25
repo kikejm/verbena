@@ -23,18 +23,20 @@ public class Juego extends Context {
     static File casa; static Map<String, Object> memoria = new ConcurrentHashMap<>(); static Map<String, byte[]> red = new ConcurrentHashMap<>();
     final List<String> avisos = new CopyOnWriteArrayList<>(); final List<String> abiertas = new ArrayList<>(); final PackageManager pm = new PackageManager(); int recargas; Novedades n = new Novedades(this);
 
-    SharedPreferences getSharedPreferences(String s, int m) {
+    public SharedPreferences getSharedPreferences(String s, int m) {
         return new SharedPreferences() {
             public int getInt(String k, int d) { return (Integer) memoria.getOrDefault(k, d); }
+            public String getString(String k, String d) { return (String) memoria.getOrDefault(k, d); }
             public boolean getBoolean(String k, boolean d) { return (Boolean) memoria.getOrDefault(k, d); }
             public Editor edit() { return new Editor() {
+                public Editor putString(String k, String v) { memoria.put(k, v); return this; }
                 public Editor putInt(String k, int v) { memoria.put(k, v); return this; } public Editor putBoolean(String k, boolean v) { memoria.put(k, v); return this; }
                 public Editor remove(String k) { memoria.remove(k); return this; } public void apply() {} public boolean commit() { return true; } }; }
         };
     }
     File dir(String s) { File f = new File(casa, s); f.mkdirs(); return f; }
-    File getFilesDir() { return dir("files"); } File getCacheDir() { return dir("cache"); } AssetManager getAssets() { return new AssetManager(dir("assets")); }
-    PackageManager getPackageManager() { return pm; } String getPackageName() { return "es.verbena.juego"; } void js(String s) { avisos.add(s); } void recarga() { recargas++; }
+    File getFilesDir() { return dir("files"); } File getCacheDir() { return dir("cache"); } public AssetManager getAssets() { return new AssetManager(dir("assets")); }
+    public PackageManager getPackageManager() { return pm; } public String getPackageName() { return "es.verbena.juego"; } void js(String s) { avisos.add(s); } void recarga() { recargas++; }
     @Override public void startActivity(Intent i) { abiertas.add(i.a); }
 
     // ---- ayudas ----
@@ -81,6 +83,17 @@ public class Juego extends Context {
         limpia(); byte[] a = "apk nuevo".getBytes(); z = zip("index.html", "v2"); publica(2, z, sha(z), 0, 3, a); j = abre(); ok("app nueva", j.dijo("apk") && j.e().getBoolean("apk"));
         j.n.aplica(); ok("pide permiso", j.abiertas.contains("permiso") && j.pm.pi.entregas == 0); j.pm.permiso = true; j.n.aplica(); j.espera(); ok("entrega el APK entero al instalador", j.pm.pi.entregas == 1 && Arrays.equals(j.pm.pi.escrito.toByteArray(), a));
         red.put("verbena.apk", "manipulado".getBytes()); j.n.aplica(); j.espera(); ok("APK manipulado no se instala", j.pm.pi.entregas == 1 && j.dijo("error"));
+
+        // Notificación con la app cerrada: asoma() dice qué hay de nuevo sin descargar ni cambiar nada
+        limpia(); z = zip("index.html", "v2"); publica(2, z, sha(z), 0, 2, a); j = new Juego(); ok("al día, no notifica", Novedades.asoma(j) == null);
+        z = zip("index.html", "v3"); publica(3, z, sha(z), 0, 0, null); JSONObject s = Novedades.asoma(j); ok("notifica la 3 con sus notas", s.getString("clave").equals("j3") && s.getString("notas").equals("ñ"));
+        ok("asomarse no descarga ni toca nada", j.dir("files/juego").list().length == 0 && !memoria.containsKey("version") && j.lee("index.html").equals("v2"));
+        memoria.put("avisada", "j3"); ok("una sola vez por versión", Novedades.asoma(j) == null);
+        z = zip("index.html", "v4"); publica(4, z, sha(z), 0, 0, null); ok("la siguiente sí", Novedades.asoma(j).getString("clave").equals("j4")); memoria.put("mala", 4); ok("la que falló al arrancar, no", Novedades.asoma(j) == null); memoria.remove("mala");
+        publica(4, z, sha(z), 9, 0, null); ok("si pide una app más nueva y no la hay, no", Novedades.asoma(j) == null); publica(4, z, sha(z), 9, 3, a); ok("si la app nueva está, avisa de la app", Novedades.asoma(j).getString("clave").equals("a3"));
+        publica(4, z, sha(z), 0, 0, null); j = new Juego(); j.n.actualizaYa(); j.espera(); ok("al tocarla se descarga y pide ponerse sola", j.dijo("lista") && j.e().getBoolean("ya")); j.n.aplica(); ok("y se pone", j.lee("index.html").equals("v4") && !j.e().getBoolean("ya")); ok("ya instalada, no notifica", Novedades.asoma(j) == null);
+        j = new Juego(); j.n.actualizaYa(); j.espera(); ok("tocada estando al día, no hace nada raro", j.dijo("al-dia") && !j.e().getBoolean("ya"));
+        red.clear(); try { Novedades.asoma(j); ok("sin red", false); } catch (IOException e) { ok("", true); } j = new Juego(); j.n.actualizaYa(); j.espera(); ok("sin red lo dice y no se queda pendiente", j.dijo("error") && !j.e().getBoolean("ya"));
         srv.stop(0); System.out.println("PASA, " + van + " comprobaciones"); System.exit(0);
     }
 }

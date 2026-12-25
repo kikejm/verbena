@@ -26,7 +26,7 @@
       h('nav', {}, VB.temporada.franja(() => VB.temporada.pantalla(home)), saved ? U.ticket(di('Seguir la fiesta'), () => resume(saved), { cls: 'blue', sub: di('Ronda {0} de {1}', saved.i + 1, saved.plan.length) }) : null,
         U.ticket(di('El camino'), () => first(VB.camino.mapa), { sub: niv === null ? di(pueblo.n) : di('Nivel {0}. {1}', niv + 1, di(pueblo.n)) }),
         h('div.two', {}, U.plain(di('En línea'), () => first(enLinea)), U.plain(di('Sin conexión'), () => first(sinConexion))),
-        h('div.row', {}, U.icon('help', di('Cómo se juega'), () => learn(home)), h('button.me', { type: 'button', onclick: U.tap(() => first(() => LG.perfil(home))), 'aria-label': di('Tu perfil') }, P.cara(me, 40), h('span', {}, me.name || di('Tu perfil'))), U.icon('gear', di('Ajustes'), settings)))), { scene: 'home' }).then(el => { VB.app.pinta(); return el; });
+        h('div.row', {}, U.icon('help', di('Cómo se juega'), () => learn(home)), h('button.me', { type: 'button', onclick: U.tap(() => first(() => LG.perfil(home))), 'aria-label': di('Tu perfil') }, P.cara(me, 40), h('span', {}, me.name || di('Tu perfil'))), U.icon('gear', di('Ajustes'), settings)))), { scene: 'home' }).then(el => { VB.app.pinta(); VB.app.invita(); return el; });
   }
   /* Tarjetas grandes para elegir cómo se juega. */
   const opcion = (img, t, sub, f) => h('button.opcion', { type: 'button', onclick: U.tap(f) }, h('img', { src: `img/logros/lg_${img}.webp`, alt: '', draggable: 'false' }), h('span', {}, h('b', {}, t), h('small', {}, sub)));
@@ -39,7 +39,7 @@
   /* La primera vez: elegir personaje y una práctica corta. */
   function first(go) { if (me.ready) return go(); dress(() => { if (!me.ready) return home(); go(); }, true); }
   function settings() {
-    const s = U.sheet(di('Ajustes'), h('button.lengua', { type: 'button', onclick: U.tap(() => lenguas(s)) }, h('span', {}, di('Idioma')), h('b', {}, VB.idioma.IDIOMAS[VB.idioma.cur].n)), U.toggles(), VB.app.ajustes(), U.ticket(di('Listo'), () => s.end()));
+    const s = U.sheet(di('Ajustes'), h('button.lengua', { type: 'button', onclick: U.tap(() => lenguas(s)) }, h('span', {}, di('Idioma')), h('b', {}, VB.idioma.IDIOMAS[VB.idioma.cur].n)), U.toggles(), VB.app.interruptor(), VB.app.ajustes(), U.ticket(di('Listo'), () => s.end()));
   }
   /* Cambia los textos y las palabras del juego. */
   function lenguas(padre) {

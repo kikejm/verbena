@@ -1,6 +1,7 @@
 package es.verbena.juego;
 
 import android.app.PendingIntent;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
@@ -38,6 +39,8 @@ final class Novedades {
     private JSONObject apk;
     private File carpeta;
     private volatile boolean ocupada;
+    /** Viene de tocar la notificación: en cuanto esté lista la versión nueva, el juego la pone sin preguntar. */
+    private volatile boolean quiere;
     private long ultima;
 
     Novedades(Juego a) {
@@ -97,6 +100,7 @@ final class Novedades {
             o.put("notas", notas);
             o.put("origen", !origen.isEmpty());
             o.put("ocupada", ocupada);
+            o.put("ya", quiere && (lista > 0 || apk != null));
             return o.toString();
         } catch (Exception e) {
             return "{}";
@@ -107,13 +111,33 @@ final class Novedades {
         app.js("window.VB&&VB.app&&VB.app.aviso(" + JSONObject.quote(que) + ")");
     }
 
+    void actualizaYa() {
+        quiere = true;
+        busca(false);
+    }
+
+    /** Para la notificación: qué hay más nuevo que lo guardado en el móvil y aún no se ha contado. No descarga ni cambia nada. */
+    static JSONObject asoma(Context c) throws Exception {
+        JSONObject d = new JSONObject(texto(c.getAssets().open("app.json")));
+        SharedPreferences p = c.getSharedPreferences("novedades", 0);
+        String origen = d.optString("origen", "");
+        if (origen.isEmpty()) return null;
+        JSONObject o = new JSONObject(texto(baja(origen, "version.json?t=" + System.currentTimeMillis()))), j = o.getJSONObject("juego"), a = o.optJSONObject("apk");
+        int code = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode, v = j.getInt("version");
+        String clave = null;
+        if (v > Math.max(d.getInt("version"), p.getInt("version", 0)) && v != p.getInt("mala", -1) && j.optInt("minimo", 0) <= code) clave = "j" + v;
+        else if (a != null && a.getInt("codigo") > code) clave = "a" + a.getInt("codigo");
+        if (clave == null || clave.equals(p.getString("avisada", ""))) return null;
+        return new JSONObject().put("clave", clave).put("notas", j.optString("notas", ""));
+    }
+
     /** Mira en el origen como mucho una vez cada diez minutos, salvo que lo pida la persona. */
     void busca(final boolean pedida) {
         if (origen.isEmpty()) {
             if (pedida) avisa("sin-origen");
             return;
         }
-        if (ocupada || (!pedida && System.currentTimeMillis() - ultima < 600000L)) return;
+        if (ocupada || (!pedida && !quiere && System.currentTimeMillis() - ultima < 600000L)) return;
         ocupada = true;
         ultima = System.currentTimeMillis();
         new Thread(new Runnable() {
@@ -126,13 +150,15 @@ final class Novedades {
                     r = "error";
                 }
                 ocupada = false;
-                if (pedida || r.equals("lista") || r.equals("apk")) avisa(r);
+                boolean cuenta = pedida || quiere;
+                if (r.equals("al-dia") || r.equals("error")) quiere = false;
+                if (cuenta || r.equals("lista") || r.equals("apk")) avisa(r);
             }
         }, "novedades").start();
     }
 
     private String mira() throws Exception {
-        JSONObject o = new JSONObject(texto(baja("version.json?t=" + System.currentTimeMillis())));
+        JSONObject o = new JSONObject(texto(baja(origen, "version.json?t=" + System.currentTimeMillis())));
         JSONObject a = o.optJSONObject("apk");
         int code = app.getPackageManager().getPackageInfo(app.getPackageName(), 0).versionCode;
         apk = a != null && a.getInt("codigo") > code ? a : null;
@@ -155,6 +181,7 @@ final class Novedades {
 
     /** Pasa ya a la versión descargada o, si lo nuevo es la propia app, abre el instalador del sistema. */
     void aplica() {
+        quiere = false;
         if (lista > 0) {
             elige();
             app.recarga();
@@ -201,7 +228,7 @@ final class Novedades {
 
     // ---- red y ficheros ----
 
-    private InputStream baja(String ruta) throws IOException {
+    private static InputStream baja(String origen, String ruta) throws IOException {
         URL u = new URL(new URL(origen), ruta);
         if (!"https".equals(u.getProtocol()) || !u.toString().startsWith(origen)) throw new IOException("origen no válido");
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
@@ -215,7 +242,7 @@ final class Novedades {
     private void guarda(String ruta, File f, String huella) throws Exception {
         MessageDigest m = MessageDigest.getInstance("SHA-256");
         FileOutputStream o = new FileOutputStream(f);
-        copia(baja(ruta), o, m);
+        copia(baja(origen, ruta), o, m);
         o.close();
         StringBuilder h = new StringBuilder();
         for (byte b : m.digest()) h.append(String.format("%02x", b));

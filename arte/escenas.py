@@ -175,7 +175,11 @@ def lejos(z, t, rn, out):
         mar()
         for x, y, c, k, r in ((1.6, 14., 'ocre', 1.6, 1.2), (-3.4, 19., 'verde', 1.8, -1.), (-1.4, 30, 'rojo', 2.0, .8), (4.4, 26, 'azul', 1.9, -1.2)): g = sitio(mapa.barca(t, c, True), x, y, k, r); movil('corte', g, (0, 0, .3), 1, 0, m='barca')
     elif z in ('sierra', 'nevada'):
-        nv = z == 'nevada'; f = lambda x, y: (1.0 + (y - 14) * .10) + (9.5 * max(0, 1 - abs(noise.fractal(Vector((x * .11 + 3, y * .10, 1.7)), .9, 2.1, 7)) * 1.6) ** 1.5) * smooth01(20, 36, y) + .5 * noise.fractal(Vector((x * .4, y * .4, 0)), 1., 2., 5); m = Mat('pena', '#8a8a98', .85); ge = m.node('NewGeometry'); sp = m.node('SeparateXYZ'); m.l.new(ge.outputs['Normal'], sp.inputs[0]); ps = m.node('SeparateXYZ'); m.l.new(ge.outputs['Position'], ps.inputs[0])
+        nv = z == 'nevada'; PI = [(-15.5, 37, 9.5, 8.5), (-9.2, 34, 11.6, 7.4), (-4.2, 41, 9.0, 6.6), (2.2, 36, 13.2, 8.2), (7.4, 41, 9.8, 6.4), (12.6, 35, 11.4, 7.6), (19, 39, 9.2, 7.5)]
+        def f(x, y):
+            v = Vector((x * .22 + 3, y * .22, 1.7)); d = Vector((noise.noise(v * 1.3), noise.noise(v * 1.3 + Vector((9, 3, 1))))) * 1.9; r = noise.fractal(Vector((x * .55, y * .55, .3)), 1., 2.1, 6)
+            return max(1.0 + (y - 14) * .10 + .35 * r, max(h * max(0, 1 - math.hypot(x + d.x - a, (y + d.y - b) * .9) / w) ** 1.12 * (1 + .16 * r) + .5 * r for a, b, h, w in PI))
+        m = Mat('pena', '#8a8a98', .85); ge = m.node('NewGeometry'); sp = m.node('SeparateXYZ'); m.l.new(ge.outputs['Normal'], sp.inputs[0]); ps = m.node('SeparateXYZ'); m.l.new(ge.outputs['Position'], ps.inputs[0])
         alt = m.math('ADD', m.math('MULTIPLY', ps.outputs[2], .1), m.math('MULTIPLY', m.noise(1.2, 6), .25)); roca = m.ramp(m.noise(1.4, 7, .65), [(.3, '#5c6488'), (.7, '#a4a6c0')]); hb = m.ramp(m.noise(1.5, 6), [(.3, '#2f7a4e'), (.7, '#6fb46c')]); base = m.mix(m.ramp(alt, [(.44, 0.), (.60, 1.)]), hb, roca) if not nv else roca; m.set('Base Color', m.mix(m.math('MULTIPLY', m.ramp(alt, [(.66, 0.), (.78, 1.)] if not nv else [(.0, 1.), (.1, 1.)]), m.ramp(sp.outputs[2], [(.45, 0.), (.62, 1.)])), base, '#fbfdff')); m.bump(m.noise(3, 8, .7), .5, .15); monte(f, m, 52)
         pm = Mat('pino', '#1f6a4a', .7); pm.set('Base Color', rnd_ramp(pm, [(.0, '#1a5c48'), (.5, '#2f8058'), (1., '#5aa468')])); nevar(pm, .3, .62) if nv else None; p = mapa.pino(pm, t.wood); p.location.z = -60
         for i in range(420):
@@ -185,7 +189,7 @@ def lejos(z, t, rn, out):
     elif z == 'feria':
         g = cesped(('#2a1c5e', '#3c2a7c', '#5a3f9e')); monte(lambda x, y: H0(x, y) * .8, g); sitio(mapa.noria(t), -6.5, 25, 1.7, 0, H0(-6.5, 25) * .8 - .2); sitio(mapa.noria(t), 8.2, 30, 1.5, 0, H0(8.2, 30) * .8 - .2)
         for x, y, c, k in ((-1.6, 24, 'rojo', 1.5), (3.2, 27, 'azul', 1.7), (6.0, 25, 'ocre', 1.2), (-10., 27, 'verde', 1.4), (.6, 31, 'vino', 1.6), (12., 31, 'rojo', 1.4)): sitio(mapa.carpita(t, c), x, y, k, 0, H0(x, y) * .8 - .2); area((x, y - 3, H0(x, y) * .8 + 5), (x, y, H0(x, y) * .8 + 1.5), 2., 260, '#ffb45a')
-        for i in range(260): x, y = rn.uniform(-20, 20), rn.uniform(16, 38); link(t.blub, (x, y, H0(x, y) * .8 + .5), (0, 0, 0), rn.uniform(1.2, 2.4))
+        for i in range(260): x, y = rn.uniform(-20, 20), rn.uniform(16, 38); link(t.blub, (x, y, H0(x, y) * .8 + .5), (0, 0, 0), rn.uniform(.6, 1.1))
 
 
 if __name__ == '__main__':

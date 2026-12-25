@@ -1,14 +1,86 @@
 [
 {
-"n": "nubes",
-"o": "vida.py nubes sal 96"
-},
-{
-"n": "piezas",
-"o": "vida.py piezas sal 96"
+"n": "esc-huerto-plaza",
+"o": "escenas.py huerto plaza sal/plaza-huerto.png 1200 40"
 },
 {
 "n": "esc-puerto-plaza",
 "o": "escenas.py puerto plaza sal/plaza-puerto.png 1200 40"
+},
+{
+"n": "esc-molinos-plaza",
+"o": "escenas.py molinos plaza sal/plaza-molinos.png 1200 40"
+},
+{
+"n": "esc-sierra-plaza",
+"o": "escenas.py sierra plaza sal/plaza-sierra.png 1200 40"
+},
+{
+"n": "esc-nevada-plaza",
+"o": "escenas.py nevada plaza sal/plaza-nevada.png 1200 40"
+},
+{
+"n": "esc-feria-plaza",
+"o": "escenas.py feria plaza sal/plaza-feria.png 1200 40"
+},
+{
+"n": "esc-huerto-lomas",
+"o": "escenas.py huerto lomas sal/lomas-huerto.png 1200 40"
+},
+{
+"n": "esc-puerto-lomas",
+"o": "escenas.py puerto lomas sal/lomas-puerto.png 1200 40"
+},
+{
+"n": "esc-molinos-lomas",
+"o": "escenas.py molinos lomas sal/lomas-molinos.png 1200 40"
+},
+{
+"n": "esc-sierra-lomas",
+"o": "escenas.py sierra lomas sal/lomas-sierra.png 1200 40"
+},
+{
+"n": "esc-nevada-lomas",
+"o": "escenas.py nevada lomas sal/lomas-nevada.png 1200 40"
+},
+{
+"n": "esc-feria-lomas",
+"o": "escenas.py feria lomas sal/lomas-feria.png 1200 40"
+},
+{
+"n": "mapa-1",
+"o": "mapa.py 1 sal/z1.png 1000 48"
+},
+{
+"n": "mapa-2",
+"o": "mapa.py 2 sal/z2.png 1000 48"
+},
+{
+"n": "mapa-3",
+"o": "mapa.py 3 sal/z3.png 1000 48"
+},
+{
+"n": "mapa-4",
+"o": "mapa.py 4 sal/z4.png 1000 48"
+},
+{
+"n": "mapa-5",
+"o": "mapa.py 5 sal/z5.png 1000 48"
+},
+{
+"n": "mapa-6",
+"o": "mapa.py 6 sal/z6.png 1000 48"
+},
+{
+"n": "mapa-7",
+"o": "mapa.py 7 sal/z7.png 1000 48"
+},
+{
+"n": "vida-plaza",
+"o": "plaza.py plaza-vida plaza sal/plaza-plaza-v.png 400 6"
+},
+{
+"n": "vida-lomas",
+"o": "plaza.py lomas-vida plaza sal/lomas-plaza-v.png 400 6"
 }
 ]

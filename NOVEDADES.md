@@ -1,5 +1,8 @@
 # Novedades
 
+## 5
+Tableros más contenidos: lo normal es que escondan de 20 a 30 palabras. Cuántas hay ya no se sabe hasta el recuento. Para jugar juntos, todos con la versión nueva.
+
 ## 4
 El camino: 70 niveles en siete pueblos, con premios y nubes que se abren al avanzar. Escenarios vivos, uno nevado. Recuento nuevo, con jamón si salen todas las palabras. Logros, estadísticas, temporadas, trampas, partida rápida y juego en tablet. En Android, aviso cuando haya versión nueva.
 

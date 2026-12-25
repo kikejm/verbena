@@ -34,7 +34,7 @@
   }
   /* Tablero y metas. Las metas salen de lo que da de sí el tablero en ese idioma, así que ninguna es imposible. */
   function prepara(n) {
-    const N = nivel(n), opt = { size: N.size, dens: 'normal' }; let F, seed; for (let k = 0; k < 10; k++) { seed = hash(`camino${n}:${k}`); F = new R.Field(N.mode, seed, opt); const largas = N.min > 3 ? [...F.words.keys()].filter(w => w.length >= N.min).length : 99; if (F.total >= 26 && largas >= 12) break; }
+    const N = nivel(n), opt = { size: N.size }; let F, seed; for (let k = 0; k < 10; k++) { seed = hash(`camino${n}:${k}`); F = new R.Field(N.mode, seed, opt); const largas = N.min > 3 ? [...F.words.keys()].filter(w => w.length >= N.min).length : 0; if (N.min > 3 ? largas >= (N.min > 4 ? 5 : 9) : F.total >= 14) break; }
     const W = [...F.words.keys()], tot = W.reduce((s, w) => s + R.base(w.length), 0), t = N.dur, d = N.d; let v, x;
     if (N.k === 'pts') { x = { plaza: 1, tombola: 1.3, traca: 1.45, apagon: 0.75, banderines: 1.25 }[N.mode] * (N.duelo ? 0.9 : 1); const r = lerp(0.07, 0.19, d) * x * t, c = N.mode === 'traca' ? 9 : 1; v = [Math.min(r, tot * 0.18 * c), Math.min(r * 1.7, tot * 0.3 * c), Math.min(r * 2.6, tot * 0.45 * c)]; }
     else { const L = N.min > 3 ? W.filter(w => w.length >= N.min).length : W.length, r = (N.min > 4 ? lerp(0.012, 0.026, d) : N.min > 3 ? lerp(0.022, 0.05, d) : lerp(0.045, 0.11, d)) * t; v = [Math.min(r, L * 0.15), Math.min(r * 1.65, L * 0.27), Math.min(r * 2.4, L * 0.4)]; }

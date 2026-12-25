@@ -40,16 +40,17 @@
     return g;
   }
 
-  /* Cuántas palabras comunes esconde el tablero. Lo sortea la semilla con una campana (distribución normal): casi siempre
-     ronda la media y de vez en cuando salen siete u ochenta. En los tableros grandes la campana crece con el lado. */
-  const DENS = { azar: { media: 36, sd: 13, lo: 6, hi: 80 }, normal: { r: [32, 55] } };
-  function cuantas(seed, size, min = 0) {
-    const D = DENS.azar, k = (size / 16) ** 0.85, R = VB.rng(seed ^ 0x51ab); let n;
-    do n = Math.round((D.media + D.sd * Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(2 * Math.PI * R())) * k); while (n < Math.max(D.lo * k, min) || n > D.hi * k); return n;
+  /* Cuántas palabras comunes esconde el tablero. Lo sortea la semilla con una campana estirada hacia arriba (log-normal):
+     en 4×4 lo más probable es de 20 a 30, y pasar de 40 es tan raro como quedarse por debajo de 20 (un 15 % cada cosa).
+     En los tableros grandes crece con el lado. */
+  const DENS = { media: Math.sqrt(19.5 * 39.5), sd: 0.34, lo: 10, hi: 70 };
+  function cuantas(seed, size) {
+    const D = DENS, k = (size / 16) ** 0.85, R = VB.rng(seed ^ 0x51ab); let n;
+    do n = Math.round(D.media * Math.exp(D.sd * Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(2 * Math.PI * R())) * k); while (n < D.lo * k || n > D.hi * k); return n;
   }
 
-  function make(seed, { size = 16, dens = 'azar', min = 0 } = {}) {
-    const R = VB.rng(seed), G = layout(size), d = DENS[dens]; let lo, hi; if (d && d.r) { const k = Math.sqrt(size / 16); [lo, hi] = d.r.map(x => Math.round(x * k)); if (lo < min) { lo = min; hi = Math.max(hi, min + 30); } } else { const n = cuantas(seed, size, min), m = Math.max(1, Math.round(n * 0.06)); lo = Math.max(min, n - m); hi = n + m; } let best = null, b = lo < 28 * Math.sqrt(size / 16) ? 2 : 0, sobra = 0;
+  function make(seed, { size = 16 } = {}) {
+    const R = VB.rng(seed), G = layout(size), quiere = cuantas(seed, size), margen = Math.max(1, Math.round(quiere * 0.06)), lo = quiere - margen, hi = quiere + margen; let best = null, b = lo < 28 * Math.sqrt(size / 16) ? 2 : 0, sobra = 0;
     for (let k = 0; k < 70; k++) {
       const star = R.pick(VB.dict.long), g0 = plant(R, star, G); if (!g0) continue;
       const letters = fill(R, g0, G, ESCALA[b]), words = VB.dict.solve(letters, G.nb, true), n = words.size, off = n < lo ? lo - n : n > hi ? n - hi : 0;

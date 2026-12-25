@@ -1001,13 +1001,13 @@ Takt
 Ritmo
 Compasso
 
-Encontradas de {0}
-Trobades de {0}
-Found out of {0}
-Trouvés sur {0}
-Gefunden von {0}
-Trovate su {0}
-Achadas de {0}
+Encontradas
+Trobades
+Found
+Trouvés
+Gefunden
+Trovate
+Achadas
 
 Palabras encontradas
 Paraules trobades
@@ -1633,13 +1633,13 @@ Zum Start
 Alla home
 Ao início
 
-{0} palabras escondidas, dos minutos y tres farolillos por encender.
-{0} paraules amagades, dos minuts i tres fanalets per encendre.
-{0} hidden words, two minutes and three lanterns to light.
-{0} mots cachés, deux minutes et trois lampions à allumer.
-{0} versteckte Wörter, zwei Minuten und drei Lampions zum Anzünden.
-{0} parole nascoste, due minuti e tre lanterne da accendere.
-{0} palavras escondidas, dois minutos e três lampiões por acender.
+Dos minutos y tres farolillos por encender.
+Dos minuts i tres fanalets per encendre.
+Two minutes and three lanterns to light.
+Deux minutes et trois lampions à allumer.
+Zwei Minuten und drei Lampions zum Anzünden.
+Due minuti e tre lanterne da accendere.
+Dois minutos e três lampiões por acender.
 
 Tu marca de hoy: {0} puntos. Lo que juegues ahora es por gusto.
 La teva marca d'avui: {0} punts. El que juguis ara és per gust.

@@ -4,6 +4,8 @@
 {
   const clean = (v, n = 14) => String(v == null ? '' : v).replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, n);
   let room = null, tried = null;
+  /* Sube cuando cambia cómo se reparten los tableros: la misma semilla daría otro tablero, así que no deben coincidir en mesa ni en cola. */
+  const GEN = 2;
   /* Banco de pruebas en local (?mock): varias pestañas hacen de móviles. */
   function mock() {
     const me = 'p' + Math.random().toString(36).slice(2, 10);
@@ -23,7 +25,7 @@
   const code = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVZ'[Math.floor(Math.random() * 20)]).join('');
 
   class Table {
-    static async open(name) { if (!(await ready())) throw Error('sin sala'); const t = new Table(); t.code = name; t.r = await room.join('mesa-' + name.toLowerCase()); t.subs = new Set(); t.off = t.r.onPeers(() => t.subs.forEach(f => f()), () => { t.dead = true; t.subs.forEach(f => f()); }); return t; }
+    static async open(name) { if (!(await ready())) throw Error('sin sala'); const t = new Table(); t.code = name; t.r = await room.join(`mesa${GEN}-${name.toLowerCase()}`); t.subs = new Set(); t.off = t.r.onPeers(() => t.subs.forEach(f => f()), () => { t.dead = true; t.subs.forEach(f => f()); }); return t; }
     set(o) { return this.r.presence(o).catch(() => {}); }
     /* Lista saneada: nada de lo que llega se usa sin pasar por aquí. */
     list(tope = 8) {
@@ -37,7 +39,7 @@
   class Cola extends Table {
     list() { return super.list(40).map(p => { const m = (this.r.peers().find(q => q.peer === p.id) || { presence: {} }).presence.mesa; return { ...p, mesa: m && /^q[a-z]{8}$/.test(m.c) && Array.isArray(m.ids) ? { c: m.c, ids: m.ids.slice(0, 4).map(String) } : null }; }); }
   }
-  async function cola(lang) { if (!(await ready())) throw Error('sin sala'); const t = new Cola(); t.r = await room.join('cola-' + lang, 60); t.subs = new Set(); t.off = t.r.onPeers(() => {}, () => { t.dead = true; }); return t; }
+  async function cola(lang) { if (!(await ready())) throw Error('sin sala'); const t = new Cola(); t.r = await room.join(`cola${GEN}-${lang}`, 60); t.subs = new Set(); t.off = t.r.onPeers(() => {}, () => { t.dead = true; }); return t; }
   /* Palabras de la ronda en una cadena corta: palabra:camino:décimas:puntos */
   const pack = log => log.slice(-105).map(x => [x.w, x.path.map(i => i.toString(36)).join(''), Math.round(x.t * 10).toString(36), x.pts.toString(36)].join(':')).join(',');
   function unpack(s) { return s.split(',').filter(Boolean).slice(0, 110).map(e => { const [w, p, t, k] = e.split(':'); return { w: String(w).replace(/[^a-zñäöüç]/g, '').slice(0, 14), path: [...(p || '')].map(c => parseInt(c, 36)).filter(i => i >= 0 && i < 36), t: (parseInt(t, 36) || 0) / 10, pts: Math.min(6000, parseInt(k, 36) || 0) }; }).filter(x => x.w.length > 2 && VB.dict.has(x.w)); }

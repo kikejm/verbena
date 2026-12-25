@@ -1,0 +1,14 @@
+name: Probar la sala
+# Juega una ronda de verdad entre dos navegadores por los repetidores públicos. Se lanza a mano o al subir a la rama «pruebas».
+on:
+  workflow_dispatch:
+  push:
+    branches: [pruebas]
+jobs:
+  sala:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm init -y >/dev/null && npm i --no-save playwright@1.49 && npx playwright install --with-deps --only-shell chromium
+      - run: node pruebas/sala.mjs

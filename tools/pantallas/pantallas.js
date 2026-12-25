@@ -18,7 +18,7 @@ const PANTALLAS = {
   'learn': P('perfil', 2, 0, 'Cómo se juega', 'Práctica guiada con un tablero preparado para cada idioma.'),
   'temporada': P('perfil', 3, 0, 'Temporada', 'Chispas, misiones de hoy y senda de premios. La temporada sale de la fecha.'),
   'hoja:Ajustes': P('perfil', 4, 0, 'Ajustes', 'Idioma, sonido, vibración y versión.'),
-  'hoja:¿Te avisamos?': P('perfil', 5, 1, '¿Te avisamos?', 'Solo en la app de Android, una vez, tras la primera partida. Pide permiso para notificar versiones nuevas.'),
+  'hoja:¿Te avisamos?': P('perfil', 6, 0, '¿Te avisamos?', 'Solo en la app de Android, una vez, tras la primera partida. Pide permiso para notificar versiones nuevas.'),
   'hoja:Idioma': P('perfil', 5, 0, 'Idioma', 'Cambia los textos y el diccionario a la vez, y vuelve a la portada.'),
 
   'camino': P('camino', 0, 0, 'Mapa del camino', '70 niveles en 7 zonas, de abajo arriba. Las nubes tapan las zonas cerradas.'),
@@ -28,12 +28,12 @@ const PANTALLAS = {
 
   'menu:Sin conexión': P('solo', 0, 0, 'Sin conexión', 'Elige entre la peña, pasar el móvil y el reto del día.'),
   'setup:Contra la peña': P('solo', 1, 0, 'Ajustes de la fiesta', 'Rivales y nivel, más tres ajustes: tamaño, tiempo por tramos y trampas. Las palabras escondidas las sortea una campana de Gauss.'),
-  'hoja:Rondas': P('solo', 1, 1, 'Rondas', 'Cuántas y de qué tipo. También sale al pasar el móvil y en la sala.'),
-  'hoja:Elige la ronda': P('solo', 2, 0, 'Elegir ronda', 'Cambia el tipo de una ronda del programa. También sale en la sala.'),
-  'setup:Pasar el móvil': P('solo', 3, 0, 'Quién juega', 'De dos a seis personas con el mismo móvil.'),
-  'hand0': P('solo', 4, 0, 'Cambio de manos', 'Se enseña entre turnos para que nadie vea el tablero.'),
-  'daily': P('solo', 5, 0, 'Reto del día', 'El mismo tablero para todo el mundo. Solo cuenta la primera vez de cada día.'),
-  'daily.end': P('solo', 6, 0, 'Resultado del reto', 'Puntos, palabras que faltaron y compartir.'),
+  'hoja:Rondas': P('solo', 2, 0, 'Rondas', 'Cuántas y de qué tipo. También sale al pasar el móvil y en la sala.'),
+  'hoja:Elige la ronda': P('solo', 3, 0, 'Elegir ronda', 'Cambia el tipo de una ronda del programa. También sale en la sala.'),
+  'setup:Pasar el móvil': P('solo', 4, 0, 'Quién juega', 'De dos a seis personas con el mismo móvil.'),
+  'hand0': P('solo', 5, 0, 'Cambio de manos', 'Se enseña entre turnos para que nadie vea el tablero.'),
+  'daily': P('solo', 6, 0, 'Reto del día', 'El mismo tablero para todo el mundo. Solo cuenta la primera vez de cada día.'),
+  'daily.end': P('solo', 7, 0, 'Resultado del reto', 'Puntos, palabras que faltaron y compartir.'),
 
   'menu:En línea': P('linea', 0, 0, 'En línea', 'Partida rápida o sala de amigos.'),
   'rapida': P('linea', 1, 0, 'Partida rápida', 'Cola por idioma. Si a los 20 s no hay nadie, lo dice y ofrece otra cosa.'),

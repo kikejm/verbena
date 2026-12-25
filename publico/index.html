@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="jugar/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verbena, la fiesta de las palabras</title>
+<meta name="description" content="Juego de palabras para el móvil: une letras vecinas, a solas o con amigos.">
+<meta name="theme-color" content="#e8486c">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/arte.css">
+<style>
+html,body{overflow:auto;height:auto;min-height:100%}body{min-height:100dvh;touch-action:auto}
+main{position:relative;z-index:1;max-width:470px;min-height:100dvh;margin:auto;padding:calc(12px + var(--t)) 16px calc(18px + var(--b));display:flex;flex-direction:column;gap:14px}
+.logo{padding-top:clamp(70px,13vh,120px)}.stage{margin:auto 0 0}
+a.ticket{text-decoration:none}a{color:inherit}
+.como{font-size:16px;line-height:1.4}.como ol{list-style:decimal;padding-left:22px;display:grid;gap:7px}.como h2{margin-bottom:8px}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main>
+  <div class="logo"><h1 aria-label="Verbena"><img src="img/ui/rotulo_a.webp" alt=""><img src="img/ui/rotulo_b.webp" alt=""></h1><p>La fiesta de las palabras</p></div>
+  <div class="stage" id="peña"></div>
+  <a class="ticket" id="apk" href="../verbena.apk" download><span>Descargar para Android<small id="ver">Se actualiza sola</small></span></a>
+  <a class="ticket blue" id="web" href="./"><span>Jugar en iPhone<small>O en cualquier navegador</small></span></a>
+  <section class="como" id="android"><h2>Instalar en Android</h2><ol><li>Descarga el archivo y ábrelo.</li><li>Si el móvil lo pide, permite instalar apps desde tu navegador.</li><li>Pulsa Instalar. Cuando haya novedades, el juego te avisa.</li></ol></section>
+  <section class="como" id="iphone"><h2>Instalar en iPhone</h2><ol><li>Abre el juego con Safari.</li><li>Pulsa Compartir y luego Añadir a pantalla de inicio.</li><li>Ábrelo desde su icono: va a pantalla completa y sin conexión.</li></ol></section>
+</main>
+<script>window.VB = {};</script>
+<script src="js/util.js"></script><script src="js/config.js"></script><script src="js/arte-mapa.js"></script><script src="js/arte.js"></script><script src="js/arte-cast.js"></script><script src="js/cast.js"></script><script src="js/scene.js"></script>
+<script>
+{
+  const { $ } = VB, ios = /iP(hone|ad|od)/.test(navigator.userAgent), ids = VB.cast.IDS, k = Math.floor(Math.random() * 8), w = Math.min(innerWidth, 440) * 0.38;
+  VB.scene.start($('#bg')); VB.cast.start(); const a = [k, k + 3, k + 5].map((i, n) => VB.cast.avatar(ids[i % 8], 'nada', n === 1 ? w : w * 0.8, (n === 1 ? w : w * 0.8) * 1.25, 'dance')); VB.cast.load().then(() => $('#peña').append(...a));
+  if (ios) { $('#apk').before($('#web')); $('#web').classList.remove('blue'); $('#apk').classList.add('blue'); $('#android').before($('#iphone')); }
+  fetch('../version.json').then(r => r.json()).then(v => { if (v.apk) $('#ver').textContent = `Versión ${v.apk.nombre}. Se actualiza sola`; }).catch(() => {});
+}
+</script>
+</body>
+</html>

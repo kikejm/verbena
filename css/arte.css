@@ -1,0 +1,58 @@
+/* Acabado renderizado de la interfaz: loza vidriada, madera, tela y metal. Va después de app.css. */
+:root{--som:0 2px 3px rgb(50 6 30/.35);--hondo:0 10px 22px rgb(40 4 26/.34)}
+/* botones de loza */
+/* --liso: color de la cara bajo las juntas del recorte, para que no se vea ninguna raya entre las tres piezas */
+.ticket{--c0:#ffc32f;--liso:linear-gradient(var(--c0),var(--c0)) 50% 15%/calc(100% - 52px) 72% no-repeat border-box;--img:url(../img/ui/btn_yema.webp);min-height:66px;filter:drop-shadow(0 6px 7px rgb(40 4 26/.34))}
+.ticket::before{display:none}
+.ticket::after{inset:0;background:var(--liso);-webkit-mask:none;mask:none;border-radius:0;border:0 solid transparent;border-width:0 30px;border-image:var(--img) 0 84 fill/0 30px stretch;transition:transform .09s,filter .09s}
+.ticket span{padding:10px 34px 16px;text-shadow:0 1px 0 rgb(255 255 255/.45)}
+.ticket span::before,.ticket span::after{border-left-width:4px;border-color:rgb(120 60 0/.28);top:12px;bottom:20px;left:24px}.ticket span::after{left:auto;right:24px}
+.ticket.blue{--c0:#2050d0;--img:url(../img/ui/btn_azul.webp)}.ticket.blue span{text-shadow:0 2px 2px rgb(6 18 80/.55)}.ticket.blue span::before,.ticket.blue span::after{border-color:rgb(255 255 255/.4)}
+.ticket:active::after{transform:translateY(3px) scaleY(.96);filter:brightness(.93)}.ticket:active span{transform:translateY(4px)}
+.ticket:disabled{--c0:#ffead6;--img:url(../img/ui/btn_papel.webp)}.ticket:disabled span{opacity:.6}
+.plain{position:relative;isolation:isolate;background:none;box-shadow:none;min-height:54px;padding:8px 18px 14px;filter:drop-shadow(0 4px 5px rgb(40 4 26/.3))}
+.plain::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#ffead6,#ffead6) 50% 15%/calc(100% - 42px) 72% no-repeat border-box;border:0 solid transparent;border-width:0 24px;border-image:url(../img/ui/btn_papel.webp) 0 84 fill/0 24px stretch;transition:transform .09s,filter .09s}
+.plain:active{box-shadow:none}.plain:active::before{filter:brightness(.93)}section .plain{background:none}
+.icon{width:48px;height:50px;border-radius:50%;background:url(../img/ui/redondo_papel.webp) center/100% 100%;box-shadow:none;padding-bottom:5px;filter:drop-shadow(0 4px 4px rgb(40 4 26/.3))}.icon:active{filter:brightness(.92)}
+.step .icon{background:url(../img/ui/redondo_yema.webp) center/100% 100%;box-shadow:none}.person .icon{background:none;filter:none}.top{grid-template-columns:48px 1fr 48px}
+/* paneles de azulejo con cenefa */
+section,.program,.poster,.sheet,.daily .tally,.say{background:linear-gradient(168deg,#fff2de,#ffe9d8 55%,#fbdfcf) border-box;border:0 solid transparent;border-radius:15px;border-width:27px;border-image:url(../img/ui/panel.webp) 88/27px round;filter:drop-shadow(0 8px 10px rgb(40 4 26/.32))}
+section,.program{padding:0}.poster{padding:0 2px 4px;border-top-width:27px}.daily .poster,.door .poster{padding-top:0}.say{border-width:20px;border-image-width:20px;padding:0}.say::before{left:-27px;border-right-color:#fbeedd}.daily .tally{padding:0;border-width:20px;border-image-width:20px}
+[data-luz=apagon] .poster{border-image-source:url(../img/ui/panel_noche.webp)}
+.sheet{padding:0;margin-bottom:0;border-bottom-width:calc(20px + var(--b));filter:none}.program li+li{border-top-color:#a9bdf2}.facts{border-top-color:#a9bdf2}
+.strip{margin-top:-62px;margin-bottom:-4px}.emb{width:54px;height:54px;background:none;border-radius:0;position:relative}.emb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(50 6 30/.3))}.strip .emb{width:104px;height:104px;border:0}
+.poster h1{filter:none;color:color-mix(in srgb,var(--c) 82%,#3b0a26)}.pick{background:#e9ddd0;box-shadow:inset 0 2px 4px rgb(80 30 30/.22)}.pick [aria-checked=true]{background:linear-gradient(#ffd95e,#ffb71f);color:var(--ink);box-shadow:0 2px 0 #c97b10,0 4px 6px rgb(60 10 30/.25),inset 0 2px 1px rgb(255 255 255/.7)}
+/* letras sobre la plaza: rotuladas en claro con canto oscuro */
+.top h1,.count h1,.rank h1,.hand0,.logo p,.tag,.of,.rest,.dress .who,.dress .bio,.clock,.pts,.found .empty,.intro>.small,.compas,.chip small,.crowd small,.lobby>p,.lobby>.small{color:#fffaf0;text-shadow:0 2px 0 rgb(66 6 40/.9),0 0 3px rgb(66 6 40/.85),0 3px 12px rgb(66 6 40/.6)}
+.clock.hot,[data-night="1"] .clock.hot{color:#ffd23f}
+/* rótulo de feria: dos tomas del cartel que se turnan las bombillas */
+.logo{padding-top:clamp(62px,12vh,112px)}.logo h1{position:relative;width:min(96vw,440px);max-width:none;aspect-ratio:4.07;margin:0 auto;left:50%;translate:-50% 0;filter:drop-shadow(0 10px 9px rgb(50 6 30/.45));animation:cae .9s cubic-bezier(.3,1.5,.5,1) backwards}
+.logo h1 img{position:absolute;inset:0;width:100%;height:100%}.logo h1 img+img{animation:chispa 1s steps(1) infinite}@keyframes chispa{50%{opacity:0}}@keyframes cae{from{transform:translateY(-150%) rotate(-7deg)}}.logo p{margin-top:0;font-size:20px;font-weight:800}
+.me{background:linear-gradient(#fffaf0,#f3dfc9);box-shadow:0 3px 0 #c99a7e,0 7px 9px rgb(40 4 26/.3),inset 0 2px 1px #fff}.accs button{background:linear-gradient(#fffaf0,#f6e4d0);box-shadow:0 3px 0 #cfa288,0 6px 8px rgb(40 4 26/.22),inset 0 2px 1px #fff}.accs [aria-checked=true]{background:linear-gradient(#ffe37a,#ffbf2b);box-shadow:0 3px 0 #c97b10,0 0 0 3px #fff,0 7px 10px rgb(40 4 26/.35)}
+.disc{background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--c) 22%,#fff),color-mix(in srgb,var(--c) 62%,#fff) 70%,var(--c));box-shadow:0 0 0 5px #fff4dc,0 0 0 9px color-mix(in srgb,var(--c) 70%,#3b0a26),0 14px 22px rgb(40 4 26/.4)}.disc::after{border-color:#fff4dc}
+.face{background:radial-gradient(circle at 50% 30%,#fff,color-mix(in srgb,var(--c) 45%,#fff));box-shadow:0 0 0 3px var(--c),0 0 0 5px #fff6e4,0 5px 8px rgb(40 4 26/.35)}
+input{border:0;box-shadow:inset 0 3px 6px rgb(80 20 40/.28),0 0 0 3px #7d1c47,0 2px 0 4px rgb(255 255 255/.5)}
+.word,.w{box-shadow:0 2px 0 rgb(60 10 30/.32),0 4px 6px rgb(40 4 26/.22),inset 0 2px 1px rgb(255 255 255/.55)}.chip b,.crowd b{box-shadow:0 2px 0 rgb(40 4 26/.4),inset 0 2px 1px rgb(255 255 255/.4)}.crowd .star b{box-shadow:0 0 0 4px var(--yolk),0 5px 10px rgb(40 4 26/.4)}
+.bar{box-shadow:inset 0 2px 4px rgb(40 4 26/.5),0 1px 0 rgb(255 255 255/.4)!important}
+/* cucaña */
+.wood{width:26px;margin-left:-13px;border-radius:9px 9px 3px 3px;background:url(../img/ui/palo.webp) center/100% 100%;box-shadow:0 6px 9px rgb(40 4 26/.4)}.fill{background:url(../img/ui/palo_lleno.webp) center bottom/100% 170px}.ham{width:56px;margin-left:-28px;top:-20px;filter:drop-shadow(0 5px 5px rgb(40 4 26/.4))}.ham img{width:100%;display:block}
+.bunt{border-top:0}.bunt::before{content:"";position:absolute;inset:-1px 0 auto;height:3px;border-radius:2px;background:linear-gradient(#a5764a,#5a3418)}.bunt span{filter:none;box-shadow:none;background-image:linear-gradient(rgb(40 4 26/.28),transparent 12%),linear-gradient(100deg,rgb(255 255 255/.28),transparent 32%,rgb(40 4 26/.14) 62%,rgb(255 255 255/.12))}
+/* clasificación y podio */
+.rank li{background:linear-gradient(#fffaf0,#f5e4d2);box-shadow:0 4px 0 #cfa288,0 9px 12px rgb(40 4 26/.3)}.rank li>i{background:linear-gradient(color-mix(in srgb,var(--c) 38%,#fff),color-mix(in srgb,var(--c) 58%,#fff))}.rank li.lead{box-shadow:0 0 0 4px var(--yolk),0 7px 0 4px var(--yolk2),0 16px 20px rgb(40 4 26/.4)}
+.podium h1{background:none;border:0 solid transparent;border-width:0 30px;border-image:url(../img/ui/btn_yema.webp) 0 84 fill/0 30px stretch;box-shadow:none;border-radius:0;padding:10px 6px 20px;filter:drop-shadow(0 8px 10px rgb(40 4 26/.4))}
+.box{position:relative;border-radius:10px 10px 0 0;background:linear-gradient(rgb(255 255 255/.5),transparent 9px),repeating-linear-gradient(90deg,rgb(255 246 228/.95) 0 10%,transparent 10% 20%) 0 100%/100% 20px no-repeat,linear-gradient(color-mix(in srgb,var(--c) 88%,#fff),color-mix(in srgb,var(--c) 78%,#2a0618));box-shadow:inset 0 0 0 2px rgb(255 255 255/.2),0 12px 18px rgb(40 4 26/.4);padding-top:2px}.box img{width:54px;margin-top:-8px;filter:drop-shadow(0 4px 4px rgb(40 4 26/.4))}.p1 .box img{width:68px;margin-top:-10px}.p1 .box{height:172px}.p2 .box{height:148px}.p3 .box{height:136px}
+.awards li{background:linear-gradient(#fffaf0,#f5e4d2);box-shadow:0 3px 0 #cfa288,0 7px 9px rgb(40 4 26/.25)}
+.lamp img{width:60px;height:auto;filter:grayscale(1) brightness(.92) opacity(.75);transition:filter .3s}.lit .lamp img{filter:drop-shadow(0 0 12px #ffb52e)}
+.plate{border:0;background:url(../img/ui/btn_azul.webp) center/100% 100%;box-shadow:none;border-radius:0;padding:12px 44px 20px;filter:drop-shadow(0 8px 9px rgb(40 4 26/.35));text-shadow:0 2px 3px rgb(6 18 80/.6)}
+#toldo{background:url(../img/ui/toldo.webp) 0 100%/120px 150px repeat-x,linear-gradient(rgb(40 4 26/.3),transparent 45%),repeating-linear-gradient(90deg,#fff4e2 0 30px,#e3202f 30px 90px,#fff4e2 90px 120px);background-clip:border-box;-webkit-mask:none;mask:none;background-size:120px 150px,auto,auto;filter:drop-shadow(0 16px 12px rgb(40 4 26/.45))}
+#toldo{-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 60px) no-repeat,url(../img/ui/toldo.webp) 0 100%/120px 150px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 60px) no-repeat,url(../img/ui/toldo.webp) 0 100%/120px 150px repeat-x}
+#boot{background:radial-gradient(circle at 50% 40%,#ff8a5e,#d9364f 75%)}
+@media(max-height:720px){.ticket{min-height:56px}.ticket span{padding-block:6px 13px}.plain{min-height:48px}.logo{padding-top:52px}.strip .emb{width:80px;height:80px}.strip{margin-top:-52px}}
+.nueva{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;border-radius:14px;padding:6px 8px 6px 16px;background:linear-gradient(#2fc27a,#0f8a4c);color:#fff;font-size:16px;box-shadow:0 3px 0 #0a5e34,0 8px 12px rgb(40 4 26/.3),inset 0 2px 1px rgb(255 255 255/.45)}.nueva span{background:#fff;color:#0a5e34;font-weight:800;border-radius:10px;padding:7px 12px}
+.version{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;min-height:44px}.version button{min-height:44px;padding:0 4px;font-weight:800;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.wear>.icon,.wear>button{position:relative;z-index:2}
+.compas span{white-space:nowrap}
+@media(max-width:350px){.top h1{font-size:23px;white-space:nowrap}section h2{font-size:20px}.step{gap:7px;font-size:21px}.step .icon{width:40px;height:40px}.compas span{font-size:12px}}
+@media(max-width:350px){.two .plain{font-size:14.5px;padding-inline:12px;white-space:nowrap}.bio{min-height:42px;font-size:15px}}
+@media(max-height:600px){.logo{padding-top:46px}.home nav{gap:4px}.home .ticket{min-height:52px}.home .plain{min-height:44px}}
+.av{pointer-events:none}.stage .av,.stand .av{pointer-events:auto}

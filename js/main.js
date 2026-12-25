@@ -1,0 +1,17 @@
+/* Arranque. */
+{
+  const { $, store } = VB;
+  const start = async state => {
+    VB.audio.set(store.get('sound', {})); VB.scene.start($('#bg')); VB.fx.start($('#fx')); VB.cast.start();
+    try { await Promise.race([Promise.all(['40px Shrikhand', '800 40px Gabarito'].map(f => document.fonts.load(f, 'AñQ'))), VB.wait(2500)]); } catch { /* letra de reserva */ }
+    try { await Promise.race([Promise.all([VB.art.load(), VB.cast.load()]), VB.wait(12000)]); } catch (e) { console.warn('Falta arte: ' + e.message); }
+    await VB.wait(30); VB.dict.boot(); document.body.classList.add('ready'); if (state && state.fiesta) store.set('fiesta', state.fiesta); await VB.screens.home(); VB.net.ready(); VB.app.listo();
+  };
+  addEventListener('pointerdown', () => VB.audio.boot(), { capture: true });
+  addEventListener('contextmenu', e => { if (e.target.tagName === 'CANVAS') e.preventDefault(); });
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ fiesta: store.get('fiesta', null) }));
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+  /* Fuera de claude.ai se instala como app y funciona sin conexión. */
+  if (!window.claude && !window.VerbenaApp && /^http/.test(location.protocol)) for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['icon', 'icons/icon-192.png'], ['apple-touch-icon', 'icons/icon-180.png']]) document.head.append(VB.h('link', { rel, href }));
+}

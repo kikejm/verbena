@@ -1,0 +1,43 @@
+/* Partículas a pantalla completa: papelillos, chispas, cascotes, cohetes y textos que saltan. */
+{
+  const TAU = Math.PI * 2, COL = ['#e0263a', '#ffcf3b', '#2f55d4', '#fff8ef', '#129a5b', '#ee4a8b', '#2ba3d4'];
+  let cv, g, W, H, D, on = false, last = 0; let L = [];
+  /* Halo suave por color, dibujado una vez; y cara oscura del papelillo. */
+  const HAL = {}, halo = c => { if (HAL[c]) return HAL[c]; const k = document.createElement('canvas'); k.width = k.height = 64; const q = k.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(0.16, VB.mix(c, '#ffffff', 0.5)); r.addColorStop(0.4, VB.rgba(c, 0.45)); r.addColorStop(1, VB.rgba(c, 0)); q.fillStyle = r; q.fillRect(0, 0, 64, 64); return (HAL[c] = k); };
+  const DOR = {}, back = c => DOR[c] || (DOR[c] = VB.mix(c, '#3b0a26', 0.34));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; }
+  function add(p) { if (L.length > 520) L.splice(0, 40); L.push(Object.assign({ t: 0, life: 1, vx: 0, vy: 0, gr: 0, r: 0, vr: 0, s: 4 }, p)); if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); } }
+  function tick(now) {
+    const dt = Math.min(0.04, (now - last) / 1000); last = now; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
+    L = L.filter(p => (p.t += dt) < p.life && p.y < H + 60);
+    for (const p of L) {
+      if (p.t < 0) continue; const k = p.t / p.life; p.vy += p.gr * dt; if (p.drag) { const f = Math.exp(-p.drag * dt); p.vx *= f; p.vy *= f; } p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; g.save(); g.translate(p.x, p.y);
+      if (p.k === 'conf') { g.rotate(p.r); const f = Math.cos(p.t * p.w + p.o); g.scale(1, f); g.globalAlpha = Math.min(1, (1 - k) * 4); g.fillStyle = f > 0 ? p.c : back(p.c); p.sh ? (g.beginPath(), g.arc(0, 0, p.s * 0.62, 0, TAU), g.fill()) : g.fillRect(-p.s / 2, -p.s * 0.32, p.s, p.s * 0.64); if (f > 0.75) { g.globalAlpha *= (f - 0.75) * 2.6; g.fillStyle = '#fff'; g.fillRect(-p.s / 2, -p.s * 0.32, p.s, p.s * 0.3); } }
+      else if (p.k === 'spark') { g.globalAlpha = 1 - k; g.strokeStyle = p.c; g.lineWidth = p.s * (1 - k * 0.7); g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-p.vx * 0.035, -p.vy * 0.035); g.stroke(); g.globalCompositeOperation = 'lighter'; const q = p.s * 7 * (1 - k * 0.5); g.globalAlpha = (1 - k) * 0.8; g.drawImage(halo(p.c), -q / 2, -q / 2, q, q); }
+      else if (p.k === 'puff') { g.globalAlpha = (1 - k) * (p.a || 0.5); const q = p.s * 1.5 * (0.5 + VB.ease.out(k)); g.drawImage(halo(p.c), -q, -q, q * 2, q * 2); }
+      else if (p.k === 'shard') { g.rotate(p.r); g.globalAlpha = Math.min(1, (1 - k) * 3); g.fillStyle = '#8a4b2c'; g.beginPath(); p.pts.forEach(q => g.lineTo(q[0], q[1] + p.R * 0.1)); g.fill(); g.beginPath(); p.pts.forEach(q => g.lineTo(q[0], q[1])); g.closePath(); g.clip(); g.translate(-p.ox, -p.oy); if (!VB.art.put(g, p.tile, p.R * 1.63, D)) { g.fillStyle = p.c; g.fillRect(-99, -99, 198, 198); } }
+      else if (p.k === 'ring') { g.globalAlpha = 1 - k; g.strokeStyle = p.c; g.lineWidth = p.s * (1 - k); g.beginPath(); g.arc(0, 0, p.R * VB.ease.out(k), 0, TAU); g.stroke(); }
+      else if (p.k === 'text') { const q = p.t < 0.28 ? VB.ease.back(p.t / 0.28) : 1; g.globalAlpha = k > 0.72 ? (1 - k) / 0.28 : 1; g.rotate(p.r); g.scale(q, q); g.font = `${p.s}px ${p.f || 'Shrikhand'}, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = p.s * 0.24; g.strokeStyle = 'rgba(40,4,26,.35)'; g.strokeText(p.txt, 0, p.s * 0.09); g.strokeStyle = p.b || '#3b0a26'; g.strokeText(p.txt, 0, 0); const gr = g.createLinearGradient(0, -p.s * 0.5, 0, p.s * 0.45); gr.addColorStop(0, VB.mix(p.c, '#ffffff', 0.62)); gr.addColorStop(0.5, p.c); gr.addColorStop(1, VB.mix(p.c, '#c2390a', 0.3)); g.fillStyle = gr; g.fillText(p.txt, 0, 0); }
+      else if (p.k === 'rocket') { if (Math.random() < 0.8) add({ k: 'spark', x: p.x, y: p.y, vx: rnd(-30, 30), vy: rnd(40, 160), c: '#ffcf3b', s: 2.5, life: 0.4 }); g.fillStyle = '#fff8ef'; g.beginPath(); g.arc(0, 0, 3, 0, TAU); g.fill(); if (p.t + dt >= p.life) { bloom(p.x, p.y, p.c); if (p.snd) VB.audio.play('fire'); } }
+      g.restore();
+    }
+    if (L.length) requestAnimationFrame(tick); else { on = false; g.clearRect(0, 0, W, H); }
+  }
+  function confetti(x, y, n = 40, pow = 420) { if (VB.calm()) n = Math.min(n, 8); for (let i = 0; i < n; i++) { const a = rnd(-Math.PI * 0.92, -Math.PI * 0.08), v = rnd(0.35, 1) * pow; add({ k: 'conf', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 1.25, gr: 620, drag: 1.5, vr: rnd(-6, 6), w: rnd(6, 14), o: rnd(0, 6), s: rnd(7, 12), sh: Math.random() < 0.3, c: COL[i % 7], life: rnd(1.4, 2.6) }); } }
+  function rain(n = 70) { if (VB.calm()) return; for (let i = 0; i < n; i++) add({ k: 'conf', t: -rnd(0, 1.6), x: rnd(0, W), y: -14, vx: rnd(-30, 30), vy: rnd(90, 190), gr: 20, vr: rnd(-4, 4), w: rnd(4, 10), o: rnd(0, 6), s: rnd(7, 12), sh: Math.random() < 0.3, c: COL[i % 7], life: 6 }); }
+  function sparks(x, y, n = 12, c = '#ffcf3b', v = 260) { if (VB.calm()) n = Math.min(4, n); for (let i = 0; i < n; i++) { const a = rnd(0, TAU), s = rnd(0.4, 1) * v; add({ k: 'spark', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, gr: 420, c, s: rnd(2, 3.6), life: rnd(0.3, 0.65) }); } }
+  function bloom(x, y, c) { const n = 46; for (let r = 0; r < 2; r++) for (let i = 0; i < n / (r + 1); i++) { const a = i / (n / (r + 1)) * TAU, v = (r ? 130 : 250) * rnd(0.88, 1.08); add({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, gr: 120, drag: 1.7, c: r ? '#fff8ef' : c, s: 3.2, life: rnd(0.8, 1.25) }); } add({ k: 'puff', x, y, c, a: 0.35, s: 60, life: 0.4 }); }
+  function rocket(x, y, snd = true, tx = x + rnd(-60, 60), ty = H * rnd(0.12, 0.34)) { const T = 0.62; add({ k: 'rocket', x, y, vx: (tx - x) / T, vy: (ty - y) / T, life: T, c: COL[Math.floor(rnd(0, 7))], snd }); if (snd) VB.audio.play('rocket'); }
+  /* El azulejo se rompe en sus propios trozos: cada cascote enseña la parte que le toca del esmalte. */
+  function shatter(x, y, R, c) {
+    const a = R * 0.8, tile = c === '#ff8a4a' ? 'az_bomb' : 'az_norm', cx = rnd(-0.2, 0.2) * a, cy = rnd(-0.2, 0.2) * a, E = [[-1, -1], [rnd(-0.3, 0.3), -1], [1, -1], [1, rnd(-0.3, 0.3)], [1, 1], [rnd(-0.3, 0.3), 1], [-1, 1], [-1, rnd(-0.3, 0.3)]].map(q => [q[0] * a, q[1] * a]);
+    for (let i = 0; i < 8; i++) { const P = [[cx, cy], E[i], E[(i + 1) % 8]], ox = (P[0][0] + P[1][0] + P[2][0]) / 3, oy = (P[0][1] + P[1][1] + P[2][1]) / 3, b = Math.atan2(oy, ox), v = rnd(130, 300); add({ k: 'shard', tile, R, ox, oy, x: x + ox, y: y + oy, vx: Math.cos(b) * v, vy: Math.sin(b) * v - 170, gr: 1050, vr: rnd(-9, 9), c, pts: P.map(q => [q[0] - ox, q[1] - oy]), life: rnd(0.55, 0.9) }); }
+    add({ k: 'puff', x, y, c: '#ffcf3b', a: 0.8, s: R * 0.95, life: 0.26 }); add({ k: 'puff', x, y, c: '#fff8ef', a: 0.4, s: R * 1.1, life: 0.5 }); sparks(x, y, 5, '#ffcf3b', 200);
+  }
+  /* o.solo: una exclamación nueva quita la anterior, para que no se pisen. */
+  const text = (txt, x, y, o = {}) => { if (o.solo) for (const p of L) if (p.solo) p.t = Math.max(p.t, p.life * 0.86); return add({ k: 'text', txt, x: VB.clamp(x, 46, W - 46), y, vy: -46, s: 30, c: '#ffcf3b', r: rnd(-0.07, 0.07), life: 1.05, ...o }); };
+  const ring = (x, y, R, c, s = 8) => add({ k: 'ring', x, y, R, c, s, life: 0.5 });
+  function start(c) { cv = c; g = cv.getContext('2d'); size(); addEventListener('resize', size); }
+  VB.fx = { start, confetti, rain, sparks, rocket, shatter, text, ring, add, clear: () => { L = []; }, COL };
+}

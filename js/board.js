@@ -1,0 +1,61 @@
+/* Tableros cuadriculados de azulejos: 4×4, 5×5 o 6×6. Cada azulejo toca a sus ocho vecinos, diagonales incluidas. */
+{
+  const PASO = 1.74, CACHE = {};
+  function layout(n) {
+    if (CACHE[n]) return CACHE[n]; const k = Math.round(Math.sqrt(n)), cells = [];
+    for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) cells.push({ x: (c - (k - 1) / 2) * PASO, y: (r - (k - 1) / 2) * PASO, r, c });
+    const near = f => cells.map((a, i) => cells.map((_, j) => j).filter(j => j !== i && f(Math.abs(a.r - cells[j].r), Math.abs(a.c - cells[j].c))));
+    return (CACHE[n] = { n, k, cells, nb: near((y, x) => y < 2 && x < 2), side: near((y, x) => y + x === 1), hw: k * PASO / 2, hh: k * PASO / 2, mid: (n - (k % 2 ? 1 : k)) / 2 });
+  }
+  const SIZES = [16, 25, 36];
+
+  /* Reparto propio, ajustado sobre partidas simuladas. */
+  const BAG = Object.entries({ a: 13, e: 12, o: 9, i: 7, u: 4, s: 7, r: 8, n: 7, l: 6, t: 5, d: 5, c: 5, m: 4, p: 3.5, b: 2.4, g: 1.8, v: 1.6, h: 1.3, f: 1.2, z: 1.1, j: 1, 'ñ': 0.7, y: 0.7, qu: 0.6, x: 0.15 });
+  /* Bolsa dura: más consonantes raras, para los tableros con pocas palabras. */
+  const HARD = Object.entries({ a: 7, e: 6, o: 6, i: 5, u: 5, s: 2, r: 4, n: 4, l: 4, t: 4, d: 4, c: 5, m: 4, p: 5, b: 5, g: 5, v: 4, h: 4, f: 4, z: 4, j: 4, 'ñ': 2, y: 2, qu: 1.5, x: 1 });
+  const draw = (R, bag) => { let t = R() * bag.reduce((s, x) => s + x[1], 0); for (const [l, w] of bag) if ((t -= w) < 0) return l; return 'a'; };
+  const isV = l => 'aeiou'.includes(l);
+  const split = w => w.replace(/qu/g, 'Q').split('').map(c => (c === 'Q' ? 'qu' : c));
+
+  function plant(R, word, G) {
+    const L = split(word), g = Array(G.n).fill(null); if (L.includes('q')) return null;
+    const go = (i, k) => { g[i] = L[k]; if (k === L.length - 1) return true; for (const j of R.shuffle(G.nb[i])) if (!g[j] && go(j, k + 1)) return true; g[i] = null; return false; };
+    return go(R.int(G.n), 0) ? g : null;
+  }
+  function fill(R, g, G, bag = BAG) {
+    g = g.slice(); const hard = bag === HARD;
+    for (const i of R.shuffle([...g.keys()].filter(i => !g[i]))) {
+      const near = G.nb[i].filter(j => g[j]), v = near.filter(j => isV(g[j])).length; let l, n = 0;
+      do { l = draw(R, bag); n++; } while (n < 8 && ((!hard && near.length > 1 && v === 0 && !isV(l)) || (v >= near.length * 0.6 && near.length > 1 && isV(l)) || (l.length > 1 && g.includes('qu'))));
+      g[i] = l;
+    }
+    return g;
+  }
+
+  /* Cuántas palabras comunes esconde el tablero. «Sorpresa» sortea la dificultad en cada ronda. */
+  const DENS = { pocas: { name: 'Pocas', r: [14, 24] }, normal: { name: 'Normal', r: [32, 55] }, muchas: { name: 'Muchas', r: [70, 140] }, sorpresa: { name: 'Sorpresa' } };
+  function range(seed, dens) { const d = DENS[dens]; if (d && d.r) return d.r; const c = 16 + Math.round(VB.rng(seed ^ 0x51ab)() ** 1.15 * 66); return [c - 3, c + 6]; }
+
+  function make(seed, { size = 16, dens = 'sorpresa', min = 0 } = {}) {
+    const R = VB.rng(seed), G = layout(size); let [lo, hi] = range(seed, dens); if (lo > 27 && size > 16) { const k = Math.sqrt(size / 16); lo = Math.round(lo * k); hi = Math.round(hi * k); } if (lo < min) { lo = min; hi = Math.max(hi, min + 30); } let best = null;
+    for (let k = 0; k < 70; k++) {
+      const star = R.pick(VB.dict.long), g0 = plant(R, star, G); if (!g0) continue;
+      const letters = fill(R, g0, G, lo < 28 ? HARD : BAG), words = VB.dict.solve(letters, G.nb, true), n = words.size, off = n < lo ? lo - n : n > hi ? n - hi : 0;
+      if (!best || off < best.off) best = { letters, words, star, off }; if (!off) break;
+    }
+    return best;
+  }
+  /* Rellena huecos (la traca) sin dejar nunca un tablero muerto. */
+  function refill(letters, holes, seed) {
+    const R = VB.rng(seed), G = layout(letters.length), min = 20, g = letters.map((l, i) => (holes.includes(i) ? null : l)); let best = null;
+    for (let k = 0; k < 8; k++) { const l = fill(R, g, G), words = VB.dict.solve(l, G.nb, true); if (!best || words.size > best.words.size) best = { letters: l, words }; if (words.size >= min) break; }
+    return best;
+  }
+  /* Camino para una palabra tecleada. */
+  function trace(letters, word) {
+    const { nb } = layout(letters.length);
+    const go = (i, rest, used) => { if (!rest.startsWith(letters[i])) return null; const r = rest.slice(letters[i].length); if (!r) return [i]; for (const j of nb[i]) if (!used.includes(j)) { const p = go(j, r, [...used, j]); if (p) return [i, ...p]; } return null; };
+    for (let i = 0; i < letters.length; i++) { const p = go(i, word, [i]); if (p) return p; } return null;
+  }
+  VB.board = { layout, SIZES, DENS, make, refill, trace, isV };
+}

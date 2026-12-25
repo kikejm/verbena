@@ -1,0 +1,6 @@
+android/firma/
+android/build/
+dist/
+__pycache__/
+node_modules/
+android/prueba/salida/

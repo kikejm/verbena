@@ -1,0 +1,118 @@
+/* Vista del tablero: azulejos con muelles que se encienden al tocarlos y la palabra en curso colgada en banderines. */
+{
+  const { Spring, clamp, lerp } = VB, { layout } = VB.board, TAU = Math.PI * 2;
+  const ART = VB.art, UD = 1.63;          /* lado del azulejo en radios de trabajo */
+  const HUECO = 0.885;                    /* hueco del marco respecto a su medio lado */
+  /* estado → [azulejo, tinta de la letra] */
+  const FACE = { norm: ['norm', 'azul'], sel: ['sel', 'vino'], good: ['good', 'blanco'], bad: ['bad', 'blanco'], repe: ['repe', 'blanco'], gold: ['gold', 'vino'], bomb: ['bomb', 'blanco'], dark: ['dark', null], warm: ['warm', 'miel'] };
+  const SOM = new Map();
+  /* Sombra blanda del azulejo sobre el fondo. */
+  function shade(R, D) {
+    const k = Math.round(R * D); let c = SOM.get(k); if (c) return c; if (SOM.size > 12) SOM.clear(); const a = R * UD / 2, m = R * 0.5, s = a * 2 + m * 2; c = document.createElement('canvas'); c.width = c.height = Math.ceil(s * D); const g = c.getContext('2d'); g.scale(D, D);
+    g.shadowColor = 'rgba(24,0,18,.62)'; g.shadowBlur = R * 0.26 * D; g.shadowOffsetX = 0; g.shadowOffsetY = s * D; g.fillStyle = '#000'; g.beginPath(); g.roundRect(m, m - s, a * 2, a * 2, R * 0.24); g.fill(); c.s = s; SOM.set(k, c); return c;
+  }
+
+  /* Luz del azulejo encendido: el resplandor que derrama alrededor y el brillo de dentro. */
+  const LUZ = new Map();
+  function luz(R, D) {
+    const k = Math.round(R * D); let c = LUZ.get(k); if (c) return c; if (LUZ.size > 12) LUZ.clear(); const a = R * UD / 2, m = R * 0.75, s = (a + m) * 2, mk = (z, f) => { const v = document.createElement('canvas'); v.width = v.height = Math.ceil(z * D); const g = v.getContext('2d'); g.scale(D, D); f(g); v.s = z; return v; };
+    c = { fuera: mk(s, g => { g.shadowOffsetY = s * D; g.fillStyle = '#000'; for (const [b, col] of [[0.62, 'rgba(255,158,20,.75)'], [0.2, 'rgba(255,214,84,.95)']]) { g.shadowColor = col; g.shadowBlur = R * b * D; g.beginPath(); g.roundRect(m, m - s, a * 2, a * 2, R * 0.26); g.fill(); } }),
+      dentro: mk(a * 2, g => { const q = g.createRadialGradient(a, a * 0.92, 0, a, a, a * 1.12); q.addColorStop(0, 'rgba(255,253,222,1)'); q.addColorStop(0.42, 'rgba(255,243,150,.8)'); q.addColorStop(0.8, 'rgba(255,226,92,.52)'); q.addColorStop(1, 'rgba(255,216,70,.25)'); g.fillStyle = q; g.beginPath(); g.roundRect(a * 0.04, a * 0.04, a * 1.92, a * 1.86, R * 0.22); g.fill(); }) };
+    LUZ.set(k, c); return c;
+  }
+
+  class BoardView {
+    /* on: {word(path), step(n)} */
+    constructor(cv, on = {}) {
+      this.cv = cv; this.g = cv.getContext('2d'); this.on = on; this.letters = null; this.path = []; this.live = false; this.t = 0; this.run = true; this.mode = 'plaza'; this.owner = null; this.colorOf = () => '#2f55d4';
+      this.G = layout(16); this.mk = () => this.G.cells.map(() => ({ y: new Spring(0, 420, 21), s: new Spring(1, 460, 20), x: new Spring(0, 700, 15), r: new Spring(0, 260, 14), fall: null, st: 'norm', until: 0, lit: new Spring(1, 90, 17), flip: 1, luz: 0, ola: 0 })); this.T = this.mk();
+      this.pen = []; this.sagK = new Spring(0, 160, 9); this.msg = null; this.locked = true; this.bind(); this.size(); this.last = performance.now(); const f = n => { if (!this.run) return; requestAnimationFrame(f); this.frame(n); }; requestAnimationFrame(f);
+      this.ro = new ResizeObserver(() => this.size()); this.ro.observe(cv);
+    }
+    kill() { this.run = false; this.ro.disconnect(); }
+    size() { const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w) return; this.W = w; this.H = h; this.nv = VB.nivel; this.D = Math.min(this.nv ? 2 : 3, devicePixelRatio || 1); this.cv.width = Math.round(w * this.D); this.cv.height = Math.round(h * this.D); this.top = this.on.bare ? 0 : clamp(h * 0.19, 62, 92); const av = h - this.top; const hw = this.G.hw + 0.1; this.R = Math.min((w - 4) * HUECO / (hw * 2), (av - 6) * HUECO / (hw * 2.03), 62); this.U = this.R * hw / HUECO; this.cx = w / 2; this.cy = this.top + av / 2; }
+    pos(i) { const c = this.G.cells[i]; return [this.cx + c.x * this.R, this.cy + c.y * this.R]; }
+    /* Posición en la ventana, para lanzar partículas desde ahí. */
+    abs(i) { const r = this.cv.getBoundingClientRect(), p = this.pos(i); return [r.left + p[0], r.top + p[1]]; }
+
+    /* Borde inferior del marco: ahí van los gritos, para no tapar ni la palabra ni las letras. */
+    bajo() { return this.cv.getBoundingClientRect().top + this.cy + this.U * 1.02; }
+
+    bind() {
+      const c = this.cv, at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const hit = (p, k) => { let b = -1, d = this.R * k; for (let i = 0; i < this.G.n; i++) { const q = this.pos(i), e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < d) { d = e; b = i; } } return b; };
+      c.addEventListener('pointerdown', e => {
+        if (this.locked || !this.letters || this.live) return; VB.audio.boot(); const i = hit(at(e), 0.95); if (i < 0) { if (this.path.length) this.send(); return; } e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+        this.pid = e.pointerId; this.live = true; this.moved = false;
+        /* toque a toque: si el azulejo sigue a la palabra se añade; repetir la última la envía */
+        const L = this.path; this.tapLast = L.length && L[L.length - 1] === i; if (this.tapLast) return;
+        if (L.length && this.G.nb[L[L.length - 1]].includes(i) && !L.includes(i)) this.push(i); else { this.drop(); this.push(i); }
+      });
+      c.addEventListener('pointermove', e => {
+        if (!this.live || e.pointerId !== this.pid) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+        for (const q of ev.length ? ev : [e]) { const p = at(q), i = hit(p, 0.74), L = this.path; if (i < 0) continue; if (i === L[L.length - 1]) continue; const k = L.indexOf(i); this.moved = true;
+          if (k >= 0) { if (k === L.length - 2) { this.release(L.pop()); this.words(); VB.audio.play('back', L.length); } } else if (this.G.nb[L[L.length - 1]].includes(i)) this.push(i); }
+      });
+      const up = e => { if (!this.live || e.pointerId !== this.pid) return; this.live = false; if (this.moved || this.tapLast) this.send(); };
+      c.addEventListener('pointerup', up); c.addEventListener('pointercancel', e => { if (this.live && e.pointerId === this.pid) { this.live = false; this.drop(); } });
+    }
+    push(i) { this.path.push(i); const t = this.T[i]; t.y.to = -this.R * 0.17; t.s.to = 1.07; t.s.kick(3.4); t.st = 'sel'; t.until = 0; t.ola = 1; const n = this.path.length; VB.audio.play('letter', n); VB.audio.buzz(7); this.words(); this.on.step && this.on.step(n); }
+    release(i) { const t = this.T[i]; t.y.to = 0; t.s.to = 1; if (t.st === 'sel') t.st = 'norm'; }
+    drop() { this.path.forEach(i => this.release(i)); this.path = []; this.words(); }
+    send() { const p = this.path.slice(); this.path = []; p.forEach(i => this.release(i)); if (p.length) this.on.word && this.on.word(p); }
+    /* Banderines de la palabra en curso. */
+    words() { const L = this.path.map(i => this.letters[i]); while (this.pen.length > L.length) this.pen.pop(); L.forEach((l, i) => { if (!this.pen[i]) this.pen[i] = { l, s: new Spring(0, 300, 15), a: new Spring((Math.random() - 0.5) * 0.9, 90, 6.5), x: null }; else this.pen[i].l = l; this.pen[i].s.to = 1; }); this.sagK.kick(5); this.msg = null; }
+    say(kind, txt) { this.msg = { kind, txt, t: 0 }; this.pen.forEach((p, i) => { p.a.kick(kind === 'good' ? (i % 2 ? 9 : -9) : 14); }); }
+    set(letters, drop = true) { if (letters.length !== this.G.n) { this.G = layout(letters.length); this.T = this.mk(); this.size(); } this.letters = letters.slice(); if (drop) this.T.forEach((t, i) => { t.fall = { t: -0.05 - this.G.cells[i].r * 0.055 - Math.random() * 0.12, h: 1 }; }); }
+    mark(path, st, secs) { path.forEach((i, k) => { const t = this.T[i]; t.st = st; t.until = this.t + secs + k * 0.03; if (st === 'good') setTimeout(() => { t.y.kick(-this.R * 9); t.s.kick(4); }, k * 38); else t.x.kick(st === 'bad' ? this.R * 24 * (k % 2 ? 1 : -1) : this.R * 9); }); }
+    blast(holes, letters, bombed) { const col = '#fdfbff'; holes.forEach((i, k) => { const [x, y] = this.abs(i); setTimeout(() => { VB.fx.shatter(x, y, this.R, bombed ? '#ff8a4a' : col); if (k % 2 === 0) VB.audio.play('pop', k); }, k * 34); this.T[i].fall = { t: -0.3 - k * 0.03, h: 1, gone: true }; }); this.G.nb.forEach((nb, i) => { if (!holes.includes(i) && nb.some(j => holes.includes(j))) this.T[i].x.kick((Math.random() - 0.5) * this.R * 14); }); this.letters = letters.slice(); }
+    flip(won) { won.forEach((i, k) => { this.T[i].flip = -k * 0.05; }); }
+
+    face(i) {
+      const t = this.T[i]; if (t.until && this.t > t.until) { t.until = 0; if (t.st !== 'sel') t.st = 'norm'; } if (t.st !== 'norm') return FACE[t.st]; if (this.lucky === i) return FACE.gold; if (this.bombs && this.bombs.has(i)) return FACE.bomb;
+      if (this.owner && this.owner[i]) { const c = this.colorOf(this.owner[i].who); if (!c) return FACE.norm; const k = 'own' + c; return FACE[k] || (FACE[k] = [VB.ARTE.tablero['az_own' + c.slice(1)] ? 'own' + c.slice(1) : 'good', 'blanco']); } return FACE.norm;
+    }
+    frame(now) {
+      const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.t += dt; if (this.nv !== VB.nivel) this.size(); const { g, D, W, H, R } = this; if (!W || !this.letters) return; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
+      /* marco de madera lacada con el fondo forrado */
+      const dk = this.mode === 'apagon'; g.save(); g.translate(this.cx, this.cy); if (this.G.n) ART.put(g, dk ? 'marco_noche' : 'marco', this.U, D); g.restore();
+      /* orden de pintado: por filas, y las levantadas al final */
+      const ord = [...this.T.keys()].sort((a, b) => (this.path.indexOf(a) >= 0) - (this.path.indexOf(b) >= 0) || a - b), P = [], dark = this.mode === 'apagon' && this.lights;
+      const lz = luz(R, D), n = this.path.length; let sueltas = false;
+      for (const i of ord) {
+        const t = this.T[i], k = this.path.indexOf(i); t.luz += ((k >= 0 ? 1 : 0) - t.luz) * (1 - Math.exp(-dt * (k >= 0 ? 22 : 7))); t.ola = Math.max(0, t.ola - dt * 3.2);
+        /* antes de la primera letra encendida, el resplandor de todas: cae sobre las vecinas y no sobre la propia palabra */
+        if (k >= 0 && !sueltas) { sueltas = true; for (const j of this.path) { const [x, y] = this.pos(j), q = this.T[j], z = lz.fuera.s * (1 + q.ola * 0.12); g.globalAlpha = q.luz * (0.88 + q.ola * 0.12); g.drawImage(lz.fuera, x + q.x.v - z / 2, y + q.y.v - z / 2, z, z); } g.globalAlpha = 1; }
+        t.y.step(dt); t.s.step(dt); t.x.step(dt); let [x, y] = this.pos(i), sc = t.s.v, al = 1, sq = 1, rot = 0;
+        if (t.fall) { t.fall.t += dt * 1.9; const u = t.fall.t; if (u >= 1) { t.fall = null; } else if (u < 0) { P[i] = null; continue; } else { const e = VB.ease.bounce(u); y -= (1 - e) * (this.cy + R * 2) * 0.9; al = clamp(u * 6, 0, 1); rot = (1 - e) * (i % 2 ? 0.5 : -0.5); } }
+        if (t.flip < 1) { t.flip = Math.min(1, t.flip + dt * 3.4); sq = Math.abs(Math.cos(clamp(t.flip, 0, 1) * Math.PI)); sq = Math.max(0.06, sq); }
+        let f = this.face(i), li = 1; if (dark) { t.lit.to = this.lights(i) || t.st !== 'norm' ? 1 : 0; li = clamp(t.lit.step(dt), 0, 1); if (t.st === 'norm') f = FACE.warm; }
+        const px = x + t.x.v, py = y + t.y.v; P[i] = [px, py, sc, sq, f, al, li, rot]; g.save(); g.globalAlpha = al; g.translate(px, py); g.rotate(rot); g.scale(sc * sq, sc); const S = R * UD, sd = shade(R, D), up = -t.y.v / R; g.globalAlpha = al * (1 - up); g.drawImage(sd, -sd.s / 2 - R * 0.02, -sd.s / 2 + R * 0.12 - t.y.v * 1.3, sd.s, sd.s); g.globalAlpha = al;
+        if (li < 1) ART.put(g, 'az_dark', S, D); if (li > 0.01) { g.globalAlpha = al * li; ART.put(g, 'az_' + f[0], S, D); }
+        /* una ola de luz recorre la palabra en el orden de las letras */
+        if (t.luz > 0.02 && t.st === 'sel') { const u = k < 0 ? 9 : (this.t * 7 - k) % (n + 7), o = Math.exp(-u * u * 0.9) * (n > 1 ? 0.5 : 0); g.globalAlpha = al * t.luz * Math.min(1, 0.66 + o * 0.7 + t.ola * 0.34); g.drawImage(lz.dentro, -S / 2, -S / 2, S, S); }
+        g.restore();
+      }
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      for (const i of ord) {
+        const p = P[i]; if (!p) continue; const [x, y, sc, sq, f, al, li, rot] = p, l = this.letters[i]; g.save(); g.globalAlpha = al * li; g.translate(x, y); g.rotate(rot); g.scale(sc * sq, sc); if (l === 'ñ') g.translate(0, R * 0.09); if (f[1]) ART.put(g, `let_${f[1]}_${ART.letter(l)}`, R * UD * (l.length > 1 ? 0.55 : l === 'ñ' ? 0.56 : 0.63), D); if (l === 'ñ') g.translate(0, -R * 0.09);
+        if (this.owner && this.owner[i] && this.T[i].st === 'norm') { const n = Math.min(8, this.owner[i].n); g.fillStyle = 'rgba(255,255,255,.92)'; for (let k = 0; k < n; k++) { g.beginPath(); g.arc((k - (n - 1) / 2) * R * 0.135, R * 0.6, R * 0.045, 0, TAU); g.fill(); } }
+        g.restore();
+        if (this.lucky === i) this.ticket(x, y); if (this.bombs && this.bombs.has(i) && !this.T[i].fall) this.fuse(x, y, i);
+      }
+      if (!this.on.bare) this.pennants(dt);
+    }
+    ticket(x, y) { const { g, R } = this, a = this.t * 2.2; g.save(); g.translate(x, y); for (let i = 0; i < 16; i++) { const q = (i / 16 + a * 0.03) % 1 * 4, e = q % 1 * 2 - 1, m = R * 0.8, [bx, by] = [[e, -1], [1, e], [-e, 1], [-1, -e]][Math.floor(q)]; g.fillStyle = (i + Math.floor(this.t * 6)) % 2 ? '#fff8ef' : '#e0263a'; g.beginPath(); g.arc(bx * m, by * m, R * 0.075, 0, TAU); g.fill(); } g.translate(R * 0.5, -R * 0.62); g.rotate(0.16 + Math.sin(this.t * 4) * 0.08); g.fillStyle = '#e0263a'; g.beginPath(); g.roundRect(-R * 0.36, -R * 0.23, R * 0.72, R * 0.46, R * 0.12); g.fill(); g.fillStyle = '#fff8ef'; g.font = `800 ${R * 0.36}px Gabarito, sans-serif`; g.textAlign = 'center'; g.fillText('×3', 0, R * 0.125); g.restore(); }
+    fuse(x, y, i) { const { g, R } = this, a = this.t * 9 + i; g.save(); g.translate(x + R * 0.42, y - R * 0.5); g.strokeStyle = '#5e1236'; g.lineWidth = R * 0.07; g.lineCap = 'round'; g.beginPath(); g.moveTo(-R * 0.12, R * 0.16); g.quadraticCurveTo(R * 0.02, -R * 0.02, R * 0.14, -R * 0.12); g.stroke(); g.translate(R * 0.16, -R * 0.15); for (let k = 0; k < 7; k++) { const b = k / 7 * TAU + a, r = R * (0.12 + 0.1 * Math.abs(Math.sin(a * 1.7 + k * 2))); g.strokeStyle = k % 2 ? '#fff8ef' : '#ffcf3b'; g.lineWidth = R * 0.045; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(b) * r, Math.sin(b) * r); g.stroke(); } g.restore(); }
+    /* Marca un camino sin sonido (recuento y repaso). */
+    show(path) { this.path.forEach(i => this.release(i)); this.path = path.slice(); path.forEach(i => { const t = this.T[i]; if (t.luz < 0.3) t.ola = 1; t.st = 'sel'; t.y.to = -this.R * 0.12; }); }
+    pennants(dt) {
+      const { g, W, D } = this; if (this.on.bare) return; const n = this.pen.length, y0 = 9, sag = 11 + this.sagK.step(dt) * 1.2, Q = u => [lerp(6, W - 6, u), y0 + Math.sin(u * Math.PI) * sag], ink = VB.scene.PAL[VB.scene.cur].dark ? 'rgba(255,240,210,.65)' : 'rgba(59,10,38,.6)';
+      g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 20; i++) g.lineTo(...Q(i / 20)); g.stroke(); const m = this.msg; if (m) m.t += dt; const fade = m && m.t > 0.75 ? clamp(1 - (m.t - 0.75) * 5, 0, 1) : 1; if (m && fade <= 0) { this.pen = []; this.msg = null; return; }
+      const hh = this.top * 0.8, w = Math.min(hh * 0.76, (W - 26) / Math.max(n, 1)), bg = m ? { good: 'verde', bad: 'mal', repe: 'repe' }[m.kind] : 'yema';
+      this.pen.forEach((p, i) => { const x = W / 2 + (i - (n - 1) / 2) * w; p.x = p.x === null ? x + w / 2 : lerp(p.x, x, 1 - Math.exp(-dt * 18)); const s = p.s.step(dt), a = p.a.step(dt), y = Q(p.x / W)[1], c = bg, lt = c === 'yema', up = m && m.kind === 'good' ? -Math.sin(clamp(m.t * 5 - i * 0.22, 0, 1) * Math.PI) * 9 : 0;
+        g.save(); g.globalAlpha = fade; g.translate(p.x, y + up); g.rotate(a * 0.24); g.scale(s, s); const u = hh / 1.36, kx = Math.min(1, w / (u * 0.98)); ART.put(g, 'pano_' + c, u, D, kx, 1); g.translate(0, hh * 0.41); ART.put(g, `let_${lt ? 'vino' : 'blanco'}_${ART.letter(p.l)}`, Math.min(w * 0.68, hh * 0.52), D); g.restore(); });
+    }
+  }
+  VB.BoardView = BoardView;
+}

@@ -27,13 +27,13 @@
     /* Lista saneada: nada de lo que llega se usa sin pasar por aquí. */
     list() {
       const { CAST, IDS, ACC } = VB.cast;
-      return this.r.peers().filter(p => p.kind !== 'agent' && p.presence && p.presence.n).map(p => { const q = p.presence; return { id: p.peer, me: !!p.sameTab, name: clean(q.n) || 'Alguien', char: CAST[q.c] ? q.c : IDS[0], acc: ACC[q.a] ? q.a : 'nada', at: Number(q.at) || 0, host: !!q.host, g: q.g && typeof q.g === 'object' ? q.g : null, ep: Number(q.ep) || 0, s: Math.max(0, Math.min(99999, Number(q.s) || 0)), done: Number(q.done) || 0, rd: Number(q.rd) || 0, log: typeof q.log === 'string' ? q.log : '' }; }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)).slice(0, 8);
+      return this.r.peers().filter(p => p.kind !== 'agent' && p.presence && p.presence.n).map(p => { const q = p.presence; return { id: p.peer, me: !!p.sameTab, name: clean(q.n) || VB.di('Alguien'), char: CAST[q.c] ? q.c : IDS[0], acc: ACC[q.a] ? q.a : 'nada', at: Number(q.at) || 0, host: !!q.host, g: q.g && typeof q.g === 'object' ? q.g : null, ep: Number(q.ep) || 0, s: Math.max(0, Math.min(99999, Number(q.s) || 0)), done: Number(q.done) || 0, rd: Number(q.rd) || 0, log: typeof q.log === 'string' ? q.log : '' }; }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)).slice(0, 8);
     }
     on(f) { this.subs.add(f); return () => this.subs.delete(f); }
     leave() { try { this.off(); this.r.leave(); } catch { /* ya fuera */ } this.subs.clear(); }
   }
   /* Palabras de la ronda en una cadena corta: palabra:camino:décimas:puntos */
   const pack = log => log.slice(-105).map(x => [x.w, x.path.map(i => i.toString(36)).join(''), Math.round(x.t * 10).toString(36), x.pts.toString(36)].join(':')).join(',');
-  function unpack(s) { return s.split(',').filter(Boolean).slice(0, 110).map(e => { const [w, p, t, k] = e.split(':'); return { w: String(w).replace(/[^a-zñ]/g, '').slice(0, 14), path: [...(p || '')].map(c => parseInt(c, 36)).filter(i => i >= 0 && i < 36), t: (parseInt(t, 36) || 0) / 10, pts: Math.min(6000, parseInt(k, 36) || 0) }; }).filter(x => x.w.length > 2 && VB.dict.has(x.w)); }
+  function unpack(s) { return s.split(',').filter(Boolean).slice(0, 110).map(e => { const [w, p, t, k] = e.split(':'); return { w: String(w).replace(/[^a-zñäöüç]/g, '').slice(0, 14), path: [...(p || '')].map(c => parseInt(c, 36)).filter(i => i >= 0 && i < 36), t: (parseInt(t, 36) || 0) / 10, pts: Math.min(6000, parseInt(k, 36) || 0) }; }).filter(x => x.w.length > 2 && VB.dict.has(x.w)); }
   VB.net = { ready, Table, code, pack, unpack, clean };
 }

@@ -23,7 +23,7 @@ section,.program{padding:0}.poster{padding:0 2px 4px;border-top-width:27px}.dail
 .strip{margin-top:-62px;margin-bottom:-4px}.emb{width:54px;height:54px;background:none;border-radius:0;position:relative}.emb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgb(50 6 30/.3))}.strip .emb{width:104px;height:104px;border:0}
 .poster h1{filter:none;color:color-mix(in srgb,var(--c) 82%,#3b0a26)}.pick{background:#e9ddd0;box-shadow:inset 0 2px 4px rgb(80 30 30/.22)}.pick [aria-checked=true]{background:linear-gradient(#ffd95e,#ffb71f);color:var(--ink);box-shadow:0 2px 0 #c97b10,0 4px 6px rgb(60 10 30/.25),inset 0 2px 1px rgb(255 255 255/.7)}
 /* letras sobre la plaza: rotuladas en claro con canto oscuro */
-.top h1,.count h1,.rank h1,.hand0,.logo p,.tag,.of,.rest,.dress .who,.dress .bio,.clock,.pts,.found .empty,.intro>.small,.compas,.chip small,.crowd small,.lobby>p,.lobby>.small{color:#fffaf0;text-shadow:0 2px 0 rgb(66 6 40/.9),0 0 3px rgb(66 6 40/.85),0 3px 12px rgb(66 6 40/.6)}
+.top h1,.count h1,.rank h1,.hand0,.logo p,.tag,.of,.rest,.dress .who,.dress .bio,.clock,.pts,.found .empty,.intro>.small,.compas,.chip small,.crowd small,.lobby p.small,.lobby .pie p,.guests b,.guests small,.daily.end h1{color:#fffaf0;text-shadow:0 2px 0 rgb(66 6 40/.9),0 0 3px rgb(66 6 40/.85),0 3px 12px rgb(66 6 40/.6)}
 .clock.hot,[data-night="1"] .clock.hot{color:#ffd23f}
 /* rótulo de feria: dos tomas del cartel que se turnan las bombillas */
 .logo{padding-top:clamp(62px,12vh,112px)}.logo h1{position:relative;width:min(96vw,440px);max-width:none;aspect-ratio:4.07;margin:0 auto;left:50%;translate:-50% 0;filter:drop-shadow(0 10px 9px rgb(50 6 30/.45));animation:cae .9s cubic-bezier(.3,1.5,.5,1) backwards}
@@ -52,7 +52,7 @@ input{border:0;box-shadow:inset 0 3px 6px rgb(80 20 40/.28),0 0 0 3px #7d1c47,0 
 .version{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;min-height:44px}.version button{min-height:44px;padding:0 4px;font-weight:800;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .wear>.icon,.wear>button{position:relative;z-index:2}
 .compas span{white-space:nowrap}
-@media(max-width:350px){.top h1{font-size:23px;white-space:nowrap}section h2{font-size:20px}.step{gap:7px;font-size:21px}.step .icon{width:40px;height:40px}.compas span{font-size:12px}}
+@media(max-width:350px){.top h1{font-size:23px;white-space:nowrap}section h2,.program h2{font-size:18px}.step{gap:7px;font-size:21px}.step .icon{width:40px;height:40px}.compas span{font-size:12px}}
 @media(max-width:350px){.two .plain{font-size:14.5px;padding-inline:12px;white-space:nowrap}.bio{min-height:42px;font-size:15px}}
 @media(max-height:600px){.logo{padding-top:46px}.home nav{gap:4px}.home .ticket{min-height:52px}.home .plain{min-height:44px}}
 .av{pointer-events:none}.stage .av,.stand .av{pointer-events:auto}

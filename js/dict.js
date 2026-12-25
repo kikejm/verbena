@@ -1,6 +1,6 @@
 /* Diccionario: descomprime el grafo de palabras y resuelve tableros. */
 {
-  const AL = 'abcdefghijklmnñopqrstuvwxyz';
+  const AL = 'abcdefghijklmnñopqrstuvwxyzäöüç';
   const CODE = {}; [...AL].forEach((c, i) => (CODE[c] = i));
 
   /* Descompresor DEFLATE mínimo: evita depender de APIs que faltan en móviles antiguos. */
@@ -40,16 +40,19 @@
     return out;
   }
 
-  let E = null, RANK = null, LONG = null;
-  function boot() {
-    const s = atob(VB.DICT.z), z = new Uint8Array(s.length);
+  let E = null, RANK = null, LONG = null, cur = ''; const ABIERTOS = {};
+  function abre(l) {
+    const d = VB.DIC[l], s = atob(d.z), z = new Uint8Array(s.length);
     for (let i = 0; i < s.length; i++) z[i] = s.charCodeAt(i);
-    const n = VB.DICT.n, b = inflate(z, n * 4);
-    E = new Uint32Array(n);
-    for (let i = 0; i < n; i++) E[i] = (b[i] | b[n + i] << 8 | b[2 * n + i] << 16 | b[3 * n + i] << 24) >>> 0;
-    RANK = new Map(); VB.COMMON.split(' ').forEach((w, i) => RANK.set(w, i));
-    LONG = [...RANK.keys()].filter((w, i) => w.length >= 7 && w.length <= 9 && i < 9000);
-    delete VB.DICT.z; delete VB.COMMON;
+    const n = d.n, b = inflate(z, n * 4), e = new Uint32Array(n), rank = new Map();
+    for (let i = 0; i < n; i++) e[i] = (b[i] | b[n + i] << 8 | b[2 * n + i] << 16 | b[3 * n + i] << 24) >>> 0;
+    d.c.split(' ').forEach((w, i) => rank.set(w, i));
+    ABIERTOS[l] = { e, rank, long: [...rank.keys()].filter((w, i) => w.length >= 7 && w.length <= 9 && i < 9000), bolsa: d.bolsa }; VB.DIC[l] = {};
+  }
+  /* Pone en juego el diccionario de un idioma; la primera vez lo carga. */
+  async function use(l) {
+    if (l === cur) return; if (!ABIERTOS[l]) { if (!VB.DIC || !VB.DIC[l]) await VB.idioma.script(`js/dic/${l}.js`); if (!ABIERTOS[l]) abre(l); }
+    const d = ABIERTOS[l]; E = d.e; RANK = d.rank; LONG = d.long; cur = l; VB.board.reparto(l, d.bolsa);
   }
 
   /* Devuelve la arista de una letra desde un nodo, o 0. */
@@ -79,5 +82,5 @@
     return found;
   }
 
-  Object.assign(VB, { dict: { boot, has, solve, rank: w => RANK.get(w), get long() { return LONG; } } });
+  Object.assign(VB, { dict: { use, has, solve, rank: w => RANK.get(w), get long() { return LONG; }, get cur() { return cur; } } });
 }

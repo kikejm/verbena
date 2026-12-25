@@ -28,13 +28,15 @@ a.ticket{text-decoration:none}a{color:inherit}
   <section class="como" id="iphone"><h2>Instalar en iPhone</h2><ol><li>Abre el juego con Safari.</li><li>Pulsa Compartir y luego Añadir a pantalla de inicio.</li><li>Ábrelo desde su icono: va a pantalla completa y sin conexión.</li></ol></section>
 </main>
 <script>window.VB = {};</script>
-<script src="js/util.js"></script><script src="js/config.js"></script><script src="js/arte-mapa.js"></script><script src="js/arte.js"></script><script src="js/arte-cast.js"></script><script src="js/cast.js"></script><script src="js/scene.js"></script>
+<script src="js/util.js"></script><script src="js/idioma.js"></script><script src="js/config.js"></script><script src="js/arte-mapa.js"></script><script src="js/arte.js"></script><script src="js/arte-cast.js"></script><script src="js/cast.js"></script><script src="js/scene.js"></script>
 <script>
 {
   const { $ } = VB, ios = /iP(hone|ad|od)/.test(navigator.userAgent), ids = VB.cast.IDS, k = Math.floor(Math.random() * 8), w = Math.min(innerWidth, 440) * 0.38;
+  /* La página habla el idioma del móvil. */
+  const traduce = VB.idioma.usa(VB.idioma.inicio).then(() => { const w = document.createTreeWalker($('main'), 4); while (w.nextNode()) { const n = w.currentNode, t = n.nodeValue.trim(); if (t) n.nodeValue = VB.di(t); } }).catch(() => {});
   VB.scene.start($('#bg')); VB.cast.start(); const a = [k, k + 3, k + 5].map((i, n) => VB.cast.avatar(ids[i % 8], 'nada', n === 1 ? w : w * 0.8, (n === 1 ? w : w * 0.8) * 1.25, 'dance')); VB.cast.load().then(() => $('#peña').append(...a));
   if (ios) { $('#apk').before($('#web')); $('#web').classList.remove('blue'); $('#apk').classList.add('blue'); $('#android').before($('#iphone')); }
-  fetch('../version.json').then(r => r.json()).then(v => { if (v.apk) $('#ver').textContent = `Versión ${v.apk.nombre}. Se actualiza sola`; }).catch(() => {});
+  traduce.then(() => fetch('../version.json')).then(r => r.json()).then(v => { if (v.apk) $('#ver').textContent = VB.di('Versión {0}. Se actualiza sola', v.apk.nombre); }).catch(() => {});
 }
 </script>
 </body>

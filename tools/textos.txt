@@ -1,0 +1,2114 @@
+# Textos del juego. Primera línea de cada bloque: el español, tal como está en el código. Debajo: ca, en, fr, de, it, pt.
+# {0}, {1}… son huecos que se rellenan al mostrarlo. Tras cambiar algo: python3 tools/textos.py
+
+La fiesta de las palabras
+La festa de les paraules
+The word party
+La fête des mots
+Das Fest der Wörter
+La festa delle parole
+A festa das palavras
+
+Seguir la fiesta
+Continua la festa
+Carry on
+Reprendre la fête
+Weiterfeiern
+Riprendi la festa
+Continuar a festa
+
+Jugar
+Juga
+Play
+Jouer
+Spielen
+Gioca
+Jogar
+
+Contra la peña
+Contra la colla
+Against the gang
+Contre la bande
+Gegen die Bande
+Contro la banda
+Contra a malta
+
+Fiesta nueva
+Festa nova
+New party
+Nouvelle fête
+Neues Fest
+Nuova festa
+Festa nova
+
+Pasar el móvil
+Passa el mòbil
+Pass the phone
+Passer le téléphone
+Handy weitergeben
+Passa il telefono
+Passar o telemóvel
+
+Sala de amigos
+Sala d'amics
+Friends' room
+Salon entre amis
+Freundesraum
+Stanza di amici
+Sala de amigos
+
+Reto del día
+Repte del dia
+Daily challenge
+Défi du jour
+Tagesrätsel
+Sfida del giorno
+Desafio do dia
+
+Hoy: {0} puntos, racha de {1}
+Avui: {0} punts, ratxa de {1}
+Today: {0} points, streak of {1}
+Aujourd'hui : {0} points, série de {1}
+Heute: {0} Punkte, Serie: {1}
+Oggi: {0} punti, serie di {1}
+Hoje: {0} pontos, série de {1}
+
+Hoy: {0} puntos
+Avui: {0} punts
+Today: {0} points
+Aujourd'hui : {0} points
+Heute: {0} Punkte
+Oggi: {0} punti
+Hoje: {0} pontos
+
+Un tablero para todo el mundo
+Un tauler per a tothom
+One board for everyone
+La même grille pour tout le monde
+Ein Brett für alle
+Un tabellone per tutti
+Um tabuleiro para toda a gente
+
+Cómo se juega
+Com s'hi juga
+How to play
+Comment jouer
+So geht's
+Come si gioca
+Como se joga
+
+Tu personaje
+El teu personatge
+Your character
+Ton personnage
+Deine Figur
+Il tuo personaggio
+A tua personagem
+
+Ajustes
+Configuració
+Settings
+Réglages
+Einstellungen
+Impostazioni
+Definições
+
+Idioma
+Idioma
+Language
+Langue
+Sprache
+Lingua
+Idioma
+
+Cambia los textos y las palabras que valen.
+Canvia els textos i les paraules que valen.
+Changes the game text and the words that count.
+Change les textes et les mots acceptés.
+Ändert die Texte und die gültigen Wörter.
+Cambia i testi e le parole valide.
+Muda os textos e as palavras que valem.
+
+No se ha podido cargar. Mira la conexión y prueba otra vez.
+No s'ha pogut carregar. Mira la connexió i torna-ho a provar.
+Couldn't load it. Check your connection and try again.
+Chargement impossible. Vérifie la connexion et réessaie.
+Laden fehlgeschlagen. Prüfe die Verbindung und versuch es noch einmal.
+Caricamento non riuscito. Controlla la connessione e riprova.
+Não foi possível carregar. Verifica a ligação e tenta outra vez.
+
+Música
+Música
+Music
+Musique
+Musik
+Musica
+Música
+
+Efectos
+Efectes
+Sound effects
+Effets sonores
+Effekte
+Effetti
+Efeitos
+
+Vibración
+Vibració
+Vibration
+Vibrations
+Vibration
+Vibrazione
+Vibração
+
+Fiestas
+Festes
+Parties
+Fêtes
+Feste
+Feste
+Festas
+
+Ganadas
+Guanyades
+Won
+Gagnées
+Gewonnen
+Vinte
+Ganhas
+
+Palabras
+Paraules
+Words
+Mots
+Wörter
+Parole
+Palavras
+
+Récord
+Rècord
+Record
+Record
+Rekord
+Record
+Recorde
+
+Tu palabra más larga:
+La teva paraula més llarga:
+Your longest word:
+Ton mot le plus long :
+Dein längstes Wort:
+La tua parola più lunga:
+A tua palavra mais longa:
+
+Listo
+Fet
+Done
+C'est bon
+Fertig
+Fatto
+Pronto
+
+Volver
+Torna
+Back
+Retour
+Zurück
+Indietro
+Voltar
+
+Preparando la versión nueva…
+Preparant la versió nova…
+Getting the new version ready…
+Préparation de la nouvelle version…
+Neue Version wird vorbereitet…
+Preparo la nuova versione…
+A preparar a versão nova…
+
+Hay una versión nueva
+Hi ha una versió nova
+New version available
+Nouvelle version disponible
+Neue Version verfügbar
+C'è una nuova versione
+Há uma versão nova
+
+Actualizar
+Actualitza
+Update
+Mettre à jour
+Aktualisieren
+Aggiorna
+Atualizar
+
+Versión {0}
+Versió {0}
+Version {0}
+Version {0}
+Version {0}
+Versione {0}
+Versão {0}
+
+Buscar novedades
+Cerca novetats
+Check for updates
+Chercher une mise à jour
+Nach Updates suchen
+Cerca aggiornamenti
+Procurar novidades
+
+Ya tienes la última versión.
+Ja tens l'última versió.
+You already have the latest version.
+Tu as déjà la dernière version.
+Du hast schon die neueste Version.
+Hai già l'ultima versione.
+Já tens a versão mais recente.
+
+No se ha podido comprobar. Mira la conexión y prueba otra vez.
+No s'ha pogut comprovar. Mira la connexió i torna-ho a provar.
+Couldn't check. Look at your connection and try again.
+Vérification impossible. Regarde la connexion et réessaie.
+Prüfung fehlgeschlagen. Sieh nach der Verbindung und versuch es noch einmal.
+Controllo non riuscito. Verifica la connessione e riprova.
+Não foi possível verificar. Vê a ligação e tenta outra vez.
+
+Esta copia no tiene de dónde actualizarse.
+Aquesta còpia no té d'on actualitzar-se.
+This copy has nowhere to update from.
+Cette copie n'a pas de source de mise à jour.
+Für diese Kopie gibt es keine Update-Quelle.
+Questa copia non ha una fonte di aggiornamento.
+Esta cópia não tem de onde se atualizar.
+
+Permite instalar apps de esta fuente y vuelve a pulsar Actualizar.
+Permet instal·lar apps d'aquesta font i torna a prémer Actualitza.
+Allow installs from this source, then tap Update again.
+Autorise l'installation depuis cette source, puis touche à nouveau Mettre à jour.
+Erlaube Installationen aus dieser Quelle und tippe noch einmal auf Aktualisieren.
+Consenti l'installazione da questa fonte e premi di nuovo Aggiorna.
+Permite instalar apps desta fonte e volta a carregar em Atualizar.
+
+Alguien
+Algú
+Someone
+Quelqu'un
+Jemand
+Qualcuno
+Alguém
+
+Tu nombre
+El teu nom
+Your name
+Ton nom
+Dein Name
+Il tuo nome
+O teu nome
+
+Complemento
+Complement
+Accessory
+Accessoire
+Accessoire
+Accessorio
+Acessório
+
+Personaje anterior
+Personatge anterior
+Previous character
+Personnage précédent
+Vorherige Figur
+Personaggio precedente
+Personagem anterior
+
+Personaje siguiente
+Personatge següent
+Next character
+Personnage suivant
+Nächste Figur
+Personaggio successivo
+Personagem seguinte
+
+A la verbena
+Cap a la revetlla
+Join the party
+À la fête
+Auf zum Fest
+Alla festa
+Para a festa
+
+Guardar
+Desa
+Save
+Enregistrer
+Speichern
+Salva
+Guardar
+
+Sin nada
+Sense res
+Nothing
+Rien
+Nichts
+Niente
+Sem nada
+
+Cordobés
+Cordovès
+Cordoba hat
+Chapeau cordouan
+Córdoba-Hut
+Cappello cordovese
+Chapéu cordovês
+
+Clavel
+Clavell
+Carnation
+Œillet
+Nelke
+Garofano
+Cravo
+
+Peineta
+Pinta
+Hair comb
+Peigne
+Steckkamm
+Pettine
+Pente
+
+Parpusa
+Gorra xulapa
+Flat cap
+Casquette
+Schiebermütze
+Coppola
+Boina
+
+Gafas
+Ulleres
+Sunglasses
+Lunettes
+Brille
+Occhiali
+Óculos
+
+Bigote
+Bigoti
+Moustache
+Moustache
+Schnurrbart
+Baffi
+Bigode
+
+Pajarita
+Corbatí
+Bow tie
+Nœud papillon
+Fliege
+Papillon
+Laço
+
+Va con prisa y con chocolate.
+Va amb pressa i amb xocolata.
+Always in a rush, always with chocolate.
+Toujours pressé, toujours au chocolat.
+Immer in Eile, immer mit Schokolade.
+Va di fretta e con la cioccolata.
+Anda com pressa e com chocolate.
+
+Fresco por dentro. Bebe a chorro.
+Fresc per dins. Beu a galet.
+Cool inside. Drinks straight from the spout.
+Frais à l'intérieur. Boit à la régalade.
+Innen schön kühl. Trinkt im hohen Bogen.
+Fresco dentro. Beve a garganella.
+Fresco por dentro. Bebe de jato.
+
+Farolillo de primera fila. Se enciende sola.
+Fanalet de primera fila. S'encén sola.
+A front-row lantern. Lights up all by herself.
+Lampion du premier rang. S'allume toute seule.
+Lampion aus der ersten Reihe. Leuchtet von selbst.
+Lanterna di prima fila. Si accende da sola.
+Lampião da primeira fila. Acende-se sozinha.
+
+De jamón. No la metas prisa, quema.
+De pernil. No li fiquis pressa, que crema.
+Ham croquette. Don't rush her, she's hot.
+Croquette au jambon. Ne la presse pas, elle brûle.
+Schinkenkrokette. Nicht drängeln, sie ist heiß.
+Crocchetta di prosciutto. Non metterle fretta, scotta.
+De presunto. Não a apresses, que queima.
+
+Sardina de espeto. Se le da bien nadar entre letras.
+Sardina a la brasa. Neda molt bé entre lletres.
+Grilled sardine. Swims nicely between letters.
+Sardine grillée. Nage très bien entre les lettres.
+Sardine vom Grill. Schwimmt gern zwischen Buchstaben.
+Sardina alla brace. Nuota bene tra le lettere.
+Sardinha assada. Nada bem entre letras.
+
+Castañuela. Habla por los codos y lleva el ritmo.
+Castanyola. Parla pels descosits i porta el ritme.
+A castanet. Never stops talking and keeps the beat.
+Castagnette. Bavarde sans arrêt et garde le rythme.
+Kastagnette. Redet ohne Pause und hält den Takt.
+Nacchera. Parla sempre e tiene il ritmo.
+Castanhola. Fala pelos cotovelos e marca o ritmo.
+
+Tajada de sandía. Fresca y con pepitas.
+Tall de síndria. Fresca i amb pinyols.
+A slice of watermelon. Fresh, seeds and all.
+Tranche de pastèque. Fraîche et pleine de pépins.
+Ein Stück Wassermelone. Frisch und mit Kernen.
+Fetta di anguria. Fresca e con i semi.
+Fatia de melancia. Fresca e com pevides.
+
+De Padrón. Unas veces pica y otras no.
+De Padrón. De vegades pica i de vegades no.
+A Padrón pepper. Sometimes hot, sometimes not.
+Piment de Padrón. Parfois il pique, parfois non.
+Padrón-Paprika. Mal scharf, mal nicht.
+Peperone di Padrón. A volte pizzica, a volte no.
+De Padrón. Umas vezes pica, outras não.
+
+Arrastra el dedo por las letras vecinas y suéltalo al acabar.
+Arrossega el dit per les lletres veïnes i deixa'l anar en acabar.
+Drag your finger across neighbouring letters and let go at the end.
+Glisse le doigt sur les lettres voisines et relâche à la fin.
+Zieh den Finger über benachbarte Buchstaben und lass am Ende los.
+Trascina il dito sulle lettere vicine e lascialo alla fine.
+Arrasta o dedo pelas letras vizinhas e larga no fim.
+
+Forma {0}
+Forma {0}
+Make {0}
+Forme {0}
+Bilde {0}
+Forma {0}
+Forma {0}
+
+Saltar la práctica
+Salta la pràctica
+Skip practice
+Passer l'essai
+Übung überspringen
+Salta la prova
+Saltar a prática
+
+¡Olé! Más largas, más puntos
+Olé! Més llargues, més punts
+Olé! Longer words, more points
+Olé ! Plus c'est long, plus ça rapporte
+Olé! Längere Wörter, mehr Punkte
+Olé! Più lunghe, più punti
+Olé! Mais longas, mais pontos
+
+Tres letras valen un punto y cada letra de más, otro. Prueba con otra que veas.
+Tres lletres valen un punt i cada lletra de més, un altre. Prova amb una altra que vegis.
+Three letters score one point, and each extra letter one more. Try another word you can see.
+Trois lettres valent un point, et chaque lettre en plus, un autre. Essaie un autre mot.
+Drei Buchstaben geben einen Punkt, jeder weitere noch einen. Such dir ein anderes Wort.
+Tre lettere valgono un punto e ogni lettera in più un altro. Prova con un'altra parola.
+Três letras valem um ponto e cada letra a mais, outro. Tenta outra que vejas.
+
+Busca las que nadie ve
+Busca les que ningú no veu
+Find the ones nobody sees
+Trouve ceux que personne ne voit
+Finde, was niemand sieht
+Cerca quelle che nessuno vede
+Procura as que ninguém vê
+
+Si eres la única persona que encuentra una palabra, sus puntos se doblan. Una más y listo.
+Si ets l'única persona que troba una paraula, els seus punts es doblen. Una més i ja està.
+If you're the only one to find a word, its points double. One more and you're set.
+Si tu es la seule personne à trouver un mot, ses points doublent. Encore un et c'est bon.
+Findest nur du ein Wort, zählen seine Punkte doppelt. Noch eins, dann kann's losgehen.
+Se una parola la trovi solo tu, i suoi punti raddoppiano. Ancora una e ci siamo.
+Se só tu encontrares uma palavra, os pontos dela duplicam. Mais uma e pronto.
+
+Ya sabes
+Ja en saps
+You've got it
+Tu as compris
+Du kannst es
+Ci sei
+Já sabes
+
+Mantén el dedo puesto hasta la última letra: la palabra cuenta al soltarlo.
+Mantén el dit posat fins a l'última lletra: la paraula compta quan el deixes anar.
+Keep your finger down until the last letter: the word counts when you let go.
+Garde le doigt posé jusqu'à la dernière lettre : le mot compte quand tu relâches.
+Lass den Finger bis zum letzten Buchstaben liegen: Das Wort zählt beim Loslassen.
+Tieni il dito giù fino all'ultima lettera: la parola vale quando lo sollevi.
+Mantém o dedo até à última letra: a palavra conta quando o levantas.
+
+A jugar
+A jugar
+Let's play
+À toi de jouer
+Los geht's
+Si gioca
+Vamos jogar
+
+Programa
+Programa
+Line-up
+Programme
+Programm
+Programma
+Programa
+
+Quitar una ronda
+Treu una ronda
+Remove a round
+Enlever une manche
+Eine Runde weniger
+Togli un round
+Tirar uma ronda
+
+Rondas
+Rondes
+Rounds
+Manches
+Runden
+Round
+Rondas
+
+Añadir una ronda
+Afegeix una ronda
+Add a round
+Ajouter une manche
+Eine Runde mehr
+Aggiungi un round
+Juntar uma ronda
+
+Ronda {0}: {1}. Cambiar
+Ronda {0}: {1}. Canvia
+Round {0}: {1}. Change
+Manche {0} : {1}. Changer
+Runde {0}: {1}. Ändern
+Round {0}: {1}. Cambia
+Ronda {0}: {1}. Mudar
+
+Cambiar
+Canvia
+Change
+Changer
+Ändern
+Cambia
+Mudar
+
+Tablero
+Tauler
+Board
+Grille
+Brett
+Tabellone
+Tabuleiro
+
+Tamaño del tablero
+Mida del tauler
+Board size
+Taille de la grille
+Brettgröße
+Dimensione del tabellone
+Tamanho do tabuleiro
+
+Palabras escondidas
+Paraules amagades
+Hidden words
+Mots cachés
+Versteckte Wörter
+Parole nascoste
+Palavras escondidas
+
+Pocas
+Poques
+Few
+Peu
+Wenige
+Poche
+Poucas
+
+Normal
+Normal
+Normal
+Normal
+Normal
+Normale
+Normal
+
+Muchas
+Moltes
+Lots
+Beaucoup
+Viele
+Molte
+Muitas
+
+Sorpresa
+Sorpresa
+Surprise
+Surprise
+Egal
+Sorpresa
+Surpresa
+
+Tiempo por ronda
+Temps per ronda
+Time per round
+Temps par manche
+Zeit pro Runde
+Tempo per round
+Tempo por ronda
+
+Elige la ronda
+Tria la ronda
+Choose the round
+Choisis la manche
+Wähle die Runde
+Scegli il round
+Escolhe a ronda
+
+Rivales
+Rivals
+Rivals
+Rivaux
+Gegner
+Rivali
+Rivais
+
+Menos rivales
+Menys rivals
+Fewer rivals
+Moins de rivaux
+Weniger Gegner
+Meno rivali
+Menos rivais
+
+Más rivales
+Més rivals
+More rivals
+Plus de rivaux
+Mehr Gegner
+Più rivali
+Mais rivais
+
+Nivel
+Nivell
+Level
+Niveau
+Stufe
+Livello
+Nível
+
+Tranqui
+Tranquil
+Chilled
+Tranquille
+Locker
+Tranquillo
+Calmo
+
+Con salsa
+Amb salsa
+Spicy
+Relevé
+Würzig
+Piccante
+Picante
+
+A fuego
+A tot foc
+On fire
+En feu
+Feurig
+Fuoco
+A ferver
+
+Empezar la fiesta
+Comença la festa
+Start the party
+Lancer la fête
+Fest starten
+Inizia la festa
+Começar a festa
+
+Jugador {0}
+Jugador {0}
+Player {0}
+Joueur {0}
+Spieler {0}
+Giocatore {0}
+Jogador {0}
+
+Nombre del jugador {0}
+Nom del jugador {0}
+Name of player {0}
+Nom du joueur {0}
+Name von Spieler {0}
+Nome del giocatore {0}
+Nome do jogador {0}
+
+Cambiar personaje
+Canvia el personatge
+Change character
+Changer de personnage
+Figur ändern
+Cambia personaggio
+Mudar de personagem
+
+Quitar jugador
+Treu el jugador
+Remove player
+Enlever le joueur
+Spieler entfernen
+Togli giocatore
+Tirar jogador
+
+Añadir jugador
+Afegeix un jugador
+Add a player
+Ajouter un joueur
+Spieler hinzufügen
+Aggiungi giocatore
+Juntar jogador
+
+Quién juega
+Qui juga
+Who's playing
+Qui joue
+Wer spielt mit
+Chi gioca
+Quem joga
+
+tablero
+tauler
+board
+grille
+Brett
+tabellone
+tabuleiro
+
+palabras
+paraules
+words
+mots
+Wörter
+parole
+palavras
+
+segundos
+segons
+seconds
+secondes
+Sekunden
+secondi
+segundos
+
+Empieza en un momento
+Comença d'aquí a un moment
+Starting in a moment
+Ça commence dans un instant
+Geht gleich los
+Si comincia tra un attimo
+Começa daqui a nada
+
+Vamos
+Som-hi
+Let's go
+On y va
+Auf geht's
+Andiamo
+Vamos
+
+Empezar
+Comença
+Start
+Commencer
+Starten
+Inizia
+Começar
+
+Ronda {0} de {1}
+Ronda {0} de {1}
+Round {0} of {1}
+Manche {0} sur {1}
+Runde {0} von {1}
+Round {0} di {1}
+Ronda {0} de {1}
+
+Turno de {0}
+Torn de {0}
+{0}'s turn
+Au tour de {0}
+{0} ist dran
+Tocca a {0}
+Vez de {0}
+
+Que nadie más mire la pantalla.
+Que ningú més no miri la pantalla.
+Nobody else look at the screen.
+Que personne d'autre ne regarde l'écran.
+Sonst darf niemand auf den Bildschirm sehen.
+Nessun altro guardi lo schermo.
+Que mais ninguém olhe para o ecrã.
+
+Soy {0}
+Soc {0}
+I'm {0}
+C'est moi, {0}
+Ich bin {0}
+Sono {0}
+Sou {0}
+
+Listo para empezar
+A punt per començar
+Ready to start
+Prêt à commencer
+Bereit zum Start
+Tutto pronto
+Pronto para começar
+
+La plaza
+La plaça
+The square
+La place
+Der Festplatz
+La piazza
+A praça
+
+El juego de siempre
+El joc de sempre
+The classic game
+Le jeu classique
+Das klassische Spiel
+Il gioco di sempre
+O jogo de sempre
+
+Une letras vecinas y forma palabras de tres o más.
+Uneix lletres veïnes i forma paraules de tres o més.
+Join neighbouring letters to make words of three or more.
+Relie les lettres voisines pour former des mots d'au moins trois lettres.
+Verbinde benachbarte Buchstaben zu Wörtern mit mindestens drei Buchstaben.
+Unisci lettere vicine e forma parole di tre o più.
+Junta letras vizinhas e forma palavras de três ou mais.
+
+Tres letras dan un punto; cada letra de más, otro.
+Tres lletres donen un punt; cada lletra de més, un altre.
+Three letters score one point; each extra letter, one more.
+Trois lettres donnent un point ; chaque lettre en plus, un autre.
+Drei Buchstaben geben einen Punkt, jeder weitere noch einen.
+Tre lettere danno un punto; ogni lettera in più, un altro.
+Três letras dão um ponto; cada letra a mais, outro.
+
+Si una palabra solo la ves tú, vale el doble.
+Si una paraula només la veus tu, val el doble.
+If only you spot a word, it scores double.
+Si tu es seul à voir un mot, il compte double.
+Findest nur du ein Wort, zählt es doppelt.
+Se una parola la vedi solo tu, vale doppio.
+Se só tu vires uma palavra, vale o dobro.
+
+La traca
+La traca
+Firecrackers
+La pétarade
+Knallfrösche
+I mortaretti
+Os foguetes
+
+Las letras usadas revientan
+Les lletres usades rebenten
+Used letters blow up
+Les lettres utilisées explosent
+Benutzte Buchstaben platzen
+Le lettere usate scoppiano
+As letras usadas rebentam
+
+Los azulejos que usas explotan y caen letras nuevas.
+Les rajoles que fas servir exploten i cauen lletres noves.
+The tiles you use explode and new letters drop in.
+Les carreaux utilisés explosent et de nouvelles lettres tombent.
+Benutzte Kacheln explodieren und neue Buchstaben fallen nach.
+Le piastrelle che usi esplodono e cadono lettere nuove.
+Os azulejos que usas explodem e caem letras novas.
+
+Un petardo dentro de la palabra dobla los puntos y revienta a sus vecinas.
+Un petard dins de la paraula dobla els punts i rebenta les veïnes.
+A firecracker inside the word doubles the points and blows up its neighbours.
+Un pétard dans le mot double les points et fait sauter ses voisines.
+Ein Böller im Wort verdoppelt die Punkte und sprengt seine Nachbarn.
+Un petardo nella parola raddoppia i punti e fa scoppiare le vicine.
+Uma bombinha na palavra dobra os pontos e rebenta as vizinhas.
+
+Encadena sin parar: el compás suma puntos extra.
+Encadena sense parar: el compàs suma punts extra.
+Keep the words coming: the beat adds extra points.
+Enchaîne sans t'arrêter : le rythme ajoute des points.
+Bleib im Fluss: Der Takt bringt Extrapunkte.
+Continua senza fermarti: il ritmo dà punti extra.
+Encadeia sem parar: o compasso soma pontos extra.
+
+Banderines
+Banderetes
+Bunting
+Les fanions
+Wimpel
+Bandierine
+Bandeirinhas
+
+Conquista el tablero
+Conquereix el tauler
+Conquer the board
+Conquiers la grille
+Erobere das Brett
+Conquista il tabellone
+Conquista o tabuleiro
+
+Cada palabra pinta sus azulejos de tu color.
+Cada paraula pinta les seves rajoles del teu color.
+Each word paints its tiles in your colour.
+Chaque mot peint ses carreaux de ta couleur.
+Jedes Wort färbt seine Kacheln in deiner Farbe.
+Ogni parola dipinge le piastrelle del tuo colore.
+Cada palavra pinta os azulejos da tua cor.
+
+Para robar un azulejo necesitas una palabra igual o más larga que la que lo pintó.
+Per robar una rajola necessites una paraula igual o més llarga que la que la va pintar.
+To steal a tile you need a word at least as long as the one that painted it.
+Pour voler un carreau, il faut un mot au moins aussi long que celui qui l'a peint.
+Um eine Kachel zu stehlen, muss dein Wort mindestens so lang sein wie das, das sie gefärbt hat.
+Per rubare una piastrella serve una parola lunga almeno quanto quella che l'ha dipinta.
+Para roubar um azulejo precisas de uma palavra igual ou mais longa do que a que o pintou.
+
+Al acabar, cada azulejo tuyo vale dos puntos.
+En acabar, cada rajola teva val dos punts.
+At the end, each of your tiles scores two points.
+À la fin, chaque carreau à toi vaut deux points.
+Am Ende zählt jede deiner Kacheln zwei Punkte.
+Alla fine ogni tua piastrella vale due punti.
+No fim, cada azulejo teu vale dois pontos.
+
+La tómbola
+La tómbola
+The raffle
+La tombola
+Die Tombola
+La tombola
+A tômbola
+
+El azulejo premiado
+La rajola premiada
+The lucky tile
+Le carreau gagnant
+Die Gewinnkachel
+La piastrella fortunata
+O azulejo premiado
+
+Hay un azulejo premiado que cambia de sitio cada doce segundos.
+Hi ha una rajola premiada que canvia de lloc cada dotze segons.
+There's a lucky tile that moves every twelve seconds.
+Un carreau gagnant change de place toutes les douze secondes.
+Eine Gewinnkachel wechselt alle zwölf Sekunden den Platz.
+C'è una piastrella fortunata che si sposta ogni dodici secondi.
+Há um azulejo premiado que muda de sítio a cada doze segundos.
+
+Si tu palabra pasa por él, vale el triple.
+Si la teva paraula hi passa, val el triple.
+If your word goes through it, it scores triple.
+Si ton mot passe dessus, il compte triple.
+Läuft dein Wort darüber, zählt es dreifach.
+Se la tua parola ci passa, vale il triplo.
+Se a tua palavra passar por ele, vale o triplo.
+
+Las palabras que solo ves tú valen el doble.
+Les paraules que només veus tu valen el doble.
+Words only you spot score double.
+Les mots que toi seul vois comptent double.
+Wörter, die nur du findest, zählen doppelt.
+Le parole che vedi solo tu valgono doppio.
+As palavras que só tu vês valem o dobro.
+
+El apagón
+L'apagada
+Blackout
+La panne
+Stromausfall
+Il blackout
+O apagão
+
+Se ha ido la luz
+Se n'ha anat la llum
+The lights are out
+Plus de lumière
+Das Licht ist weg
+È andata via la luce
+Faltou a luz
+
+Memoriza el tablero antes de que se apague.
+Memoritza el tauler abans que s'apagui.
+Memorise the board before it goes dark.
+Mémorise la grille avant qu'elle s'éteigne.
+Merk dir das Brett, bevor es dunkel wird.
+Memorizza il tabellone prima che si spenga.
+Memoriza o tabuleiro antes que se apague.
+
+Un farolillo se pasea y alumbra unas pocas letras.
+Un fanalet es passeja i il·lumina unes quantes lletres.
+A lantern wanders around and lights a few letters.
+Un lampion se promène et éclaire quelques lettres.
+Ein Lampion wandert herum und beleuchtet ein paar Buchstaben.
+Una lanterna va in giro e illumina poche lettere.
+Um lampião passeia e ilumina umas poucas letras.
+
+Cada palabra deja encendidos sus azulejos.
+Cada paraula deixa enceses les seves rajoles.
+Each word leaves its tiles lit.
+Chaque mot laisse ses carreaux allumés.
+Jedes Wort lässt seine Kacheln leuchten.
+Ogni parola lascia accese le sue piastrelle.
+Cada palavra deixa os azulejos acesos.
+
+Segundos
+Segons
+Seconds
+Secondes
+Sekunden
+Secondi
+Segundos
+
+Compás
+Compàs
+Beat
+Rythme
+Takt
+Ritmo
+Compasso
+
+Encontradas de {0}
+Trobades de {0}
+Found out of {0}
+Trouvés sur {0}
+Gefunden von {0}
+Trovate su {0}
+Achadas de {0}
+
+Palabras encontradas
+Paraules trobades
+Words found
+Mots trouvés
+Gefundene Wörter
+Parole trovate
+Palavras encontradas
+
+Traza tu primera palabra
+Traça la teva primera paraula
+Trace your first word
+Trace ton premier mot
+Zieh dein erstes Wort
+Traccia la tua prima parola
+Traça a tua primeira palavra
+
+Tablero de letras. También puedes teclear la palabra y pulsar Intro.
+Tauler de lletres. També pots teclejar la paraula i prémer Retorn.
+Letter board. You can also type the word and press Enter.
+Grille de lettres. Tu peux aussi taper le mot et valider avec Entrée.
+Buchstabenbrett. Du kannst das Wort auch tippen und Enter drücken.
+Tabellone di lettere. Puoi anche scrivere la parola e premere Invio.
+Tabuleiro de letras. Também podes escrever a palavra e premir Enter.
+
+Pausa
+Pausa
+Pause
+Pause
+Pause
+Pausa
+Pausa
+
+¡Ya!
+Ja!
+Go!
+Partez !
+Los!
+Via!
+Já!
+
+Muy corta
+Massa curta
+Too short
+Trop court
+Zu kurz
+Troppo corta
+Muito curta
+
+Ya la tienes
+Ja la tens
+Already got it
+Déjà trouvé
+Hast du schon
+Ce l'hai già
+Já a tens
+
+No la conozco
+No la conec
+Don't know that one
+Connais pas
+Kenn ich nicht
+Non la conosco
+Não a conheço
+
+Repetida
+Repetida
+Repeated
+Répété
+Doppelt
+Ripetuta
+Repetida
+
+No vale
+No val
+Not valid
+Non valable
+Gilt nicht
+Non vale
+Não vale
+
+¡Eso es!
+Això mateix!
+That's it!
+C'est ça !
+Genau!
+Proprio così!
+É isso!
+
+¡Vaya, vaya!
+Vaja, vaja!
+Well, well!
+Tiens, tiens !
+Sieh an!
+Però, però!
+Ora, ora!
+
+¡Arsa!
+Au, va!
+Oh yes!
+Allez !
+Hoppla!
+Evviva!
+Boa!
+
+¡Menudo pico!
+Quina labia!
+Smooth talker!
+Quelle tchatche !
+Wortgewandt!
+Che parlantina!
+Que lábia!
+
+¡Toma ya!
+Pren-te-la!
+Take that!
+Et toc !
+Zack!
+Beccati questa!
+Toma lá!
+
+¡Qué arte!
+Quin art!
+What style!
+Quel talent !
+Große Kunst!
+Che arte!
+Que arte!
+
+¡Pum! ×2
+Pum! ×2
+Bang! ×2
+Boum ! ×2
+Bumm! ×2
+Bum! ×2
+Pum! ×2
+
+¡Premio! ×3
+Premi! ×3
+Winner! ×3
+Gagné ! ×3
+Gewonnen! ×3
+Premio! ×3
+Prémio! ×3
+
+{0}, {1} puntos
+{0}, {1} punts
+{0}, {1} points
+{0}, {1} points
+{0}, {1} Punkte
+{0}, {1} punti
+{0}, {1} pontos
+
+Quedan diez segundos
+Queden deu segons
+Ten seconds left
+Plus que dix secondes
+Noch zehn Sekunden
+Mancano dieci secondi
+Faltam dez segundos
+
+¡Se fue la luz!
+S'ha apagat el llum!
+Lights out!
+Plus de lumière !
+Licht aus!
+Luce spenta!
+Foi-se a luz!
+
+¡Tiempo!
+Temps!
+Time!
+Terminé !
+Zeit um!
+Tempo!
+Tempo!
+
+Seguir jugando
+Continua jugant
+Keep playing
+Continuer
+Weiterspielen
+Continua a giocare
+Continuar a jogar
+
+Dejar la partida
+Deixa la partida
+Quit the game
+Quitter la partie
+Spiel verlassen
+Lascia la partita
+Sair do jogo
+
+Recuento
+Recompte
+The count
+Le décompte
+Auszählung
+Conteggio
+Contagem
+
+Velocidad
+Velocitat
+Speed
+Vitesse
+Tempo
+Velocità
+Velocidade
+
+Saltar
+Salta
+Skip
+Passer
+Überspringen
+Salta
+Saltar
+
+Palabras encontradas del total
+Paraules trobades del total
+Words found out of the total
+Mots trouvés sur le total
+Gefundene Wörter von allen
+Parole trovate sul totale
+Palavras encontradas do total
+
+de {0}
+de {0}
+of {0}
+sur {0}
+von {0}
+di {0}
+de {0}
+
+{0}: {1}
+{0}: {1}
+{0}: {1}
+{0} : {1}
+{0}: {1}
+{0}: {1}
+{0}: {1}
+
+{0} letras
+{0} lletres
+{0} letters
+{0} lettres
+{0} Buchstaben
+{0} lettere
+{0} letras
+
+{0} punto
+{0} punt
+{0} point
+{0} point
+{0} Punkt
+{0} punto
+{0} ponto
+
+{0} puntos
+{0} punts
+{0} points
+{0} points
+{0} Punkte
+{0} punti
+{0} pontos
+
+Tres letras
+Tres lletres
+Three letters
+Trois lettres
+Drei Buchstaben
+Tre lettere
+Três letras
+
+Cuatro letras
+Quatre lletres
+Four letters
+Quatre lettres
+Vier Buchstaben
+Quattro lettere
+Quatro letras
+
+Cinco letras
+Cinc lletres
+Five letters
+Cinq lettres
+Fünf Buchstaben
+Cinque lettere
+Cinco letras
+
+Seis letras
+Sis lletres
+Six letters
+Six lettres
+Sechs Buchstaben
+Sei lettere
+Seis letras
+
+Siete letras
+Set lletres
+Seven letters
+Sept lettres
+Sieben Buchstaben
+Sette lettere
+Sete letras
+
+Ocho letras
+Vuit lletres
+Eight letters
+Huit lettres
+Acht Buchstaben
+Otto lettere
+Oito letras
+
+Nueve letras
+Nou lletres
+Nine letters
+Neuf lettres
+Neun Buchstaben
+Nove lettere
+Nove letras
+
+Diez letras
+Deu lletres
+Ten letters
+Dix lettres
+Zehn Buchstaben
+Dieci lettere
+Dez letras
+
+¡Única! ×2
+Única! ×2
+Only you! ×2
+Unique ! ×2
+Nur du! ×2
+Unica! ×2
+Única! ×2
+
+Ni una palabra. La próxima será.
+Ni una paraula. La pròxima serà.
+Not a single word. Next time.
+Pas un seul mot. Ce sera pour la prochaine.
+Kein einziges Wort. Nächstes Mal klappt's.
+Nemmeno una parola. Sarà per la prossima.
+Nem uma palavra. Fica para a próxima.
+
+Azulejos conquistados: dos puntos cada uno
+Rajoles conquerides: dos punts cadascuna
+Tiles conquered: two points each
+Carreaux conquis : deux points chacun
+Eroberte Kacheln: je zwei Punkte
+Piastrelle conquistate: due punti ciascuna
+Azulejos conquistados: dois pontos cada um
+
+La palabra más larga de la ronda
+La paraula més llarga de la ronda
+The longest word of the round
+Le mot le plus long de la manche
+Das längste Wort der Runde
+La parola più lunga del round
+A palavra mais longa da ronda
+
+La palabra más larga del tablero era…
+La paraula més llarga del tauler era…
+The longest word on the board was…
+Le mot le plus long de la grille était…
+Das längste Wort auf dem Brett war…
+La parola più lunga del tabellone era…
+A palavra mais longa do tabuleiro era…
+
+¡Y la encontraste!
+I la vas trobar!
+And you found it!
+Et tu l'as trouvé !
+Und du hast es gefunden!
+E l'hai trovata!
+E encontraste-a!
+
+Se te escapó por poco.
+Se't va escapar per poc.
+You just missed it.
+Il t'a échappé de peu.
+Knapp entwischt.
+Ti è sfuggita per poco.
+Escapou-te por pouco.
+
+¡Enhorabuena, {0}!
+Enhorabona, {0}!
+Well done, {0}!
+Bravo, {0} !
+Glückwunsch, {0}!
+Complimenti, {0}!
+Parabéns, {0}!
+
+No la encontró nadie.
+No la va trobar ningú.
+Nobody found it.
+Personne ne l'a trouvé.
+Niemand hat es gefunden.
+Non l'ha trovata nessuno.
+Ninguém a encontrou.
+
+La palabra más larga: {0}.
+La paraula més llarga: {0}.
+The longest word: {0}.
+Le mot le plus long : {0}.
+Das längste Wort: {0}.
+La parola più lunga: {0}.
+A palavra mais longa: {0}.
+
+Repasar palabras
+Mira les paraules
+Review words
+Revoir les mots
+Wörter ansehen
+Rivedi le parole
+Rever palavras
+
+Seguir
+Continua
+Continue
+Continuer
+Weiter
+Continua
+Continuar
+
+Clasificación
+Classificació
+Standings
+Classement
+Rangliste
+Classifica
+Classificação
+
+{0} sin encontrar
+{0} sense trobar
+{0} not found
+{0} non trouvés
+{0} nicht gefunden
+{0} non trovate
+{0} por encontrar
+
+{0}: {1} palabra, {2} puntos
+{0}: {1} paraula, {2} punts
+{0}: {1} word, {2} points
+{0} : {1} mot, {2} points
+{0}: {1} Wort, {2} Punkte
+{0}: {1} parola, {2} punti
+{0}: {1} palavra, {2} pontos
+
+{0}: {1} palabras, {2} puntos
+{0}: {1} paraules, {2} punts
+{0}: {1} words, {2} points
+{0} : {1} mots, {2} points
+{0}: {1} Wörter, {2} Punkte
+{0}: {1} parole, {2} punti
+{0}: {1} palavras, {2} pontos
+
+Sin ver
+Sense veure
+Missed
+Manqués
+Übersehen
+Non viste
+Por ver
+
+Repaso
+Repàs
+Review
+Récapitulatif
+Rückblick
+Ripasso
+Revisão
+
+Cerrar
+Tanca
+Close
+Fermer
+Schließen
+Chiudi
+Fechar
+
+Entrega de premios
+Lliurament de premis
+Prize-giving
+Remise des prix
+Siegerehrung
+Premiazione
+Entrega de prémios
+
+Siguiente: {0}
+Següent: {0}
+Next: {0}
+Ensuite : {0}
+Weiter: {0}
+Prossimo: {0}
+A seguir: {0}
+
+Esperando a quien lleva la sala
+S'espera qui porta la sala
+Waiting for the host
+En attente de l'hôte
+Warten auf den Gastgeber
+In attesa di chi ospita
+À espera de quem gere a sala
+
+Faltan {0} por acabar el recuento
+En falten {0} per acabar el recompte
+{0} still watching the count
+{0} n'ont pas fini le décompte
+{0} noch in der Auszählung
+{0} devono finire il conteggio
+Faltam {0} acabar a contagem
+
+Así acaba
+Així acaba
+Final standings
+Classement final
+Endstand
+Finisce così
+Acaba assim
+
+Así va la cosa
+Així va la cosa
+How it's going
+Où on en est
+Zwischenstand
+Ecco come va
+Assim vai isto
+
+¡Has ganado!
+Has guanyat!
+You won!
+Tu as gagné !
+Du hast gewonnen!
+Hai vinto!
+Ganhaste!
+
+¡Gana {0}!
+Guanya {0}!
+{0} wins!
+{0} gagne !
+{0} gewinnt!
+Vince {0}!
+{0} ganha!
+
+Pico de oro
+Bec d'or
+Golden tongue
+Beau parleur
+Goldzunge
+Lingua d'oro
+Língua de ouro
+
+La palabra más larga: {0}
+La paraula més llarga: {0}
+Longest word: {0}
+Le mot le plus long : {0}
+Das längste Wort: {0}
+La parola più lunga: {0}
+A palavra mais longa: {0}
+
+No calla ni debajo del agua
+No calla ni sota l'aigua
+Never stops talking
+Un vrai moulin à paroles
+Redet wie ein Wasserfall
+Non sta mai zitto
+Fala que se farta
+
+{0} palabras
+{0} paraules
+{0} words
+{0} mots
+{0} Wörter
+{0} parole
+{0} palavras
+
+Va por libre
+Va a la seva
+Free spirit
+En solo
+Eigener Kopf
+Spirito libero
+Anda por conta própria
+
+{0} palabras únicas
+{0} paraules úniques
+{0} words nobody else found
+{0} mots uniques
+{0} Wörter nur für sich
+{0} parole uniche
+{0} palavras únicas
+
+El pelotazo
+El gran cop
+The jackpot
+Le gros coup
+Der Volltreffer
+Il colpaccio
+O grande golpe
+
+{0}, {1} puntos de golpe
+{0}, {1} punts de cop
+{0}, {1} points in one go
+{0}, {1} points d'un coup
+{0}, {1} Punkte auf einmal
+{0}, {1} punti in un colpo
+{0}, {1} pontos de uma vez
+
+Otra fiesta en la sala
+Una altra festa a la sala
+Another party in this room
+Une autre fête dans ce salon
+Noch ein Fest im Raum
+Un'altra festa nella stanza
+Outra festa na sala
+
+Volver a la sala
+Torna a la sala
+Back to the room
+Retour au salon
+Zurück zum Raum
+Torna alla stanza
+Voltar à sala
+
+Otra fiesta
+Una altra festa
+Another party
+Encore une fête
+Noch ein Fest
+Un'altra festa
+Outra festa
+
+A la portada
+A la portada
+Main menu
+Accueil
+Zum Start
+Alla home
+Ao início
+
+{0} palabras escondidas, dos minutos y tres farolillos por encender.
+{0} paraules amagades, dos minuts i tres fanalets per encendre.
+{0} hidden words, two minutes and three lanterns to light.
+{0} mots cachés, deux minutes et trois lampions à allumer.
+{0} versteckte Wörter, zwei Minuten und drei Lampions zum Anzünden.
+{0} parole nascoste, due minuti e tre lanterne da accendere.
+{0} palavras escondidas, dois minutos e três lampiões por acender.
+
+Tu marca de hoy: {0} puntos. Lo que juegues ahora es por gusto.
+La teva marca d'avui: {0} punts. El que juguis ara és per gust.
+Your score today: {0} points. Anything you play now is just for fun.
+Ton score du jour : {0} points. Rejouer, c'est pour le plaisir.
+Dein Ergebnis heute: {0} Punkte. Ab jetzt spielst du nur zum Spaß.
+Il tuo punteggio di oggi: {0} punti. Da qui in poi è solo per divertimento.
+A tua marca de hoje: {0} pontos. O que jogares agora é por gosto.
+
+Jugar otra vez
+Torna a jugar
+Play again
+Rejouer
+Noch einmal
+Gioca ancora
+Jogar outra vez
+
+Aceptar el reto
+Accepta el repte
+Take the challenge
+Relever le défi
+Annehmen
+Accetta la sfida
+Aceitar o desafio
+
+Verbena, reto del {0}: {1} puntos, {2} palabras y {3} de 3 farolillos.
+Verbena, repte del {0}: {1} punts, {2} paraules i {3} de 3 fanalets.
+Verbena, challenge of {0}: {1} points, {2} words and {3} of 3 lanterns.
+Verbena, défi du {0} : {1} points, {2} mots et {3} lampions sur 3.
+Verbena, Tagesrätsel vom {0}: {1} Punkte, {2} Wörter und {3} von 3 Lampions.
+Verbena, sfida del {0}: {1} punti, {2} parole e {3} lanterne su 3.
+Verbena, desafio de {0}: {1} pontos, {2} palavras e {3} de 3 lampiões.
+
+La más larga, de {0} letras.
+La més llarga, de {0} lletres.
+The longest had {0} letters.
+Le plus long : {0} lettres.
+Das längste hatte {0} Buchstaben.
+La più lunga: {0} lettere.
+A mais longa, de {0} letras.
+
+Mañana, más
+Demà, més
+More tomorrow
+À demain
+Morgen mehr
+Domani di più
+Amanhã há mais
+
+¡Bien!
+Bé!
+Good!
+Bien !
+Gut!
+Bene!
+Bom!
+
+¡Muy bien!
+Molt bé!
+Very good!
+Très bien !
+Sehr gut!
+Molto bene!
+Muito bem!
+
+¡Olé, olé y olé!
+Olé, olé i olé!
+Olé, olé, olé!
+Olé, olé et olé !
+Olé, olé, olé!
+Olé, olé e olé!
+Olé, olé e olé!
+
+{0} palabras. La más larga, {1}
+{0} paraules. La més llarga, {1}
+{0} words. The longest, {1}
+{0} mots. Le plus long, {1}
+{0} Wörter. Das längste: {1}
+{0} parole. La più lunga, {1}
+{0} palavras. A mais longa, {1}
+
+Estaban ahí
+Hi eren
+They were there
+Ils étaient là
+Die waren auch da
+Erano lì
+Estavam lá
+
+Compartir resultado
+Comparteix el resultat
+Share result
+Partager le résultat
+Ergebnis teilen
+Condividi il risultato
+Partilhar resultado
+
+Copiado. Pégalo donde quieras.
+Copiat. Enganxa-ho on vulguis.
+Copied. Paste it anywhere.
+Copié. Colle-le où tu veux.
+Kopiert. Füge es ein, wo du willst.
+Copiato. Incollalo dove vuoi.
+Copiado. Cola onde quiseres.
+
+No se pudo copiar.
+No s'ha pogut copiar.
+Couldn't copy it.
+Copie impossible.
+Kopieren fehlgeschlagen.
+Copia non riuscita.
+Não foi possível copiar.
+
+Código de la sala
+Codi de la sala
+Room code
+Code du salon
+Raumcode
+Codice della stanza
+Código da sala
+
+Cada persona abre este mismo juego en su móvil y escribe el código.
+Cadascú obre aquest mateix joc al seu mòbil i escriu el codi.
+Everyone opens this same game on their phone and types the code.
+Chacun ouvre ce même jeu sur son téléphone et tape le code.
+Alle öffnen dieses Spiel auf ihrem Handy und geben den Code ein.
+Ognuno apre questo stesso gioco sul suo telefono e scrive il codice.
+Cada pessoa abre este mesmo jogo no seu telemóvel e escreve o código.
+
+Buscando mesa…
+Buscant taula…
+Finding a table…
+Recherche d'une table…
+Suche einen Tisch…
+Cerco un tavolo…
+À procura de mesa…
+
+No se puede abrir la sala ahora. Mirad la conexión y probad otra vez, o jugad pasando el móvil.
+Ara no es pot obrir la sala. Mireu la connexió i torneu-ho a provar, o jugueu passant el mòbil.
+Can't open the room right now. Check your connection and try again, or play by passing the phone.
+Impossible d'ouvrir le salon. Vérifiez la connexion et réessayez, ou jouez en passant le téléphone.
+Der Raum lässt sich gerade nicht öffnen. Prüft die Verbindung oder spielt, indem ihr das Handy weitergebt.
+Ora non si può aprire la stanza. Controllate la connessione e riprovate, o giocate passandovi il telefono.
+Não é possível abrir a sala agora. Vejam a ligação e tentem outra vez, ou joguem passando o telemóvel.
+
+Cada uno con su móvil
+Cadascú amb el seu mòbil
+Everyone on their own phone
+Chacun sur son téléphone
+Jeder mit seinem Handy
+Ognuno col suo telefono
+Cada um com o seu telemóvel
+
+Abrir una sala
+Obre una sala
+Open a room
+Ouvrir un salon
+Raum öffnen
+Apri una stanza
+Abrir uma sala
+
+o entra en una
+o entra en una
+or join one
+ou rejoins-en un
+oder tritt einem bei
+o entra in una
+ou entra numa
+
+Entrar
+Entra
+Join
+Rejoindre
+Beitreten
+Entra
+Entrar
+
+El código tiene cuatro letras.
+El codi té quatre lletres.
+The code has four letters.
+Le code a quatre lettres.
+Der Code hat vier Buchstaben.
+Il codice ha quattro lettere.
+O código tem quatro letras.
+
+Se ha perdido la sala
+S'ha perdut la sala
+Lost the room
+Salon perdu
+Raum verloren
+Stanza persa
+Perdeu-se a sala
+
+Tú
+Tu
+You
+Toi
+Du
+Tu
+Tu
+
+Lleva la sala
+Porta la sala
+Host
+Hôte
+Gastgeber
+Ospita
+Gere a sala
+
+Esperando gente
+S'espera gent
+Waiting for people
+On attend du monde
+Warten auf Leute
+Aspettiamo gente
+À espera de gente
+
+{0} en la sala
+{0} a la sala
+{0} in the room
+{0} dans le salon
+{0} im Raum
+{0} nella stanza
+{0} na sala
+
+Empieza cuando quiera quien lleva la sala.
+Comença quan vulgui qui porta la sala.
+It starts when the host is ready.
+Ça commence quand l'hôte le décide.
+Es geht los, wenn der Gastgeber startet.
+Si comincia quando vuole chi ospita.
+Começa quando quem gere a sala quiser.
+
+Se juega con palabras en: {0}
+S'hi juga amb paraules en: {0}
+Words in this room: {0}
+Mots de ce salon : {0}
+Wörter in diesem Raum: {0}
+Si gioca con parole in: {0}
+Joga-se com palavras em: {0}
+
+Sala
+Sala
+Room
+Salon
+Raum
+Stanza
+Sala
+
+Código
+Codi
+Code
+Code
+Code
+Codice
+Código
+
+Comparte el juego y dales este código
+Comparteix el joc i dona'ls aquest codi
+Share the game and give them this code
+Partage le jeu et donne-leur ce code
+Teile das Spiel und gib ihnen diesen Code
+Condividi il gioco e dai loro questo codice
+Partilha o jogo e dá-lhes este código
+
+Descargar para Android
+Baixa per a Android
+Download for Android
+Télécharger pour Android
+Für Android laden
+Scarica per Android
+Descarregar para Android
+
+Se actualiza sola
+S'actualitza sola
+Updates itself
+Se met à jour toute seule
+Aktualisiert sich selbst
+Si aggiorna da sola
+Atualiza-se sozinha
+
+Versión {0}. Se actualiza sola
+Versió {0}. S'actualitza sola
+Version {0}. Updates itself
+Version {0}. Se met à jour toute seule
+Version {0}. Aktualisiert sich selbst
+Versione {0}. Si aggiorna da sola
+Versão {0}. Atualiza-se sozinha
+
+Jugar en iPhone
+Juga a l'iPhone
+Play on iPhone
+Jouer sur iPhone
+Auf dem iPhone spielen
+Gioca su iPhone
+Jogar no iPhone
+
+O en cualquier navegador
+O en qualsevol navegador
+Or in any browser
+Ou dans n'importe quel navigateur
+Oder in jedem Browser
+O in qualsiasi browser
+Ou em qualquer navegador
+
+Instalar en Android
+Instal·lar a Android
+Install on Android
+Installer sur Android
+Auf Android installieren
+Installare su Android
+Instalar no Android
+
+Descarga el archivo y ábrelo.
+Baixa el fitxer i obre'l.
+Download the file and open it.
+Télécharge le fichier et ouvre-le.
+Lade die Datei herunter und öffne sie.
+Scarica il file e aprilo.
+Descarrega o ficheiro e abre-o.
+
+Si el móvil lo pide, permite instalar apps desde tu navegador.
+Si el mòbil t'ho demana, permet instal·lar apps des del navegador.
+If your phone asks, allow your browser to install apps.
+Si le téléphone le demande, autorise ton navigateur à installer des applis.
+Wenn das Handy fragt, erlaube deinem Browser, Apps zu installieren.
+Se il telefono lo chiede, consenti al browser di installare app.
+Se o telemóvel pedir, permite instalar apps a partir do navegador.
+
+Pulsa Instalar. Cuando haya novedades, el juego te avisa.
+Prem Instal·lar. Quan hi hagi novetats, el joc t'avisa.
+Tap Install. The game tells you when there's something new.
+Touche Installer. Le jeu te prévient quand il y a du nouveau.
+Tippe auf Installieren. Das Spiel meldet sich, wenn es Neues gibt.
+Premi Installa. Quando ci sono novità, il gioco ti avvisa.
+Toca em Instalar. Quando houver novidades, o jogo avisa-te.
+
+Instalar en iPhone
+Instal·lar a l'iPhone
+Install on iPhone
+Installer sur iPhone
+Auf dem iPhone installieren
+Installare su iPhone
+Instalar no iPhone
+
+Abre el juego con Safari.
+Obre el joc amb Safari.
+Open the game in Safari.
+Ouvre le jeu dans Safari.
+Öffne das Spiel in Safari.
+Apri il gioco con Safari.
+Abre o jogo no Safari.
+
+Pulsa Compartir y luego Añadir a pantalla de inicio.
+Prem Compartir i després Afegir a la pantalla d'inici.
+Tap Share, then Add to Home Screen.
+Touche Partager, puis Sur l'écran d'accueil.
+Tippe auf Teilen und dann auf Zum Home-Bildschirm.
+Premi Condividi e poi Aggiungi alla schermata Home.
+Toca em Partilhar e depois em Adicionar ao ecrã principal.
+
+Ábrelo desde su icono: va a pantalla completa y sin conexión.
+Obre'l des de la icona: va a pantalla completa i sense connexió.
+Open it from its icon: it runs full screen and offline.
+Ouvre-le depuis son icône : plein écran et sans connexion.
+Öffne es über das Symbol: Es läuft im Vollbild und offline.
+Aprilo dalla sua icona: va a schermo intero e senza connessione.
+Abre-o a partir do ícone: funciona em ecrã inteiro e sem ligação.

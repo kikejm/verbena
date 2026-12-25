@@ -42,18 +42,16 @@
       const c = this.cv, at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
       const hit = (p, k) => { let b = -1, d = this.R * k; for (let i = 0; i < this.G.n; i++) { const q = this.pos(i), e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < d) { d = e; b = i; } } return b; };
       c.addEventListener('pointerdown', e => {
-        if (this.locked || !this.letters || this.live) return; VB.audio.boot(); const i = hit(at(e), 0.95); if (i < 0) { if (this.path.length) this.send(); return; } e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
-        this.pid = e.pointerId; this.live = true; this.moved = false;
-        /* toque a toque: si el azulejo sigue a la palabra se añade; repetir la última la envía */
-        const L = this.path; this.tapLast = L.length && L[L.length - 1] === i; if (this.tapLast) return;
-        if (L.length && this.G.nb[L[L.length - 1]].includes(i) && !L.includes(i)) this.push(i); else { this.drop(); this.push(i); }
+        if (this.locked || !this.letters || this.live) return; VB.audio.boot(); const i = hit(at(e), 0.95); if (i < 0) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+        this.pid = e.pointerId; this.live = true; clearTimeout(this.suelta); this.drop(); this.push(i);
       });
       c.addEventListener('pointermove', e => {
         if (!this.live || e.pointerId !== this.pid) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-        for (const q of ev.length ? ev : [e]) { const p = at(q), i = hit(p, 0.74), L = this.path; if (i < 0) continue; if (i === L[L.length - 1]) continue; const k = L.indexOf(i); this.moved = true;
+        for (const q of ev.length ? ev : [e]) { const p = at(q), i = hit(p, 0.74), L = this.path; if (i < 0) continue; if (i === L[L.length - 1]) continue; const k = L.indexOf(i);
           if (k >= 0) { if (k === L.length - 2) { this.release(L.pop()); this.words(); VB.audio.play('back', L.length); } } else if (this.G.nb[L[L.length - 1]].includes(i)) this.push(i); }
       });
-      const up = e => { if (!this.live || e.pointerId !== this.pid) return; this.live = false; if (this.moved || this.tapLast) this.send(); };
+      /* La palabra se forma sin levantar el dedo. Un toque suelto enciende la letra un instante y se apaga solo. */
+      const up = e => { if (!this.live || e.pointerId !== this.pid) return; this.live = false; if (this.path.length > 1) this.send(); else this.suelta = setTimeout(() => { if (!this.live && this.path.length === 1) this.drop(); }, 280); };
       c.addEventListener('pointerup', up); c.addEventListener('pointercancel', e => { if (this.live && e.pointerId === this.pid) { this.live = false; this.drop(); } });
     }
     push(i) { this.path.push(i); const t = this.T[i]; t.y.to = -this.R * 0.17; t.s.to = 1.07; t.s.kick(3.4); t.st = 'sel'; t.until = 0; t.ola = 1; const n = this.path.length; VB.audio.play('letter', n); VB.audio.buzz(7); this.words(); this.on.step && this.on.step(n); }
@@ -95,7 +93,7 @@
       }
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       for (const i of ord) {
-        const p = P[i]; if (!p) continue; const [x, y, sc, sq, f, al, li, rot] = p, l = this.letters[i]; g.save(); g.globalAlpha = al * li; g.translate(x, y); g.rotate(rot); g.scale(sc * sq, sc); if (l === 'ñ') g.translate(0, R * 0.09); if (f[1]) ART.put(g, `let_${f[1]}_${ART.letter(l)}`, R * UD * (l.length > 1 ? 0.55 : l === 'ñ' ? 0.56 : 0.63), D); if (l === 'ñ') g.translate(0, -R * 0.09);
+        const p = P[i]; if (!p) continue; const [x, y, sc, sq, f, al, li, rot] = p, l = this.letters[i]; g.save(); g.globalAlpha = al * li; g.translate(x, y); g.rotate(rot); g.scale(sc * sq, sc); const alto = 'ñäöü'.includes(l); if (alto) g.translate(0, R * 0.09); if (f[1]) ART.put(g, `let_${f[1]}_${ART.letter(l)}`, R * UD * (l.length > 1 ? 0.55 : alto ? 0.56 : 0.63), D); if (alto) g.translate(0, -R * 0.09);
         if (this.owner && this.owner[i] && this.T[i].st === 'norm') { const n = Math.min(8, this.owner[i].n); g.fillStyle = 'rgba(255,255,255,.92)'; for (let k = 0; k < n; k++) { g.beginPath(); g.arc((k - (n - 1) / 2) * R * 0.135, R * 0.6, R * 0.045, 0, TAU); g.fill(); } }
         g.restore();
         if (this.lucky === i) this.ticket(x, y); if (this.bombs && this.bombs.has(i) && !this.T[i].fall) this.fuse(x, y, i);

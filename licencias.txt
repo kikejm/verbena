@@ -1,0 +1,48 @@
+VERBENA: DE DÓNDE SALEN LAS PALABRAS Y LAS LETRAS
+
+Cada diccionario (js/dic) se ha hecho con tools/build_dict.py a partir de estas fuentes: se quitan acentos, siglas,
+nombres propios y palabras que no caben en el tablero. Cada fichero conserva la licencia de sus fuentes.
+
+Palabras
+  Español     an-array-of-spanish-words (MIT)            https://github.com/words/an-array-of-spanish-words
+  Inglés      an-array-of-english-words (MIT)            https://github.com/words/an-array-of-english-words
+  Francés     an-array-of-french-words (MIT)             https://github.com/words/an-array-of-french-words
+  Alemán      german-wordlist, enz (CC0)                 https://github.com/enz/german-wordlist
+  Italiano    paroleitaliane, napolux (MIT)              https://github.com/napolux/paroleitaliane
+  Portugués   VERO, Raimundo Santos Moura (LGPL-3.0 / MPL-2.0) y Dicionários Natura, Universidade do Minho
+              (GPL-2.0 / LGPL-2.1 / MPL-1.1)             https://github.com/wooorm/dictionaries
+  Catalán     Diccionari ortogràfic de Softcatalà, general y valenciano (GPL-2.0 / LGPL-2.1)
+                                                         https://github.com/wooorm/dictionaries
+
+Qué palabras son corrientes (para los rivales y los tableros)
+  FrequencyWords 2018, Hermit Dave (CC BY-SA 4.0)        https://github.com/hermitdave/FrequencyWords
+
+Tipografías
+  Shrikhand y Gabarito (SIL Open Font License 1.1)
+
+Textos de las licencias
+  MIT            https://opensource.org/license/mit
+  CC0 1.0        https://creativecommons.org/publicdomain/zero/1.0/
+  CC BY-SA 4.0   https://creativecommons.org/licenses/by-sa/4.0/
+  LGPL y GPL     https://www.gnu.org/licenses/
+  MPL            https://www.mozilla.org/MPL/
+  OFL 1.1        https://openfontlicense.org/
+
+Avisos
+  an-array-of-english-words, an-array-of-french-words, an-array-of-spanish-words: Copyright (c) 2014-2016 Zeke Sikelianos
+  paroleitaliane: Copyright (c) 2016 Francesco Napoletano
+  VERO: Copyright (C) 2006-2013 Raimundo Santos Moura
+  Dicionários Natura: Copyright (C) 2006-2009 José João de Almeida, Rui Vilela, Alberto Simões
+  Diccionari de Softcatalà: Copyright (C) 2002-2008 Joan Moratinos, 2013-2023 Jaume Ortolà
+
+MIT License
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

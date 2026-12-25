@@ -15,6 +15,6 @@
   const put = (g, k, s, D, sx = 1, sy = sx) => { const c = cut(k, s, D); if (c) g.drawImage(c, c.x * sx, c.y * sy, c.w * sx, c.h * sy); return c; };
   /* Lo que sale en la primera pantalla o cambia sin aviso se carga antes de empezar. */
   const UI = ['btn_yema', 'btn_azul', 'btn_papel', 'redondo_papel', 'redondo_yema', 'panel', 'panel_noche', 'rotulo_a', 'rotulo_b', 'toldo', 'cohete', 'jamon', 'palo', 'palo_lleno', 'medalla_1', 'medalla_2', 'medalla_3', 'farol_yema', 'ico_plaza', 'ico_traca', 'ico_banderines', 'ico_tombola', 'ico_apagon'];
-  const letters = 'abcdefghijklmnñopqrstuvwxyz', letter = l => String(l.length > 1 ? 27 : letters.indexOf(l)).padStart(2, '0');
+  const letters = 'abcdefghijklmnñopqrstuvwxyz-äöüç', letter = l => String(l.length > 1 ? 27 : letters.indexOf(l)).padStart(2, '0');
   VB.art = { image, cut, put, letter, load: () => Promise.all([image('img/tablero.webp').then(im => { sheet = im; }), ...UI.map(k => image(`img/ui/${k}.webp`).then(im => im.decode && im.decode()).catch(() => {}))]) };
 }

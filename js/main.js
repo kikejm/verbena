@@ -2,10 +2,10 @@
 {
   const { $, store } = VB;
   const start = async state => {
-    VB.audio.set(store.get('sound', {})); VB.scene.start($('#bg')); VB.fx.start($('#fx')); VB.cast.start();
+    const lengua = Promise.all([VB.idioma.usa(VB.idioma.inicio), VB.dict.use(VB.idioma.inicio)]); lengua.catch(() => {}); VB.audio.set(store.get('sound', {})); VB.scene.start($('#bg')); VB.fx.start($('#fx')); VB.cast.start();
     try { await Promise.race([Promise.all(['40px Shrikhand', '800 40px Gabarito'].map(f => document.fonts.load(f, 'AñQ'))), VB.wait(2500)]); } catch { /* letra de reserva */ }
     try { await Promise.race([Promise.all([VB.art.load(), VB.cast.load()]), VB.wait(12000)]); } catch (e) { console.warn('Falta arte: ' + e.message); }
-    await VB.wait(30); VB.dict.boot(); document.body.classList.add('ready'); if (state && state.fiesta) store.set('fiesta', state.fiesta); await VB.screens.home(); VB.net.ready(); VB.app.listo();
+    await VB.wait(30); try { await lengua; } catch { VB.store.del('idioma'); location.reload(); return; } document.body.classList.add('ready'); if (state && state.fiesta) store.set('fiesta', state.fiesta); await VB.screens.home(); VB.net.ready(); VB.app.listo();
   };
   addEventListener('pointerdown', () => VB.audio.boot(), { capture: true });
   addEventListener('contextmenu', e => { if (e.target.tagName === 'CANVAS') e.preventDefault(); });

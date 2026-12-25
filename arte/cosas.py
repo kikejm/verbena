@@ -91,7 +91,7 @@ def text(ch, size, mat, ex=.03, bev=.016, font='Gabarito', y=0., res=6, off=0.):
 
 
 INK = dict(azul='#1b3fc0', vino='#5a0a28', blanco='#fffdf6', miel='#8a3208')
-LET = [*'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ', 'Qu']
+LET = [*'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ', 'Qu', *'ÄÖÜÇ']
 def letra(ch, ink):
     m = Mat('tinta', INK[ink], .12, coat=1., coatr=.03, sss=.05, ssss=.01); o = text(ch, .56 if ch == 'Qu' else .74, m, .012, .020, off=-.006); o.location.z = -.255 if ch != 'Qu' else -.19; return [o]
 for i, ch in enumerate(LET):

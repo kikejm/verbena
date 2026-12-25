@@ -1,6 +1,6 @@
 # Verbena
 
-Juego de palabras en español para el móvil. Uno o varios jugadores, sin televisión. Se instala en Android como app y en iPhone desde Safari, y se actualiza solo.
+Juego de palabras para el móvil, en español, catalán, inglés, francés, alemán, italiano y portugués. Uno o varios jugadores, sin televisión. Se instala en Android como app y en iPhone desde Safari, y se actualiza solo.
 
 ## Sacar una versión nueva
 1. Cambia lo que quieras del juego.
@@ -29,6 +29,8 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 - Pantallas y recuento: `js/screens.js`. Ronda: `js/round.js`. Tablero: `js/boardview.js`.
 - Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música y sonidos: `js/audio.js`.
 - Salas entre móviles: `js/sala.js`. Van cifradas por servidores MQTT públicos y gratuitos (lista al principio del fichero). No tienen garantía de servicio: si el juego crece, pon uno propio en esa lista.
+- Textos: el español está en el propio código, dentro de `di('…')`, y hace de clave. Las traducciones, en `tools/textos.txt`; tras tocarlas, `python3 tools/textos.py`. Si cambias una frase en español, cámbiala también ahí.
+- Idiomas: `js/idioma.js`. En una sala se juega con las palabras del idioma de quien la abre.
 - Dirección desde la que se actualiza la app: `origen` en `js/config.js`. Va dentro del APK, así que cambiarla exige un APK nuevo.
 
 ## Arte
@@ -39,9 +41,9 @@ Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow sci
 - `cosas.py`, `todo_cosas.sh`, `atlas_cosas.py`: azulejos, letras, botones, rótulo, farolillos y medallas.
 - `iconos.js`: iconos de la app.
 
-## Diccionario
-`python3 tools/build_dict.py palabras.json frecuencias.txt js/data-dict.js`
+## Diccionarios
+`python3 tools/build_dict.py es palabras.json frecuencias.txt js/dic/es.js`
 
-- Palabras: `an-array-of-spanish-words` (MIT).
-- Frecuencias: `hermitdave/FrequencyWords`, es_50k (CC BY-SA 4.0).
-- Tipografías: Shrikhand y Gabarito (SIL OFL).
+Uno por idioma, y el juego solo abre el que hace falta. Las letras de cada idioma, las siglas que se quitan y las palabras que los rivales no dicen están en `tools/lenguas.py`. Los acentos no cuentan; Ñ, Ä, Ö, Ü y Ç sí son letras aparte donde se usan.
+
+Fuentes y licencias: `licencias.txt`, que viaja también dentro de la app.

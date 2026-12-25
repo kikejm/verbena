@@ -24,7 +24,7 @@
         mesa = await VB.net.Table.open(voy.c); if (!vivo) { corta(); return null; } await mesa.set({ ...ficha(mia ? 1 : Date.now()), host: mia || null, s: 0, ep: 0, done: 0, log: '', g: mia ? { ep: 0, ph: 'lobby', lang } : null });
         const t0 = Date.now(); let g = null;
         while (vivo && !g && Date.now() - t0 < SENTARSE + (mia ? 0 : 5000)) {
-          const L = mesa.list(), hst = L.find(p => p.host); if (mia && (L.length >= voy.ids.length || (Date.now() - t0 > SENTARSE - 1500 && L.length > 1))) { await wait(400); g = { ep: 1, ph: 'round', i: 0, seed: (Math.random() * 1e9) | 0, lang, plan, dur: 90, size: 16, dens: 'normal', ids: mesa.list().slice(0, MAX).map(p => p.id) }; mesa.set({ g }); }
+          const L = mesa.list(), hst = L.find(p => p.host); if (mia && (L.length >= voy.ids.length || (Date.now() - t0 > SENTARSE - 1500 && L.length > 1))) { await wait(400); g = { ep: 1, ph: 'round', i: 0, seed: (Math.random() * 1e9) | 0, lang, plan, dur: 90, size: 16, ids: mesa.list().slice(0, MAX).map(p => p.id) }; mesa.set({ g }); }
           else if (!mia && hst && hst.g && hst.g.ph === 'round' && hst.g.ep > 0 && Array.isArray(hst.g.ids)) { if (hst.g.ids.includes(L.find(p => p.me).id)) g = hst.g; else break; } if (!g) await wait(160);
         }
         sala.leave(); sala = null; if (g && vivo) { const M = mesa; mesa = null; return { T: M, g }; } if (mesa) mesa.leave(); mesa = null; await wait(300);

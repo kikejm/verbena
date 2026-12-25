@@ -26,7 +26,8 @@ const PANTALLAS = {
   'fin': P('camino', 3, 0, 'Resultado del nivel', 'Farolillos ganados, logros que han subido y siguiente nivel.'),
 
   'menu:Sin conexión': P('solo', 0, 0, 'Sin conexión', 'Elige entre la peña, pasar el móvil y el reto del día.'),
-  'setup:Contra la peña': P('solo', 1, 0, 'Ajustes de la fiesta', 'Rivales, nivel, programa de rondas, tablero, tiempo, trampas y escenario.'),
+  'setup:Contra la peña': P('solo', 1, 0, 'Ajustes de la fiesta', 'Rivales y nivel, más tres ajustes: tamaño, tiempo por tramos y trampas. Las palabras escondidas las sortea una campana de Gauss.'),
+  'hoja:Rondas': P('solo', 1, 1, 'Rondas', 'Cuántas y de qué tipo. También sale al pasar el móvil y en la sala.'),
   'hoja:Elige la ronda': P('solo', 2, 0, 'Elegir ronda', 'Cambia el tipo de una ronda del programa. También sale en la sala.'),
   'setup:Pasar el móvil': P('solo', 3, 0, 'Quién juega', 'De dos a seis personas con el mismo móvil.'),
   'hand0': P('solo', 4, 0, 'Cambio de manos', 'Se enseña entre turnos para que nadie vea el tablero.'),
@@ -41,7 +42,7 @@ const PANTALLAS = {
   'intro': P('ronda', 0, 0, 'Cartel de la ronda', 'Tipo de ronda y reglas. En línea pasa solo a los 6,5 s.'),
   'play': P('ronda', 1, 0, 'Ronda', 'El tablero. La comparten todos los modos.'),
   'hoja:Pausa': P('ronda', 2, 0, 'Pausa', 'Tapa el tablero y para el reloj. En línea el reloj sigue.'),
-  'count': P('ronda', 0, 1, 'Recuento', 'De la palabra más corta a la más larga, a ×1 o ×2.'),
+  'count': P('ronda', 0, 1, 'Recuento', 'Primero las compartidas y luego las únicas, con una columna por jugador que sube con sus puntos. Si salen todas, jamón para todos.'),
   'hoja:Repaso': P('ronda', 1, 1, 'Repaso', 'Palabras de cada cual y las que nadie vio.'),
   'rank': P('ronda', 2, 1, 'Clasificación', 'Cómo va la fiesta entre ronda y ronda. No sale si juega una sola persona.'),
   'podium': P('ronda', 0, 2, 'Podio', 'Final de la fiesta: logros que han subido y chispas de la temporada.'),

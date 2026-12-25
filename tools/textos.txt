@@ -521,14 +521,6 @@ Los geht's
 Si gioca
 Vamos jogar
 
-Programa
-Programa
-Line-up
-Programme
-Programm
-Programma
-Programa
-
 Quitar una ronda
 Treu una ronda
 Remove a round
@@ -569,14 +561,6 @@ Changer
 Cambia
 Mudar
 
-Tablero
-Tauler
-Board
-Grille
-Brett
-Tabellone
-Tabuleiro
-
 Tamaño del tablero
 Mida del tauler
 Board size
@@ -584,46 +568,6 @@ Taille de la grille
 Brettgröße
 Dimensione del tabellone
 Tamanho do tabuleiro
-
-Palabras escondidas
-Paraules amagades
-Hidden words
-Mots cachés
-Versteckte Wörter
-Parole nascoste
-Palavras escondidas
-
-Pocas
-Poques
-Few
-Peu
-Wenige
-Poche
-Poucas
-
-Normal
-Normal
-Normal
-Normal
-Normal
-Normale
-Normal
-
-Muchas
-Moltes
-Lots
-Beaucoup
-Viele
-Molte
-Muitas
-
-Sorpresa
-Sorpresa
-Surprise
-Surprise
-Egal
-Sorpresa
-Surpresa
 
 Tiempo por ronda
 Temps per ronda
@@ -2649,22 +2593,6 @@ Noch nicht erhalten
 Non ancora ottenuto
 Por conseguir
 
-Escenario
-Escenari
-Setting
-Décor
-Schauplatz
-Scenario
-Cenário
-
-Se abre subiendo por el camino
-S'obre pujant pel camí
-Opens as you climb the trail
-S'ouvre en avançant sur le chemin
-Öffnet sich auf dem Weg nach oben
-Si apre salendo lungo il percorso
-Abre-se subindo pelo caminho
-
 Trampas
 Trampes
 Tricks
@@ -2672,14 +2600,6 @@ Pièges
 Fallen
 Trappole
 Armadilhas
-
-Al rato te toca una para fastidiar al resto. Antes, a quien va perdiendo.
-Al cap d'una estona te'n toca una per empipar la resta. Abans, a qui va perdent.
-After a while you get one to annoy the others. Sooner if you're losing.
-Au bout d'un moment, tu en reçois un pour embêter les autres. Plus vite si tu perds.
-Nach einer Weile bekommst du eine, um die anderen zu ärgern. Früher, wer zurückliegt.
-Dopo un po' te ne tocca una per disturbare gli altri. Prima a chi sta perdendo.
-Daí a pouco calha-te uma para chatear os outros. Mais cedo a quem vai a perder.
 
 Buscar otra partida
 Busca una altra partida
@@ -3912,3 +3832,59 @@ Trouvez ensemble tous les mots d’un plateau et vous en gagnez un chacun.
 Findet zusammen alle Wörter eines Bretts, dann bekommt jeder einen.
 Scoprite insieme tutte le parole di un tabellone e ne vincete uno a testa.
 Descubram juntos todas as palavras de um tabuleiro e ganham um cada um.
+
+¡Todas!
+Totes!
+All of them!
+Toutes !
+Alle!
+Tutte!
+Todas!
+
+La partida
+La partida
+The game
+La partie
+Das Spiel
+La partita
+A partida
+
+{0} min
+{0} min
+{0} min
+{0} min
+{0} Min.
+{0} min
+{0} min
+
+{0} min {1} s
+{0} min {1} s
+{0} min {1} s
+{0} min {1} s
+{0} Min. {1} Sek.
+{0} min {1} s
+{0} min {1} s
+
+{0} ronda
+{0} ronda
+{0} round
+{0} manche
+{0} Runde
+{0} round
+{0} ronda
+
+{0} rondas
+{0} rondes
+{0} rounds
+{0} manches
+{0} Runden
+{0} round
+{0} rondas
+
+Cuántas rondas
+Quantes rondes
+How many rounds
+Combien de manches
+Wie viele Runden
+Quanti round
+Quantas rondas

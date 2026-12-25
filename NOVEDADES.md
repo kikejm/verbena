@@ -1,7 +1,7 @@
 # Novedades
 
 ## 4
-El camino: 70 niveles en siete pueblos, con farolillos, premios y nubes que se apartan al avanzar. Siete escenarios vivos, uno nevado. Temporadas con misiones, logros por hitos, perfil con estadísticas, trampas, partida rápida y juego en tablet, también en apaisado.
+El camino: 70 niveles en siete pueblos, con premios y nubes que se abren al avanzar. Escenarios vivos, uno nevado. Recuento nuevo, con jamón si salen todas las palabras. Logros, estadísticas, temporadas, trampas, partida rápida y juego en tablet.
 
 ## 3
 Siete idiomas, con sus propias palabras: español, catalán, inglés, francés, alemán, italiano y portugués. El recuento va más despacio y se puede poner a ×1 o ×2. Las palabras se forman arrastrando el dedo. El botón de empezar está siempre a la vista y se puede volver atrás desde el cartel de cada ronda. En El apagón, el recuento sigue de noche.

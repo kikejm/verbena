@@ -1,0 +1,50 @@
+/* Mapa de pantallas: dónde va cada una en el lienzo y para qué sirve.
+   Lo demás sale solo al recorrer el juego: fotos, pasos entre pantallas, función y línea, datos que toca y botones.
+   Una pantalla nueva aparece aunque no esté aquí (zona «Sin colocar»). Para colocarla, añade su id con [columna, fila]. */
+const ZONAS = [
+  { id: 'entrada', n: 'Entrada', x: 0, y: 1, c: '#c23a4b' },
+  { id: 'perfil', n: 'Perfil y ajustes', x: 1, y: 0, c: '#7a3aa8' },
+  { id: 'camino', n: 'El camino', x: 1, y: 1, c: '#b26a00' },
+  { id: 'solo', n: 'Sin conexión', x: 1, y: 2, c: '#0f7a45' },
+  { id: 'linea', n: 'En línea', x: 1, y: 3, c: '#2450c8' },
+  { id: 'ronda', n: 'La partida', x: 2, y: 1, c: '#0c6670' },
+];
+const P = (zona, c, f, n, que, mas = {}) => ({ zona, c, f, n, que, ...mas });
+const PANTALLAS = {
+  'home': P('entrada', 0, 0, 'Portada', 'Punto de partida. El botón grande lleva al camino. Si hay una fiesta a medias, ofrece seguirla.'),
+
+  'perfil': P('perfil', 0, 0, 'Tu perfil', 'Récords, estadísticas y medallas de logros.'),
+  'dress': P('perfil', 1, 0, 'Vestidor', 'Personaje, complemento, marco, azulejos y confeti. La primera vez sale antes de jugar y sin pestañas.'),
+  'learn': P('perfil', 2, 0, 'Cómo se juega', 'Práctica guiada con un tablero preparado para cada idioma.'),
+  'temporada': P('perfil', 3, 0, 'Temporada', 'Chispas, misiones de hoy y senda de premios. La temporada sale de la fecha.'),
+  'hoja:Ajustes': P('perfil', 4, 0, 'Ajustes', 'Idioma, sonido, vibración y versión.'),
+  'hoja:Idioma': P('perfil', 5, 0, 'Idioma', 'Cambia los textos y el diccionario a la vez, y vuelve a la portada.'),
+
+  'camino': P('camino', 0, 0, 'Mapa del camino', '70 niveles en 7 zonas, de abajo arriba. Las nubes tapan las zonas cerradas.'),
+  'hoja:nivel': P('camino', 1, 0, 'Ficha del nivel', 'Reto, metas de los tres farolillos y premio.'),
+  'hoja:Faltan farolillos': P('camino', 2, 0, 'Faltan farolillos', 'Sale cuando se acaba una zona sin farolillos suficientes para abrir la siguiente.'),
+  'fin': P('camino', 3, 0, 'Resultado del nivel', 'Farolillos ganados, logros que han subido y siguiente nivel.'),
+
+  'menu:Sin conexión': P('solo', 0, 0, 'Sin conexión', 'Elige entre la peña, pasar el móvil y el reto del día.'),
+  'setup:Contra la peña': P('solo', 1, 0, 'Ajustes de la fiesta', 'Rivales, nivel, programa de rondas, tablero, tiempo, trampas y escenario.'),
+  'hoja:Elige la ronda': P('solo', 2, 0, 'Elegir ronda', 'Cambia el tipo de una ronda del programa. También sale en la sala.'),
+  'setup:Pasar el móvil': P('solo', 3, 0, 'Quién juega', 'De dos a seis personas con el mismo móvil.'),
+  'hand0': P('solo', 4, 0, 'Cambio de manos', 'Se enseña entre turnos para que nadie vea el tablero.'),
+  'daily': P('solo', 5, 0, 'Reto del día', 'El mismo tablero para todo el mundo. Solo cuenta la primera vez de cada día.'),
+  'daily.end': P('solo', 6, 0, 'Resultado del reto', 'Puntos, palabras que faltaron y compartir.'),
+
+  'menu:En línea': P('linea', 0, 0, 'En línea', 'Partida rápida o sala de amigos.'),
+  'rapida': P('linea', 1, 0, 'Partida rápida', 'Cola por idioma. Si a los 20 s no hay nadie, lo dice y ofrece otra cosa.'),
+  'door': P('linea', 2, 0, 'Puerta de la sala', 'Abrir una sala o entrar con un código de cuatro letras.'),
+  'lobby': P('linea', 3, 0, 'Sala', 'Quien la lleva pone los ajustes y empieza. Si se va, hereda otra persona.'),
+
+  'intro': P('ronda', 0, 0, 'Cartel de la ronda', 'Tipo de ronda y reglas. En línea pasa solo a los 6,5 s.'),
+  'play': P('ronda', 1, 0, 'Ronda', 'El tablero. La comparten todos los modos.'),
+  'hoja:Pausa': P('ronda', 2, 0, 'Pausa', 'Tapa el tablero y para el reloj. En línea el reloj sigue.'),
+  'count': P('ronda', 0, 1, 'Recuento', 'De la palabra más corta a la más larga, a ×1 o ×2.'),
+  'hoja:Repaso': P('ronda', 1, 1, 'Repaso', 'Palabras de cada cual y las que nadie vio.'),
+  'rank': P('ronda', 2, 1, 'Clasificación', 'Cómo va la fiesta entre ronda y ronda. No sale si juega una sola persona.'),
+  'podium': P('ronda', 0, 2, 'Podio', 'Final de la fiesta: logros que han subido y chispas de la temporada.'),
+  'regalo': P('ronda', 1, 2, 'Premio nuevo', 'Uno por cada premio ganado, encima del podio o del resultado.'),
+};
+module.exports = { ZONAS, PANTALLAS };

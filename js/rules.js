@@ -124,16 +124,16 @@
       return { id: p.id, words, tiles, sum: words.reduce((s, x) => s + x.tot, 0) + tiles * TILE };
     });
   }
-  /* Guion del recuento: todas las palabras encontradas, de cortas a largas; en cada longitud, primero las compartidas. */
+  /* Guion del recuento: todas las palabras encontradas, primero las compartidas y luego las de uno solo, de cortas a largas. */
   function script(mode, res, letters) {
     const m = new Map(); for (const r of res) for (const x of r.words) { const e = m.get(x.w) || { w: x.w, path: x.path, who: [] }; e.who.push({ id: r.id, tot: x.tot, uni: x.uni }); m.set(x.w, e); }
     const rk = w => { const r = VB.dict.rank(w); return r === undefined ? 1e6 : r; };
-    const list = [...m.values()].sort((a, b) => a.w.length - b.w.length || b.who.length - a.who.length || rk(a.w) - rk(b.w));
+    const list = [...m.values()].sort((a, b) => (b.who.length > 1) - (a.who.length > 1) || a.w.length - b.w.length || b.who.length - a.who.length || rk(a.w) - rk(b.w));
     const all = mode === 'traca' ? new Map() : VB.dict.solve(letters, VB.board.layout(letters.length).nb, true);
     let long = null; for (const [w, path] of all) if (!long || w.length > long.w.length || (w.length === long.w.length && !m.has(long.w) && (m.has(w) || rk(w) < rk(long.w)))) long = { w, path };
     for (const e of list) if (!long || e.w.length > long.w.length) long = { w: e.w, path: e.path };
     const total = new Set([...all.keys(), ...m.keys()]).size;
-    return { list, total, long: long && { ...long, who: m.has(long.w) ? m.get(long.w).who.map(x => x.id) : [] }, missed: [...all].filter(([w]) => !m.has(w)).sort((a, b) => b[0].length - a[0].length || rk(a[0]) - rk(b[0])) };
+    return { list, total, junt: list.filter(e => e.who.length > 1).length, long: long && { ...long, who: m.has(long.w) ? m.get(long.w).who.map(x => x.id) : [] }, missed: [...all].filter(([w]) => !m.has(w)).sort((a, b) => b[0].length - a[0].length || rk(a[0]) - rk(b[0])) };
   }
 
   VB.rules = { base, MODES, LUCKY, TILE, Compas, lucky, lantern, Field, LEVELS, Bot, tally, script, clamp };

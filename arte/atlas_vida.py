@@ -10,12 +10,12 @@ afila = ImageFilter.UnsharpMask(1.1, 45, 2)
 for f in sorted(glob.glob(f'{R}/*.png')):
     k = os.path.basename(f)[:-4]
     if k.endswith('-v'):
-        k = k[:-2]; im = Image.open(f).convert('RGB'); guarda(im, f'img/mapa/v{k[1:]}.webp' if k[0] == 'z' else f'img/plaza/vida-{k}.webp', quality=70)
+        k = k[:-2]; im = Image.open(f).convert('RGB'); guarda(im, f'img/mapa/v{k[1:]}.webp' if k[0] == 'z' else f'img/mapa/w{k[1:]}.webp' if k[0] == 'l' and k[1:].isdigit() else f'img/plaza/vida-{k}.webp', quality=70)
     elif '-c' in k and k.rsplit('-c', 1)[1].isdigit(): it.append((k.replace('-c', '-'), Image.open(f).convert('RGBA'), 0, 0, 1))
-    elif k[0] == 'z' and k[1:].isdigit(): guarda(Image.open(f).convert('RGB').filter(afila), f'img/mapa/{k}.webp', quality=84)
+    elif k[0] in 'zl' and k[1:].isdigit(): guarda(Image.open(f).convert('RGB').filter(afila), f'img/mapa/{k}.webp', quality=84)
     elif k.startswith(('plaza-', 'lomas-')) and not k.endswith('-plaza'): guarda(Image.open(f).convert('RGBA').filter(afila), f'img/plaza/{k}.webp', quality=85, alpha_quality=90)
     elif k.startswith('nube_'): im = Image.open(f).convert('RGBA'); it.append((k, im.resize((520, round(520 * im.height / im.width)), Image.LANCZOS), -260, -160, 100))
-    if os.path.exists(f[:-4] + '.json') and not k.endswith('-v'): q = json.load(open(f[:-4] + '.json')); V.update({k: q} if q else {})
+    if os.path.exists(f[:-4] + '.json') and not k.endswith('-v'): q = json.load(open(f[:-4] + '.json')); k = 'z' + k[1:] if k[0] == 'l' and k[1:].isdigit() else k; V.update({k: V.get(k, []) + q} if q else {})
 import vida as _v      # tamaños de cada pieza (centro y unidad en píxeles)
 for k, (_, cx, cz, w, h, px) in _v.PIEZAS.items():
     im = Image.open(f'{R}/{k}.png').convert('RGBA'); s = {'rueda': .9, 'globo': .8}.get(k, 1.); u = 100 * px * s; im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS) if s != 1 else im; it.append((k, im, -(w / 2 + cx) * u, -(h / 2 + cz) * u, u))

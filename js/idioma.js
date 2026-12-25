@@ -22,7 +22,9 @@
   async function usa(l) { if (l !== 'es') await script(`js/textos/${l}.js`); pon(l); }
   /* Listas a la manera de cada idioma: «Ana, Boti e Inés». */
   const lista = a => { try { return new Intl.ListFormat(IDIOMAS[O.cur].loc).format(a); } catch { return a.join(', '); } };
+  /* Puestos: 1º, 1st, 1er, 1. */
+  const ORD = { ca: n => n + (['r', 'n', 'r', 't'][n - 1] || 'è'), en: n => n + (['st', 'nd', 'rd'][n - 1] || 'th'), fr: n => n + (n === 1 ? 'er' : 'e'), de: n => n + '.' }, orden = n => (ORD[O.cur] || (k => k + 'º'))(n);
   VB.TEXTOS = {}; VB.di = di;
-  VB.idioma = { IDIOMAS, usa, script, lista, get cur() { return O.cur; }, get loc() { return IDIOMAS[O.cur].loc; }, elige: async l => { await usa(l); VB.store.set('idioma', l); }, inicio: primero() };
+  VB.idioma = { IDIOMAS, usa, script, lista, orden, get cur() { return O.cur; }, get loc() { return IDIOMAS[O.cur].loc; }, elige: async l => { await usa(l); VB.store.set('idioma', l); }, inicio: primero() };
   const b = document.querySelector('#boot p'); if (b) b.textContent = IDIOMAS[VB.idioma.inicio].abre;
 }

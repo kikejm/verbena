@@ -28,7 +28,7 @@
   }
   const FLAGS = ['#e0263a', '#ffcf3b', '#2f55d4', '#fff8ef', '#129a5b', '#ee4a8b'], KEYS = ['rojo', 'yema', 'azul', 'crema', 'verde', 'rosa'];
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
-  let cv, G = null, gl = null, W = 0, H = 0, D = 1, cur = 'home', prev = null, fade = 1, last = 0, skip = 0, gust = 0, show = 1, want = 1, off = 0, S = null, R0 = rng(5), bits = [], rays = [], next = 1, fija = false, quieto = false, epoca = null;
+  let cv, G = null, gl = null, W = 0, H = 0, D = 1, cur = 'home', prev = null, fade = 1, last = 0, skip = 0, reloj = 0, racha = 0, gust = 0, viento = 0, show = 1, want = 1, off = 0, S = null, R0 = rng(5), bits = [], rays = [], next = 1, fija = false, quieto = false, epoca = null;
 
   const SS = `precision highp float;varying vec2 v;uniform vec2 r;uniform float gy,t,st,lu;uniform vec3 a,b,c,s,h;uniform vec3 at;
 float n(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -59,12 +59,12 @@ q=mix(q,s,A);q=mix(q,h,smoothstep(.72,1.02,y)*.55);q+=(n(p+t)-.5)/160.;gl_FragCo
       if (m === 'traca' || p.aire === 'feria') for (const r of rays) burst(r, t);
       lejos(p, t, gy);
       const L = need('lomas-' + p.foto); if (L.ok) { const h = zw * L.h / L.w, x = W / 2 - zw / 2 + sway * 0.4, y = gy - h * (0.5 + 0.1 / 0.62) + 2; G.fondo(L, need('vida-lomas-' + (p.zona || 'plaza')), x, y, zw, h, { T: t, g: gust, n });
-        if (p.zona) G.vivas(vv['lomas-' + p.zona], 0, x, y, zw, t, { n, g: gust, clave: 'lomas-' + p.zona });
-        else { const d = p.dark ? (m === 'traca' ? [0.24, 0.52, 0.56] : [0.32, 0.22, 0.46]) : m === 'home' ? [1, 0.74, 0.62] : [1, 0.97, 0.93]; VB.ARTE.molinos.forEach((q, i) => sprite('aspas', x + q[0] * zw, y + q[1] * zw, q[2] * zw, { rot: (i % 2 ? -1 : 1) * t * (0.32 + i * 0.05 + gust * 0.2) + i, c: d })); } }
+        if (p.zona) G.vivas(vv['lomas-' + p.zona], 0, x, y, zw, t, { n, v: viento, clave: 'lomas-' + p.zona });
+        else { const d = p.dark ? (m === 'traca' ? [0.24, 0.52, 0.56] : [0.32, 0.22, 0.46]) : m === 'home' ? [1, 0.74, 0.62] : [1, 0.97, 0.93]; VB.ARTE.molinos.forEach((q, i) => sprite('aspas', x + q[0] * zw, y + q[1] * zw, q[2] * zw, { rot: (i % 2 ? -1 : 1) * (t * (0.32 + i * 0.05) + viento * 0.2) + i, c: d })); } }
     }
     const T = need(p.tent ? 'carpa' : 'plaza-' + p.foto); if (T.ok) {
-      const h = zw * T.h / T.w, x = W / 2 - zw / 2 + sway, y = gy - HOR * zw, low = y + h, o = { T: t, g: gust, n }, M = p.tent ? null : need('vida-plaza-' + (p.zona || 'plaza')); if (p.zona) G.vivas(vv['plaza-' + p.zona], 0, x, y, zw, t, { n, g: gust, clave: 'plaza-' + p.zona });
-      G.fondo(T, M, x, y, zw, h, o); if (low < H) G.fondo(T, null, x, low - 1, zw, H - low + 2, { ...o, uv: [0, 0.985, 1, 1] }); if (p.zona) G.vivas(vv['plaza-' + p.zona], 1, x, y, zw, t, { n, g: gust, clave: 'plaza-' + p.zona });
+      const h = zw * T.h / T.w, x = W / 2 - zw / 2 + sway, y = gy - HOR * zw, low = y + h, o = { T: t, g: gust, n }, M = p.tent ? null : need('vida-plaza-' + (p.zona || 'plaza')); if (p.zona) G.vivas(vv['plaza-' + p.zona], 0, x, y, zw, t, { n, v: viento, clave: 'plaza-' + p.zona });
+      G.fondo(T, M, x, y, zw, h, o); if (low < H) G.fondo(T, null, x, low - 1, zw, H - low + 2, { ...o, uv: [0, 0.985, 1, 1] }); if (p.zona) G.vivas(vv['plaza-' + p.zona], 1, x, y, zw, t, { n, v: viento, clave: 'plaza-' + p.zona });
     }
     air(p, t, gy, dtt);
   }
@@ -112,7 +112,8 @@ q=mix(q,s,A);q=mix(q,h,smoothstep(.72,1.02,y)*.55);q+=(n(p+t)-.5)/160.;gl_FragCo
 
   function frame(now) {
     requestAnimationFrame(frame); if (quieto) return; ritmo(now); skip ^= 1; if (skip && fade >= 1) return; const dt = Math.min(0.08, (now - last) / 1000 || 0); last = now; if (!W || !gl || gl.isContextLost()) return; dtt = dt;
-    const t = VB.calm() ? 0 : now / 1000, p = amb(cur), m = p.modo; gust *= Math.exp(-dt * 1.4); if (!VB.calm() && Math.random() < dt * 0.09) gust = Math.min(1.2, gust + 0.5); gl.viewport(0, 0, cv.width, cv.height); G.W = W; G.H = H;
+    /* reloj propio: si un cuadro tarda (al cargar, al volver de la pausa) nada pega un salto. viento es lo soplado hasta ahora. */
+    if (!VB.calm()) reloj += dt; viento += dt * gust; const t = reloj, p = amb(cur), m = p.modo; racha *= Math.exp(-dt * 1.4); gust += (racha - gust) * (1 - Math.exp(-dt * 5)); if (!VB.calm() && Math.random() < dt * 0.09) racha = Math.min(1.2, racha + 0.5); gl.viewport(0, 0, cv.width, cv.height); G.W = W; G.H = H;
     if ((m === 'traca' || p.aire === 'feria') && t > next) { next = t + (m === 'traca' ? 0.9 : 2.4) + R0() * 1.8; rays = rays.filter(r => t - r.t < 2); rays.push({ t, x: W * (0.12 + R0() * 0.76), y: H * (0.05 + R0() * 0.13), r: 34 + R0() * 34, c: FLAGS[Math.floor(R0() * 6)] }); }
     /* al cambiar de ambiente, el nuevo entra cuando su pueblo ya está cargado */
     const ready = capas(cur).every(k => need(k).ok); if (prev && !ready) { world(prev, t); G.flush(); } else { world(cur, t); G.flush(); if (prev) { fade = Math.min(1, fade + dt * 2.2); quad(G.dot.sq, 0, 0, W, H, { c: hex(p.sky[1]), a: Math.pow(1 - fade, 1.4) }); if (fade >= 1) { prev = null; trim(); } } else fade = 1; }
@@ -136,11 +137,11 @@ q=mix(q,s,A);q=mix(q,h,smoothstep(.72,1.02,y)*.55);q+=(n(p+t)-.5)/160.;gl_FragCo
     if (m > 23) { if (VB.nivel < 2) { rit.antes = m; VB.nivel++; size(); } else rit.fijo = true; }
   }
   function size() { const pr = document.createElement('i'); pr.style.cssText = 'position:fixed;top:0;height:var(--t)'; document.body.append(pr); off = pr.offsetHeight; pr.remove(); W = innerWidth; H = innerHeight; D = Math.min([2, 1.5, 1.1][VB.nivel], devicePixelRatio || 1, 2200 / Math.max(W, H)); cv.width = Math.round(W * D); cv.height = Math.round(H * D); bits = []; if (fija) theme(); }
-  function set(name) { if (name === cur || !PAL[name.split('@')[0]]) return; prev = prev || cur; fade = 0; cur = name; if (gl) capas(name).forEach(need); gust = 1; theme(); }
+  function set(name) { if (name === cur || !PAL[name.split('@')[0]]) return; prev = prev || cur; fade = 0; cur = name; if (gl) capas(name).forEach(need); racha = 1; theme(); }
   function theme() { const p = amb(cur), r = document.documentElement; r.style.setProperty('--on', p.ink); r.style.setProperty('--sky', p.sky[0]); r.dataset.night = p.dark ? '1' : '0'; r.dataset.luz = p.modo; r.dataset.zona = p.zona || 'plaza'; cv.style.background = (fija ? postal(p) : '') + `linear-gradient(${p.sky.join()})`; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = p.sky[0]; }
   function start(canvas) {
     cv = canvas; size(); theme(); try { boot(); } catch (e) { quieta(e); }
     cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', boot); let k; addEventListener('resize', () => { clearTimeout(k); k = setTimeout(size, 90); }); requestAnimationFrame(frame);
   }
-  VB.scene = { start, ropes: v => { want = v ? 1 : 0; }, set, PAL, ZONA, FLAGS, pausa: v => { quieto = v; }, epoca: k => { epoca = { copos: 'nieve', serpentinas: 'paper', petalos: 'petalos', chispas: 'chispas', uvas: 'dust', hojas: 'hojas' }[k] || null; }, gust: (v = 1) => { gust = clamp(gust + v, 0, 1.6); }, get cur() { return cur; }, get amb() { return amb(cur); }, ready: () => fija || (G && capas(cur).every(k => need(k).ok)) };
+  VB.scene = { start, ropes: v => { want = v ? 1 : 0; }, set, PAL, ZONA, FLAGS, pausa: v => { quieto = v; }, epoca: k => { epoca = { copos: 'nieve', serpentinas: 'paper', petalos: 'petalos', chispas: 'chispas', uvas: 'dust', hojas: 'hojas' }[k] || null; }, gust: (v = 1) => { racha = clamp(racha + v, 0, 1.6); }, get cur() { return cur; }, get amb() { return amb(cur); }, ready: () => fija || (G && capas(cur).every(k => need(k).ok)) };
 }

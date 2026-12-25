@@ -20,6 +20,13 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 
 `ANDROID_JAR=… ./android/prueba/probar.sh` prueba el actualizador sin móvil.
 
+## Mapa de pantallas
+`https://kikejm.github.io/verbena/pantallas/` es un lienzo con todas las pantallas, en móvil y en tablet: foto, función y línea que la pinta, pasos entre pantallas, datos guardados y botones. Se rehace solo en cada publicación, recorriendo el juego de verdad.
+
+- `tools/pantallas/recorre.js` pulsa los botones, juega partidas cortas y apunta lo que pasa.
+- `tools/pantallas/pantallas.js` dice dónde va cada pantalla y para qué sirve. Es lo único que se escribe a mano. Una pantalla nueva sale igualmente en «Sin colocar» y como aviso.
+- En el ordenador: `npm install --no-save playwright-core` y `node tools/pantallas/construye.js` (usa `CI=1` para abrir el Chrome instalado).
+
 ## Probar en el ordenador
 `python3 -m http.server` en esta carpeta y abrir `http://localhost:8000`.
 

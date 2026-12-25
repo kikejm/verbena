@@ -2,9 +2,9 @@
    y fondos con vida: una máscara dice qué se mece con el viento, qué es agua y qué da luz. */
 {
   const TAU = Math.PI * 2, HP = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
-  const VS = 'attribute vec2 p;attribute vec2 u;attribute vec4 c;varying vec2 v;varying vec4 k;uniform vec2 r;void main(){v=u;k=c;gl_Position=vec4(p.x/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);}';
+  const VS = 'attribute vec2 p;attribute vec2 u;attribute vec4 c;varying vec2 v;varying vec4 k;uniform vec3 r;void main(){v=u;k=c;gl_Position=vec4((p.x+r.z)/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);}';
   const FS = HP + 'varying vec2 v;varying vec4 k;uniform sampler2D t;uniform vec4 m;void main(){vec4 a=texture2D(t,v);vec3 q=mix(a.rgb,m.rgb*a.a,m.a);gl_FragColor=vec4(q*k.rgb,a.a)*k.a;}';
-  const FV = 'attribute vec2 p;varying vec2 v;uniform vec4 q;uniform vec4 w;uniform vec2 r;void main(){v=mix(w.xy,w.zw,p);vec2 o=q.xy+p*q.zw;gl_Position=vec4(o.x/r.x*2.-1.,1.-o.y/r.y*2.,0.,1.);}';
+  const FV = 'attribute vec2 p;varying vec2 v;uniform vec4 q;uniform vec4 w;uniform vec3 r;void main(){v=mix(w.xy,w.zw,p);vec2 o=q.xy+p*q.zw;gl_Position=vec4((o.x+r.z)/r.x*2.-1.,1.-o.y/r.y*2.,0.,1.);}';
   /* T tiempo, g ráfaga, n noche (0 a 1), al alto/ancho, o fundido de los bordes de arriba y abajo. */
   const FF = HP + `varying vec2 v;uniform sampler2D t,m;uniform float T,g,n,al;uniform vec2 o;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -18,7 +18,7 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y)*smoothstep(0.,max(o.y,1e-4),1.-v.y);gl_
 
   VB.pincel = (cv, alpha = false) => {
     const gl = cv.getContext('webgl', { alpha, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); if (!gl) throw Error('sin contexto');
-    const N = 512, V = new Float32Array(N * 48), G = { gl, W: 1, H: 1 }; let q = 0, bt = null, badd = false;
+    const N = 512, V = new Float32Array(N * 48), G = { gl, W: 1, H: 1, ox: 0 }; let q = 0, bt = null, badd = false;
     function prog(vs, fs) {
       const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
       gl.linkProgram(p); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); } return { p, u, a: k => gl.getAttribLocation(p, k) };
@@ -35,7 +35,7 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y)*smoothstep(0.,max(o.y,1e-4),1.-v.y);gl_
 
     function flush() {
       if (!q) return; gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, q * 48), gl.DYNAMIC_DRAW); for (const [k, n, o] of [['p', 2, 0], ['u', 2, 8], ['c', 4, 16]]) { const a = P.a(k); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, n, gl.FLOAT, false, 32, o); }
-      gl.uniform2f(P.u.r, G.W, G.H); gl.uniform4f(P.u.m, 1, 1, 1, 0); gl.bindTexture(gl.TEXTURE_2D, bt); if (badd) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, q * 6); q = 0;
+      gl.uniform3f(P.u.r, G.W, G.H, G.ox); gl.uniform4f(P.u.m, 1, 1, 1, 0); gl.bindTexture(gl.TEXTURE_2D, bt); if (badd) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, q * 6); q = 0;
     }
     /* Cuatro esquinas en pantalla, en orden: arriba izquierda, arriba derecha, abajo izquierda, abajo derecha. */
     function poli(t, p, [u0, v0, u1, v1], [r, g, b], a, add) {
@@ -57,7 +57,7 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y)*smoothstep(0.,max(o.y,1e-4),1.-v.y);gl_
     }
     /* Fondo con vida. */
     function fondo(t, m, x, y, w, h, { T = 0, g = 0, n = 0, uv = ENT, o0 = 0, o1 = 0 } = {}) {
-      flush(); gl.useProgram(F.p); gl.bindBuffer(gl.ARRAY_BUFFER, uno); const a = F.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform2f(F.u.r, G.W, G.H); gl.uniform4f(F.u.q, x, y, w, h); gl.uniform4f(F.u.w, ...uv); gl.uniform1f(F.u.T, T % 1256.637); gl.uniform1f(F.u.g, g); gl.uniform1f(F.u.n, n); gl.uniform1f(F.u.al, t.h / t.w); gl.uniform2f(F.u.o, o0, o1);
+      flush(); gl.useProgram(F.p); gl.bindBuffer(gl.ARRAY_BUFFER, uno); const a = F.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform3f(F.u.r, G.W, G.H, G.ox); gl.uniform4f(F.u.q, x, y, w, h); gl.uniform4f(F.u.w, ...uv); gl.uniform1f(F.u.T, T % 1256.637); gl.uniform1f(F.u.g, g); gl.uniform1f(F.u.n, n); gl.uniform1f(F.u.al, t.h / t.w); gl.uniform2f(F.u.o, o0, o1);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m && m.ok ? m.t : nada.t); gl.uniform1i(F.u.m, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniform1i(F.u.t, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); bt = null;
     }
     const nc = document.createElement('canvas'); nc.width = nc.height = 1; const ng = nc.getContext('2d'); ng.fillStyle = '#000'; ng.fillRect(0, 0, 1, 1); const nada = texture(nc);
@@ -67,16 +67,23 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y)*smoothstep(0.,max(o.y,1e-4),1.-v.y);gl_
       const x = tex[url] || (tex[url] = { ok: false }); if (x.ok || x.go || performance.now() < x.no) return x; x.go = true;
       VB.art.image(url).then(im => { x.go = false; if (!gl.isContextLost() && tex[url] === x) try { Object.assign(x, texture(im)); x.ok = true; } catch (e) { G.falla ? G.falla(e) : console.warn(e); } }, () => { x.go = false; x.no = performance.now() + 4000; }); return x;
     }
+    /* Fondo con sus tiras laterales (lado: cuánto añade cada una, en anchos). Entran un poco en el centro y ahí se funden. */
+    function ancha(url, tiras, lado) {
+      const k = url + '+', x = tex[k] || (tex[k] = { ok: false }); if (x.ok || x.go || performance.now() < x.no) return x; x.go = true;
+      Promise.all([url, tiras].map(VB.art.image)).then(([a, b]) => { x.go = false; if (gl.isContextLost() || tex[k] !== x) return; const w = a.naturalWidth || a.width, hh = a.naturalHeight || a.height, l = Math.round(w * lado), s = Math.round(w * 0.04), c = document.createElement('canvas'), g = c.getContext('2d'), d = document.createElement('canvas'), e = d.getContext('2d'), m = (b.naturalWidth || b.width) / 2, n = b.naturalHeight || b.height; c.width = w + l * 2; c.height = d.height = hh; d.width = l + s; g.drawImage(a, l, 0, w, hh);
+        for (const i of [0, 1]) { const q = i ? e.createLinearGradient(0, 0, s, 0) : e.createLinearGradient(l + s, 0, l, 0); q.addColorStop(0, 'transparent'); q.addColorStop(1, '#000'); e.globalCompositeOperation = 'copy'; e.drawImage(b, i * m, 0, m, n, 0, 0, l + s, hh); e.globalCompositeOperation = 'destination-in'; e.fillStyle = q; e.fillRect(0, 0, l + s, hh); g.drawImage(d, i * (w - s + l), 0); }
+        Object.assign(x, texture(c)); x.ok = true; c.width = c.height = d.width = d.height = 1; }, () => { x.go = false; x.no = performance.now() + 4000; }); return x;
+    }
     function trim(keep) { for (const k in tex) if (!keep.has(k) && tex[k].ok) { gl.deleteTexture(tex[k].t); delete tex[k]; } }
 
     /* ---------- piezas con vida que venían marcadas en los renders ---------- */
     const CAB = ['rojo', 'ocre', 'azul', 'verde', 'vino'], E = k => VB.ARTE.vivas[k];
-    /* L: lista de la capa; x0, y0, w: dónde está pintada; z: 0 detrás, 1 delante. */
-    function vivas(L, z, x0, y0, w, T, { n = 0, g = 0, clave = '' } = {}) {
+    /* v: viento acumulado (nunca tiempo × ráfaga: al cambiar la ráfaga las aspas pegarían un acelerón). L: lista de la capa; x0, y0, w: dónde está pintada; z: 0 detrás, 1 delante. */
+    function vivas(L, z, x0, y0, w, T, { n = 0, v: soplo = 0, clave = '' } = {}) {
       if (!L) return; const A = need('img/vivas.webp'); if (!A.ok) return; const nc = n ? [1 - 0.62 * n, 1 - 0.64 * n, 1 - 0.36 * n] : null;
       L.forEach((m, i) => {
         if (m.z !== z) return; const x = x0 + m.c[0] * w, y = y0 + m.c[1] * w; if (y < -w || y > G.H + w) return; const X = m.x && [m.x[0] * w, m.x[1] * w], Y = m.y && [m.y[0] * w, m.y[1] * w];
-        if (m.k === 'aspas') plano(A, E('aspas'), x, y, X, Y, (i % 2 ? -1 : 1) * T * (0.5 + (i % 3) * 0.09 + g * 0.3) + i, nc);
+        if (m.k === 'aspas') plano(A, E('aspas'), x, y, X, Y, (i % 2 ? -1 : 1) * (T * (0.5 + (i % 3) * 0.09) + soplo * 0.3) + i, nc);
         else if (m.k === 'rueda') {
           const th = T * 0.16 * (i % 2 ? -1 : 1) + i; plano(A, E('rueda'), x, y, X, Y, th, nc); const u = [X[0] / 2, X[1] / 2], v = [Y[0] / 2, Y[1] / 2], s = Math.hypot(X[0], X[1]) / 2;
           for (let k = 0; k < 10; k++) { const a = k * TAU / 10 + th, U = Math.sin(a) * 2, W = Math.cos(a) * 2, cx = x + u[0] * U + v[0] * W, cy = y + u[1] * U + v[1] * W, e = E('cab_' + CAB[k % 5]); pieza(A, e, cx, cy, s, { rot: Math.sin(T * 1.1 + k) * 0.07, c: nc }); }
@@ -85,6 +92,6 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y)*smoothstep(0.,max(o.y,1e-4),1.-v.y);gl_
         else if (m.k === 'corte') { const e = E(clave + '-' + m.i); if (!e) return; const bx = (m.b[2] - m.b[0]) * w, by = (m.b[3] - m.b[1]) * w, dr = m.m === 'barca' ? Math.sin(T * 0.07 + i * 2.1) * (m.a || 0.035) * w : 0, bo = Math.sin(T * 1.25 + i * 1.7); quad(A, x + dr, y + bo * bx * 0.022, bx, by, { ox: (m.c[0] - m.b[0]) * w, oy: (m.c[1] - m.b[1]) * w, rot: Math.sin(T * 0.95 + i) * 0.055, uv: uvs(e, A), c: nc }); }
       });
     }
-    return Object.assign(G, { prog, texture, flush, quad, glow, dot, pieza, plano, fondo, vivas, need, trim, tex, uno, E });
+    return Object.assign(G, { prog, texture, flush, quad, glow, dot, pieza, plano, fondo, vivas, need, ancha, trim, tex, uno, E });
   };
 }

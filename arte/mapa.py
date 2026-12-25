@@ -53,7 +53,7 @@ def senda(z):
 
 class Mapa:
     def __init__(s, z):
-        s.z = z; s.md = ZON[z]; s.t = Town(s.md); _, s.k = suelo(z); senda(z); s.oc = []; s.rn = random.Random(z * 7)
+        s.z = z; s.md = ZON[z]; s.t = Town(s.md); _, s.k = suelo(z); senda(z); s.oc = []; s.rn = random.Random(z * 7); s.xs = (-5.6, 5.6)
     def dist(s, x, y): return s.k.find((x, y, 0))[2]
     def pon(s, g, x, t, k, r=.9, rot=0.):
         """Coloca un grupo en fracción de pantalla (x, t) y reserva su sitio."""
@@ -63,8 +63,8 @@ class Mapa:
             p[0] += sg * .06
         g.location = (p[0], p[1], 0); g.scale = (k,) * 3; g.rotation_euler.z += rot; s.oc.append((p[0], p[1], r)); return g
     def libre(s, x, y, r, m=.62): return s.dist(x, y) > m + r and all(math.hypot(x - a, y - b) > r + c for a, b, c in s.oc)
-    def reparte(s, n, r, fn, m=.62, guarda=True, xs=(-5.6, 5.6)):
-        q = 0
+    def reparte(s, n, r, fn, m=.62, guarda=True, xs=None):
+        q = 0; xs = xs or s.xs
         for _ in range(n * 30):
             x, y = s.rn.uniform(*xs), s.rn.uniform(-1.6, S_ / SP + 1.2)
             if s.libre(x, y, r, m):
@@ -212,13 +212,13 @@ def z3(M):          # El puerto
         for a in np.linspace(0, TAU, 9, endpoint=False):
             for u in range(2): k = 1 - u * .3; q = [(.16 + math.cos(a + u * .35) * r * k, math.sin(a + u * .35) * r * k, 2.2 + z_ + u * .15) for r, z_ in ((0, 0), (.5, .28), (.95, .10), (1.25, -.35))]; o = tube('hoja', q, .12, pal, 6, [.5, 1.2, .9, .05]); o.scale = (1, 1, 1); P.append(o)
         g = group('palmera', P); g.location = (x, y, 0); g.scale = (.46,) * 3; g.rotation_euler.z = M.rn.uniform(0, 6)
-    M.reparte(11, .34, palmera); M.rocas(14, ('#b8987a', '#e8d4b0')); M.matas(260, ('#8a9a4a', '#b8b860', '#d8cc80'))
+    M.mas = palmera; M.reparte(11, .34, palmera); M.rocas(14, ('#b8987a', '#e8d4b0')); M.matas(260, ('#8a9a4a', '#b8b860', '#d8cc80'))
 def z4(M):          # Los molinos
     t = M.t
     for x, u, k in ((.16, .15, .52), (.86, .36, .56), (.14, .60, .54), (.60, .515, .36), (.86, .88, .54), (.18, .945, .40)): M.pon(molino(t), x, u, k, .8 * k / .5, M.rn.uniform(-.3, .3)) if M.libre(*pt(x, u), .3) else 0
     M.casa(.84, .22, .36, base='rojo', sh='verde', floors=1, h=2.2); M.casa(.14, .32, .38, base='azul', sh='azul'); M.casa(.86, .55, .36, base='ocre', sh='rojo', floors=1, h=2.2); M.casa(.13, .75, .36, base='azul', sh='verde'); pj = Mat('paja', '#f2c24a', .8, sheen=.3); w = pj.node('TexWave', wave_type='RINGS', rings_direction='X'); pj.l.new(pj.coord('Object'), w.inputs['Vector']); w.inputs['Scale'].default_value = 3; pj.set('Base Color', pj.ramp(w.outputs[1], [(.2, '#c8902c'), (.7, '#ffdc78')]))
     def bala(x, y): o = lathe('bala', [(.0, -.4), (.42, -.4), (.45, -.35), (.45, .35), (.42, .4), (.0, .4)], pj, 40, 0); o.rotation_euler = (0, math.pi / 2, M.rn.uniform(-.7, .7)); o.location = (x, y, .24); o.scale = (.55,) * 3
-    M.reparte(9, .32, bala); vd = Mat('vid', '#6f9a34', .6); vd.set('Base Color', rnd_ramp(vd, [(.0, '#4f8a2c'), (.6, '#8ab044'), (1., '#c8a83c')])); ol = ball('olivo', (0, 0, -60), 1, vd, 3); displace(ol, lambda v: .26 * noise.noise(v * 2.3)); ol = proto(ol)
+    M.reparte(9, .32, bala); vd = Mat('vid', '#6f9a34', .6); vd.set('Base Color', rnd_ramp(vd, [(.0, '#4f8a2c'), (.6, '#8ab044'), (1., '#c8a83c')])); ol = ball('olivo', (0, 0, -60), 1, vd, 3); displace(ol, lambda v: .26 * noise.noise(v * 2.3)); ol = proto(ol); M.mas = lambda x, y: link(ol, (x, y, .22), (0, 0, M.rn.uniform(0, 6)), M.rn.uniform(.25, .36))
     for cx, cu in ((.78, .12), (.22, .47), (.80, .72)):
         for i in range(5):
             for j in range(6): x, y = pt(cx + (j - 2.5) * .052, cu + (i - 2) * .021); link(ol, (x, y, .13), (0, 0, M.rn.uniform(0, 6)), (.20, .17, .20)) if M.dist(x, y) > .8 and M.libre(x, y, .05) else 0
@@ -228,6 +228,7 @@ def z5(M):          # La sierra
     t = M.t; pm = Mat('pino', '#1f6a4a', .7); pm.set('Base Color', rnd_ramp(pm, [(.0, '#175a40'), (.5, '#2a7f52'), (1., '#58a860')])); pm.bump(pm.noise(9, 5), .5, .04); p = pino(pm, t.wood); p.location.z = -60; M.pon(castillo(t), .17, .14, .52, 1.1); M.casa(.86, .38, .40, base='vino', sh='verde', dcol='verde'); M.casa(.13, .43, .36, base='azul', sh='azul', floors=1, h=2.2); M.casa(.14, .62, .40, base='turq', sh='rojo', dcol='rojo'); M.casa(.86, .64, .36, base='ocre', sh='verde', floors=1, h=2.2); M.casa(.86, .90, .40, base='rojo', sh='azul')
     M.agua([(.84, .25, 1.05, .8), (.18, .80, 1.1, .8)], '#1f6fc0', '#5fc0f0'); nv = Mat('nieve', '#ffffff', .6, sss=.3, ssss=.05); rc = Mat('pena', '#8a8a98', .8); ge = rc.node('NewGeometry'); sp = rc.node('SeparateXYZ'); rc.l.new(ge.outputs['Normal'], sp.inputs[0]); rc.set('Base Color', rc.mix(rc.ramp(sp.outputs[2], [(.52, 0.), (.66, 1.)]), rc.ramp(rc.noise(3, 6), [(.3, '#6a6a80'), (.7, '#a8a4b0')]), '#ffffff'))
     def pena(x, y): o = ball('pena', (x, y, .1), 1, rc, 4); displace(o, lambda v: .30 * noise.fractal(v * 1.7 + Vector((x, y, 0)), 1., 2., 4)); o.scale = (.62, .52, M.rn.uniform(.8, 1.25)); o.rotation_euler.z = M.rn.uniform(0, 6)
+    M.pena = pena; M.mas = lambda x, y: link(p, (x, y, 0), (0, 0, M.rn.uniform(0, 6)), M.rn.uniform(.42, .66))
     M.reparte(9, .62, pena); M.reparte(64, .22, lambda x, y: link(p, (x, y, 0), (0, 0, M.rn.uniform(0, 6)), M.rn.uniform(.42, .66)), .60); guirnalda(M, (.50, .20), (.70, .165), tipo='band', n=5); guirnalda(M, (.07, .53), (.46, .51), tipo='luz'); guirnalda(M, (.52, .75), (.94, .76)); M.rocas(18, ('#7a7a8a', '#b0acb8')); M.matas(1100, ('#2f7a4a', '#58a058', '#94c870'))
 def z6(M):          # La gran feria
     t = M.t; M.pon(noria(t), .17, .145, .56, 1.2, -.1); M.pon(carpita(t, 'rojo'), .85, .385, .54, .95); M.pon(carpita(t, 'azul'), .14, .40, .44, .8); M.pon(carpita(t, 'vino'), .14, .64, .54, .95); M.pon(t.stall(0, 0, 0, 'rojo'), .84, .22, .46, .75); M.pon(t.stall(0, 0, 0, 'azul', goods='rojo'), .84, .60, .46, .75); M.pon(t.stall(0, 0, 0, 'verde'), .15, .27, .40, .65); M.pon(carpita(t, 'verde'), .86, .72, .42, .75); M.pon(carpita(t, 'ocre'), .85, .89, .58, 1.); M.pon(noria(t), .16, .86, .46, 1.0, .15); M.pon(t.stall(0, 0, 0, 'rojo'), .38, .52, .36, .6)
@@ -236,11 +237,44 @@ def z6(M):          # La gran feria
     for i in range(9): x, y = camino(6, i / 8); area((x, y, 3.2), (x, y, 0), 1.6, 26, '#ffb45a')
 
 def z7(M):          # El pueblo nevado
-    import escenas; t = M.t; pm = Mat('pino', '#1f6a4a', .7); pm.set('Base Color', rnd_ramp(pm, [(.0, '#175a40'), (.5, '#2a7f52'), (1., '#4c9c5c')])); pm.bump(pm.noise(9, 5), .5, .04); [escenas.nevar(m, *((.55, .78) if m is not pm else (.42, .74))) for m in (pm, t.teja, t.wood, t.stone, t.leaf, t.clay, *t.paint.values())]; p = pino(pm, t.wood); p.location.z = -60
+    import escenas; t = M.t; pm = Mat('pino', '#1f6a4a', .7); pm.set('Base Color', rnd_ramp(pm, [(.0, '#175a40'), (.5, '#2a7f52'), (1., '#4c9c5c')])); pm.bump(pm.noise(9, 5), .5, .04); [escenas.nevar(m, *((.55, .78) if m is not pm else (.42, .74))) for m in (pm, t.teja, t.wood, t.stone, t.leaf, t.clay, *t.paint.values())]; p = pino(pm, t.wood); p.location.z = -60; M.mas = lambda x, y: link(p, (x, y, 0), (0, 0, M.rn.uniform(0, 6)), M.rn.uniform(.42, .66))
     M.agua([(.80, .16, 1.35, 1.0), (.17, .66, 1.25, 1.0)], '#9fd0f4', '#e4f6ff'); M.pon(t.tower(0, 0), .16, .13, .38, .8); M.casa(.13, .30, .42, base='rojo', sh='verde', dcol='rojo'); M.casa(.86, .37, .42, base='azul', sh='azul', dcol='azul'); M.casa(.84, .60, .38, base='vino', sh='verde', floors=1, h=2.2); M.casa(.14, .50, .36, base='ocre', sh='rojo', floors=1, h=2.2); M.casa(.15, .86, .40, base='turq', sh='azul'); M.casa(.86, .90, .40, base='rojo', sh='rojo'); M.pon(t.stall(0, 0, 0, 'rojo', goods='rojo'), .82, .485, .40, .7)
     for x, u, r in ((.40, .245, .2), (.66, .455, -.3), (.36, .74, .3), (.70, .78, -.2)): M.pon(escenas.monigote(t), x, u, .30, .34, r)
     for x, u in ((.10, .22), (.60, .10), (.40, .42), (.92, .70), (.34, .93)): M.pon(escenas.farola(t, 2.4), x, u, .34, .16)
     M.reparte(80, .22, lambda x, y: link(p, (x, y, 0), (0, 0, M.rn.uniform(0, 6)), M.rn.uniform(.42, .66)), .60); guirnalda(M, (.50, .20), (.70, .215), tipo='band', n=5); guirnalda(M, (.07, .40), (.46, .385), tipo='luz'); guirnalda(M, (.52, .69), (.94, .685), tipo='band'); guirnalda(M, (.06, .965), (.46, .97), tipo='luz'); M.rocas(16, ('#c8d0e4', '#ffffff')); n = Mat('nieveb', '#ffffff', .7, sss=.3, ssss=.05); b = proto(ball('bola', (0, 0, -60), 1, n, 2)); M.reparte(420, .05, lambda x, y: link(b, (x, y, .0), (0, 0, 0), (lambda k: (k, k, k * .6))(M.rn.uniform(.05, .16))), .58, False)
+
+
+# ---------------------------------------------------------------- lo que hay a los lados, para pantallas apaisadas
+LADO, SOLAPE = .28, .04          # cuánto se ve de más por cada lado y cuánto se funde con el centro, en anchos de mapa (igual que en js/pincel.js)
+def lados(M):
+    """Sigue el pueblo hacia fuera sin tocar lo de dentro: a la izquierda se deja aire para que las sombras no crucen."""
+    t, z, rn = M.t, M.z, random.Random(M.z * 31); M.rn = rn; cs = ['azul', 'ocre', 'vino', 'turq', 'rojo']; rn.shuffle(cs); sh = ['verde', 'azul', 'rojo']; c = lambda i: cs[i % 5]; X = lambda i: rn.uniform(-.235, -.19) if i % 2 == 0 else rn.uniform(1.13, 1.20)
+    for i, u in enumerate((.10, .05, .36, .30, .62, .55, .88, .80)):
+        x = X(i); casa = lambda k=.40: M.casa(x, u, k, base=c(i), sh=sh[i % 3], dcol=sh[(i + 1) % 3], **({} if i % 3 else dict(floors=1, h=2.2)))
+        if z == 6: M.pon(carpita(t, c(i)) if i % 4 != 2 else t.stall(0, 0, 0, 'rojo'), x, u, .50 if i % 4 != 2 else .44, .9) if i not in (3, 6) else M.pon(noria(t), x + (.03 if i == 3 else -.01), u, .50, 1.05)
+        elif z == 4 and i in (0, 3, 6): M.pon(molino(t), x, u, .54, .85, rn.uniform(-.3, .3))
+        elif z == 3 and i in (0, 3, 4, 7): continue          # ahí llega el mar
+        elif z == 5 and i in (2, 5): x_, y_ = pt(x, u); M.pena(x_, y_); M.oc.append((x_, y_, .7))
+        elif i in (4, 7) and z in (1, 2, 7): M.pon(t.stall(0, 0, 0, sh[i % 3]), x, u, .44, .7)
+        else: casa()
+    arb = getattr(M, 'mas', None) or (lambda x, y: M.arbol(x, y, rn.uniform(.38, .5), n=340, pot=z == 1, fruit=z != 6)); n = {1: 7, 2: 13, 3: 9, 4: 14, 5: 26, 6: 6, 7: 26}[z]; mt = {1: (170, ('#7a8a34', '#a4b04a', '#c8c86a')), 2: (420,), 3: (80, ('#8a9a4a', '#b8b860', '#d8cc80')), 4: (290, ('#b8822c', '#e0b048', '#ffe08a'), ('#f0243c', '#ff5a3a', '#ffffff')), 5: (310, ('#2f7a4a', '#58a058', '#94c870')), 6: (150, ('#3a3a80', '#5a5aa8', '#8a78c8'), ('#ff7ab0', '#ffd23f', '#9af0ff')), 7: None}[z]
+    for a, b in ((-8.6, -6.0), (5.75, 8.6)):
+        M.xs = (a, b); M.reparte(n, .26 if z != 2 else .36, arb); M.rocas(5, ('#c8d0e4', '#ffffff') if z == 7 else ('#a89a8a', '#d8ccb8')); M.xs = (a, b + .35) if a < 0 else (a - .15, b)
+        if mt: M.matas(*mt)
+        if z in (1, 6): confetti(80 if z == 1 else 200, ((a, b + .9) if a < 0 else (a - .7, b), (0, S_ / SP)))
+        if z == 3:
+            for _ in range(3): M.reparte(1, .42, lambda x, y: (lambda g: (setattr(g, 'location', Vector((x, y, 0))), setattr(g, 'scale', (.42,) * 3)))(sombrilla(t, rn.choice(['rojo', 'azul', 'ocre']))))
+    if z == 6:
+        for x in (-6.8, 6.8):
+            for i in range(5): area((x, S_ / SP * (i + .5) / 5, 3.2), (x, S_ / SP * (i + .5) / 5, 0), 1.6, 22, '#ffb45a')
+
+
+def pinta_lados(M, out, W, H):
+    """Dos tiras (izquierda y derecha) juntas en una imagen, su máscara y las piezas móviles nuevas."""
+    from PIL import Image
+    import vida; antes = len(vida.MOV); lados(M); nuevas = vida.MOV[antes:]; b = out[:-4]; S = bpy.context.scene; q = S.render; an = round(W * (LADO + SOLAPE)); T = W + 2 * round(W * LADO); q.resolution_x, q.resolution_y = T, H; bpy.context.view_layer.update(); vida.esconde(); q.use_border = q.use_crop_to_border = True; q.border_min_y, q.border_max_y = 0, 1; o = Image.new('RGB', (an * 2, H))
+    for i, (x0, x1) in enumerate(((0, an / T), (1 - an / T, 1))): q.border_min_x, q.border_max_x = x0, x1; shoot(f'{b}-t{i}.png'); o.paste(Image.open(f'{b}-t{i}.png').convert('RGB').resize((an, H)), (i * an, 0)); os.remove(f'{b}-t{i}.png')
+    o.save(out); q.use_border = False; vida.esconde(False); q.resolution_x, q.resolution_y = W, H; todas = vida.MOV; vida.MOV = nuevas; Q = vida.datos(W, H); vida.MOV = todas; json.dump(Q, open(b + '.json', 'w')); k = .36; w, h = round(T * k), round(H * k); q.resolution_x, q.resolution_y = w, h; vida.esconde(); vida.mascara(b + '-v', w, h); m = Image.open(b + '-v.png'); a = round(an * k); n = Image.new('RGB', (a * 2, h)); n.paste(m.crop((0, 0, a, h)), (0, 0)); n.paste(m.crop((w - a, 0, w, h)), (a, 0)); n.save(b + '-v.png'); print('HECHO', b, len(Q), flush=True)
 
 
 if __name__ == '__main__':
@@ -248,4 +282,4 @@ if __name__ == '__main__':
     world(*md['sky']); l = D.lights.new('sol', 'SUN'); d, c, p, a = md['sun']; l.energy = p; l.color = lin(c)[:3]; l.angle = a; o = D.objects.new('sol', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler(); f = md['fill']; area(Vector(f[0]) + Vector((0, 11, 0)), (0, 11, 0), 9, f[2], f[1]); S.view_settings.exposure = md['expo']
     M = Mapa(z); globals()['z%d' % z](M)
     ca = D.cameras.new('cam'); ca.type = 'ORTHO'; ca.sensor_fit = 'VERTICAL'; ca.ortho_scale = S_; ca.clip_end = 200; o = D.objects.new('cam', ca); S.collection.objects.link(o); S.camera = o; cy = S_ / 2 / SP; o.rotation_euler = (math.pi / 2 - PIT, 0, 0); o.location = (0, cy - CP * 60, SP * 60)
-    S.render.film_transparent = False; todo(out, W, round(W * ALTO), 360)
+    S.render.film_transparent = False; pinta_lados(M, out, W, round(W * ALTO)) if sys.argv[5:] == ['lados'] else todo(out, W, round(W * ALTO), 360)

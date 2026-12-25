@@ -1,5 +1,8 @@
 # Novedades
 
+## 6
+Durante la partida ves cuántas palabras lleva cada rival, no sus puntos: esos salen en el recuento.
+
 ## 5
 Tableros más contenidos, también en el camino: lo normal es que escondan de 20 a 30 palabras. Cuántas hay ya no se sabe hasta el recuento. Para jugar juntos, todos con la versión nueva.
 

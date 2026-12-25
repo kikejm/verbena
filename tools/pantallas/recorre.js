@@ -97,6 +97,12 @@ module.exports = async function recorre(vista, FOTOS) {
       const q = await abre(c); await q.evaluate(() => Object.assign(VB.screens.me, { name: 'Quique', char: 'dina' })); await pulsa(q, 'En línea'); await hasta(q, 'menu:En línea'); await pulsa(q, 'Partida rápida'); await hasta(q, 'rapida'); await p.bringToFront(); await p.waitForSelector('.silla.llena:nth-child(3)', { timeout: 12000 }).catch(() => {}); await foto(p, 'rapida', 'hay gente', 300); await Promise.all([p, q].map(x => hasta(x, 'intro', 40000))); await recoge(p); await c.close();
       const d = await ctx(YO), z = await abre(d); await z.evaluate(() => { VB.linea.busca = () => ({ p: Promise.reject(Error('sin red')), corta() {} }); }); await pulsa(z, 'En línea'); await hasta(z, 'menu:En línea'); await pulsa(z, 'Partida rápida'); await z.waitForSelector('.nadie p', { timeout: 9000 }); await foto(z, 'rapida', 'sin conexión'); await d.close();
     },
+    /* La app de Android, con un puente de mentira: invitación a los avisos y versión nueva esperando. */
+    async 'app de Android'() {
+      const c = await ctx(YO); await c.addInitScript(() => { window.VerbenaApp = { estado: () => JSON.stringify({ version: VB.config.version, app: '2.1', lista: window.LISTA || 0, origen: true }), listo() {}, buscar() {}, aplicar() {}, despierto() {}, compartir() {}, avisosEstado: () => 'falta', textosAviso() {}, avisar() {} }; });
+      const p = await abre(c); await p.evaluate(() => { VB.logros.stats.games = 1; return VB.screens.home(); }); await hasta(p, 'hoja:¿Te avisamos?'); await foto(p, 'hoja:¿Te avisamos?'); await pulsa(p, 'Ahora no'); await hasta(p, 'home'); await pulsa(p, 'Ajustes'); await hasta(p, 'hoja:Ajustes'); await foto(p, 'hoja:Ajustes', 'en la app de Android'); await pulsa(p, 'Listo'); await hasta(p, 'home');
+      await p.evaluate(() => { window.LISTA = 99; VB.app.pinta(); }); await foto(p, 'home', 'hay versión nueva'); await recoge(p); await c.close();
+    },
     async 'cambio de idioma'() { const c = await ctx(YO), p = await abre(c); await pulsa(p, 'Ajustes'); await hasta(p, 'hoja:Ajustes'); await pulsa(p, 'Español'); await hasta(p, 'hoja:Idioma'); await p.evaluate(() => document.querySelector('.lenguas [lang=ca]').click()); await hasta(p, 'home'); await recoge(p); await c.close(); },
   };
   const tareas = [explora, explora, ...Object.entries(G).map(([n, f]) => () => f().catch(e => R.fallos.push(`${n}: ${e.message.split('\n')[0]}`)))], N = +process.env.HILOS || 3; ocupados = 0;

@@ -11,6 +11,8 @@ GitHub publica la web en un par de minutos. Cada móvil lo ve al abrir el juego,
 
 Solo hace falta un APK nuevo si cambia algo de `android/`. En ese caso sube también los dos números de `android/version.txt`, construye el APK, cópialo a `publico/verbena.apk` y súbelo. La app avisa igual y abre el instalador del sistema.
 
+Con la app cerrada, `Aviso.java` mira `version.json` cada tres horas y pone una notificación, una vez por versión. Se apaga en Ajustes. Android 13 o posterior pide permiso; el juego lo explica tras la primera partida.
+
 La primera vez hay que encender la web del repositorio: en GitHub, Settings, Pages, Source, «GitHub Actions».
 
 ## Construir el APK

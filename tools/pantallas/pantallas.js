@@ -18,6 +18,7 @@ const PANTALLAS = {
   'learn': P('perfil', 2, 0, 'Cómo se juega', 'Práctica guiada con un tablero preparado para cada idioma.'),
   'temporada': P('perfil', 3, 0, 'Temporada', 'Chispas, misiones de hoy y senda de premios. La temporada sale de la fecha.'),
   'hoja:Ajustes': P('perfil', 4, 0, 'Ajustes', 'Idioma, sonido, vibración y versión.'),
+  'hoja:¿Te avisamos?': P('perfil', 5, 1, '¿Te avisamos?', 'Solo en la app de Android, una vez, tras la primera partida. Pide permiso para notificar versiones nuevas.'),
   'hoja:Idioma': P('perfil', 5, 0, 'Idioma', 'Cambia los textos y el diccionario a la vez, y vuelve a la portada.'),
 
   'camino': P('camino', 0, 0, 'Mapa del camino', '70 niveles en 7 zonas, de abajo arriba. Las nubes tapan las zonas cerradas.'),

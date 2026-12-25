@@ -14,10 +14,14 @@
     dina: { name: 'Dina', color: '#1f9ddb', bio: 'Sardina de espeto. Se le da bien nadar entre letras.', quirk: { pace: 0.9, long: 0.75 }, face: { y: -116 }, iris: '#16a39a', brow: '#0b4a86', fish: true },
     casta: { name: 'Casta', color: '#ee4a8b', bio: 'Castañuela. Habla por los codos y lleva el ritmo.', quirk: { pace: 0.75, long: 0.35 }, face: { y: -88 }, iris: '#8a3fc4', brow: '#7d1246' },
     sandi: { name: 'Sandi', color: '#129a5b', bio: 'Tajada de sandía. Fresca y con pepitas.', quirk: { pace: 1.05, long: 1 }, face: { y: -96 }, iris: '#2c9a44', brow: '#7a0f22' },
-    pimi: { name: 'Pimi', color: '#8aba1c', bio: 'De Padrón. Unas veces pica y otras no.', quirk: { pace: 0.95, long: 0.85 }, face: { y: -106 }, iris: '#c98a12', brow: '#3f6208' }
+    pimi: { name: 'Pimi', color: '#8aba1c', bio: 'De Padrón. Unas veces pica y otras no.', quirk: { pace: 0.95, long: 0.85 }, face: { y: -106 }, iris: '#c98a12', brow: '#3f6208' },
+    bere: { name: 'Bere', color: '#7a3cc8', bio: 'Berenjena de Almagro. Tierna, pero con genio.', quirk: { pace: 0.92, long: 1.2 }, face: { y: -98 }, iris: '#2f9e6a', brow: '#3a1466' },
+    flan: { name: 'Flan', color: '#e8a81c', bio: 'Tiembla de nervios y luego gana.', quirk: { pace: 1.1, long: 1.05 }, face: { y: -88 }, iris: '#8a4212', brow: '#7a3a0c' }
   };
   const IDS = Object.keys(CAST);
-  const ACC = { nada: { name: 'Sin nada' }, cordobes: { name: 'Cordobés' }, clavel: { name: 'Clavel' }, peineta: { name: 'Peineta' }, parpusa: { name: 'Parpusa' }, gafas: { name: 'Gafas' }, bigote: { name: 'Bigote' }, pajarita: { name: 'Pajarita' } };
+  const ACC = { nada: { name: 'Sin nada' }, cordobes: { name: 'Cordobés' }, clavel: { name: 'Clavel' }, peineta: { name: 'Peineta' }, parpusa: { name: 'Parpusa' }, gafas: { name: 'Gafas' }, bigote: { name: 'Bigote' }, pajarita: { name: 'Pajarita' }, verbenera: { name: 'Gorro de fiesta' }, corona: { name: 'Corona' }, gorro: { name: 'Gorro de lana' }, antifaz: { name: 'Antifaz' }, flores: { name: 'Corona de flores' }, estrellas: { name: 'Gafas de estrellas' }, paja: { name: 'Sombrero de paja' }, hojas: { name: 'Corona de hojas' } };
+  /* Complementos de cabeza que se ganan: subida sobre la coronilla, ancho de cabeza de referencia y ladeo. */
+  const GORRO = { verbenera: [8, 74, 0.1], corona: [9, 70, 0.04], gorro: [16, 62, 0], paja: [13, 64, 0.04], flores: [13, 64, 0], hojas: [13, 64, 0] };
 
   /* ---- hojas de imágenes: la mediana siempre en memoria; la grande, solo cuando se ve de cerca ---- */
   const img = src => { const i = new Image(); i.decoding = 'async'; i.src = src; i.ok = false; i.done = new Promise(r => { i.onload = () => { i.ok = true; r(); }; i.onerror = r; }); return i; };
@@ -91,6 +95,7 @@
     face(g, C, A, id, acc, q, at, px, f, i0, t);
     if (acc === 'pajarita') { const n = at('nk'); wear('pajarita', n[0], n[1], 1, q.tilt); }
     if (acc === 'cordobes') wear('cordobes', H[0], H[1] + 7, hw / 66, q.tilt * 0.8 + 0.05); else if (acc === 'parpusa') wear('parpusa', H[0], H[1] + 9, hw / 74, q.tilt * 0.8 - 0.05); else if (acc === 'clavel') wear('clavel', H[0] - hw * 0.36, H[1] + 13, 0.86, -0.25 + q.tilt);
+    if (GORRO[acc]) { const [up, ref, lad] = GORRO[acc]; wear(acc, H[0], H[1] + up, hw / ref, q.tilt * 0.8 + lad); }
     if (fr(q.bL)) arm(-1, q.aL, q.bL); if (fr(q.bR)) arm(1, q.aR, q.bR);
     g.restore();
   }
@@ -106,7 +111,8 @@
   function face(g, C, A, id, acc, q, at, px, f, i0, t) {
     const eL = at('eL'), eR = at('eR'), M = at('m'), [rx, ry] = A.er, side = x => clamp(1 - Math.abs(x) * 0.0016, 0.8, 1), red = id === 'pimi' && q.ext > 0.5, atlas = red ? 'pimi_rojo' : id, B = ART.cast[atlas];
     const bl = blush(); for (const k of ['cL', 'cR']) { const c = at(k); g.drawImage(bl, c[0] - 11.5, c[1] - 8.5, 23, 17); }
-    if (acc === 'gafas') { const cx = (eL[0] + eR[0]) / 2, cy = (eL[1] + eR[1]) / 2, k = Math.hypot(eR[0] - eL[0], eR[1] - eL[1]) / 39, Z = ART.acc.gafas; g.save(); g.translate(cx, cy + 1); g.rotate(q.tilt * 0.6); g.scale(k * 1.06, k * 1.06); turn(g, 'gafas', Z, f, px); g.restore(); }
+    const lentes = (n, k0) => { const cx = (eL[0] + eR[0]) / 2, cy = (eL[1] + eR[1]) / 2, k = Math.hypot(eR[0] - eL[0], eR[1] - eL[1]) / 39 * k0, Z = ART.acc[n]; if (!Z) return; g.save(); g.translate(cx, cy + 1); g.rotate(q.tilt * 0.6); g.scale(k, k); turn(g, n, Z, f, px); g.restore(); };
+    if (acc === 'antifaz') lentes('antifaz', 1.06); if (acc === 'estrellas') lentes('estrellas', 1.06); else if (acc === 'gafas') { const cx = (eL[0] + eR[0]) / 2, cy = (eL[1] + eR[1]) / 2, k = Math.hypot(eR[0] - eL[0], eR[1] - eL[1]) / 39, Z = ART.acc.gafas; g.save(); g.translate(cx, cy + 1); g.rotate(q.tilt * 0.6); g.scale(k * 1.06, k * 1.06); turn(g, 'gafas', Z, f, px); g.restore(); }
     else {
       const I = iris(C.iris), S = sheet(atlas, px), happy = q.eye < 0.28 && q.smile > 0.8, big = px > 0.9;
       for (const s of [-1, 1]) {
@@ -166,12 +172,12 @@
   /* ---- lienzos vivos: <canvas class="av"> se anima solo mientras está en pantalla ---- */
   const live = new Set(); let last = 0;
   function avatar(id, acc, w, h, move = 'idle', opt = {}) {
-    const c = document.createElement('canvas'); c.className = 'av ' + (opt.cls || ''); const d = Math.min(3, window.devicePixelRatio || 1);
+    const c = document.createElement('canvas'); c.className = 'av ' + (opt.cls || ''); const d = VB.dpr;
     /* Los de cuerpo entero llevan margen alrededor para que los brazos, el sombrero y los saltos no se corten; en la página ocupan w×h. */
     const ex = opt.bust || opt.justo ? 0 : Math.ceil(w * 0.24), et = opt.bust || opt.justo ? 0 : Math.ceil(h * 0.26);
     c.width = Math.round((w + ex * 2) * d); c.height = Math.round((h + et) * d); c.style.width = w + ex * 2 + 'px'; c.style.height = h + et + 'px'; c.setAttribute('aria-hidden', 'true');
     if (ex) c.style.margin = `calc(var(--mt,0px) - ${et}px) calc(var(--mx,0px) - ${ex}px) var(--mb,0px)`;
-    c.actor = new Actor(id, acc, move); c.opt = opt; c.dim = [w, h, d, ex, et]; c.age = 0; live.add(c); return c;
+    if (!CAST[id]) id = 'churri'; if (!ACC[acc]) acc = 'nada'; c.actor = new Actor(id, acc, move); c.opt = opt; c.dim = [w, h, d, ex, et]; c.age = 0; live.add(c); return c;
   }
   function paint(c, dt) {
     const g = c.getContext('2d'), [w, h, d, ex, et] = c.dim, a = c.actor; a.step(dt); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w + ex * 2, h + et); g.translate(ex, et);

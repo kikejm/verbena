@@ -29,6 +29,17 @@ window.VB = window.VB || {};
     return h >>> 0;
   }
 
+  /* Tamaño de trabajo. En tablet la interfaz se dibuja como en un móvil grande y se amplía z veces, así todo guarda la proporción.
+     VB.W y VB.H son el sitio disponible ya descontado ese aumento. */
+  function ajusta() {
+    const w = innerWidth, k = innerHeight, r = document.documentElement, ap = Math.min(w, k) >= 520, hor = ap && w > k, z = !ap ? 1 : clamp(hor ? Math.min(w / 940, k / 660) : Math.min(w / 590, k / 860), 1, 2);
+    VB.z = z; VB.W = w / z; VB.H = k / z; VB.ap = ap; VB.hor = hor; VB.dpr = Math.min(3, (window.devicePixelRatio || 1) * z);
+    if (ap) { r.removeAttribute('data-gira'); r.dataset.ap = hor ? 'hor' : 'ver'; r.style.setProperty('--z', z); r.style.setProperty('--vw', VB.W / 100 + 'px'); r.style.setProperty('--vh', VB.H / 100 + 'px'); } else { delete r.dataset.ap; r.toggleAttribute('data-gira', w > k && k < 480 && matchMedia('(pointer: coarse)').matches && !!screen.orientation && screen.orientation.type.startsWith('landscape')); for (const p of ['--z', '--vw', '--vh']) r.style.removeProperty(p); }
+  }
+  ajusta(); addEventListener('resize', ajusta);
+  /* En móvil se juega en vertical; en tablet, como se quiera. La app de Android hace lo mismo por su cuenta. */
+  if (!VB.ap && matchMedia('(display-mode: standalone)').matches && screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(() => {});
+
   const ease = {
     out: t => 1 - (1 - t) ** 3,
     in: t => t * t * t,

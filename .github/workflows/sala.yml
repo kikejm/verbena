@@ -12,4 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm init -y >/dev/null && npm i --no-save playwright@1.49 && npx playwright install --with-deps --only-shell chromium
-      - run: node pruebas/sala.mjs
+      - run: |
+          python3 -m http.server 8099 >/dev/null 2>&1 &
+          sleep 1; node pruebas/sala.mjs http://localhost:8099/

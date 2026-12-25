@@ -33,14 +33,6 @@ Gegen die Bande
 Contro la banda
 Contra a malta
 
-Fiesta nueva
-Festa nova
-New party
-Nouvelle fête
-Neues Fest
-Nuova festa
-Festa nova
-
 Pasar el móvil
 Passa el mòbil
 Pass the phone
@@ -169,14 +161,6 @@ Feste
 Feste
 Festas
 
-Ganadas
-Guanyades
-Won
-Gagnées
-Gewonnen
-Vinte
-Ganhas
-
 Palabras
 Paraules
 Words
@@ -184,22 +168,6 @@ Mots
 Wörter
 Parole
 Palavras
-
-Récord
-Rècord
-Record
-Record
-Rekord
-Record
-Recorde
-
-Tu palabra más larga:
-La teva paraula més llarga:
-Your longest word:
-Ton mot le plus long :
-Dein längstes Wort:
-La tua parola più lunga:
-A tua palavra mais longa:
 
 Listo
 Fet
@@ -553,14 +521,6 @@ Los geht's
 Si gioca
 Vamos jogar
 
-Programa
-Programa
-Line-up
-Programme
-Programm
-Programma
-Programa
-
 Quitar una ronda
 Treu una ronda
 Remove a round
@@ -601,14 +561,6 @@ Changer
 Cambia
 Mudar
 
-Tablero
-Tauler
-Board
-Grille
-Brett
-Tabellone
-Tabuleiro
-
 Tamaño del tablero
 Mida del tauler
 Board size
@@ -616,46 +568,6 @@ Taille de la grille
 Brettgröße
 Dimensione del tabellone
 Tamanho do tabuleiro
-
-Palabras escondidas
-Paraules amagades
-Hidden words
-Mots cachés
-Versteckte Wörter
-Parole nascoste
-Palavras escondidas
-
-Pocas
-Poques
-Few
-Peu
-Wenige
-Poche
-Poucas
-
-Normal
-Normal
-Normal
-Normal
-Normal
-Normale
-Normal
-
-Muchas
-Moltes
-Lots
-Beaucoup
-Viele
-Molte
-Muitas
-
-Sorpresa
-Sorpresa
-Surprise
-Surprise
-Egal
-Sorpresa
-Surpresa
 
 Tiempo por ronda
 Temps per ronda
@@ -1425,14 +1337,6 @@ Zehn Buchstaben
 Dieci lettere
 Dez letras
 
-¡Única! ×2
-Única! ×2
-Only you! ×2
-Unique ! ×2
-Nur du! ×2
-Unica! ×2
-Única! ×2
-
 Ni una palabra. La próxima será.
 Ni una paraula. La pròxima serà.
 Not a single word. Next time.
@@ -1696,14 +1600,6 @@ Le gros coup
 Der Volltreffer
 Il colpaccio
 O grande golpe
-
-{0}, {1} puntos de golpe
-{0}, {1} punts de cop
-{0}, {1} points in one go
-{0}, {1} points d'un coup
-{0}, {1} Punkte auf einmal
-{0}, {1} punti in un colpo
-{0}, {1} pontos de uma vez
 
 Otra fiesta en la sala
 Una altra festa a la sala
@@ -2112,3 +2008,1883 @@ Ouvre-le depuis son icône : plein écran et sans connexion.
 Öffne es über das Symbol: Es läuft im Vollbild und offline.
 Aprilo dalla sua icona: va a schermo intero e senza connessione.
 Abre-o a partir do ícone: funciona em ecrã inteiro e sem ligação.
+
+Camino: nivel {0}, {1}
+Camí: nivell {0}, {1}
+Trail: level {0}, {1}
+Chemin : niveau {0}, {1}
+Weg: Level {0}, {1}
+Percorso: livello {0}, {1}
+Caminho: nível {0}, {1}
+
+Gana a {0}
+Guanya {0}
+Beat {0}
+Bats {0}
+Schlag {0}
+Batti {0}
+Vence {0}
+
+Encuentra palabras
+Troba paraules
+Find words
+Trouve des mots
+Finde Wörter
+Trova parole
+Encontra palavras
+
+Palabras de {0} letras o más
+Paraules de {0} lletres o més
+Words of {0} letters or more
+Mots de {0} lettres ou plus
+Wörter ab {0} Buchstaben
+Parole di {0} lettere o più
+Palavras de {0} letras ou mais
+
+Suma puntos
+Suma punts
+Score points
+Marque des points
+Sammle Punkte
+Fai punti
+Soma pontos
+
+Farolillos: {0}
+Fanalets: {0}
+Lanterns: {0}
+Lampions : {0}
+Lampions: {0}
+Lanterne: {0}
+Lampiões: {0}
+
+Nivel {0}
+Nivell {0}
+Level {0}
+Niveau {0}
+Level {0}
+Livello {0}
+Nível {0}
+
+Cerrado
+Tancat
+Locked
+Fermé
+Gesperrt
+Chiuso
+Fechado
+
+Aquí acaba el camino, de momento.
+Aquí s'acaba el camí, de moment.
+The trail ends here, for now.
+Le chemin s'arrête ici, pour l'instant.
+Hier endet der Weg, vorerst.
+Qui finisce il percorso, per ora.
+Aqui acaba o caminho, por agora.
+
+Jugar nivel {0}
+Juga el nivell {0}
+Play level {0}
+Jouer le niveau {0}
+Level {0} spielen
+Gioca il livello {0}
+Jogar nível {0}
+
+Camino completo
+Camí complet
+Trail complete
+Chemin terminé
+Weg geschafft
+Percorso completo
+Caminho completo
+
+Encender los que faltan
+Encén els que falten
+Light the missing ones
+Allumer ceux qui manquent
+Die fehlenden anzünden
+Accendi quelle che mancano
+Acender os que faltam
+
+Buscar farolillos
+Busca fanalets
+Look for lanterns
+Chercher des lampions
+Lampions suchen
+Cerca lanterne
+Procurar lampiões
+
+Faltan {0} para {1}
+En falten {0} per a {1}
+{0} to go for {1}
+Encore {0} pour {1}
+Noch {0} bis: {1}
+Ne mancano {0} per {1}
+Faltam {0} para {1}
+
+Se abre {0}
+S'obre {0}
+Now open: {0}
+Ouverture : {0}
+Jetzt offen: {0}
+Si apre {0}
+Abre-se {0}
+
+Faltan farolillos
+Falten fanalets
+More lanterns needed
+Il manque des lampions
+Es fehlen Lampions
+Mancano lanterne
+Faltam lampiões
+
+Para abrir {0} necesitas {1} farolillos y tienes {2}. Repite niveles y enciende los que se te escaparon.
+Per obrir {0} necessites {1} fanalets i en tens {2}. Repeteix nivells i encén els que se't van escapar.
+To open {0} you need {1} lanterns and you have {2}. Replay levels and light the ones you missed.
+Pour ouvrir {0}, il te faut {1} lampions et tu en as {2}. Rejoue des niveaux et allume ceux que tu as ratés.
+Für „{0}“ brauchst du {1} Lampions, du hast {2}. Spiel Level noch einmal und zünde die verpassten an.
+Per aprire {0} servono {1} lanterne e ne hai {2}. Rigioca i livelli e accendi quelle che ti sono sfuggite.
+Para abrir {0} precisas de {1} lampiões e tens {2}. Repete níveis e acende os que te escaparam.
+
+Ir a por ellos
+Som-hi
+Go get them
+C'est parti
+Los geht's
+Andiamo
+Vamos a isso
+
+Antes hay que superar el nivel {0}
+Abans cal superar el nivell {0}
+Beat level {0} first
+Il faut d'abord réussir le niveau {0}
+Schaff zuerst Level {0}
+Prima devi superare il livello {0}
+Primeiro é preciso passar o nível {0}
+
+{0} segundos, tablero de {1}
+{0} segons, tauler de {1}
+{0} seconds, {1} board
+{0} secondes, grille de {1}
+{0} Sekunden, {1}-Brett
+{0} secondi, tabellone {1}
+{0} segundos, tabuleiro de {1}
+
+{0} segundos
+{0} segons
+{0} seconds
+{0} secondes
+{0} Sekunden
+{0} secondi
+{0} segundos
+
+Metas
+Fites
+Goals
+Objectifs
+Ziele
+Obiettivi
+Metas
+
+Si ganas, los puntos deciden cuántos farolillos enciendes.
+Si guanyes, els punts decideixen quants fanalets encens.
+If you win, your points decide how many lanterns you light.
+Si tu gagnes, tes points décident du nombre de lampions allumés.
+Wenn du gewinnst, entscheiden die Punkte über die Zahl der Lampions.
+Se vinci, i punti decidono quante lanterne accendi.
+Se ganhares, os pontos decidem quantos lampiões acendes.
+
+Puntos para cada farolillo.
+Punts per a cada fanalet.
+Points for each lantern.
+Points pour chaque lampion.
+Punkte für jeden Lampion.
+Punti per ogni lanterna.
+Pontos para cada lampião.
+
+Palabras para cada farolillo.
+Paraules per a cada fanalet.
+Words for each lantern.
+Mots pour chaque lampion.
+Wörter für jeden Lampion.
+Parole per ogni lanterna.
+Palavras para cada lampião.
+
+Con trampas: al rato te toca una para fastidiar.
+Amb trampes: al cap d'una estona te'n toca una per empipar.
+Tricks on: after a while you get one to throw.
+Avec pièges : au bout d'un moment, tu en reçois un à lancer.
+Mit Fallen: Nach einer Weile bekommst du eine zum Ärgern.
+Con trappole: dopo un po' te ne tocca una da lanciare.
+Com armadilhas: daí a pouco calha-te uma para chatear.
+
+Premio conseguido
+Premi aconseguit
+Prize earned
+Prix obtenu
+Preis erhalten
+Premio ottenuto
+Prémio conseguido
+
+Premio de este nivel
+Premi d'aquest nivell
+Prize for this level
+Prix de ce niveau
+Preis für dieses Level
+Premio di questo livello
+Prémio deste nível
+
+De {0} letras o más
+De {0} lletres o més
+{0} letters or more
+De {0} lettres ou plus
+Ab {0} Buchstaben
+Di {0} lettere o più
+De {0} letras ou mais
+
+de {0} letras o más
+de {0} lletres o més
+with {0} letters or more
+de {0} lettres ou plus
+ab {0} Buchstaben
+di {0} lettere o più
+de {0} letras ou mais
+
+Puntos
+Punts
+Points
+Points
+Punkte
+Punti
+Pontos
+
+puntos
+punts
+points
+points
+Punkte
+punti
+pontos
+
+Siguiente nivel
+Nivell següent
+Next level
+Niveau suivant
+Nächstes Level
+Livello successivo
+Nível seguinte
+
+Al mapa
+Al mapa
+To the map
+La carte
+Zur Karte
+Alla mappa
+Ao mapa
+
+Repetir
+Repeteix
+Replay
+Rejouer
+Nochmal
+Ripeti
+Repetir
+
+Otra vez
+Una altra vegada
+Try again
+Réessayer
+Noch einmal
+Riprova
+Outra vez
+
+¡Nivel superado!
+Nivell superat!
+Level cleared!
+Niveau réussi !
+Level geschafft!
+Livello superato!
+Nível superado!
+
+Esta vez gana {0}
+Aquesta vegada guanya {0}
+{0} wins this time
+Cette fois, {0} gagne
+Diesmal gewinnt {0}
+Stavolta vince {0}
+Desta vez ganha {0}
+
+¡Casi, casi!
+Gairebé!
+So close!
+Presque !
+Ganz knapp!
+Quasi quasi!
+Quase, quase!
+
+Aún no hay ninguna. A por la primera.
+Encara no n'hi ha cap. A per la primera.
+None yet. Go find the first one.
+Aucun pour l'instant. À toi de jouer.
+Noch keins. Hol dir das erste.
+Ancora nessuna. A caccia della prima.
+Ainda não há nenhuma. Vamos à primeira.
+
+Tu perfil
+El teu perfil
+Your profile
+Ton profil
+Dein Profil
+Il tuo profilo
+O teu perfil
+
+{0} medallas de {1}
+{0} medalles de {1}
+{0} of {1} medals
+{0} médailles sur {1}
+{0} von {1} Medaillen
+{0} medaglie su {1}
+{0} medalhas de {1}
+
+Vestirme
+Vesteix-me
+Dress up
+M'habiller
+Umziehen
+Cambia look
+Vestir-me
+
+Tu palabra más larga
+La teva paraula més llarga
+Your longest word
+Ton mot le plus long
+Dein längstes Wort
+La tua parola più lunga
+A tua palavra mais longa
+
+Tus números
+Els teus números
+Your numbers
+Tes chiffres
+Deine Zahlen
+I tuoi numeri
+Os teus números
+
+mejor ronda: {0}
+millor ronda: {0}
+best round: {0}
+meilleure manche : {0}
+beste Runde: {0}
+miglior round: {0}
+melhor ronda: {0}
+
+récord
+rècord
+best
+record
+Rekord
+record
+recorde
+
+{0} % de las tuyas
+{0} % de les teves
+{0}% of yours
+{0} % des tiens
+{0} % von deinen
+{0}% delle tue
+{0} % das tuas
+
+Palabras por letras
+Paraules per lletres
+Words by length
+Mots par longueur
+Wörter nach Länge
+Parole per lunghezza
+Palavras por letras
+
+Logros
+Assoliments
+Achievements
+Succès
+Erfolge
+Traguardi
+Conquistas
+
+Gira el móvil para jugar en vertical
+Gira el mòbil per jugar en vertical
+Turn your phone upright to play
+Tourne ton téléphone à la verticale pour jouer
+Dreh dein Handy ins Hochformat
+Gira il telefono in verticale per giocare
+Roda o telemóvel para jogar na vertical
+
+De siempre
+De sempre
+Classic
+Classique
+Klassisch
+Classico
+De sempre
+
+Premio nuevo
+Premi nou
+New prize
+Nouveau prix
+Neuer Preis
+Nuovo premio
+Prémio novo
+
+Jugar con este personaje
+Juga amb aquest personatge
+Play as this character
+Jouer avec ce personnage
+Mit dieser Figur spielen
+Gioca con questo personaggio
+Jogar com esta personagem
+
+Ponérmelo
+Posa-m'ho
+Put it on
+Le mettre
+Anlegen
+Indossalo
+Pôr já
+
+Guardar en el baúl
+Desa-ho al bagul
+Keep it in the trunk
+Ranger dans la malle
+In die Truhe legen
+Metti nel baule
+Guardar no baú
+
+¡Un farolillo!
+Un fanalet!
+One lantern!
+Un lampion !
+Ein Lampion!
+Una lanterna!
+Um lampião!
+
+¡Dos farolillos!
+Dos fanalets!
+Two lanterns!
+Deux lampions !
+Zwei Lampions!
+Due lanterne!
+Dois lampiões!
+
+¡Los tres!
+Tots tres!
+All three!
+Les trois !
+Alle drei!
+Tutte e tre!
+Os três!
+
+Trampa lanzada: {0}
+Trampa llançada: {0}
+Trick thrown: {0}
+Piège lancé : {0}
+Falle geworfen: {0}
+Trappola lanciata: {0}
+Armadilha lançada: {0}
+
+¡Ahí va!
+Aquí la tens!
+There it goes!
+Et hop !
+Da fliegt sie!
+Beccati questa!
+Aí vai!
+
+Tienes una trampa: {0}
+Tens una trampa: {0}
+You have a trick: {0}
+Tu as un piège : {0}
+Du hast eine Falle: {0}
+Hai una trappola: {0}
+Tens uma armadilha: {0}
+
+El camino
+El camí
+The trail
+Le chemin
+Der Weg
+Il percorso
+O caminho
+
+Nivel {0}. {1}
+Nivell {0}. {1}
+Level {0}. {1}
+Niveau {0}. {1}
+Level {0}. {1}
+Livello {0}. {1}
+Nível {0}. {1}
+
+En línea
+En línia
+Online
+En ligne
+Online
+Online
+Online
+
+Sin conexión
+Sense connexió
+Offline
+Hors ligne
+Offline
+Offline
+Offline
+
+Una fiesta con rivales que lleva el juego
+Una festa amb rivals que porta el joc
+A party with rivals played by the game
+Une fête avec des rivaux joués par le jeu
+Ein Fest mit Gegnern, die das Spiel steuert
+Una festa con rivali guidati dal gioco
+Uma festa com rivais controlados pelo jogo
+
+Todos con el mismo móvil, por turnos
+Tothom amb el mateix mòbil, per torns
+Everyone on one phone, taking turns
+Tous sur le même téléphone, chacun son tour
+Alle an einem Handy, der Reihe nach
+Tutti con lo stesso telefono, a turno
+Todos com o mesmo telemóvel, à vez
+
+Partida rápida
+Partida ràpida
+Quick match
+Partie rapide
+Schnelles Spiel
+Partita veloce
+Partida rápida
+
+Con quien esté buscando partida ahora mismo
+Amb qui busqui partida ara mateix
+With whoever is looking for a match right now
+Avec ceux qui cherchent une partie en ce moment
+Mit allen, die gerade ein Spiel suchen
+Con chi sta cercando una partita adesso
+Com quem estiver à procura de partida agora mesmo
+
+Abre una sala o entra con un código
+Obre una sala o entra amb un codi
+Open a room or join with a code
+Ouvre un salon ou entre avec un code
+Raum öffnen oder mit Code beitreten
+Apri una stanza o entra con un codice
+Abre uma sala ou entra com um código
+
+Hace falta internet. Se juega con palabras en: {0}
+Cal internet. Es juga amb paraules en: {0}
+You need internet. Words are in: {0}
+Il faut internet. On joue avec des mots en : {0}
+Internet nötig. Gespielt wird mit Wörtern auf: {0}
+Serve internet. Si gioca con parole in: {0}
+É preciso internet. Joga-se com palavras em: {0}
+
+Sin conseguir
+Per aconseguir
+Not earned yet
+Pas encore obtenu
+Noch nicht erhalten
+Non ancora ottenuto
+Por conseguir
+
+Trampas
+Trampes
+Tricks
+Pièges
+Fallen
+Trappole
+Armadilhas
+
+Buscar otra partida
+Busca una altra partida
+Find another match
+Chercher une autre partie
+Neues Spiel suchen
+Cerca un'altra partita
+Procurar outra partida
+
+Buscando gente…
+Buscant gent…
+Looking for people…
+Recherche de joueurs…
+Suche Leute …
+Cerco gente…
+À procura de gente…
+
+¡Ya hay partida!
+Ja hi ha partida!
+Match found!
+Partie trouvée !
+Spiel gefunden!
+Partita trovata!
+Já há partida!
+
+Ya sois {0}. Un momento…
+Ja sou {0}. Un moment…
+{0} of you so far. One moment…
+Vous êtes {0}. Un instant…
+Ihr seid schon {0}. Moment …
+Siete già in {0}. Un attimo…
+Já são {0}. Um momento…
+
+Ahora mismo no hay nadie más buscando.
+Ara mateix no hi ha ningú més buscant.
+Nobody else is looking right now.
+Personne d'autre ne cherche en ce moment.
+Gerade sucht niemand sonst.
+Al momento nessun altro sta cercando.
+Agora mesmo não há mais ninguém à procura.
+
+Seguimos mirando por si llega alguien.
+Continuem mirant per si arriba algú.
+We'll keep looking in case someone turns up.
+On continue à chercher, au cas où.
+Wir suchen weiter, falls jemand kommt.
+Continuiamo a cercare, se arriva qualcuno.
+Continuamos a procurar, caso chegue alguém.
+
+No hay conexión
+No hi ha connexió
+No connection
+Pas de connexion
+Keine Verbindung
+Nessuna connessione
+Sem ligação
+
+No se ha podido entrar en la cola. Mira la conexión y prueba otra vez.
+No s'ha pogut entrar a la cua. Mira la connexió i torna-ho a provar.
+Couldn't join the queue. Check your connection and try again.
+Impossible d'entrer dans la file. Vérifie ta connexion et réessaie.
+Warteschlange nicht erreichbar. Prüf die Verbindung und versuch es noch einmal.
+Non è stato possibile entrare in coda. Controlla la connessione e riprova.
+Não foi possível entrar na fila. Vê a ligação e tenta outra vez.
+
+Reintentar
+Torna-ho a provar
+Retry
+Réessayer
+Erneut
+Riprova
+Tentar de novo
+
+Al resto le sale tu personaje como {0}, no tu nombre.
+A la resta li surt el teu personatge com a {0}, no el teu nom.
+Others see your character as {0}, not your name.
+Les autres voient ton personnage sous le nom {0}, pas ton nom.
+Die anderen sehen deine Figur als {0}, nicht deinen Namen.
+Gli altri vedono il tuo personaggio come {0}, non il tuo nome.
+Aos outros aparece a tua personagem como {0}, não o teu nome.
+
+Dejar de buscar
+Deixa de buscar
+Stop looking
+Arrêter la recherche
+Suche beenden
+Smetti di cercare
+Parar de procurar
+
+{0}: {1} chispas
+{0}: {1} espurnes
+{0}: {1} sparks
+{0} : {1} étincelles
+{0}: {1} Funken
+{0}: {1} scintille
+{0}: {1} faíscas
+
+Último día
+Últim dia
+Last day
+Dernier jour
+Letzter Tag
+Ultimo giorno
+Último dia
+
+Quedan {0} días
+Queden {0} dies
+{0} days left
+Encore {0} jours
+Noch {0} Tage
+Mancano {0} giorni
+Faltam {0} dias
+
+Chispas de la temporada
+Espurnes de la temporada
+Season sparks
+Étincelles de la saison
+Funken der Saison
+Scintille della stagione
+Faíscas da temporada
+
+{0} chispas
+{0} espurnes
+{0} sparks
+{0} étincelles
+{0} Funken
+{0} scintille
+{0} faíscas
+
+Puesto
+Posat
+On
+Porté
+An
+Indossato
+Posto
+
+Poner
+Posa
+Wear
+Mettre
+Anlegen
+Indossa
+Pôr
+
+Temporada
+Temporada
+Season
+Saison
+Saison
+Stagione
+Temporada
+
+chispas. Senda completa
+espurnes. Senda completa
+sparks. Path complete
+étincelles. Sentier terminé
+Funken. Pfad geschafft
+scintille. Sentiero completo
+faíscas. Trilho completo
+
+chispas de {0}
+espurnes de {0}
+sparks of {0}
+étincelles sur {0}
+Funken von {0}
+scintille su {0}
+faíscas de {0}
+
+Misiones de hoy
+Missions d'avui
+Today's missions
+Missions du jour
+Heutige Aufgaben
+Missioni di oggi
+Missões de hoje
+
+Cada ronda da 2 chispas y cada farolillo nuevo del camino, 1.
+Cada ronda dona 2 espurnes i cada fanalet nou del camí, 1.
+Each round gives 2 sparks, and each new lantern on the trail, 1.
+Chaque manche donne 2 étincelles, et chaque nouveau lampion du chemin, 1.
+Jede Runde bringt 2 Funken, jeder neue Lampion auf dem Weg 1.
+Ogni round dà 2 scintille e ogni nuova lanterna del percorso, 1.
+Cada ronda dá 2 faíscas e cada lampião novo do caminho, 1.
+
+Senda de premios
+Senda de premis
+Prize path
+Sentier des prix
+Preispfad
+Sentiero dei premi
+Trilho de prémios
+
+Lanzar trampa: {0}
+Llança la trampa: {0}
+Throw trick: {0}
+Lancer le piège : {0}
+Falle werfen: {0}
+Lancia trappola: {0}
+Lançar armadilha: {0}
+
+De parte de {0}
+De part de {0}
+From {0}
+De la part de {0}
+Von {0}
+Da parte di {0}
+Da parte de {0}
+
+Gorro de fiesta
+Gorro de festa
+Party hat
+Chapeau de fête
+Partyhut
+Cappello da festa
+Chapéu de festa
+
+Corona
+Corona
+Crown
+Couronne
+Krone
+Corona
+Coroa
+
+Gorro de lana
+Gorro de llana
+Woolly hat
+Bonnet de laine
+Wollmütze
+Berretto di lana
+Gorro de lã
+
+Antifaz
+Antifaç
+Carnival mask
+Loup
+Augenmaske
+Mascherina
+Mascarilha
+
+Corona de flores
+Corona de flors
+Flower crown
+Couronne de fleurs
+Blumenkranz
+Corona di fiori
+Coroa de flores
+
+Gafas de estrellas
+Ulleres d'estrelles
+Star glasses
+Lunettes étoiles
+Sternenbrille
+Occhiali a stella
+Óculos de estrelas
+
+Sombrero de paja
+Barret de palla
+Straw hat
+Chapeau de paille
+Strohhut
+Cappello di paglia
+Chapéu de palha
+
+Corona de hojas
+Corona de fulles
+Leaf crown
+Couronne de feuilles
+Blätterkranz
+Corona di foglie
+Coroa de folhas
+
+Azulejos verdes
+Rajoles verdes
+Green tiles
+Carreaux verts
+Grüne Kacheln
+Piastrelle verdi
+Azulejos verdes
+
+Azulejos de barro
+Rajoles de fang
+Clay tiles
+Carreaux d'argile
+Tonkacheln
+Piastrelle di argilla
+Azulejos de barro
+
+Azulejos de noche
+Rajoles de nit
+Night tiles
+Carreaux de nuit
+Nachtkacheln
+Piastrelle notturne
+Azulejos da noite
+
+Azulejos de hielo
+Rajoles de gel
+Ice tiles
+Carreaux de glace
+Eiskacheln
+Piastrelle di ghiaccio
+Azulejos de gelo
+
+Azulejos de carnaval
+Rajoles de carnaval
+Carnival tiles
+Carreaux de carnaval
+Karnevalskacheln
+Piastrelle di carnevale
+Azulejos de carnaval
+
+Azulejos rosas
+Rajoles roses
+Pink tiles
+Carreaux roses
+Rosa Kacheln
+Piastrelle rosa
+Azulejos rosa
+
+Azulejos de fuego
+Rajoles de foc
+Fire tiles
+Carreaux de feu
+Feuerkacheln
+Piastrelle di fuoco
+Azulejos de fogo
+
+Azulejos de uva
+Rajoles de raïm
+Grape tiles
+Carreaux de raisin
+Traubenkacheln
+Piastrelle d'uva
+Azulejos de uva
+
+Azulejos de otoño
+Rajoles de tardor
+Autumn tiles
+Carreaux d'automne
+Herbstkacheln
+Piastrelle d'autunno
+Azulejos de outono
+
+Azulejos de pino
+Rajoles de pi
+Pine tiles
+Carreaux de sapin
+Tannenkacheln
+Piastrelle di pino
+Azulejos de pinheiro
+
+Marco de cuerda
+Marc de corda
+Rope frame
+Cadre en corde
+Seilrahmen
+Cornice di corda
+Moldura de corda
+
+Marco de bombillas
+Marc de bombetes
+Light bulb frame
+Cadre d'ampoules
+Glühbirnenrahmen
+Cornice di lampadine
+Moldura de lâmpadas
+
+Marco de loza
+Marc de pisa
+China frame
+Cadre en faïence
+Porzellanrahmen
+Cornice di maiolica
+Moldura de louça
+
+Marco de hielo
+Marc de gel
+Ice frame
+Cadre de glace
+Eisrahmen
+Cornice di ghiaccio
+Moldura de gelo
+
+Marco de serpentinas
+Marc de serpentines
+Streamer frame
+Cadre de serpentins
+Luftschlangenrahmen
+Cornice di stelle filanti
+Moldura de serpentinas
+
+Marco de rosas
+Marc de roses
+Rose frame
+Cadre de roses
+Rosenrahmen
+Cornice di rose
+Moldura de rosas
+
+Marco de hoguera
+Marc de foguera
+Bonfire frame
+Cadre de feu de joie
+Feuerrahmen
+Cornice di falò
+Moldura de fogueira
+
+Marco de uvas
+Marc de raïm
+Grape frame
+Cadre de raisins
+Traubenrahmen
+Cornice d'uva
+Moldura de uvas
+
+Marco de castañas
+Marc de castanyes
+Chestnut frame
+Cadre de châtaignes
+Kastanienrahmen
+Cornice di castagne
+Moldura de castanhas
+
+Confeti de estrellas
+Confeti d'estrelles
+Star confetti
+Confettis étoiles
+Sternenkonfetti
+Coriandoli a stella
+Confetes de estrelas
+
+Confeti de corazones
+Confeti de cors
+Heart confetti
+Confettis cœurs
+Herzkonfetti
+Coriandoli a cuore
+Confetes de corações
+
+Confeti de copos
+Confeti de flocs
+Snowflake confetti
+Confettis flocons
+Schneeflockenkonfetti
+Coriandoli di fiocchi
+Confetes de flocos
+
+Confeti de serpentinas
+Confeti de serpentines
+Streamer confetti
+Confettis serpentins
+Luftschlangenkonfetti
+Coriandoli di stelle filanti
+Confetes de serpentinas
+
+Confeti de pétalos
+Confeti de pètals
+Petal confetti
+Confettis pétales
+Blütenkonfetti
+Coriandoli di petali
+Confetes de pétalas
+
+Confeti de chispas
+Confeti d'espurnes
+Spark confetti
+Confettis étincelles
+Funkenkonfetti
+Coriandoli di scintille
+Confetes de faíscas
+
+Confeti de uvas
+Confeti de raïm
+Grape confetti
+Confettis raisins
+Traubenkonfetti
+Coriandoli d'uva
+Confetes de uvas
+
+Confeti de hojas
+Confeti de fulles
+Leaf confetti
+Confettis feuilles
+Blätterkonfetti
+Coriandoli di foglie
+Confetes de folhas
+
+Confeti de cascabeles
+Confeti de cascavells
+Jingle bell confetti
+Confettis grelots
+Glöckchenkonfetti
+Coriandoli di sonagli
+Confetes de guizos
+
+Palabras de cinco letras o más
+Paraules de cinc lletres o més
+Words of five letters or more
+Mots de cinq lettres ou plus
+Wörter ab fünf Buchstaben
+Parole di cinque lettere o più
+Palavras de cinco letras ou mais
+
+Palabras que nadie más vio
+Paraules que ningú més va veure
+Words nobody else spotted
+Mots que personne d'autre n'a vus
+Wörter, die sonst niemand sah
+Parole che nessun altro ha visto
+Palavras que mais ninguém viu
+
+Puntos ganados
+Punts guanyats
+Points scored
+Points gagnés
+Gesammelte Punkte
+Punti guadagnati
+Pontos ganhos
+
+De sol a sol
+De sol a sol
+Dawn till dusk
+Du matin au soir
+Von früh bis spät
+Dall'alba al tramonto
+De sol a sol
+
+Rondas jugadas
+Rondes jugades
+Rounds played
+Manches jouées
+Gespielte Runden
+Round giocati
+Rondas jogadas
+
+De puesto en puesto
+De parada en parada
+From stall to stall
+De stand en stand
+Von Bude zu Bude
+Di bancarella in bancarella
+De barraca em barraca
+
+Rondas especiales
+Rondes especials
+Special rounds
+Manches spéciales
+Sonderrunden
+Round speciali
+Rondas especiais
+
+Aquí hay arte
+Aquí hi ha art
+Pure flair
+Quel talent
+Echtes Talent
+Che classe
+Aqui há arte
+
+Fiestas ganadas
+Festes guanyades
+Parties won
+Fêtes gagnées
+Gewonnene Feste
+Feste vinte
+Festas ganhas
+
+Cuantos más, mejor
+Com més, millor
+The more the merrier
+Plus on est de fous
+Je mehr, desto besser
+Più siamo, meglio è
+Quantos mais, melhor
+
+Fiestas con más gente
+Festes amb més gent
+Parties with other people
+Fêtes à plusieurs
+Feste mit anderen
+Feste in compagnia
+Festas com mais gente
+
+Que se haga la luz
+Que es faci la llum
+Let there be light
+Que la lumière soit
+Es werde Licht
+E luce fu
+Faça-se luz
+
+Farolillos del camino
+Fanalets del camí
+Trail lanterns
+Lampions du chemin
+Lampions auf dem Weg
+Lanterne del percorso
+Lampiões do caminho
+
+Un día tras otro
+Un dia rere l'altre
+Day after day
+Jour après jour
+Tag für Tag
+Giorno dopo giorno
+Um dia atrás do outro
+
+Retos del día
+Reptes del dia
+Daily challenges
+Défis du jour
+Tagesrätsel gespielt
+Sfide del giorno
+Desafios do dia
+
+Por empezar
+Per començar
+Not started
+À commencer
+Noch offen
+Da iniziare
+Por começar
+
+Barro
+Fang
+Clay
+Argile
+Ton
+Argilla
+Barro
+
+Bronce
+Bronze
+Bronze
+Bronze
+Bronze
+Bronzo
+Bronze
+
+Plata
+Argent
+Silver
+Argent
+Silber
+Argento
+Prata
+
+Oro
+Or
+Gold
+Or
+Gold
+Oro
+Ouro
+
+Loza fina
+Pisa fina
+Fine china
+Faïence fine
+Porzellan
+Maiolica
+Louça fina
+
+Realeza
+Reialesa
+Royalty
+Royauté
+Königlich
+Regale
+Realeza
+
+Leyenda
+Llegenda
+Legend
+Légende
+Legende
+Leggenda
+Lenda
+
+palabras por minuto
+paraules per minut
+words per minute
+mots par minute
+Wörter pro Minute
+parole al minuto
+palavras por minuto
+
+palabras encontradas
+paraules trobades
+words found
+mots trouvés
+gefundene Wörter
+parole trovate
+palavras encontradas
+
+puntos en una fiesta
+punts en una festa
+points in one party
+points en une fête
+Punkte in einem Fest
+punti in una festa
+pontos numa festa
+
+puntos en una ronda
+punts en una ronda
+points in one round
+points en une manche
+Punkte in einer Runde
+punti in un round
+pontos numa ronda
+
+puntos con una palabra
+punts amb una paraula
+points with one word
+points avec un mot
+Punkte mit einem Wort
+punti con una parola
+pontos com uma palavra
+
+palabras únicas
+paraules úniques
+unique words
+mots uniques
+einzigartige Wörter
+parole uniche
+palavras únicas
+
+fiestas ganadas
+festes guanyades
+parties won
+fêtes gagnées
+gewonnene Feste
+feste vinte
+festas ganhas
+
+victorias seguidas
+victòries seguides
+wins in a row
+victoires d'affilée
+Siege in Folge
+vittorie di fila
+vitórias seguidas
+
+días seguidos de reto
+dies seguits de repte
+daily challenges in a row
+jours de défi d'affilée
+Rätseltage in Folge
+giorni di sfida di fila
+dias seguidos de desafio
+
+de juego
+de joc
+played
+de jeu
+gespielt
+di gioco
+de jogo
+
+Luces de invierno
+Llums d'hivern
+Winter Lights
+Lumières d'hiver
+Winterlichter
+Luci d'inverno
+Luzes de inverno
+
+Carnaval
+Carnaval
+Carnival
+Carnaval
+Karneval
+Carnevale
+Carnaval
+
+Feria de primavera
+Fira de primavera
+Spring Fair
+Foire de printemps
+Frühlingsfest
+Fiera di primavera
+Feira da primavera
+
+Noche de San Juan
+Nit de Sant Joan
+Midsummer Night
+Nuit de la Saint-Jean
+Johannisnacht
+Notte di San Giovanni
+Noite de São João
+
+La vendimia
+La verema
+Grape Harvest
+Les vendanges
+Weinlese
+La vendemmia
+As vindimas
+
+La castañada
+La castanyada
+Chestnut Fest
+Fête des châtaignes
+Kastanienfest
+La castagnata
+O magusto
+
+Encuentra {0} palabras
+Troba {0} paraules
+Find {0} words
+Trouve {0} mots
+Finde {0} Wörter
+Trova {0} parole
+Encontra {0} palavras
+
+Encuentra {0} palabras de cinco letras o más
+Troba {0} paraules de cinc lletres o més
+Find {0} words of five letters or more
+Trouve {0} mots de cinq lettres ou plus
+Finde {0} Wörter ab fünf Buchstaben
+Trova {0} parole di cinque lettere o più
+Encontra {0} palavras de cinco letras ou mais
+
+Juega {0} rondas
+Juga {0} rondes
+Play {0} rounds
+Joue {0} manches
+Spiel {0} Runden
+Gioca {0} round
+Joga {0} rondas
+
+Encuentra {0} palabras únicas
+Troba {0} paraules úniques
+Find {0} unique words
+Trouve {0} mots uniques
+Finde {0} einzigartige Wörter
+Trova {0} parole uniche
+Encontra {0} palavras únicas
+
+Juega {0} rondas especiales
+Juga {0} rondes especials
+Play {0} special rounds
+Joue {0} manches spéciales
+Spiel {0} Sonderrunden
+Gioca {0} round speciali
+Joga {0} rondas especiais
+
+Suma {0} puntos
+Suma {0} punts
+Score {0} points
+Marque {0} points
+Sammle {0} Punkte
+Fai {0} punti
+Soma {0} pontos
+
+Enciende {0} farolillos del camino
+Encén {0} fanalets del camí
+Light {0} trail lanterns
+Allume {0} lampions du chemin
+Zünde {0} Lampions auf dem Weg an
+Accendi {0} lanterne del percorso
+Acende {0} lampiões do caminho
+
+Gana una fiesta
+Guanya una festa
+Win a party
+Gagne une fête
+Gewinne ein Fest
+Vinci una festa
+Ganha uma festa
+
+Haz el reto del día
+Fes el repte del dia
+Do the daily challenge
+Fais le défi du jour
+Spiel das Tagesrätsel
+Fai la sfida del giorno
+Faz o desafio do dia
+
+Globos
+Globus
+Balloons
+Ballons
+Ballons
+Palloncini
+Balões
+
+Tapan casillas. Tócalos y explotan.
+Tapen caselles. Toca'ls i exploten.
+They cover tiles. Tap them to pop them.
+Ils cachent des cases. Touche-les et ils éclatent.
+Sie verdecken Felder. Tipp sie an und sie platzen.
+Coprono le caselle. Toccali e scoppiano.
+Tapam casas. Toca-lhes e rebentam.
+
+Confeti
+Confeti
+Confetti
+Confettis
+Konfetti
+Coriandoli
+Confetes
+
+No para de caer.
+No para de caure.
+It just keeps falling.
+Il n'arrête pas de tomber.
+Es hört nicht auf zu regnen.
+Non smette di cadere.
+Não para de cair.
+
+Remolino
+Remolí
+Whirl
+Tourbillon
+Wirbel
+Vortice
+Remoinho
+
+Las letras dan vueltas.
+Les lletres donen voltes.
+The letters spin.
+Les lettres tournent.
+Die Buchstaben drehen sich.
+Le lettere girano.
+As letras andam às voltas.
+
+Espejo
+Mirall
+Mirror
+Miroir
+Spiegel
+Specchio
+Espelho
+
+Letras del revés.
+Lletres del revés.
+Letters back to front.
+Lettres à l'envers.
+Verkehrte Buchstaben.
+Lettere al contrario.
+Letras ao contrário.
+
+Mazazo
+Cop de maça
+Smash
+Coup de masse
+Hammerschlag
+Martellata
+Marretada
+
+Azulejos agrietados.
+Rajoles esquerdades.
+Cracked tiles.
+Carreaux fissurés.
+Gesprungene Kacheln.
+Piastrelle crepate.
+Azulejos rachados.
+
+Tinta de calamar
+Tinta de calamar
+Squid ink
+Encre de calmar
+Tintenfisch
+Nero di seppia
+Tinta de lula
+
+Manchurrones que se van borrando.
+Taques que es van esborrant.
+Blots that slowly fade.
+Des taches qui s'effacent peu à peu.
+Kleckse, die langsam verblassen.
+Macchie che svaniscono piano piano.
+Manchas que se vão apagando.
+
+Humo
+Fum
+Smoke
+Fumée
+Rauch
+Fumo
+Fumo
+
+Una nube se pasea por el tablero.
+Un núvol es passeja pel tauler.
+A cloud drifts over the board.
+Un nuage se promène sur la grille.
+Eine Wolke zieht über das Brett.
+Una nuvola passeggia sul tabellone.
+Uma nuvem passeia pelo tabuleiro.
+
+Meneo
+Sacseig
+Wobble
+Secousse
+Wackler
+Scossone
+Abanão
+
+El tablero no se está quieto.
+El tauler no s'està quiet.
+The board won't keep still.
+La grille ne tient pas en place.
+Das Brett hält nicht still.
+Il tabellone non sta fermo.
+O tabuleiro não para quieto.
+
+La plaza mayor
+La plaça major
+Main Square
+La grand-place
+Der Marktplatz
+La piazza grande
+A praça maior
+
+El huerto
+L'hort
+The Orchard
+Le verger
+Der Obstgarten
+Il frutteto
+O pomar
+
+El puerto
+El port
+The Harbour
+Le port
+Der Hafen
+Il porto
+O porto
+
+Los molinos
+Els molins
+The Windmills
+Les moulins
+Die Windmühlen
+I mulini
+Os moinhos
+
+La sierra
+La serra
+The Mountains
+La montagne
+Die Berge
+La montagna
+A serra
+
+El pueblo nevado
+El poble nevat
+Snowy Village
+Le village enneigé
+Das Schneedorf
+Il paese innevato
+A aldeia nevada
+
+La feria
+La fira
+The Fairground
+La fête foraine
+Der Rummelplatz
+Il luna park
+A feira
+
+Berenjena de Almagro. Tierna, pero con genio.
+Albergínia d'Almagro. Tendra, però amb geni.
+A pickled aubergine from Almagro. Tender, but with a temper.
+Aubergine d'Almagro. Tendre, mais avec du caractère.
+Aubergine aus Almagro. Zart, aber mit Temperament.
+Melanzana di Almagro. Tenera, ma con carattere.
+Beringela de Almagro. Tenra, mas com génio.
+
+Tiembla de nervios y luego gana.
+Tremola de nervis i després guanya.
+Wobbles with nerves, then wins.
+Tremble de trac, puis gagne.
+Zittert vor Aufregung und gewinnt dann.
+Trema per l'agitazione e poi vince.
+Treme de nervos e depois ganha.
+
+Personaje
+Personatge
+Character
+Personnage
+Figur
+Personaggio
+Personagem
+
+Marco
+Marc
+Frame
+Cadre
+Rahmen
+Cornice
+Moldura
+
+Azulejos
+Rajoles
+Tiles
+Carreaux
+Kacheln
+Piastrelle
+Azulejos
+
+Total de palabras
+Total de paraules
+Total words
+Total de mots
+Wörter gesamt
+Parole totali
+Total de palavras
+
+Palabras contadas
+Paraules comptades
+Words counted
+Mots comptés
+Wörter gezählt
+Parole contate
+Palavras contadas
+
+Compartidas
+Compartides
+Shared
+Partagés
+Mehrfach
+In comune
+Partilhadas
+
+Únicas
+Úniques
+Unique
+Uniques
+Einmalig
+Uniche
+Únicas
+
+{0} palabra
+{0} paraula
+{0} word
+{0} mot
+{0} Wort
+{0} parola
+{0} palavra
+
+¡Pleno!
+Ple!
+Full house!
+Carton plein !
+Volltreffer!
+Tombola!
+Pleno!
+
+Todas las palabras del tablero
+Totes les paraules del tauler
+Every word on the board
+Tous les mots du plateau
+Alle Wörter auf dem Brett
+Tutte le parole del tabellone
+Todas as palavras do tabuleiro
+
+¡Jamón para todos!
+Pernil per a tothom!
+Ham for everyone!
+Jambon pour tous !
+Schinken für alle!
+Prosciutto per tutti!
+Presunto para todos!
+
+¡Te llevas un jamón!
+T’emportes un pernil!
+You’ve won a ham!
+Tu gagnes un jambon !
+Du bekommst einen Schinken!
+Ti porti via un prosciutto!
+Ganhaste um presunto!
+
+Pata negra
+Pota negra
+Bringing home the ham
+Pata negra
+Schwein gehabt
+Pata negra
+Pata negra
+
+Jamones ganados
+Pernils guanyats
+Hams won
+Jambons gagnés
+Gewonnene Schinken
+Prosciutti vinti
+Presuntos ganhos
+
+Tus jamones
+Els teus pernils
+Your hams
+Tes jambons
+Deine Schinken
+I tuoi prosciutti
+Os teus presuntos
+
+Jamón de oro: diez tableros enteros
+Pernil d’or: deu taulers sencers
+Golden ham: ten full boards
+Jambon d’or : dix plateaux complets
+Goldener Schinken: zehn ganze Bretter
+Prosciutto d’oro: dieci tabelloni completi
+Presunto de ouro: dez tabuleiros completos
+
+Tablero entero: {0} palabras, {1}
+Tauler sencer: {0} paraules, {1}
+Full board: {0} words, {1}
+Plateau complet : {0} mots, {1}
+Ganzes Brett: {0} Wörter, {1}
+Tabellone completo: {0} parole, {1}
+Tabuleiro completo: {0} palavras, {1}
+
+Uno por cada tablero descubierto entero.
+Un per cada tauler descobert del tot.
+One for every board fully uncovered.
+Un par plateau entièrement découvert.
+Einer für jedes ganz gelöste Brett.
+Uno per ogni tabellone scoperto per intero.
+Um por cada tabuleiro descoberto por completo.
+
+Descubrid entre todos las palabras de un tablero y os lleváis uno cada uno.
+Descobriu entre tots les paraules d’un tauler i us n’emporteu un cadascú.
+Find every word on a board between you and you each win one.
+Trouvez ensemble tous les mots d’un plateau et vous en gagnez un chacun.
+Findet zusammen alle Wörter eines Bretts, dann bekommt jeder einen.
+Scoprite insieme tutte le parole di un tabellone e ne vincete uno a testa.
+Descubram juntos todas as palavras de um tabuleiro e ganham um cada um.
+
+¡Todas!
+Totes!
+All of them!
+Toutes !
+Alle!
+Tutte!
+Todas!
+
+La partida
+La partida
+The game
+La partie
+Das Spiel
+La partita
+A partida
+
+{0} min
+{0} min
+{0} min
+{0} min
+{0} Min.
+{0} min
+{0} min
+
+{0} min {1} s
+{0} min {1} s
+{0} min {1} s
+{0} min {1} s
+{0} Min. {1} Sek.
+{0} min {1} s
+{0} min {1} s
+
+{0} ronda
+{0} ronda
+{0} round
+{0} manche
+{0} Runde
+{0} round
+{0} ronda
+
+{0} rondas
+{0} rondes
+{0} rounds
+{0} manches
+{0} Runden
+{0} round
+{0} rondas
+
+Cuántas rondas
+Quantes rondes
+How many rounds
+Combien de manches
+Wie viele Runden
+Quanti round
+Quantas rondas

@@ -1,7 +1,9 @@
-/* Sala entre móviles para la app instalada. Un cliente MQTT mínimo sobre WebSocket reparte el estado de cada jugador por
+/* Transporte de las salas en la app instalada. Es la única pieza que sabe cómo viajan los datos: para cambiar de servidor basta
+   con otro objeto que cumpla lo mismo (disponible() y join(nombre, tope) → {presence, peers, onPeers, leave}) y ponerlo en js/net.js.
+   Hoy: Un cliente MQTT mínimo sobre WebSocket reparte el estado de cada jugador por
    varios repetidores públicos a la vez (si uno cae, siguen los otros). Todo va cifrado con una clave que sale del código de la sala. */
 {
-  const CASAS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const CASAS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   const LATIDO = 4000, OLVIDO = 15000, T = new TextEncoder(), DT = new TextDecoder();
   const str = s => { const b = T.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
   const pkt = (type, body) => { let n = body.length; const len = []; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; len.push(d); } while (n); const o = new Uint8Array(1 + len.length + body.length); o[0] = type; o.set(len, 1); o.set(body, 1 + len.length); return o; };
@@ -27,7 +29,7 @@
     fin() { this.vivo = false; clearTimeout(this.otra); clearInterval(this.ping); if (this.up) this.manda(new Uint8Array([0xe0, 0])); setTimeout(() => { try { this.w.close(); } catch { /* cerrada */ } }, 120); }
   }
 
-  async function join(nombre) {
+  async function join(nombre, tope = 12) {
     const S = crypto.subtle, raw = T.encode('verbena/2/' + nombre), h = new Uint8Array(await S.digest('SHA-256', raw)), hexa = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), base = 'verbena/2/' + hexa(h.subarray(0, 9)) + '/';
     const key = await S.deriveKey({ name: 'PBKDF2', salt: T.encode('la fiesta de las palabras'), iterations: 60000, hash: 'SHA-256' }, await S.importKey('raw', raw, 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
     const cifra = async o => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, key, T.encode(JSON.stringify(o)))), r = new Uint8Array(12 + c.length); r.set(iv); r.set(c, 12); return r; };
@@ -37,7 +39,7 @@
     const di = () => { const q = ++n, o = { yo, q, p: mio }; cola = cola.then(async () => { const b = await cifra(o); if (vivo) H.forEach(c => c.publica(base + yo, b)); }).catch(() => {}); return cola; };
     const msg = async (tema, b) => {
       if (!tema.startsWith(base) || b.length > 60000) return; let m; try { m = await abre(b); } catch { return; } if (!m || typeof m.yo !== 'string' || m.yo === yo || !vivo || m.yo.length > 24) return;
-      if (m.bye) { if (P.delete(m.yo)) cb(); return; } if (!m.p || typeof m.p !== 'object') return; const v = P.get(m.yo); if (v && v.q >= m.q) { v.t = Date.now(); return; } if (!v && P.size > 11) return; P.set(m.yo, { q: m.q, p: m.p, t: Date.now() }); if (!v) setTimeout(di, 40 + Math.random() * 160); cb();
+      if (m.bye) { if (P.delete(m.yo)) cb(); return; } if (!m.p || typeof m.p !== 'object') return; const v = P.get(m.yo); if (v && v.q >= m.q) { v.t = Date.now(); return; } if (!v && P.size >= tope - 1) return; P.set(m.yo, { q: m.q, p: m.p, t: Date.now() }); if (!v) setTimeout(di, 40 + Math.random() * 160); cb();
     };
     const H = casas.map((u, i) => new Hilo(u, 'vb' + yo + i, base + '+', [base + yo, adios], { msg, up: () => { listo(); sola = null; di(); } }));
     /* latido: recuerda que sigo aquí, olvida a quien calla y avisa si se corta todo */

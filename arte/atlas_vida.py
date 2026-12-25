@@ -1,0 +1,31 @@
+"""Junta los renders de zonas y mapa: fondos, máscaras de vida y atlas de piezas móviles.
+Uso: atlas_vida.py renders proyecto   (renders: carpeta con todos los .png y .json, sin subcarpetas)"""
+import sys, glob, os, json
+from PIL import Image, ImageFilter
+R, P = sys.argv[1:3]; tot = 0; V = {}; it = []; sys.path.insert(0, os.path.dirname(__file__))
+for d in ('plaza', 'mapa'): os.makedirs(f'{P}/img/{d}', exist_ok=True)
+def guarda(im, f, **k):
+    global tot; im.save(f'{P}/{f}', method=6, **k); tot += os.path.getsize(f'{P}/{f}')
+afila = ImageFilter.UnsharpMask(1.1, 45, 2)
+for f in sorted(glob.glob(f'{R}/*.png')):
+    k = os.path.basename(f)[:-4]
+    if k.endswith('-v'):
+        k = k[:-2]; im = Image.open(f).convert('RGB'); guarda(im, f'img/mapa/v{k[1:]}.webp' if k[0] == 'z' else f'img/mapa/w{k[1:]}.webp' if k[0] == 'l' and k[1:].isdigit() else f'img/plaza/vida-{k}.webp', quality=70)
+    elif '-c' in k and k.rsplit('-c', 1)[1].isdigit(): it.append((k.replace('-c', '-'), Image.open(f).convert('RGBA'), 0, 0, 1))
+    elif k[0] in 'zl' and k[1:].isdigit(): guarda(Image.open(f).convert('RGB').filter(afila), f'img/mapa/{k}.webp', quality=84)
+    elif k.startswith(('plaza-', 'lomas-')) and not k.endswith('-plaza'): guarda(Image.open(f).convert('RGBA').filter(afila), f'img/plaza/{k}.webp', quality=85, alpha_quality=90)
+    elif k.startswith('nube_'): im = Image.open(f).convert('RGBA'); it.append((k, im.resize((520, round(520 * im.height / im.width)), Image.LANCZOS), -260, -160, 100))
+    if os.path.exists(f[:-4] + '.json') and not k.endswith('-v'): q = json.load(open(f[:-4] + '.json')); k = 'z' + k[1:] if k[0] == 'l' and k[1:].isdigit() else k; V.update({k: V.get(k, []) + q} if q else {})
+import vida as _v      # tamaños de cada pieza (centro y unidad en píxeles)
+for k, (_, cx, cz, w, h, px) in _v.PIEZAS.items():
+    im = Image.open(f'{R}/{k}.png').convert('RGBA'); s = {'rueda': .9, 'globo': .8}.get(k, 1.); u = 100 * px * s; im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS) if s != 1 else im; it.append((k, im, -(w / 2 + cx) * u, -(h / 2 + cz) * u, u))
+L = []
+for k, im, ox, oy, u in it:
+    b = im.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox(); b = (max(0, b[0] - 2), max(0, b[1] - 2), min(im.width, b[2] + 2), min(im.height, b[3] + 2)) if ox else (0, 0, *im.size); L.append((k, im.crop(b), ox + b[0], oy + b[1], u))
+L.sort(key=lambda a: -a[1].height); W = 1640; x = y = row = 0
+for k, im, ox, oy, u in L:
+    if x + im.width > W: x = 0; y += row + 4; row = 0
+    V[k] = [x, y, im.width, im.height, round(ox, 1), round(oy, 1), round(u, 1)]; x += im.width + 4; row = max(row, im.height)
+sh = Image.new('RGBA', (W, y + row), (0, 0, 0, 0))
+for k, im, *_ in L: sh.paste(im, tuple(V[k][:2]))
+guarda(sh, 'img/vivas.webp', quality=88, alpha_quality=95); open(f'{P}/js/arte-vida.js', 'w').write('/* Generado por arte/atlas_vida.py */\nVB.ARTE.vivas = ' + json.dumps(V, separators=(',', ':')) + ';\n'); print('vivas', sh.size, len(L), 'total', tot // 1024, 'KB')

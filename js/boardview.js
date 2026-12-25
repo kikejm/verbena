@@ -30,24 +30,24 @@
       this.ro = new ResizeObserver(() => this.size()); this.ro.observe(cv);
     }
     kill() { this.run = false; this.ro.disconnect(); }
-    size() { const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w) return; this.W = w; this.H = h; this.nv = VB.nivel; this.D = Math.min(this.nv ? 2 : 3, devicePixelRatio || 1); this.cv.width = Math.round(w * this.D); this.cv.height = Math.round(h * this.D); this.top = this.on.bare ? 0 : clamp(h * 0.19, 62, 92); const av = h - this.top; const hw = this.G.hw + 0.1; this.R = Math.min((w - 4) * HUECO / (hw * 2), (av - 6) * HUECO / (hw * 2.03), 62); this.U = this.R * hw / HUECO; this.cx = w / 2; this.cy = this.top + av / 2; }
-    pos(i) { const c = this.G.cells[i]; return [this.cx + c.x * this.R, this.cy + c.y * this.R]; }
+    size() { const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w) return; this.W = w; this.H = h; this.nv = VB.nivel; this.D = Math.min(this.nv ? 2 : 3, VB.dpr); this.cv.width = Math.round(w * this.D); this.cv.height = Math.round(h * this.D); this.top = this.on.bare ? 0 : clamp(h * 0.19, 62, 92); const av = h - this.top; const hw = this.G.hw + 0.1; this.R = Math.min((w - 4) * HUECO / (hw * 2), (av - 6) * HUECO / (hw * 2.03), VB.ap ? 90 : 62); this.U = this.R * hw / HUECO; this.cx = w / 2; this.cy = this.top + av / 2; }
+    pos(i) { const c = this.G.cells[i], o = this.off; return [this.cx + c.x * this.R + (o ? o[0] : 0), this.cy + c.y * this.R + (o ? o[1] : 0)]; }
     /* Posición en la ventana, para lanzar partículas desde ahí. */
-    abs(i) { const r = this.cv.getBoundingClientRect(), p = this.pos(i); return [r.left + p[0], r.top + p[1]]; }
+    abs(i) { const r = this.cv.getBoundingClientRect(), p = this.pos(i); return [r.left + p[0] * VB.z, r.top + p[1] * VB.z]; }
 
     /* Borde inferior del marco: ahí van los gritos, para no tapar ni la palabra ni las letras. */
-    bajo() { return this.cv.getBoundingClientRect().top + this.cy + this.U * 1.02; }
+    bajo() { return this.cv.getBoundingClientRect().top + (this.cy + this.U * 1.02) * VB.z; }
 
     bind() {
-      const c = this.cv, at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const c = this.cv, at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / VB.z, (e.clientY - r.top) / VB.z]; };
       const hit = (p, k) => { let b = -1, d = this.R * k; for (let i = 0; i < this.G.n; i++) { const q = this.pos(i), e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < d) { d = e; b = i; } } return b; };
       c.addEventListener('pointerdown', e => {
-        if (this.locked || !this.letters || this.live) return; VB.audio.boot(); const i = hit(at(e), 0.95); if (i < 0) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+        if (this.locked || !this.letters || this.live) return; VB.audio.boot(); if (this.tramp) this.tramp.toca(...at(e), this); const i = hit(at(e), 0.95); if (i < 0) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
         this.pid = e.pointerId; this.live = true; clearTimeout(this.suelta); this.drop(); this.push(i);
       });
       c.addEventListener('pointermove', e => {
         if (!this.live || e.pointerId !== this.pid) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-        for (const q of ev.length ? ev : [e]) { const p = at(q), i = hit(p, 0.74), L = this.path; if (i < 0) continue; if (i === L[L.length - 1]) continue; const k = L.indexOf(i);
+        for (const q of ev.length ? ev : [e]) { const p = at(q); if (this.tramp) this.tramp.toca(p[0], p[1], this); const i = hit(p, 0.74), L = this.path; if (i < 0) continue; if (i === L[L.length - 1]) continue; const k = L.indexOf(i);
           if (k >= 0) { if (k === L.length - 2) { this.release(L.pop()); this.words(); VB.audio.play('back', L.length); } } else if (this.G.nb[L[L.length - 1]].includes(i)) this.push(i); }
       });
       /* La palabra se forma sin levantar el dedo. Un toque suelto enciende la letra un instante y se apaga solo. */
@@ -68,12 +68,12 @@
 
     face(i) {
       const t = this.T[i]; if (t.until && this.t > t.until) { t.until = 0; if (t.st !== 'sel') t.st = 'norm'; } if (t.st !== 'norm') return FACE[t.st]; if (this.lucky === i) return FACE.gold; if (this.bombs && this.bombs.has(i)) return FACE.bomb;
-      if (this.owner && this.owner[i]) { const c = this.colorOf(this.owner[i].who); if (!c) return FACE.norm; const k = 'own' + c; return FACE[k] || (FACE[k] = [VB.ARTE.tablero['az_own' + c.slice(1)] ? 'own' + c.slice(1) : 'good', 'blanco']); } return FACE.norm;
+      if (this.owner && this.owner[i]) { const c = this.colorOf(this.owner[i].who); if (!c) return ART.norma; const k = 'own' + c; return FACE[k] || (FACE[k] = [VB.ARTE.tablero['az_own' + c.slice(1)] ? 'own' + c.slice(1) : 'good', 'blanco']); } return ART.norma;
     }
     frame(now) {
       const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.t += dt; if (this.nv !== VB.nivel) this.size(); const { g, D, W, H, R } = this; if (!W || !this.letters) return; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
       /* marco de madera lacada con el fondo forrado */
-      const dk = this.mode === 'apagon'; g.save(); g.translate(this.cx, this.cy); if (this.G.n) ART.put(g, dk ? 'marco_noche' : 'marco', this.U, D); g.restore();
+      if (this.tramp && !this.tramp.step(dt)) this.tramp = null; this.off = this.tramp ? this.tramp.marco(R) : null; const dk = this.mode === 'apagon'; g.save(); g.translate(this.cx + (this.off ? this.off[0] : 0), this.cy + (this.off ? this.off[1] : 0)); if (this.G.n) ART.put(g, dk ? 'marco_noche' : 'marco', this.U, D); g.restore();
       /* orden de pintado: por filas, y las levantadas al final */
       const ord = [...this.T.keys()].sort((a, b) => (this.path.indexOf(a) >= 0) - (this.path.indexOf(b) >= 0) || a - b), P = [], dark = this.mode === 'apagon' && this.lights;
       const lz = luz(R, D), n = this.path.length; let sueltas = false;
@@ -93,11 +93,12 @@
       }
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       for (const i of ord) {
-        const p = P[i]; if (!p) continue; const [x, y, sc, sq, f, al, li, rot] = p, l = this.letters[i]; g.save(); g.globalAlpha = al * li; g.translate(x, y); g.rotate(rot); g.scale(sc * sq, sc); const alto = 'ñäöü'.includes(l); if (alto) g.translate(0, R * 0.09); if (f[1]) ART.put(g, `let_${f[1]}_${ART.letter(l)}`, R * UD * (l.length > 1 ? 0.55 : alto ? 0.56 : 0.63), D); if (alto) g.translate(0, -R * 0.09);
+        const p = P[i]; if (!p) continue; const [x, y, sc, sq, f, al, li, rot] = p, l = this.letters[i]; g.save(); g.globalAlpha = al * li; g.translate(x, y); g.rotate(rot); g.scale(sc * sq, sc); const tr = this.tramp && this.tramp.letra(i); if (tr) { g.rotate(tr[0]); g.scale(tr[1], tr[2]); } const alto = 'ñäöü'.includes(l); if (alto) g.translate(0, R * 0.09); if (f[1]) ART.put(g, `let_${f[1]}_${ART.letter(l)}`, R * UD * (l.length > 1 ? 0.55 : alto ? 0.56 : 0.63), D); if (alto) g.translate(0, -R * 0.09);
         if (this.owner && this.owner[i] && this.T[i].st === 'norm') { const n = Math.min(8, this.owner[i].n); g.fillStyle = 'rgba(255,255,255,.92)'; for (let k = 0; k < n; k++) { g.beginPath(); g.arc((k - (n - 1) / 2) * R * 0.135, R * 0.6, R * 0.045, 0, TAU); g.fill(); } }
         g.restore();
         if (this.lucky === i) this.ticket(x, y); if (this.bombs && this.bombs.has(i) && !this.T[i].fall) this.fuse(x, y, i);
       }
+      if (this.tramp) this.tramp.pinta(g, this, D);
       if (!this.on.bare) this.pennants(dt);
     }
     ticket(x, y) { const { g, R } = this, a = this.t * 2.2; g.save(); g.translate(x, y); for (let i = 0; i < 16; i++) { const q = (i / 16 + a * 0.03) % 1 * 4, e = q % 1 * 2 - 1, m = R * 0.8, [bx, by] = [[e, -1], [1, e], [-e, 1], [-1, -e]][Math.floor(q)]; g.fillStyle = (i + Math.floor(this.t * 6)) % 2 ? '#fff8ef' : '#e0263a'; g.beginPath(); g.arc(bx * m, by * m, R * 0.075, 0, TAU); g.fill(); } g.translate(R * 0.5, -R * 0.62); g.rotate(0.16 + Math.sin(this.t * 4) * 0.08); g.fillStyle = '#e0263a'; g.beginPath(); g.roundRect(-R * 0.36, -R * 0.23, R * 0.72, R * 0.46, R * 0.12); g.fill(); g.fillStyle = '#fff8ef'; g.font = `800 ${R * 0.36}px Gabarito, sans-serif`; g.textAlign = 'center'; g.fillText('×3', 0, R * 0.125); g.restore(); }
@@ -105,7 +106,7 @@
     /* Marca un camino sin sonido (recuento y repaso). */
     show(path) { this.path.forEach(i => this.release(i)); this.path = path.slice(); path.forEach(i => { const t = this.T[i]; if (t.luz < 0.3) t.ola = 1; t.st = 'sel'; t.y.to = -this.R * 0.12; }); }
     pennants(dt) {
-      const { g, W, D } = this; if (this.on.bare) return; const n = this.pen.length, y0 = 9, sag = 11 + this.sagK.step(dt) * 1.2, Q = u => [lerp(6, W - 6, u), y0 + Math.sin(u * Math.PI) * sag], ink = VB.scene.PAL[VB.scene.cur].dark ? 'rgba(255,240,210,.65)' : 'rgba(59,10,38,.6)';
+      const { g, W, D } = this; if (this.on.bare) return; const n = this.pen.length, y0 = 9, sag = 11 + this.sagK.step(dt) * 1.2, Q = u => [lerp(6, W - 6, u), y0 + Math.sin(u * Math.PI) * sag], ink = VB.scene.amb.dark ? 'rgba(255,240,210,.65)' : 'rgba(59,10,38,.6)';
       g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 20; i++) g.lineTo(...Q(i / 20)); g.stroke(); const m = this.msg; if (m) m.t += dt; const fade = m && m.t > 0.75 ? clamp(1 - (m.t - 0.75) * 5, 0, 1) : 1; if (m && fade <= 0) { this.pen = []; this.msg = null; return; }
       const hh = this.top * 0.8, w = Math.min(hh * 0.76, (W - 26) / Math.max(n, 1)), bg = m ? { good: 'verde', bad: 'mal', repe: 'repe' }[m.kind] : 'yema';
       this.pen.forEach((p, i) => { const x = W / 2 + (i - (n - 1) / 2) * w; p.x = p.x === null ? x + w / 2 : lerp(p.x, x, 1 - Math.exp(-dt * 18)); const s = p.s.step(dt), a = p.a.step(dt), y = Q(p.x / W)[1], c = bg, lt = c === 'yema', up = m && m.kind === 'good' ? -Math.sin(clamp(m.t * 5 - i * 0.22, 0, 1) * Math.PI) * 9 : 0;

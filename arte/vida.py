@@ -119,7 +119,16 @@ def nubes(i):
     B.materials.append(m.m)
 
 
-PIEZAS = {'aspas': (lambda t: molinete(t), 0, 0, 3.6, 3.6, 1.3), 'rueda': (lambda t: rueda(t), 0, 0, 4.5, 4.5, 1.35), 'patas': (lambda t: patas(t), 0, -1.2, 2.6, 3.0, 1.), 'globo': (lambda t: globo(t), 0, -.25, 2.2, 3.1, 1.1)}
+def arco(t):
+    """Portada de pueblo: dos palos de feria y un tablero en arco para el nombre."""
+    pl = Mat('palo', rough=.2, coat=1.); w = pl.node('TexWave', wave_type='BANDS', bands_direction='DIAGONAL'); pl.l.new(pl.coord('Object'), w.inputs['Vector']); w.inputs['Scale'].default_value = 1.1; pl.set('Base Color', pl.ramp(w.outputs[1], [(.48, '#ee1f35'), (.52, '#fff6e6')])); oro = Mat('oro', '#ffbe28', .16, metal=.85, coat=.8); tab = Mat('tablero', '#2455d8', .12, coat=1.); tab.set('Base Color', tab.ramp(tab.noise(3, 4), [(.3, '#1c46bc'), (.7, '#3a6cf0')]))
+    for s in (-1, 1):
+        lathe('p', [(.0, -1.5), (.15, -1.5), (.12, .95), (.0, .95)], pl, 32, 60).location = (s * 1.85, .05, 0); ball('b', (s * 1.85, .05, 1.06), .19, oro, 4); lathe('pie', [(.0, -1.56), (.30, -1.56), (.30, -1.42), (.18, -1.34), (.0, -1.34)], oro, 32, 0).location = (s * 1.85, .05, 0)
+    n = 40; R = 6.2; z0 = .28; f = lambda u, k: (math.sin(u) * (R + k), z0 - R + math.cos(u) * (R + k)); U = np.linspace(-.262, .262, n); O = [f(u, .40) for u in U] + [f(u, -.40) for u in U[::-1]]; o = inflate('tab', O, (0, z0), .07, tab, 3, 16); o.location.y = -.10
+    tube('marco', [(x, -.19, z) for x, z in O], .055, oro, 6, None, True)
+    for i, u in enumerate(np.linspace(-.25, .25, 17)): x, z = f(u, .52); link(t.blub, (x, -.2, z), (0, 0, 0), 2.1)
+    for i, (s, c) in enumerate(((-1, '#ffc21f'), (1, '#12a05a'))): m = Mat('band%d' % i, c, .5, sheen=.4); x = s * 1.85; tube('asta', [(x, .05, 1.1), (x, .05, 1.72)], .03, oro, 4); mod(mesh('b', [(x, .05, 1.70), (x + s * .62, .0, 1.52), (x, .05, 1.30)], [(0, 1, 2)], m, False), 'SOLIDIFY', thickness=.03)
+PIEZAS = {'aspas': (lambda t: molinete(t), 0, 0, 3.6, 3.6, 1.3), 'rueda': (lambda t: rueda(t), 0, 0, 4.5, 4.5, 1.35), 'patas': (lambda t: patas(t), 0, -1.2, 2.6, 3.0, 1.), 'globo': (lambda t: globo(t), 0, -.25, 2.2, 3.1, 1.1), 'arco': (lambda t: arco(t), 0, .1, 5.2, 3.6, 1.25)}
 for c_ in ('rojo', 'ocre', 'azul', 'verde', 'vino'): PIEZAS['cab_' + c_] = (lambda t, c=c_: cabina(t, c), 0, -.2, .84, .84, 1.2)
 for i_, c_ in enumerate(('#ff3a4a', '#ffc42e', '#3a78ff', '#ff5aa0')): PIEZAS['fvol_%d' % i_] = (lambda t, c=c_: farolvol(t, c), 0, 0, .4, .4, 2.)
 

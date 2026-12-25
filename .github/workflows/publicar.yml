@@ -11,7 +11,32 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  # Recorre el juego y rehace el mapa de pantallas. Si falla, se publica igual, con el último mapa bueno.
+  pantallas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright-core@1
+      - run: node tools/pantallas/construye.js mapa
+        env:
+          HILOS: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pantallas
+          path: mapa
+          retention-days: 7
+      - uses: actions/cache/save@v4
+        with:
+          path: mapa
+          key: pantallas-${{ github.run_id }}-${{ github.run_attempt }}
   publicar:
+    needs: pantallas
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -22,6 +47,12 @@ jobs:
         with:
           node-version: 22
       - run: ./publicar.sh
+      - uses: actions/cache/restore@v4
+        with:
+          path: mapa
+          key: pantallas-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pantallas-
+      - run: if [ -f mapa/index.html ]; then rm -rf mapa/recorrido; mv mapa dist/web/pantallas; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

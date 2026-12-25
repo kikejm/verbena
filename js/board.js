@@ -16,9 +16,10 @@
   const draw = (R, bag) => { let t = R() * bag.reduce((s, x) => s + x[1], 0); for (const [l, w] of bag) if ((t -= w) < 0) return l; return 'a'; };
   const isV = l => 'aeiouäöü'.includes(l);
   /* Los demás idiomas salen de contar sus palabras corrientes: aquí se equilibran las vocales y se aplana la bolsa dura. */
-  let BAG = BAG_ES, HARD = HARD_ES, ESCALA = null; const VOCAL = { en: 0.42, fr: 0.44, de: 0.42, it: 0.46, pt: 0.46, ca: 0.45 };
+  const mezcla = q => BAG_ES.map(([l, w]) => [l, w + (HARD_ES.find(x => x[0] === l)[1] - w) * q]), ESCALA_ES = [BAG_ES, mezcla(0.5), HARD_ES, mezcla(1.35).map(([l, w]) => [l, Math.max(0.3, w)])];
+  let BAG = BAG_ES, HARD = HARD_ES, ESCALA = ESCALA_ES; const VOCAL = { en: 0.42, fr: 0.44, de: 0.42, it: 0.46, pt: 0.46, ca: 0.45 };
   function reparto(l, bolsa) {
-    if (l === 'es') { BAG = BAG_ES; HARD = HARD_ES; ESCALA = null; return; }
+    if (l === 'es') { BAG = BAG_ES; HARD = HARD_ES; ESCALA = ESCALA_ES; return; }
     const pesa = (p, voc) => { const L = Object.entries(bolsa).filter(x => x[1] > 0.12 || x[0] === 'qu').map(([k, v]) => [k, Math.max(v, 0.25) ** p]), t = f => L.reduce((s, x) => s + (f(x[0]) ? x[1] : 0), 0), v = t(isV), c = t(k => !isV(k)); return L.map(([k, w]) => [k, isV(k) ? w / v * voc * 100 : w / c * (1 - voc) * 100]); };
     BAG = pesa(1, VOCAL[l] || 0.44); HARD = pesa(0.45, 0.3); ESCALA = [BAG, pesa(0.75, 0.37), HARD, pesa(0.25, 0.24), pesa(0.1, 0.19)];
   }
@@ -30,7 +31,7 @@
     return go(R.int(G.n), 0) ? g : null;
   }
   function fill(R, g, G, bag = BAG) {
-    g = g.slice(); const hard = bag === HARD || (ESCALA && ESCALA.indexOf(bag) > 0);
+    g = g.slice(); const hard = ESCALA.indexOf(bag) > 0;
     for (const i of R.shuffle([...g.keys()].filter(i => !g[i]))) {
       const near = G.nb[i].filter(j => g[j]), v = near.filter(j => isV(g[j])).length; let l, n = 0;
       do { l = draw(R, bag); n++; } while (n < 8 && ((!hard && near.length > 1 && v === 0 && !isV(l)) || (v >= near.length * 0.6 && near.length > 1 && isV(l)) || (l.length > 1 && g.includes('qu'))));
@@ -39,17 +40,21 @@
     return g;
   }
 
-  /* Cuántas palabras comunes esconde el tablero. «Sorpresa» sortea la dificultad en cada ronda. */
-  const DENS = { pocas: { name: 'Pocas', r: [14, 24] }, normal: { name: 'Normal', r: [32, 55] }, muchas: { name: 'Muchas', r: [70, 140] }, sorpresa: { name: 'Sorpresa' } };
-  function range(seed, dens) { const d = DENS[dens]; if (d && d.r) return d.r; const c = 16 + Math.round(VB.rng(seed ^ 0x51ab)() ** 1.15 * 66); return [c - 3, c + 6]; }
+  /* Cuántas palabras comunes esconde el tablero. Lo sortea la semilla con una campana (distribución normal): casi siempre
+     ronda la media y de vez en cuando salen siete u ochenta. En los tableros grandes la campana crece con el lado. */
+  const DENS = { azar: { media: 36, sd: 13, lo: 6, hi: 80 }, normal: { r: [32, 55] } };
+  function cuantas(seed, size, min = 0) {
+    const D = DENS.azar, k = (size / 16) ** 0.85, R = VB.rng(seed ^ 0x51ab); let n;
+    do n = Math.round((D.media + D.sd * Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(2 * Math.PI * R())) * k); while (n < Math.max(D.lo * k, min) || n > D.hi * k); return n;
+  }
 
-  function make(seed, { size = 16, dens = 'sorpresa', min = 0 } = {}) {
-    const R = VB.rng(seed), G = layout(size); let [lo, hi] = range(seed, dens); if (lo > 27 && size > 16) { const k = Math.sqrt(size / 16); lo = Math.round(lo * k); hi = Math.round(hi * k); } if (lo < min) { lo = min; hi = Math.max(hi, min + 30); } let best = null, b = lo < 28 ? 2 : 0, sobra = 0;
+  function make(seed, { size = 16, dens = 'azar', min = 0 } = {}) {
+    const R = VB.rng(seed), G = layout(size), d = DENS[dens]; let lo, hi; if (d && d.r) { const k = Math.sqrt(size / 16); [lo, hi] = d.r.map(x => Math.round(x * k)); if (lo < min) { lo = min; hi = Math.max(hi, min + 30); } } else { const n = cuantas(seed, size, min), m = Math.max(1, Math.round(n * 0.06)); lo = Math.max(min, n - m); hi = n + m; } let best = null, b = lo < 28 * Math.sqrt(size / 16) ? 2 : 0, sobra = 0;
     for (let k = 0; k < 70; k++) {
       const star = R.pick(VB.dict.long), g0 = plant(R, star, G); if (!g0) continue;
-      const letters = fill(R, g0, G, ESCALA ? ESCALA[b] : lo < 28 ? HARD : BAG), words = VB.dict.solve(letters, G.nb, true), n = words.size, off = n < lo ? lo - n : n > hi ? n - hi : 0;
+      const letters = fill(R, g0, G, ESCALA[b]), words = VB.dict.solve(letters, G.nb, true), n = words.size, off = n < lo ? lo - n : n > hi ? n - hi : 0;
       if (!best || off < best.off) best = { letters, words, star, off }; if (!off) break;
-      sobra += n > hi ? 1 : -1; if (Math.abs(sobra) > 5) { b = VB.clamp(b + Math.sign(sobra), 0, 4); sobra = 0; }
+      sobra += n > hi ? 1 : -1; if (Math.abs(sobra) > (size > 16 ? 2 : 5)) { b = VB.clamp(b + Math.sign(sobra), 0, ESCALA.length - 1); sobra = 0; }
     }
     return best;
   }
@@ -65,5 +70,5 @@
     const go = (i, rest, used) => { if (!rest.startsWith(letters[i])) return null; const r = rest.slice(letters[i].length); if (!r) return [i]; for (const j of nb[i]) if (!used.includes(j)) { const p = go(j, r, [...used, j]); if (p) return [i, ...p]; } return null; };
     for (let i = 0; i < letters.length; i++) { const p = go(i, word, [i]); if (p) return p; } return null;
   }
-  VB.board = { reparto, layout, SIZES, DENS, make, refill, trace, isV };
+  VB.board = { reparto, cuantas, layout, SIZES, DENS, make, refill, trace, isV };
 }

@@ -1,0 +1,14 @@
+[
+{
+"n": "nubes",
+"o": "vida.py nubes sal 96"
+},
+{
+"n": "piezas",
+"o": "vida.py piezas sal 96"
+},
+{
+"n": "esc-puerto-plaza",
+"o": "escenas.py puerto plaza sal/plaza-puerto.png 1200 40"
+}
+]

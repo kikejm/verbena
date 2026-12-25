@@ -3,7 +3,7 @@ import sys, json, time; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from kit import *; import cast
 who, out = sys.argv[1], sys.argv[2]; px = float(sys.argv[3]) if len(sys.argv) > 3 else 3.; spp = int(sys.argv[4]) if len(sys.argv) > 4 else 72
 SOLO = os.environ.get('SOLO') == '1'      # solo párpados y medidas, sin repetir los cuerpos
-os.makedirs(out, exist_ok=True); YAW = [-24, -18, -12, -6, 0, 6, 12, 18, 24]; t0 = time.time()
+os.makedirs(out, exist_ok=True); YAW = [-24, -18, -12, -6, 0, 6, 12, 18, 24] if not os.environ.get('UNO') else [0]; t0 = time.time()
 def info(fr): c = project((fr[0], 0, fr[1])); return dict(x=round(c[0] - fr[2] * 50, 2), y=round(c[1] - fr[3] * 50, 2), w=fr[2] * 100, h=fr[3] * 100)
 def turn(p, a): c, s = math.cos(a), math.sin(a); return (p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2])
 S = reset(spp); studio(); red = who == 'pimi_rojo'
@@ -25,7 +25,7 @@ elif who in cast.ACC:
     for i, y in enumerate(YAW): g.rotation_euler.z = math.radians(y); SOLO or shoot(f'{out}/{who}_{i}.png')
 elif who == 'piezas':
     J = {}
-    LIMB = dict(churri='#d4832e', boti='#e6c49a', faro='#d3152c', croque='#e2901a', dina='#1c93d2', casta='#e02a72', sandi='#159a4b', pimi='#6fa51a')
+    LIMB = dict(churri='#d4832e', boti='#e6c49a', faro='#d3152c', croque='#e2901a', dina='#1c93d2', casta='#e02a72', sandi='#159a4b', pimi='#6fa51a', bere='#6a2cb4', flan='#f2c04a')
     todo = [('cola', cast.dina_tail, (0, .22, 1.2, .60), 7, 0), ('dorso', cast.casta_back, (0, .95, 1.5, 1.5), 7, 0)]
     for c in cast.CAST:
         todo += [(f'mano_{c}', lambda c=c: cast.hand(LIMB[c]), (.03, .10, .48, .48), 7, 0), (f'puno_{c}', lambda c=c: cast.hand(LIMB[c], 'cerrada'), (.03, .10, .48, .48), 7, 0)]

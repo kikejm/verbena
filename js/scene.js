@@ -1,4 +1,5 @@
-/* Escenario en WebGL: la plaza del pueblo renderizada en 3D, en seis luces, con cielo vivo, molinos, farolillos y banderines al viento. */
+/* Escenario en WebGL: siete pueblos renderizados en 3D, con cielo vivo, viento, agua, luces y piezas en movimiento.
+   Un ambiente es «puesto» o «puesto@zona»: el puesto pone la luz y los adornos; la zona, el lugar. */
 {
   const { rng, lerp, clamp } = VB, TAU = Math.PI * 2;
   /* gy: altura del horizonte. z: escala de la plaza respecto al ancho. */
@@ -10,12 +11,25 @@
     tombola: { sky: ['#7a1024', '#7a1024', '#7a1024'], sun: '#ffe9b0', at: [0.5, -0.2, 0.1], haze: '#ffc02e', cloud: '#ffffff', shade: '#ffffff', capa: 'carpa', ink: '#3b0a26', dark: false, tent: true },
     apagon: { sky: ['#120722', '#2c1248', '#5a2b6a'], sun: '#fbecc8', at: [0.82, 0.14, 0.05], haze: '#4a2462', cloud: '#4c2a68', shade: '#241038', capa: 'plaza', ink: '#ffeed0', dark: true, stars: 1, luna: 1 }
   };
+  /* Zonas del camino. La plaza es la de siempre; las demás ponen su cielo y su aire. */
+  const ZONA = {
+    huerto: { sky: ['#4fc0e4', '#a6e6e0', '#f4f6c4'], sun: '#fffbe0', at: [0.16, 0.1, 0.13], haze: '#e4f2c0', cloud: '#ffffff', ink: '#17351a', aire: 'mariposas' },
+    puerto: { sky: ['#17a4e0', '#6fd6f0', '#e8fbf0'], sun: '#ffffff', at: [0.82, 0.09, 0.1], haze: '#d8f8f4', cloud: '#ffffff', ink: '#08324a', aire: 'gaviotas' },
+    molinos: { sky: ['#e8604a', '#ff9a58', '#ffdc8a'], sun: '#fff2c0', at: [0.24, 0.17, 0.2], haze: '#ffc070', cloud: '#ffd8b8', ink: '#4a1410', aire: 'espigas' },
+    sierra: { sky: ['#3f8fe0', '#8cc8f4', '#e4f4f4'], sun: '#ffffff', at: [0.84, 0.1, 0.11], haze: '#d4e8f4', cloud: '#ffffff', ink: '#102a4a', aire: 'globos' },
+    nevada: { sky: ['#7a8ce0', '#c4b4ec', '#ffdcd4'], sun: '#fff0dc', at: [0.2, 0.15, 0.12], haze: '#ffe0dc', cloud: '#fdf4ff', ink: '#2a2460', aire: 'nieve' },
+    feria: { sky: ['#150a40', '#3a1a78', '#8a3a96'], sun: '#fbecc8', at: [0.8, 0.12, 0.05], haze: '#7a3a90', cloud: '#5a3a90', ink: '#ffeed0', aire: 'feria', dark: true, stars: 1, luna: 1 }
+  };
+  const HECHO = {};
+  function amb(k) {
+    if (HECHO[k]) return HECHO[k]; const [m, z] = k.split('@'), p = PAL[m]; let q = p;
+    if (z && ZONA[z] && !p.tent) { const o = ZONA[z]; q = m === 'traca' || m === 'apagon' ? { ...p, zona: z, noche: o.dark ? 0.35 : 1, aire: o.aire === 'nieve' ? 'nieve' : null } : { dark: false, ...o, zona: z }; }
+    return (HECHO[k] = { ...q, modo: m, foto: q.zona || m });
+  }
   const FLAGS = ['#e0263a', '#ffcf3b', '#2f55d4', '#fff8ef', '#129a5b', '#ee4a8b'], KEYS = ['rojo', 'yema', 'azul', 'crema', 'verde', 'rosa'];
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
-  let cv, gl, W = 0, H = 0, D = 1, cur = 'home', prev = null, fade = 1, last = 0, skip = 0, gust = 0, show = 1, want = 1, off = 0, P = null, S = null, buf, buf2, tex = {}, dot = null, R0 = rng(5), bits = [], rays = [], next = 1, fija = false;
+  let cv, G = null, gl = null, W = 0, H = 0, D = 1, cur = 'home', prev = null, fade = 1, last = 0, skip = 0, gust = 0, show = 1, want = 1, off = 0, S = null, R0 = rng(5), bits = [], rays = [], next = 1, fija = false, quieto = false, epoca = null;
 
-  const VS = 'attribute vec2 p;attribute vec2 u;attribute vec4 c;varying vec2 v;varying vec4 k;uniform vec2 r;void main(){v=u;k=c;gl_Position=vec4(p.x/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);}';
-  const FS = 'precision mediump float;varying vec2 v;varying vec4 k;uniform sampler2D t;uniform vec4 m;void main(){vec4 a=texture2D(t,v);vec3 q=mix(a.rgb,m.rgb*a.a,m.a);gl_FragColor=vec4(q*k.rgb,a.a)*k.a;}';
   const SS = `precision highp float;varying vec2 v;uniform vec2 r;uniform float gy,t,st,lu;uniform vec3 a,b,c,s,h;uniform vec3 at;
 float n(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 p=v*r;float y=clamp(p.y/gy,0.,1.);vec3 q=y<.55?mix(a,b,smoothstep(0.,1.,y/.55)):mix(b,c,smoothstep(0.,1.,(y-.55)/.45));
@@ -25,103 +39,94 @@ q=mix(q,s,exp(-max(d-R,0.)/(R*1.9))*.62);float A=smoothstep(R+1.2,R-1.2,d);
 if(lu>0.){float m=smoothstep(R*.92,R*.92-1.6,length(p-o-vec2(R*.42,-R*.18)));A*=1.-m;}
 else if(st<1.){float an=atan(p.y-o.y,p.x-o.x);q+=s*.05*smoothstep(.2,1.,sin(an*14.+t*.05))*exp(-d/(r.x*.7));}
 q=mix(q,s,A);q=mix(q,h,smoothstep(.72,1.02,y)*.55);q+=(n(p+t)-.5)/160.;gl_FragColor=vec4(q,1.);}`;
-  const SV = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+  const SV = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0.,1.);}';
 
-  function prog(vs, fs) {
-    const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
-    gl.linkProgram(p); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); } return { p, u, a: k => gl.getAttribLocation(p, k) };
-  }
-  function texture(src) {
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return { t, w: src.width || src.naturalWidth, h: src.height || src.naturalHeight };
-  }
-  /* Las texturas de cada ambiente se piden al entrar y se sueltan al salir: en el móvil manda la memoria. */
-  function need(name) {
-    const x = tex[name] || (tex[name] = { ok: false }); if (x.ok || x.go || performance.now() < x.no) return x; x.go = true;
-    VB.art.image('img/plaza/' + name + '.webp').then(im => { x.go = false; if (gl && !gl.isContextLost()) try { Object.assign(x, texture(im)); x.ok = true; } catch (e) { quieta(e); } }, () => { x.go = false; x.no = performance.now() + 4000; }); return x;
-  }
-  const layers = n => (PAL[n].tent ? ['carpa'] : ['lomas-' + n, 'plaza-' + n]);
-  function trim() { const keep = new Set([cur, prev].filter(Boolean).flatMap(layers).concat('piezas')); for (const k in tex) if (!keep.has(k) && tex[k].ok) { gl.deleteTexture(tex[k].t); delete tex[k]; } }
-
-  /* Lote de cuadriláteros de una misma textura. */
-  const N = 512, V = new Float32Array(N * 6 * 8); let q = 0, bt = null, badd = false, tint = [1, 1, 1, 0];
-  function flush() {
-    if (!q) return; gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, q * 48), gl.DYNAMIC_DRAW); for (const [k, n, o] of [['p', 2, 0], ['u', 2, 8], ['c', 4, 16]]) { const a = P.a(k); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, n, gl.FLOAT, false, 32, o); }
-    gl.uniform2f(P.u.r, W, H); gl.uniform4fv(P.u.m, tint); gl.bindTexture(gl.TEXTURE_2D, bt); if (badd) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, q * 6); q = 0;
-  }
-  /* ox, oy: punto de giro dentro del sprite. uv en [0, 1]. */
-  function quad(t, x, y, w, h, { ox = 0, oy = 0, rot = 0, uv = null, c = null, a = 1, add = false, sk = 0 } = {}) {
-    if (bt !== t.t || badd !== add || q >= N) { flush(); bt = t.t; badd = add; } const [u0, v0, u1, v1] = uv || [0, 0, 1, 1], C = Math.cos(rot), S2 = Math.sin(rot), [r, g, b] = c || [1, 1, 1]; let o = q * 48;
-    const pt = (px, py, u, v) => { const X = px - ox + sk * (py / h), Y = py - oy; V[o++] = x + X * C - Y * S2; V[o++] = y + X * S2 + Y * C; V[o++] = u; V[o++] = v; V[o++] = r; V[o++] = g; V[o++] = b; V[o++] = a; };
-    pt(0, 0, u0, v0); pt(w, 0, u1, v0); pt(0, h, u0, v1); pt(0, h, u0, v1); pt(w, 0, u1, v0); pt(w, h, u1, v1); q++;
-  }
-  const glow = (x, y, r, c, a) => quad(dot, x - r, y - r, r * 2, r * 2, { c, a, add: true });
+  /* Capas de cada ambiente: fondo lejano y primer plano, cada una con su máscara de vida. */
+  const img = n => 'img/plaza/' + n + '.webp', capas = k => { const p = amb(k); return p.tent ? ['carpa'] : ['lomas-' + p.foto, 'plaza-' + p.foto]; }, masc = k => { const p = amb(k); return p.tent ? [] : ['vida-lomas-' + (p.zona || 'plaza'), 'vida-plaza-' + (p.zona || 'plaza')]; };
+  const need = n => G.need(img(n)), trim = () => G.trim(new Set([cur, prev].filter(Boolean).flatMap(k => [...capas(k), ...masc(k)]).concat('piezas').map(img).concat(amb(cur).zona ? 'img/vivas.webp' : [])));
+  const quad = (...a) => G.quad(...a), glow = (...a) => G.glow(...a), sprite = (k, x, y, s, o) => G.pieza(need('piezas'), VB.ARTE.piezas[k], x, y, s, o);
 
   /* Encuadre: en la portada se ve el pueblo entero; jugando, la cámara se acerca y el tablero descansa sobre el empedrado. */
-  function rig(name) { const home = name === 'home', z = home ? Math.max(1.04, H / W * 0.5) : Math.max(1.36, H / W * 0.72); return { z, gy: home ? H * 0.655 : H * 0.36 }; }
+  function rig(m) { const home = m === 'home', z = home ? Math.max(1.04, H / W * 0.5) : Math.max(1.36, H / W * 0.72), k = W > H ? 0.8 : 1; return { z: home ? Math.min(z, 1.1) || z : Math.max(1, z * k), gy: home ? H * 0.655 : H * 0.36 }; }
   const HOR = 0.62;
-  function sprite(k, x, y, s, o = {}) { const e = VB.ARTE.piezas[k], t = tex.piezas; if (!e || !t || !t.ok) return; const m = s / e[6]; quad(t, x, y, e[2] * m, e[3] * m, { ...o, ox: -e[4] * m, oy: -e[5] * m, uv: [e[0] / t.w, e[1] / t.h, (e[0] + e[2]) / t.w, (e[1] + e[3]) / t.h] }); }
 
-  function world(name, t, al) {
-    const p = PAL[name], { z, gy } = rig(name), sway = VB.calm() ? 0 : Math.sin(t * 0.13) * 5, zw = W * z;
+  function world(key, t) {
+    const p = amb(key), m = p.modo, { z, gy } = rig(m), sway = VB.calm() ? 0 : Math.sin(t * 0.13) * 5, zw = W * z, n = p.noche || 0, vv = VB.ARTE.vivas || {};
     if (!p.tent) {
-      flush(); gl.useProgram(S.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf2); const a = S.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform2f(S.u.r, W, H); gl.uniform1f(S.u.gy, gy); gl.uniform1f(S.u.t, t % 600); gl.uniform1f(S.u.st, p.stars ? 1 : 0); gl.uniform1f(S.u.lu, p.luna ? 1 : 0); for (const [k, c] of [['a', p.sky[0]], ['b', p.sky[1]], ['c', p.sky[2]], ['s', p.sun], ['h', p.haze]]) gl.uniform3fv(S.u[k], hex(c));
-      gl.uniform3f(S.u.at, p.at[0], name === 'home' ? (gy - W * 0.62) / H : p.at[1], p.at[2]); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.BLEND);
+      G.flush(); gl.useProgram(S.p); gl.bindBuffer(gl.ARRAY_BUFFER, G.uno); const a = S.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform2f(S.u.r, W, H); gl.uniform1f(S.u.gy, gy); gl.uniform1f(S.u.t, t % 600); gl.uniform1f(S.u.st, p.stars ? 1 : 0); gl.uniform1f(S.u.lu, p.luna ? 1 : 0); for (const [k, c] of [['a', p.sky[0]], ['b', p.sky[1]], ['c', p.sky[2]], ['s', p.sun], ['h', p.haze]]) gl.uniform3fv(S.u[k], hex(c));
+      gl.uniform3f(S.u.at, p.at[0], m === 'home' ? (gy - W * 0.62) / H : p.at[1], p.at[2] * Math.min(1, H / W * 0.6)); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.BLEND);
       const c = hex(p.cloud), w = W + 420; for (let i = 0; i < 6; i++) { const s = [1.05, 0.62, 0.8, 0.5, 0.92, 0.7][i] * Math.min(W, 520) * 0.42, x = (((i * 0.37 + 0.12) * w + t * (3 + i * 1.3)) % w) - 210, y = gy * [0.3, 0.52, 0.68, 0.18, 0.8, 0.42][i]; sprite('nube_' + (i % 3 + 1), x + sway * 0.2, y, s, { c, a: (p.dark ? 0.38 : 0.92) * (i === 4 ? 0.8 : 1) }); }
-      if (name === 'traca') for (const r of rays) burst(r, t);
-      const L = need('lomas-' + name); if (L.ok) { const h = zw * L.h / L.w, x = W / 2 - zw / 2 + sway * 0.4, y = gy - h * (0.5 + 0.1 / 0.62) + 2; quad(L, x, y, zw, h); flush();
-        const d = p.dark ? (name === 'traca' ? [0.24, 0.52, 0.56] : [0.32, 0.22, 0.46]) : name === 'home' ? [1, 0.74, 0.62] : [1, 0.97, 0.93]; VB.ARTE.molinos.forEach((m, i) => sprite('aspas', x + m[0] * zw, y + m[1] * zw, m[2] * zw, { rot: (i % 2 ? -1 : 1) * t * (0.32 + i * 0.05 + gust * 0.2) + i, c: d })); }
+      if (m === 'traca' || p.aire === 'feria') for (const r of rays) burst(r, t);
+      lejos(p, t, gy);
+      const L = need('lomas-' + p.foto); if (L.ok) { const h = zw * L.h / L.w, x = W / 2 - zw / 2 + sway * 0.4, y = gy - h * (0.5 + 0.1 / 0.62) + 2; G.fondo(L, need('vida-lomas-' + (p.zona || 'plaza')), x, y, zw, h, { T: t, g: gust, n });
+        if (p.zona) G.vivas(vv['lomas-' + p.zona], 0, x, y, zw, t, { n, g: gust, clave: 'lomas-' + p.zona });
+        else { const d = p.dark ? (m === 'traca' ? [0.24, 0.52, 0.56] : [0.32, 0.22, 0.46]) : m === 'home' ? [1, 0.74, 0.62] : [1, 0.97, 0.93]; VB.ARTE.molinos.forEach((q, i) => sprite('aspas', x + q[0] * zw, y + q[1] * zw, q[2] * zw, { rot: (i % 2 ? -1 : 1) * t * (0.32 + i * 0.05 + gust * 0.2) + i, c: d })); } }
     }
-    const T = need(p.tent ? 'carpa' : 'plaza-' + name); if (T.ok) { const h = zw * T.h / T.w; quad(T, W / 2 - zw / 2 + sway, gy - HOR * zw, zw, h); const low = gy - HOR * zw + h; if (low < H) quad(T, W / 2 - zw / 2 + sway, low - 1, zw, H - low + 2, { uv: [0, 0.985, 1, 1] }); }
-    air(name, p, t, gy, dtt);
+    const T = need(p.tent ? 'carpa' : 'plaza-' + p.foto); if (T.ok) {
+      const h = zw * T.h / T.w, x = W / 2 - zw / 2 + sway, y = gy - HOR * zw, low = y + h, o = { T: t, g: gust, n }, M = p.tent ? null : need('vida-plaza-' + (p.zona || 'plaza')); if (p.zona) G.vivas(vv['plaza-' + p.zona], 0, x, y, zw, t, { n, g: gust, clave: 'plaza-' + p.zona });
+      G.fondo(T, M, x, y, zw, h, o); if (low < H) G.fondo(T, null, x, low - 1, zw, H - low + 2, { ...o, uv: [0, 0.985, 1, 1] }); if (p.zona) G.vivas(vv['plaza-' + p.zona], 1, x, y, zw, t, { n, g: gust, clave: 'plaza-' + p.zona });
+    }
+    air(p, t, gy, dtt);
   }
-  /* Vida en el aire: vencejos, papelillos, luciérnagas y cohetes lejanos. */
+  /* Lo que vuela por detrás del pueblo: globos en la sierra, farolillos en la feria, el haz del faro. */
+  function lejos(p, t, gy) {
+    if (p.aire !== 'globos' && p.aire !== 'feria') return; const A = G.need('img/vivas.webp'), K = Math.min(W, 520);
+    if (p.aire === 'globos') for (let i = 0; i < 3; i++) { const w = W + 260, x = ((i * 0.41 + 0.18) * w + t * (5 + i * 2.2)) % w - 130, y = gy * [0.36, 0.2, 0.52][i] + Math.sin(t * 0.4 + i * 2) * 7; G.pieza(A, G.E('globo'), x, y, K * [0.075, 0.042, 0.055][i], { rot: Math.sin(t * 0.5 + i) * 0.03 }); }
+    else for (let i = 0; i < 14; i++) { const u = (t * (0.018 + (i % 4) * 0.004) + i * 0.137) % 1, x = W * ((i * 0.217) % 1) + Math.sin(t * 0.4 + i) * 16, y = gy * (1.02 - u * 1.15), s = K * (0.16 - u * 0.07) * (0.7 + (i % 3) * 0.2); G.pieza(A, G.E('fvol_' + i % 4), x, y, s, { a: Math.min(1, u * 8) }); glow(x, y, s * 0.55, [1, 0.65, 0.3], 0.35 * Math.min(1, u * 8)); }
+  }
+  /* Vida en el aire: vencejos, gaviotas, mariposas, nieve, papelillos, luciérnagas y cohetes lejanos. */
   let dtt = 0;
   function burst(r, t) { const u = (t - r.t) / 1.9; if (u < 0 || u > 1) return; const k = 1 - Math.pow(1 - u, 3), c = hex(r.c); if (u < 0.3) glow(r.x, r.y, 90 * (1 - u / 0.3) + 30, c, 0.5 * (1 - u / 0.3)); for (let i = 0; i < 42; i++) { const a = i * 2.399, d = r.r * k * (0.35 + 0.65 * ((i * 7 % 10) / 10)), s = 3.4 * (1 - u) + 1; glow(r.x + Math.cos(a) * d, r.y + Math.sin(a) * d + u * u * 34, s * 2, i % 3 ? c : [1, 0.95, 0.8], (1 - u) * (0.7 + 0.3 * Math.sin(t * 30 + i))); } }
-  function air(name, p, t, gy, dt) {
-    if (VB.calm()) return; const kind = name === 'apagon' ? 'fly' : p.dark ? 'dust' : p.tent || name === 'banderines' ? 'paper' : 'dust', n = kind === 'paper' ? 22 : 18;
-    while (bits.length < n) bits.push({ x: R0() * W, y: R0() * H, s: 0.6 + R0() * 0.8, p: R0() * TAU, k: R0.int ? R0.int(6) : Math.floor(R0() * 6) });
+  const NUM = { fly: 18, paper: 22, dust: 18, nieve: 74, espigas: 26, petalos: 24, hojas: 20, chispas: 26, mariposas: 7 };
+  function ave(x, y, w, f, c, gordo) { quad(G.dot.ln, x, y, w, gordo, { oy: gordo / 2, rot: -0.45 - f, c, a: 0.85 }); quad(G.dot.ln, x, y, w, gordo, { oy: gordo / 2, rot: Math.PI + 0.45 + f, c, a: 0.85 }); }
+  function air(p, t, gy, dt) {
+    if (VB.calm()) return; const m = p.modo, kind = m === 'home' && epoca ? epoca : m === 'apagon' && p.aire !== 'nieve' ? 'fly' : p.aire === 'feria' || p.tent || m === 'banderines' ? 'paper' : NUM[p.aire] ? p.aire : 'dust', n = NUM[kind];
+    if (bits.k !== kind) { bits = []; bits.k = kind; } while (bits.length < n) bits.push({ x: R0() * W, y: R0() * H, s: 0.6 + R0() * 0.8, p: R0() * TAU, k: R0.int(6) });
     for (const b of bits) {
-      b.p += dt * (1 + b.s); if (kind === 'paper') { b.y += dt * (16 + b.s * 18); b.x += dt * (Math.sin(b.p) * 16 + gust * 90); if (b.y > H + 10) { b.y = -10; b.x = R0() * W; } if (b.x > W + 10) b.x = -10; quad(dot.sq, b.x, b.y, 7 * b.s * Math.abs(Math.cos(b.p * 1.7)) + 1, 5 * b.s, { rot: b.p * 0.8, c: hex(FLAGS[b.k]), a: 0.9 }); }
+      b.p += dt * (1 + b.s);
+      if (kind === 'nieve') { const f = b.s * b.s; b.y += dt * (26 + f * 46); b.x += dt * (Math.sin(b.p * 0.6) * 14 * b.s + 8 + gust * 90); if (b.y > H + 10) { b.y = -10; b.x = R0() * W; } if (b.x > W + 10) b.x = -10; const r = 1.6 + f * 2.6; quad(G.dot.di, b.x - r, b.y - r, r * 2, r * 2, { c: [1, 1, 1], a: 0.55 + 0.3 * b.s }); }
+      else if (kind === 'paper' || kind === 'petalos' || kind === 'hojas' || kind === 'espigas') {
+        const v = kind === 'paper' ? 1 : kind === 'espigas' ? 0.35 : 0.8; b.y += dt * (16 + b.s * 18) * v; b.x += dt * (Math.sin(b.p) * 16 + (kind === 'espigas' ? 34 : 4) + gust * 90); if (b.y > H + 10) { b.y = -10; b.x = R0() * W; } if (b.x > W + 10) { b.x = -10; b.y = R0() * H; }
+        const giro = Math.abs(Math.cos(b.p * 1.7)), c = kind === 'paper' ? hex(FLAGS[b.k]) : kind === 'petalos' ? [[1, 0.62, 0.78], [1, 0.82, 0.9], [1, 0.95, 0.96]][b.k % 3] : kind === 'hojas' ? [[0.93, 0.42, 0.1], [0.98, 0.72, 0.16], [0.76, 0.2, 0.1]][b.k % 3] : [1, 0.86, 0.45];
+        if (kind === 'paper') quad(G.dot.sq, b.x, b.y, 7 * b.s * giro + 1, 5 * b.s, { rot: b.p * 0.8, c, a: 0.9 }); else { const w = (kind === 'espigas' ? 7 : 13) * b.s, h = kind === 'espigas' ? 2.4 : w * (0.25 + 0.4 * giro); quad(G.dot.di, b.x, b.y, w, h, { ox: w / 2, oy: h / 2, rot: b.p * 0.9, c, a: 0.92 }); }
+      } else if (kind === 'mariposas') { b.x += dt * (Math.sin(b.p * 0.9) * 40 + 9); b.y += dt * (Math.cos(b.p * 1.3) * 34); if (b.x > W + 20) b.x = -20; if (b.x < -20) b.x = W + 20; b.y = clamp(b.y, gy * 0.6, H * 0.94); const f = 0.25 + 0.75 * Math.abs(Math.sin(t * 9 + b.k)), c = [[1, 0.78, 0.2], [1, 1, 1], [1, 0.5, 0.66], [0.55, 0.72, 1], [1, 0.6, 0.25], [0.8, 0.6, 1]][b.k], s = 7 * b.s + 3; for (const q of [-1, 1]) { quad(G.dot.di, b.x + q * s * f * 0.55, b.y, s * f, s * 1.25, { ox: s * f / 2, oy: s * 0.7, rot: q * 0.35, c, a: 1 }); quad(G.dot.di, b.x + q * s * f * 0.42, b.y + s * 0.62, s * f * 0.72, s * 0.8, { ox: s * f * 0.36, oy: s * 0.4, rot: -q * 0.3, c, a: 1 }); } quad(G.dot.di, b.x, b.y, 2.2, s * 1.3, { ox: 1.1, oy: s * 0.6, c: [0.2, 0.1, 0.14] }); }
+      else if (kind === 'chispas') { b.y -= dt * (22 + b.s * 30); b.x += dt * (Math.sin(b.p) * 14 + gust * 50); if (b.y < -10) { b.y = H + 8; b.x = R0() * W; } glow(b.x, b.y, 7 * b.s, [1, 0.62, 0.22], 0.75 * (0.6 + 0.4 * Math.sin(b.p * 3))); }
       else { b.x += dt * (Math.sin(b.p * 0.7) * 9 + 3 + gust * 60); b.y += dt * (Math.cos(b.p * 0.5) * 7 - 3); if (b.x > W + 12) b.x = -12; if (b.y < -12) b.y = H + 8; const f = kind === 'fly'; glow(b.x, b.y, (f ? 9 : 5) * b.s, f ? [0.95, 1, 0.45] : [1, 0.88, 0.6], (f ? 0.75 : 0.35) * (0.5 + 0.5 * Math.sin(b.p * 2.2))); }
     }
-    if (name === 'home' || name === 'banderines') for (let i = 0; i < 5; i++) { const u = (t * 0.045 + i * 0.05) % 1, x = lerp(-40, W + 60, u) + Math.sin(i * 9) * 20, y = gy * (0.36 + 0.05 * Math.sin(i * 5)) + Math.sin(t * 0.9 + i) * 12, w = 7 + i % 3 * 2, f = Math.sin(t * 9 + i * 2) * 0.5, c = hex(p.ink); quad(dot.ln, x, y, w, 2.6, { oy: 1.3, rot: -0.45 - f, c, a: 0.6 }); quad(dot.ln, x, y, w, 2.6, { oy: 1.3, rot: Math.PI + 0.45 + f, c, a: 0.6 }); }
+    if (!p.dark && !p.tent && kind !== 'nieve') { const gav = p.aire === 'gaviotas', N = gav ? 6 : 5; for (let i = 0; i < N; i++) { const u = (t * (gav ? 0.03 : 0.045) + i * (gav ? 0.17 : 0.05)) % 1, x = lerp(-40, W + 60, i % 2 && gav ? 1 - u : u) + Math.sin(i * 9) * 20, y = gy * (0.36 + (gav ? 0.16 : 0.05) * Math.sin(i * 5)) + Math.sin(t * 0.9 + i) * 12, w = (gav ? 13 : 7) + i % 3 * 2, plan = gav && Math.sin(t * 0.5 + i * 2) > 0.1; ave(x, y, w, plan ? -0.18 + Math.sin(t + i) * 0.08 : Math.sin(t * (gav ? 5 : 9) + i * 2) * 0.5, gav ? [1, 1, 1] : hex(p.ink), gav ? 4.4 : 2.6); } }
   }
 
   /* Cuerda de lado a lado con farolillos o banderines; el viento es una onda que la recorre. */
   function rope(t, y0, y1, sag, n, kind, p, phase) {
     const Q = u => { const w = Math.sin(t * 1.1 + u * 5 + phase) * (3 + gust * 9); return [lerp(-12, W + 12, u), lerp(y0, y1, u) + Math.sin(u * Math.PI) * sag + w * Math.sin(u * Math.PI)]; }, c = p.dark ? [0.36, 0.26, 0.3] : [0.3, 0.09, 0.17];
-    for (let i = 0; i < 28; i++) { const a = Q(i / 28), b = Q((i + 1) / 28), d = Math.hypot(b[0] - a[0], b[1] - a[1]); quad(dot.ln, a[0], a[1], d + 0.5, 3.4, { oy: 1.7, rot: Math.atan2(b[1] - a[1], b[0] - a[0]), c }); }
-    const out = cur === 'apagon', nt = p.dark && !out, s = kind === 'flag' ? 34 : 36;
+    for (let i = 0; i < 28; i++) { const a = Q(i / 28), b = Q((i + 1) / 28), d = Math.hypot(b[0] - a[0], b[1] - a[1]); quad(G.dot.ln, a[0], a[1], d + 0.5, 3.4, { oy: 1.7, rot: Math.atan2(b[1] - a[1], b[0] - a[0]), c }); }
+    const home = p.modo === 'home', out = p.modo === 'apagon', nt = p.dark && !out, s = kind === 'flag' ? 34 : 36;
     for (let i = 0; i < n; i++) {
       const u = (i + 0.5) / n, [x, y] = Q(u), a = Math.sin(t * 1.7 + i * 0.8 + phase) * (0.12 + gust * 0.4), k = (i * 5 + (phase | 0)) % 6;
       if (kind === 'flag') sprite('band_' + KEYS[k], x, y - 1, s, { rot: a, sk: Math.sin(t * 3 + i) * 2.4, c: nt ? [0.62, 0.78, 0.8] : null });
-      else { sprite('farol_' + KEYS[k], x, y, s, { rot: a, c: out ? [0.34, 0.25, 0.44] : null }); if (nt || cur === 'home') { const f = 0.85 + 0.15 * Math.sin(t * 5 + i * 3); glow(x - Math.sin(a) * 18, y + 19, 34, [1, 0.72, 0.32], (nt ? 0.55 : 0.2) * f); glow(x - Math.sin(a) * 18, y + 19, 13, [1, 0.8, 0.45], (nt ? 0.5 : 0.2) * f); } }
+      else { sprite('farol_' + KEYS[k], x, y, s, { rot: a, c: out ? [0.34, 0.25, 0.44] : null }); if (nt || home) { const f = 0.85 + 0.15 * Math.sin(t * 5 + i * 3); glow(x - Math.sin(a) * 18, y + 19, 34, [1, 0.72, 0.32], (nt ? 0.55 : 0.2) * f); glow(x - Math.sin(a) * 18, y + 19, 13, [1, 0.8, 0.45], (nt ? 0.5 : 0.2) * f); } }
     }
   }
   /* Faldón de la tómbola: una lona de tres rayas que se repite. */
   function awning(t) { const w = 88, n = Math.ceil(W / w) + 1; for (let i = 0; i < n; i++) sprite('toldo', (i - 0.25) * w, off + 30 + Math.sin(t * 1.6 + i * 0.8) * 2, w / 1.2); }
 
   function frame(now) {
-    requestAnimationFrame(frame); ritmo(now); skip ^= 1; if (skip && fade >= 1) return; const dt = Math.min(0.08, (now - last) / 1000 || 0); last = now; if (!W || !gl || gl.isContextLost()) return; dtt = dt;
-    const t = VB.calm() ? 0 : now / 1000, p = PAL[cur]; gust *= Math.exp(-dt * 1.4); gl.viewport(0, 0, cv.width, cv.height);
-    if (cur === 'traca' && t > next) { next = t + 0.9 + R0() * 1.8; rays = rays.filter(r => t - r.t < 2); rays.push({ t, x: W * (0.12 + R0() * 0.76), y: H * (0.05 + R0() * 0.13), r: 34 + R0() * 34, c: FLAGS[Math.floor(R0() * 6)] }); }
-    /* al cambiar de ambiente, el nuevo entra cuando su plaza ya está cargada */
-    const ready = layers(cur).every(k => need(k).ok); if (prev && !ready) { world(prev, t); flush(); } else { world(cur, t); flush(); if (prev) { fade = Math.min(1, fade + dt * 2.2); const c = hex(PAL[cur].sky[1]); quad(dot.sq, 0, 0, W, H, { c, a: Math.pow(1 - fade, 1.4) }); if (fade >= 1) { prev = null; trim(); } } else fade = 1; }
+    requestAnimationFrame(frame); if (quieto) return; ritmo(now); skip ^= 1; if (skip && fade >= 1) return; const dt = Math.min(0.08, (now - last) / 1000 || 0); last = now; if (!W || !gl || gl.isContextLost()) return; dtt = dt;
+    const t = VB.calm() ? 0 : now / 1000, p = amb(cur), m = p.modo; gust *= Math.exp(-dt * 1.4); if (!VB.calm() && Math.random() < dt * 0.09) gust = Math.min(1.2, gust + 0.5); gl.viewport(0, 0, cv.width, cv.height); G.W = W; G.H = H;
+    if ((m === 'traca' || p.aire === 'feria') && t > next) { next = t + (m === 'traca' ? 0.9 : 2.4) + R0() * 1.8; rays = rays.filter(r => t - r.t < 2); rays.push({ t, x: W * (0.12 + R0() * 0.76), y: H * (0.05 + R0() * 0.13), r: 34 + R0() * 34, c: FLAGS[Math.floor(R0() * 6)] }); }
+    /* al cambiar de ambiente, el nuevo entra cuando su pueblo ya está cargado */
+    const ready = capas(cur).every(k => need(k).ok); if (prev && !ready) { world(prev, t); G.flush(); } else { world(cur, t); G.flush(); if (prev) { fade = Math.min(1, fade + dt * 2.2); quad(G.dot.sq, 0, 0, W, H, { c: hex(p.sky[1]), a: Math.pow(1 - fade, 1.4) }); if (fade >= 1) { prev = null; trim(); } } else fade = 1; }
     show = lerp(show, want, 1 - Math.exp(-dt * 7)); const top = off - (1 - show) * 190;
-    if (show > 0.02 && dot) { if (cur === 'home') { rope(t, top + 16, top + 40, 34, 9, 'lamp', p, 0); if (H > 700) rope(t, top + 92, top + 26, 58, 13, 'flag', p, 2); } else if (p.tent) { const o = off; off -= (1 - show) * 100; awning(t); off = o; } else if (cur === 'banderines') { rope(t, top + 4, top + 26, 22, 14, 'flag', p, 1); rope(t, top + 40, top + 6, 40, 13, 'flag', p, 4); } else rope(t, top + 2, top + 10, 30, 9, 'lamp', p, 1); }
-    flush();
+    if (show > 0.02) { if (m === 'home') { rope(t, top + 16, top + 40, 34, 9, 'lamp', p, 0); if (H > 700) rope(t, top + 92, top + 26, 58, 13, 'flag', p, 2); } else if (p.tent) { const o = off; off -= (1 - show) * 100; awning(t); off = o; } else if (m === 'banderines') { rope(t, top + 4, top + 26, 22, 14, 'flag', p, 1); rope(t, top + 40, top + 6, 40, 13, 'flag', p, 4); } else rope(t, top + 2, top + 10, 30, 9, 'lamp', p, 1); }
+    G.flush();
   }
-  /* Sin WebGL (o si el navegador no deja usar las imágenes en él): la misma plaza, quieta, como fondo de CSS. */
+  /* Sin WebGL (o si el navegador no deja usar las imágenes en él): el mismo pueblo, quieto, como fondo de CSS. */
   function quieta(e) { if (!gl && fija) return; console.warn('Fondo fijo: ' + e.message); gl = null; fija = true; const c = cv.cloneNode(); cv.replaceWith(c); cv = c; theme(); }
   function postal(p) {
-    const { z, gy } = rig(cur), zw = W * z, x = W / 2 - zw / 2, im = (n, y) => `url(img/plaza/${n}.webp) ${x}px ${y}px/${zw}px auto no-repeat`, a = [im(p.tent ? 'carpa' : 'plaza-' + cur, gy - HOR * zw)];
-    if (!p.tent) a.push(im('lomas-' + cur, gy - zw * 0.62 * (0.5 + 0.1 / 0.62) + 2)); return a.join() + ',';
+    const { z, gy } = rig(p.modo), zw = W * z, x = W / 2 - zw / 2, im = (n, y) => `url(${img(n)}) ${x}px ${y}px/${zw}px auto no-repeat`, a = [im(p.tent ? 'carpa' : 'plaza-' + p.foto, gy - HOR * zw)];
+    if (!p.tent) a.push(im('lomas-' + p.foto, gy - zw * 0.62 * (0.5 + 0.1 / 0.62) + 2)); return (p.noche ? 'linear-gradient(#140a30b0,#140a30b0),' : '') + a.join() + ',';
   }
-  function boot() {
-    gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); if (!gl) throw Error('sin contexto'); tex = {}; P = prog(VS, FS); S = prog(SV, SS); buf = gl.createBuffer(); buf2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf2); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [o, a] of [[0, 1], [0.25, 0.55], [0.6, 0.14], [1, 0]]) r.addColorStop(o, `rgba(255,255,255,${a})`); g.fillStyle = r; g.fillRect(0, 0, 64, 64); dot = texture(c); g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); dot.sq = texture(c); /* línea con los bordes difuminados: cuerdas y pájaros sin dientes de sierra */ g.clearRect(0, 0, 64, 64); const l = g.createLinearGradient(0, 0, 0, 64); for (const [o, v] of [[0, 0], [0.3, 1], [0.7, 1], [1, 0]]) l.addColorStop(o, `rgba(255,255,255,${v})`); g.fillStyle = l; g.fillRect(0, 0, 64, 64); dot.ln = texture(c); need('piezas');
-  }
+  function boot() { G = VB.pincel(cv); gl = G.gl; G.falla = quieta; S = G.prog(SV, SS); need('piezas'); }
   /* Si el móvil no llega a unos 43 cuadros por segundo se baja un nivel de definición. Si con eso no mejora
      (ahorro de batería a 30 Hz, por ejemplo) se vuelve al nivel de antes y no se toca más. */
   VB.nivel = 0; const rit = { n: -40, t: 0, l: 0, antes: 0, fijo: false };
@@ -130,12 +135,12 @@ q=mix(q,s,A);q=mix(q,h,smoothstep(.72,1.02,y)*.55);q+=(n(p+t)-.5)/160.;gl_FragCo
     if (rit.antes) { if (m > rit.antes * 0.9) { VB.nivel--; rit.fijo = true; size(); return; } rit.antes = 0; }
     if (m > 23) { if (VB.nivel < 2) { rit.antes = m; VB.nivel++; size(); } else rit.fijo = true; }
   }
-  function size() { const pr = document.createElement('i'); pr.style.cssText = 'position:fixed;top:0;height:var(--t)'; document.body.append(pr); off = pr.offsetHeight; pr.remove(); W = innerWidth; H = innerHeight; D = Math.min([2, 1.5, 1.1][VB.nivel], devicePixelRatio || 1); cv.width = Math.round(W * D); cv.height = Math.round(H * D); bits = []; if (fija) theme(); }
-  function set(name) { if (name === cur) return; prev = prev || cur; fade = 0; cur = name; if (gl) layers(name).forEach(need); gust = 1; theme(); }
-  function theme() { const p = PAL[cur], r = document.documentElement; r.style.setProperty('--on', p.ink); r.style.setProperty('--sky', p.sky[0]); r.dataset.night = p.dark ? '1' : '0'; r.dataset.luz = cur; cv.style.background = (fija ? postal(p) : '') + `linear-gradient(${p.sky.join()})`; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = p.sky[0]; }
+  function size() { const pr = document.createElement('i'); pr.style.cssText = 'position:fixed;top:0;height:var(--t)'; document.body.append(pr); off = pr.offsetHeight; pr.remove(); W = innerWidth; H = innerHeight; D = Math.min([2, 1.5, 1.1][VB.nivel], devicePixelRatio || 1, 2200 / Math.max(W, H)); cv.width = Math.round(W * D); cv.height = Math.round(H * D); bits = []; if (fija) theme(); }
+  function set(name) { if (name === cur || !PAL[name.split('@')[0]]) return; prev = prev || cur; fade = 0; cur = name; if (gl) capas(name).forEach(need); gust = 1; theme(); }
+  function theme() { const p = amb(cur), r = document.documentElement; r.style.setProperty('--on', p.ink); r.style.setProperty('--sky', p.sky[0]); r.dataset.night = p.dark ? '1' : '0'; r.dataset.luz = p.modo; r.dataset.zona = p.zona || 'plaza'; cv.style.background = (fija ? postal(p) : '') + `linear-gradient(${p.sky.join()})`; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = p.sky[0]; }
   function start(canvas) {
     cv = canvas; size(); theme(); try { boot(); } catch (e) { quieta(e); }
     cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', boot); let k; addEventListener('resize', () => { clearTimeout(k); k = setTimeout(size, 90); }); requestAnimationFrame(frame);
   }
-  VB.scene = { start, ropes: v => { want = v ? 1 : 0; }, set, PAL, FLAGS, gust: (v = 1) => { gust = clamp(gust + v, 0, 1.6); }, get cur() { return cur; }, ready: () => fija || layers(cur).every(k => need(k).ok) };
+  VB.scene = { start, ropes: v => { want = v ? 1 : 0; }, set, PAL, ZONA, FLAGS, pausa: v => { quieto = v; }, epoca: k => { epoca = { copos: 'nieve', serpentinas: 'paper', petalos: 'petalos', chispas: 'chispas', uvas: 'dust', hojas: 'hojas' }[k] || null; }, gust: (v = 1) => { gust = clamp(gust + v, 0, 1.6); }, get cur() { return cur; }, get amb() { return amb(cur); }, ready: () => fija || (G && capas(cur).every(k => need(k).ok)) };
 }

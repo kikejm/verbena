@@ -201,8 +201,38 @@ def pimi(red=0.):
     return pack([body, cal, tal], probe(body), 1.12, .175, .90, (.35, .98), '#6fa51a', 1.62, .66, (.46, .86), .14, .62, Mat('piel', '#e8281a' if red else '#93c824', .18, coat=1., coatr=.04))
 
 
-CAST = dict(churri=churri, boti=boti, faro=faro, croque=croque, dina=dina, casta=casta, sandi=sandi, pimi=pimi)
-COLOR = dict(churri='#c8702a', boti='#2f55d4', faro='#e8233a', croque='#ff9f1a', dina='#1ea2e0', casta='#ff4a90', sandi='#12a052', pimi='#8cc21c')
+# ---------------------------------------------------------------- los que se ganan jugando
+def bere():
+    m = Mat('berenjena', rough=.13, coat=1., coatr=.03, sss=.08, ssss=.04); m.set('Base Color', m.ramp(m.noise(2.2, 5, .6, stretch=(1, 1, .35)), [(.25, '#3a1470'), (.5, '#6a2cb4'), (.72, '#8a45d6'), (.92, '#b07cf0')])); m.bump(m.noise(4, 4, .5, stretch=(1, 1, .3)), .12, .03)
+    body = lathe('cuerpo', [(.0, .275), (.12, .28), (.30, .33), (.47, .47), (.565, .70), (.575, .94), (.51, 1.18), (.41, 1.38), (.315, 1.52), (.22, 1.60), (.0, 1.62)], m, 192, 260, lambda t, v, r, z: (r * (1 + .012 * noise.noise(Vector((math.sin(t) * 1.6, math.cos(t) * 1.6, z * 1.5)))), z), .92)
+    st = Mat('rabo', '#4f9a2c', .5, sss=.1, ssss=.02); st.set('Base Color', st.ramp(st.noise(12, 4, stretch=(1, 1, .2)), [(.3, '#2f7a24'), (.7, '#86c24a')])); st.bump(st.noise(24, 4, stretch=(1, 1, .15)), .4, .012); V, F = [], []; n, R = 140, 24
+    for i in range(R + 1):                       # cáliz de cinco puntas que se pega al cuerpo
+        for j in range(n):
+            t = TAU * j / n; pt = max(0, math.cos(2.5 * ((t + .3) % (TAU / 5) - TAU / 10) * 1.0)) ** 1.5; l = (.16 + .30 * pt) * i / R; z = 1.665 - l * .95; rr = float(np.interp(z, [1.18, 1.38, 1.52, 1.60, 1.665], [.535, .435, .345, .25, .02])) + .012 + .02 * (i == R) * 0; V.append((math.sin(t) * rr, -math.cos(t) * rr * .92, z + .012 * math.sin(i / R * math.pi)))
+    for i in range(R):
+        for j in range(n): F.append((i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n))
+    cal = mesh('caliz', V, F, st); mod(cal, 'SOLIDIFY', thickness=.028); tal = tube('rabo', [(0, 0, 1.63), (.01, 0, 1.75), (.07, 0, 1.86), (.17, 0, 1.92), (.20, 0, 1.93)], .058, st, 12, [1.3, .9, .85, 1.05, 1.2])
+    return pack([body, cal, tal], probe(body), 1.03, .185, .79, (.37, .85), '#6a2cb4', 1.68, .60, (.57, .84), .17, .57, Mat('piel', '#7a38c6', .16, coat=1., coatr=.04))
+
+
+def flan():
+    m = Mat('flan', rough=.30, sss=.45, ssss=.09, sssr=(1., .62, .22), coat=.55, coatr=.12); m.set('Base Color', m.ramp(m.noise(2.4, 4, .5), [(.3, '#ffd25a'), (.6, '#ffe07a'), (.85, '#ffeca4')])); m.bump(m.noise(16, 4, .5), .06, .01); pf = [(.655, .33), (.665, .38), (.625, .66), (.575, .96), (.525, 1.22), (.497, 1.32), (.455, 1.375)]
+    def ond(t, v, r, z): return r * (1 + .022 * math.cos(t * 18) * smooth01(.30, .44, r) * smooth01(.34, .5, z)), z
+    b = lathe('cuerpo', [(.0, .28), (.56, .28), (.63, .295), *pf, (.38, 1.39), (.0, 1.392)], m, 216, 260, ond, .92); k = Mat('caramelo', '#8a2f06', .06, coat=1., coatr=.02, sss=.15, ssss=.04); k.set('Base Color', k.ramp(k.noise(3, 4), [(.3, '#3e1604'), (.6, '#74300a'), (.85, '#a04c10')])); V, F = [], []; n, R = 260, 40; zs = [q[1] for q in pf]; rs = [q[0] for q in pf]
+    for i in range(R + 1):                       # caramelo que chorrea
+        for j in range(n):
+            t = TAU * j / n; dr = max(0, math.sin(t * 7 + .6)) ** 3 * (.17 + .12 * math.sin(t * 3 + 2)) + max(0, math.sin(t * 4 + 2.3)) ** 6 * .10; fr = 1 - .75 * (1 - smooth01(.30, .75, abs((t + math.pi) % TAU - math.pi))); L = .50 + .075 + dr * fr + .012 * math.sin(t * 11); s = L * i / R
+            if s < .455: r, z = s, 1.392 + .034 * (1 - (s / .455) ** 6 * .6)
+            else: z = 1.41 - (s - .455) * 1.02; r = float(np.interp(z, zs, rs)) * (1 + .022 * math.cos(t * 18) * .8) + .026 * math.sqrt(max(0, 1 - ((s - .455) / (L - .455 + 1e-6)) ** 5)) + .004
+            V.append((math.sin(t) * r, -math.cos(t) * r * .92, z))
+    for i in range(R):
+        for j in range(n): F.append((i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n))
+    c = mesh('caramelo', V, F, k); mod(c, 'SMOOTH', factor=.5, iterations=6)
+    S = probe(b); return pack([b, c], lambda x, z: S(x, z) - (.05 if z == .90 else 0), .90, .19, .66, (.39, .73), '#f2c04a', 1.43, .68, (.61, .74), .2, .46, Mat('piel', '#ffd870', .32, sss=.4, ssss=.06, coat=.5, coatr=.12), .14)
+
+
+CAST = dict(churri=churri, boti=boti, faro=faro, croque=croque, dina=dina, casta=casta, sandi=sandi, pimi=pimi, bere=bere, flan=flan)
+COLOR = dict(churri='#c8702a', boti='#2f55d4', faro='#e8233a', croque='#ff9f1a', dina='#1ea2e0', casta='#ff4a90', sandi='#12a052', pimi='#8cc21c', bere='#7a3cc8', flan='#ffc93a')
 
 
 # ---------------------------------------------------------------- manos, alpargatas y complementos
@@ -311,4 +341,115 @@ def pajarita():
     P.append(ball('nudo', (0, -.05, 0), (.062, .055, .075), Mat('nudo', '#1c3fc4', .3, sheen=.5, coat=.35), 4)); return P
 
 
-ACC = dict(cordobes=(cordobes, (0, .16, 1.4, .62)), clavel=(clavel, (0, 0, .62, .62)), peineta=(peineta, (0, .24, 1.1, 1.0)), parpusa=(parpusa, (0.03, .12, 1.26, .72)), gafas=(gafas, (0, 0, 1.0, .46)), bigote=(bigote, (0, .04, .80, .42)), pajarita=(pajarita, (0, 0, .80, .44)))
+# ---------------------------------------------------------------- premios del camino y de las temporadas
+def verbenera():
+    W, H = 1024, 512; im = Image.new('RGB', (W, H), '#fff6e6'); d = ImageDraw.Draw(im); cols = ['#e8233a', '#ffc62e', '#2f62e8', '#1fa862']
+    for i in range(-8, 24): x = i * W / 8; d.polygon([(x, 0), (x + W / 16, 0), (x + W / 16 + 260, H), (x + 260, H)], fill=cols[i % 4])
+    m = Mat('cartulina', rough=.38, coat=.3); m.set('Base Color', m.image(pil_image(im, 'gorrito'))[0]); c = lathe('cono', [(.265, .0), (.27, .01), (.014, .62), (.0, .625)], m, 120, 80, None, .92); go = Mat('oro', '#ffc32c', .2, metal=.9, coat=.4)
+    r = tube('goma', [(math.sin(t) * .27, -math.cos(t) * .25, .012) for t in np.linspace(0, TAU, 40, endpoint=False)], .020, go, 8, None, True); P = [c, r]; rn = random.Random(4); hb = [Mat('fl' + q, q, .5, sheen=.5) for q in ('#ffcf3b', '#e8233a', '#ffffff')]
+    for i in range(90):
+        v = Vector((rn.gauss(0, 1), rn.gauss(0, 1), rn.gauss(0, 1) + .25)).normalized(); P.append(tube('fleco', [(0, 0, .62), tuple(v * .07 + Vector((0, 0, .63))), tuple(v * .135 + Vector((0, 0, .625)))], .010, hb[i % 3], 3, [1, .9, .5]))
+    return P
+
+
+def corona():
+    g = Mat('oro', '#ffbe26', .16, metal=1., coat=.6); g.bump(g.noise(26, 3), .10, .004); P = [lathe('aro', [(.300, .0), (.322, .012), (.316, .030), (.312, .10), (.322, .118), (.300, .130), (.286, .12), (.286, .01)], g, 160, 60, None, .92)]
+    V, F = [], []; n, R = 400, 10
+    for i in range(R + 1):
+        for j in range(n):
+            t = TAU * j / n; k = abs(((j / n * 8) % 1) - .5) * 2; h = .115 + (.05 + .20 * (1 - k) ** 1.25) * i / R; r = .300 + .07 * (h - .1) / .25; V.append((math.sin(t + TAU / 16) * r, -math.cos(t + TAU / 16) * r * .92, h))
+    for i in range(R):
+        for j in range(n): F.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
+    o = mesh('puntas', V, F, g); mod(o, 'SOLIDIFY', thickness=.018); P.append(o); gm = [Mat('gema' + c, c, .04, coat=1., coatr=.0, sss=.2, ssss=.03) for c in ('#e8142e', '#1f5fe8', '#12a458')]
+    for q in range(8):
+        t = TAU * q / 8; r = .368; P.append(ball('perla', (math.sin(t + TAU / 16 * 0) * r, -math.cos(t) * r * .92, .375), .034, Mat('perla%d' % q, '#fff6ea', .12, coat=1., sss=.2), 4)); P.append(ball('gema', (math.sin(t) * .322, -math.cos(t) * .322 * .92, .065), (.034, .034, .036), gm[q % 3], 4, (0, 0, t)))
+        t += TAU / 16; P.append(ball('gema', (math.sin(t) * .322, -math.cos(t) * .322 * .92, .065), .018, Mat('perlita%d' % q, '#fff6ea', .12, coat=1.), 3))
+    f = ball('forro', (0, 0, .10), (.285, .262, .15), Mat('forro', '#b80f2e', .8, sheen=.6), 5); P.append(f); return P
+
+
+def punto(col, name):
+    m = Mat(name, rough=.95, sheen=.6, sheenr=.4); w = m.node('TexWave', wave_type='BANDS', bands_direction='Z'); m.l.new(m.coord('Object'), w.inputs['Vector']); w.inputs['Scale'].default_value = 9; w.inputs['Distortion'].default_value = 1.2; w.inputs['Detail Scale'].default_value = 6
+    if col: m.set('Base Color', col)
+    m.bump(m.math('ADD', w.outputs[1], m.noise(46, 3)), .55, .012); return m
+
+
+def gorro():
+    W, H = 1536, 512; im = Image.new('RGB', (W, H), '#d8203a'); d = ImageDraw.Draw(im); q = 16; pat = ['0000000100000000', '0000001110000000', '0100011111000100', '0010001110001000', '0001000100010000', '1000100000100011', '0001000100010000', '0010001110001000', '0100011111000100', '0000001110000000', '0000000100000000']
+    for y, row in enumerate(pat):
+        for x in range(W // q):
+            if row[x % 16] == '1': d.rectangle((x * q, 200 + y * q, x * q + q - 2, 200 + y * q + q - 2), fill='#fff6ea')
+    for y in (150, 410): 
+        for x in range(0, W, q * 2): d.rectangle((x, y, x + q - 1, y + q - 1), fill='#fff6ea')
+    m = punto(None, 'lana'); m.set('Base Color', m.image(pil_image(im, 'copos'))[0]); w = punto('#fff4e4', 'lana2'); P = [lathe('gorro', [(.0, .47), (.10, .462), (.22, .42), (.32, .33), (.385, .20), (.41, .08), (.40, .0)], m, 160, 120, None, .90)]
+    V, F = [], []; n, R = 288, 16
+    for i in range(R):
+        a = TAU * i / R
+        for j in range(n): t = TAU * j / n; k = 1 + .10 * math.cos(t * 48); r = .405 + math.cos(a) * .048 * k; V.append((math.sin(t) * r, -math.cos(t) * r * .90, .035 + math.sin(a) * .085))
+    for i in range(R):
+        for j in range(n): F.append((i * n + j, i * n + (j + 1) % n, ((i + 1) % R) * n + (j + 1) % n, ((i + 1) % R) * n + j))
+    P.append(mesh('vuelta', V, F, w)); rn = random.Random(8); h = [Mat('pelo%d' % i, c, .9, sheen=.6) for i, c in enumerate(('#fffaf0', '#ffe9dc'))]
+    for i in range(520): v = Vector((rn.gauss(0, 1), rn.gauss(0, 1), rn.gauss(0, 1))).normalized(); l = rn.uniform(.10, .135); P.append(tube('pelo', [(0, 0, .52), tuple(v * l * .6 + Vector((0, 0, .52))), tuple(v * l + Vector((0, 0, .515)))], .009, h[i % 2], 3, [1, 1, .4]))
+    return P
+
+
+def antifaz():
+    m = Mat('raso', '#6a22b0', .28, sheen=.5, coat=.5, coatr=.15); m.set('Base Color', m.ramp(m.noise(3, 4), [(.3, '#4c1490'), (.6, '#8a34d8')])); g = Mat('oro', '#ffbf2a', .2, metal=1., coat=.4)
+    O = resample(bez([('M', 0, 10), ('C', -8, 20, -18, 23, -28, 21), ('C', -44, 18, -50, 2, -56, -22), ('C', -42, -20, -30, -24, -18, -22), ('Q', -8, -20, 0, -13), ('Q', 8, -20, 18, -22), ('C', 30, -24, 42, -20, 56, -22), ('C', 50, 2, 44, 18, 28, 21), ('C', 18, 23, 8, 20, 0, 10)], 18), 220); y = lambda x, z: -.02 - .07 * (1 - (x / .56) ** 2); H = [[(s * .195 + math.cos(t) * .150, .0 + math.sin(t) * .172) for t in np.linspace(0, TAU, 60, endpoint=False)][::-1] for s in (-1, 1)]
+    p = plate('antifaz', O[::-1], .035, m, .010, 4, 0, H); q = to_mesh(p); q.data.transform(q.matrix_world); q.matrix_world = Matrix.Identity(4)
+    for v in q.data.vertices: v.co.y += y(v.co.x, v.co.z)
+    P = [q, tube('ribete', [(x, y(x, z) - .012, z) for x, z in O[::2]], .013, g, 6, None, True)]
+    for h in H: P.append(tube('aro', [(x, y(x, z) - .018, z) for x, z in h[::2]], .014, g, 6, None, True))
+    for x, z, c in [(0, .02, '#ff2f5a'), (-.42, .10, '#2fd0e8'), (.42, .10, '#2fd0e8')]: P.append(ball('gema', (x, y(x, z) - .03, z), (.032, .02, .036), Mat('gema' + c + str(x), c, .05, coat=1.), 4))
+    for a, l, c in [(.42, .46, '#ff3f8a'), (.72, .42, '#ffc62e'), (1.0, .36, '#22b8d8')]:          # plumas
+        b = Vector((.38, .0, .16)); d1 = Vector((math.sin(a), .0, math.cos(a))); nn = Vector((math.cos(a), 0, -math.sin(a))); fm = Mat('pluma' + c, c, .7, sheen=.8, sss=.2, ssss=.03); P.append(tube('cañon', [b, b + d1 * l * .5 + nn * .02, b + d1 * l + nn * .09], .007, fm, 4, [1, 1, .4]))
+        for i in range(46):
+            u = (i + 1) / 46; o = b + d1 * l * u + nn * .09 * u * u; w = .085 * math.sin(math.pi * min(1, .10 + u * .86)) ** .7
+            for s in (-1, 1): e = o + nn * s * w + d1 * w * .8; P.append(tube('barba', [o, (o + e) / 2 + d1 * .006, e], .0062, fm, 3, [1, .9, .3]))
+    return P
+
+
+def flores():
+    P = []; g = Mat('hoja', '#2c9a44', .45, coat=.3, sss=.1, ssss=.02); T = [(-1.25, .085, ('#ff6aa0', '#ffc2d8')), (-.78, .115, ('#ffc21e', '#ffe88a')), (-.27, .135, ('#f0243c', '#ff8a96')), (.27, .125, ('#ffffff', '#fff2d8')), (.74, .115, ('#ff6aa0', '#ffc2d8')), (1.22, .09, ('#8a45d6', '#c9a0f5'))]
+    for a, r, c in T: P += flower3d(r, c, 7, (math.sin(a) * .40, -math.cos(a) * .30, .04 + .02 * math.cos(a * 3)))
+    P.append(tube('rama', [(math.sin(a) * .40, -math.cos(a) * .27, .02) for a in np.linspace(-1.7, 1.7, 14)], .022, g, 5)); rn = random.Random(3)
+    for i in range(26): a = -1.6 + 3.2 * i / 25; o = Vector((math.sin(a) * .40, -math.cos(a) * .29, .03)); e = o + Vector((math.sin(a) * .06 + rn.uniform(-.05, .05), -.03, rn.choice((-1, 1)) * rn.uniform(.08, .14))); q = tube('hoja', [o, (o + e) / 2, e], .034, g, 5, [.4, 1, .05]); P.append(q)
+    return P
+
+
+def estrellas():
+    k = Mat('pasta', '#ffc21e', .10, coat=1., coatr=.02); le = Mat('cristal', '#e8451a', .04, coat=1., coatr=.0, spec=.8); g = le.node('TexGradient'); mp = le.node('Mapping'); le.l.new(le.coord('Generated'), mp.inputs['Vector']); mp.inputs['Rotation'].default_value = (0, math.pi / 2, 0); le.l.new(mp.outputs[0], g.inputs[0]); le.set('Base Color', le.ramp(g.outputs[0], [(.0, '#ff8a1e'), (1., '#c4164a')])); P = []
+    for s in (-1, 1):
+        O = []
+        for i in range(120):
+            t = i / 120 * TAU + math.pi / 2; q = abs(((i / 120 * 5) % 1) - .5) * 2; r = .118 + .095 * q ** 1.35; O.append((s * .215 + math.cos(t) * r, math.sin(t) * r))
+        P.append(tube('aro', [(x, -.03 - .05 * (1 - (x / .45) ** 2), z) for x, z in O[::2]], .025, k, 8, None, True)); l = inflate('lente', O, (s * .215, 0), .040, le, 2, 24, .01); l.location.y = -.03; P.append(l); P.append(tube('patilla', [(s * .40, -.02, .05), (s * .44, .10, .06), (s * .47, .36, .05)], .020, k, 6))
+    P.append(tube('puente', [(-.05, -.07, .02), (0, -.085, .045), (.05, -.07, .02)], .022, k, 8)); return P
+
+
+def paja():
+    f = Mat('paja', rough=.7, sheen=.3); w = f.node('TexWave', wave_type='RINGS', rings_direction='Z'); f.l.new(f.coord('Object'), w.inputs['Vector']); w.inputs['Scale'].default_value = 13; w.inputs['Distortion'].default_value = .6; f.set('Base Color', f.mix(f.ramp(f.noise(20, 4, .6, stretch=(1, 1, 4)), [(.3, 0.), (.7, .6)]), f.ramp(w.outputs[1], [(.1, '#d49a3c'), (.6, '#ffdf8c')]), '#f0b850')); f.bump(f.math('ADD', w.outputs[1], f.noise(40, 4)), .6, .010); br = Mat('cinta', '#8a1c5a', .35, sheen=.4, coat=.2)
+    P = [lathe('sombrero', [(.0, .0), (.30, .0), (.50, -.015), (.64, -.03), (.655, -.02), (.645, -.005), (.50, .015), (.33, .03), (.305, .06), (.300, .20), (.285, .30), (.22, .355), (.10, .37), (.0, .372)], f, 200, 220, lambda t, v, r, z: (r * (1 + .012 * math.sin(t * 7) * (r > .4)), z + .018 * math.sin(t * 3 + 1) * smooth01(.35, .62, r)), .88), lathe('cinta', [(.306, .045), (.318, .06), (.312, .135), (.300, .15)], br, 160, 30, None, .88)]
+    u = Mat('uva', '#6a1c8a', .14, coat=1., coatr=.05, sss=.25, ssss=.05); u.set('Base Color', u.ramp(u.noise(3, 3), [(.3, '#4a0f74'), (.7, '#9a3cc0')])); g = Mat('parra', '#3f9a34', .45, sss=.15, ssss=.02); g.set('Base Color', g.ramp(g.noise(9, 4), [(.3, '#2c7a28'), (.7, '#7cc24a')])); rn = random.Random(2)
+    for lv, n in enumerate((4, 5, 4, 3, 2, 1)):
+        for i in range(n): P.append(ball('uva', (.27 + (i - (n - 1) / 2) * .072 + rn.uniform(-.008, .008), -.335 - .03 * (i % 2) - .012 * lv, .135 - lv * .058), .045, u, 4))
+    for cx, cz, r, a in ((.17, .17, .11, .5), (.37, .18, .095, -.5)):
+        O = [(math.sin(t) * r * (.62 + .38 * abs(math.cos(2.5 * t)) ** .8), math.cos(t) * r * (.62 + .38 * abs(math.cos(2.5 * t)) ** .8)) for t in np.linspace(0, TAU, 60, endpoint=False)]; o = inflate('hoja', O, (0, 0), .018, g, 2, 8); o.location = (cx, -.33, cz); o.rotation_euler = (-.2, a, 0); P.append(o)
+    return P
+
+
+def hojas():
+    P = []; rn = random.Random(7); cols = ['#e8561a', '#ffb21e', '#c4261e', '#f0861a', '#9a3a12', '#ffd23c']; M = []
+    for i, c in enumerate(cols): q = Mat('otoño%d' % i, c, .5, sss=.2, ssss=.02, coat=.2); q.set('Base Color', q.mix(q.ramp(q.noise(6, 4), [(.3, 0.), (.75, .7)]), c, '#ffcf4a')); M.append(q)
+    def leaf(p, r, a, m, tz):
+        O = []
+        for i in range(90): t = TAU * i / 90; k = .52 + .48 * abs(math.cos(2.5 * t)) ** 1.1 + .06 * math.cos(t * 15); O.append((math.sin(t) * r * k * .92, math.cos(t) * r * k + r * .1))
+        o = inflate('hoja', O, (0, r * .1), .014, m, 2, 8, .004); o.location = p; o.rotation_euler = (rn.uniform(-.5, .1), a, tz); P.append(o); return o
+    for i in range(15): a = -1.45 + 2.9 * i / 14; leaf((math.sin(a) * .40, -math.cos(a) * .30 - .02 * (i % 2), .03 + .05 * (i % 2)), rn.uniform(.105, .145), a * .55 + rn.uniform(-.35, .35), M[i % 6], -a * .7)
+    ca = Mat('castaña', '#6a2410', .12, coat=1., coatr=.05); ca.set('Base Color', ca.ramp(ca.noise(3, 4, stretch=(1, 1, .3)), [(.3, '#4a1408'), (.7, '#8f3a18')])); cl = Mat('culo', '#e8c08a', .7)
+    for x, s in ((-.09, 1.), (.10, .9)): P.append(ball('castaña', (x, -.375, .02), (.072 * s, .055 * s, .068 * s), ca, 5)); P.append(ball('culo', (x, -.375, -.028), (.052 * s, .046 * s, .030 * s), cl, 4)); P.append(tube('pico', [(x, -.375, .08 * s), (x + .005, -.375, .115 * s)], .012, ca, 4, [1, .3]))
+    P.append(tube('rama', [(math.sin(a) * .40, -math.cos(a) * .26, .0) for a in np.linspace(-1.7, 1.7, 14)], .020, Mat('rama', '#6a3a1c', .7), 5)); return P
+
+
+ACC = dict(cordobes=(cordobes, (0, .16, 1.4, .62)), clavel=(clavel, (0, 0, .62, .62)), peineta=(peineta, (0, .24, 1.1, 1.0)), parpusa=(parpusa, (0.03, .12, 1.26, .72)), gafas=(gafas, (0, 0, 1.0, .46)), bigote=(bigote, (0, .04, .80, .42)), pajarita=(pajarita, (0, 0, .80, .44)),
+           verbenera=(verbenera, (0, .32, .74, .92)), corona=(corona, (0, .18, .92, .62)), gorro=(gorro, (0, .26, 1.04, .92)), antifaz=(antifaz, (.10, .14, 1.44, .94)), flores=(flores, (0, .04, 1.24, .56)),
+           estrellas=(estrellas, (0, 0, 1.10, .56)), paja=(paja, (0, .12, 1.44, .74)), hojas=(hojas, (0, .06, 1.30, .62)))

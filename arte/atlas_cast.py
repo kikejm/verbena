@@ -2,7 +2,7 @@
 import sys, json, os, glob, math
 from PIL import Image
 R, P = sys.argv[1:3]; O = f'{P}/img/cast'; os.makedirs(O, exist_ok=True); D = dict(cast={}, acc={}, pieza={}); PX = 3
-CH = ['churri', 'boti', 'faro', 'croque', 'dina', 'casta', 'sandi', 'pimi', 'pimi_rojo']; AC = ['cordobes', 'clavel', 'peineta', 'parpusa', 'gafas', 'bigote', 'pajarita']
+CH = ['churri', 'boti', 'faro', 'croque', 'dina', 'casta', 'sandi', 'pimi', 'pimi_rojo', 'bere', 'flan']; AC = ['cordobes', 'clavel', 'peineta', 'parpusa', 'gafas', 'bigote', 'pajarita', 'verbenera', 'corona', 'gorro', 'antifaz', 'flores', 'estrellas', 'paja', 'hojas']
 def ubox(ims, m=3):
     b = [i.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox() for i in ims]; W, H = ims[0].size; return (max(0, min(x[0] for x in b) - m), max(0, min(x[1] for x in b) - m), min(W, max(x[2] for x in b) + m), min(H, max(x[3] for x in b) + m))
 def save(im, name, q=90):

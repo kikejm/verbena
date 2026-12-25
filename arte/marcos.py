@@ -1,0 +1,95 @@
+"""Marcos del retrato (aros en 3D que se ganan). Uso: marcos.py carpeta filtro[,filtro] [muestras]; marcos.py hoja carpeta proyecto"""
+import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
+import premios
+from premios import *
+from cast import flower3d
+M_ = {}; R0 = 1.06
+
+
+def item(n):
+    def w(fn): M_[n] = fn; return fn
+    return w
+def en(a, r=R0, y=0.): return (math.sin(a) * r, y, math.cos(a) * r)
+def aro(r, g, m, y=0., n=90, fn=None): return tube('aro', [en(a, r + (fn(a) if fn else 0), y) for a in np.linspace(0, TAU, n, endpoint=False)], g, m, 8, None, True)
+
+
+@item('cuerda')
+def f1():
+    c = Mat('soga', '#e6bf7c', .75, sheen=.4); c.bump(c.noise(30, 4, stretch=(1, 1, 4)), .3, .01); P = [tube('s', [en(a, R0 + .055 * math.sin(a * 26 + q), .055 * math.cos(a * 26 + q)) for a in np.linspace(0, TAU, 560, endpoint=False)], .058, c, 7, None, True) for q in (0, TAU / 3, 2 * TAU / 3)]
+    r = Mat('lazo', '#e61f36', .4, sheen=.5, coat=.3); P += [tube('l', [en(math.pi, R0, -.13), (s * .20, -.18, -R0 + .16), (s * .36, -.16, -R0 + .04), (s * .24, -.18, -R0 - .10), en(math.pi, R0, -.13)], .055, r, 8) for s in (-1, 1)] + [ball('n', en(math.pi, R0, -.17), .095, r, 4)] + [tube('c', [en(math.pi, R0, -.14), (s * .10, -.16, -R0 - .16), (s * .19, -.15, -R0 - .28)], .05, r, 6, [1, .9, .6]) for s in (-1, 1)]; return P
+@item('bombillas')
+def f2():
+    m = Mat('laca', '#c4122c', .2, coat=1.); g = metal('oro', '#ffbe28', .14); P = [aro(R0, .115, m), aro(R0 - .10, .028, g, -.04), aro(R0 + .11, .030, g, -.03)]
+    for i, a in enumerate(np.linspace(0, TAU, 18, endpoint=False)): b = Mat('b%d' % i, '#fff0b8', .2); b.set('Emission Color', '#ffc24a' if i % 2 else '#fff0c0'); b.set('Emission Strength', 6. if i % 2 else 2.5); P += [ball('bomb', en(a, R0, -.125), .058, b, 3)]
+    return P
+@item('loza')
+def f3():
+    w = Mat('loza', '#fffaf0', .08, coat=1., coatr=.02); b = Mat('azul', '#2553dc', .08, coat=1.); g = metal('oro', '#ffbe28', .14); P = [cara(lathe('plato', [(.93, .02), (.96, .07), (1.06, .085), (1.20, .06), (1.24, .03), (1.22, -.02), (.93, -.02)], w, 240, 40, lambda t, v, r, z: (r * (1 + .022 * abs(math.cos(8 * t)) * (r > 1.15)), z))), aro(.945, .024, b, -.06), aro(1.215, .020, g, -.05, 240, lambda a: .022 * abs(math.cos(8 * a)))]
+    for i, a in enumerate(np.linspace(0, TAU, 16, endpoint=False)):
+        c = Vector(en(a, 1.075, -.088))
+        if i % 2: P += [ball('p', tuple(c + Vector((math.sin(a + u) * .040, 0, math.cos(a + u) * .040))), (.030, .012, .030), b, 3) for u in np.linspace(0, TAU, 5, endpoint=False)] + [ball('c', tuple(c), (.020, .016, .020), g, 3)]
+        else: P += [ball('h', tuple(c), (.022, .012, .075), b, 3, (0, a, 0)), ball('h', tuple(c), (.022, .012, .055), b, 3, (0, a + math.pi / 2, 0))]
+    return P
+@item('copos')
+def f4():
+    h_ = Mat('hielo', '#bfe9ff', .05, coat=1., sss=.4, ssss=.1, sssr=(.4, .8, 1.)); w = Mat('nieve', '#ffffff', .6, sss=.3, ssss=.05); rn = random.Random(3); P = [aro(R0 - .02, .075, h_)]
+    for i in range(46): a = rn.uniform(0, TAU); L = rn.uniform(.10, .24); d = Vector(en(a + rn.uniform(-.25, .25), 1)); P.append(tube('cr', [Vector(en(a, R0, rn.uniform(-.05, .05))), Vector(en(a, R0)) + d * L], rn.uniform(.03, .055), h_, 5, [1, .02]))
+    for i in range(30): a = rn.gauss(math.pi, .8); P.append(ball('n', en(a, R0 + rn.uniform(-.03, .06), -.05), rn.uniform(.05, .10), w, 3))
+    def copo(c, r):
+        Q = []
+        for k in range(6):
+            t = k * TAU / 6; d = Vector((math.sin(t), 0, math.cos(t))); n = Vector((math.cos(t), 0, -math.sin(t))); Q.append(tube('e', [c, c + d * r], .020, w, 4))
+            for u in (.5, .75): Q += [tube('e', [c + d * r * u, c + d * r * (u + .22) + n * s * r * .24], .015, w, 3) for s in (-1, 1)]
+        return Q
+    for a, r in ((.75, .24), (-.9, .18), (2.3, .16)): P += copo(Vector(en(a, R0 + .03, -.16)), r)
+    return P
+@item('serpentina')
+def f5():
+    cs = ['#8a2be0', '#12a05a', '#ffc21f', '#ff3f8a']; P = []
+    for i, c in enumerate(cs): m = Mat('s' + c, c, .35, coat=.4, sheen=.2); P.append(tube('s', [en(a, R0 + .07 * math.sin(a * 11 + i * 1.57), .06 * math.cos(a * 11 + i * 1.57)) for a in np.linspace(0, TAU, 300, endpoint=False)], .042, m, 6, None, True))
+    rn = random.Random(5); g = metal('oro', '#ffbe28', .14)
+    for i in range(7): a = i * TAU / 7 + .3; b = Vector(en(a, R0 + .06, -.08)); P.append(tube('r', [b + Vector((math.cos(u) * .055 + math.sin(a) * u * .018, -.02, math.sin(u) * .055 + math.cos(a) * u * .018)) for u in np.linspace(0, 9, 40)], .016, Mat('ri%d' % i, cs[i % 4], .4, coat=.3), 4))
+    for i in range(20): a = rn.uniform(0, TAU); P.append(ball('p', en(a, R0 + rn.uniform(-.12, .16), -.12), .028, g if i % 2 else Mat('w%d' % i, '#ffffff', .2, coat=1.), 3))
+    return P
+@item('rosas')
+def f6():
+    g = Mat('hoja', '#2c9a44', .45, coat=.3, sss=.1, ssss=.02); P = [aro(R0, .035, g)]; C = [('#ff6aa0', '#ffc2d8'), ('#ffffff', '#fff2d8'), ('#f0243c', '#ff8a96'), ('#ffc21e', '#ffe88a')]; rn = random.Random(2)
+    for i in range(40): a = i * TAU / 40; b = Vector(en(a, R0)); e = b + Vector(en(a + rn.choice((-1, 1)) * .9, .20)) + Vector((0, -.03, 0)); P.append(tube('h', [b, (b + e) / 2, e], .045, g, 5, [.4, 1, .05]))
+    for i in range(12):
+        a = i * TAU / 12; c = Vector(en(a, R0, -.09)); fl = flower3d((.135, .105)[i % 2], C[i % 4], i, (0, 0, 0)); q = group('f', fl); q.location = c; P.append(q)
+    return P
+@item('hoguera')
+def f7():
+    rn = random.Random(4); P = [aro(R0 - .03, .06, Mat('brasa', '#5a1a10', .7))]
+    for k, (c, e, L, r) in enumerate((('#e0231f', '#ff3a1a', .34, .075), ('#ff8a1e', '#ff8a1e', .25, .058), ('#ffd84a', '#ffd040', .15, .042))):
+        m = Mat('fuego%d' % k, c, .3, coat=.6, sss=.2, ssss=.05); m.set('Emission Color', e); m.set('Emission Strength', .5 + k * .5)
+        for i in range(30): a = (i + k * .3) * TAU / 30; l = L * rn.uniform(.6, 1.15); w = rn.uniform(-.10, .10); b = en(a, R0 - .02, -.05 * k); P.append(tube('ll', [b, en(a + w * .8, R0 + l * .5, -.05 * k), en(a + w * .1, R0 + l * .8, -.05 * k), en(a + w * 1.4, R0 + l, -.05 * k)], r, m, 7, [.9, 1.1, .6, .03]))
+    return P
+@item('racimo')
+def f8():
+    v = Mat('sarmiento', '#8a5a34', .7); P = [aro(R0, .045, v, 0, 160, lambda a: .02 * math.sin(a * 9))]; u = Mat('uva', '#6a1c8a', .12, coat=1., coatr=.04, sss=.25, ssss=.05); u.set('Base Color', u.ramp(u.noise(3, 3), [(.3, '#4a0f74'), (.7, '#9a3cc0')])); u2 = Mat('uvab', '#b8d040', .12, coat=1., sss=.4, ssss=.06); g = Mat('parra', '#3f9a34', .45, sss=.15, ssss=.02); rn = random.Random(1)
+    for q, a in enumerate((.35, 1.55, 2.6, 3.7, 4.75, 5.85)):
+        c = Vector(en(a, R0, -.08)); m = u if q % 2 == 0 else u2
+        for i in range(15): t = rn.uniform(0, TAU); d = rn.uniform(0, .13); P.append(ball('u', tuple(c + Vector((math.cos(t) * d, -rn.uniform(0, .07), math.sin(t) * d - .02))), .055, m, 4))
+        for s in (-1, 1):
+            O = [(math.sin(t) * .15 * (.62 + .38 * abs(math.cos(2.5 * t)) ** .8), math.cos(t) * .15 * (.62 + .38 * abs(math.cos(2.5 * t)) ** .8)) for t in np.linspace(0, TAU, 50, endpoint=False)]; o = inflate('hoja', O, (0, 0), .018, g, 2, 8); o.location = en(a + s * .27, R0 + .02, -.06); o.rotation_euler = (0, a + s * .5, 0); P.append(o)
+    return P
+@item('castana')
+def f9():
+    cols = ['#e8561a', '#ffb21e', '#c4261e', '#f0861a', '#9a3a12']; Ms = [Mat('ot%d' % i, c, .5, sss=.2, ssss=.02, coat=.2) for i, c in enumerate(cols)]; rn = random.Random(7); P = [aro(R0, .04, Mat('rama', '#6a3a1c', .7))]
+    for i in range(34):
+        a = i * TAU / 34; r = rn.uniform(.12, .17); O = [(math.sin(t) * r * (.52 + .48 * abs(math.cos(2.5 * t)) ** 1.1) * .92, math.cos(t) * r * (.52 + .48 * abs(math.cos(2.5 * t)) ** 1.1)) for t in np.linspace(0, TAU, 60, endpoint=False)]; o = inflate('hoja', O, (0, 0), .014, Ms[i % 5], 2, 8, .004); o.location = en(a, R0 + rn.uniform(-.04, .08), -.03 - .03 * (i % 3)); o.rotation_euler = (rn.uniform(-.3, .3), a + rn.uniform(-.8, .8), 0); P.append(o)
+    ca = Mat('castaña', '#6a2410', .12, coat=1., coatr=.05); cl = Mat('culo', '#e8c08a', .7)
+    for a in (.5, .74, 2.5, 3.6, 3.84, 5.3): c = Vector(en(a, R0 + .02, -.17)); P += [ball('c', tuple(c), (.095, .07, .088), ca, 5), ball('q', tuple(c + Vector((0, -.012, -.045))), (.068, .06, .038), cl, 4)]
+    return P
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'hoja':
+        src, pro = sys.argv[2:4]; os.makedirs(pro + '/img/marcos', exist_ok=True); tot = 0
+        for k in M_: f = f'{pro}/img/marcos/{k}.webp'; Image.open(f'{src}/{k}.png').resize((288, 288), Image.LANCZOS).save(f, quality=84, alpha_quality=90, method=6); tot += os.path.getsize(f)
+        print(len(M_), tot // 1024, 'KB'); sys.exit()
+    out, fil = sys.argv[1], sys.argv[2].split(','); spp = int(sys.argv[3]) if len(sys.argv) > 3 else 64; os.makedirs(out, exist_ok=True)
+    for k, fn in M_.items():
+        if not any(k.startswith(f) for f in fil) or os.path.exists(f'{out}/{k}.png'): continue
+        t0 = time.time(); reset(spp); studio(); fn(); ortho(0, 0, 2.9, 2.9, 1.2, 0); shoot(f'{out}/{k}.png'); print('HECHO', k, round(time.time() - t0), 's', flush=True)

@@ -136,15 +136,5 @@
     return { list, total, long: long && { ...long, who: m.has(long.w) ? m.get(long.w).who.map(x => x.id) : [] }, missed: [...all].filter(([w]) => !m.has(w)).sort((a, b) => b[0].length - a[0].length || rk(a[0]) - rk(b[0])) };
   }
 
-  /* Premios de fin de fiesta: a quien le toque, no siempre al que gana. */
-  function awards(players, rounds) {
-    const st = players.map(p => { const w = rounds.flatMap(r => (r.res.find(x => x.id === p.id) || { words: [] }).words), long = w.reduce((a, x) => (x.w.length > a.length ? x.w : a), ''), top = w.reduce((a, x) => (x.tot > a.tot ? x : a), { tot: 0, w: '' }); return { p, n: w.length, long, top, uni: w.filter(x => x.uni).length }; });
-    const best = (f, ok) => { const s = st.slice().sort((a, b) => f(b) - f(a))[0]; return s && ok(s) ? s : null; }, out = []; let s;
-    if ((s = best(x => x.long.length, x => x.long.length > 3))) out.push({ id: s.p.id, t: VB.di('Pico de oro'), d: VB.di('La palabra más larga: {0}', s.long) });
-    if ((s = best(x => x.n, x => x.n > 2))) out.push({ id: s.p.id, t: VB.di('No calla ni debajo del agua'), d: VB.di('{0} palabras', s.n) });
-    if ((s = best(x => x.uni, x => x.uni > 1))) out.push({ id: s.p.id, t: VB.di('Va por libre'), d: VB.di('{0} palabras únicas', s.uni) });
-    if ((s = best(x => x.top.tot, x => x.top.tot > 2))) out.push({ id: s.p.id, t: VB.di('El pelotazo'), d: VB.di('{0}, {1} puntos de golpe', s.top.w, s.top.tot) });
-    return out;
-  }
-  VB.rules = { base, MODES, LUCKY, TILE, Compas, lucky, lantern, Field, LEVELS, Bot, tally, script, awards, clamp };
+  VB.rules = { base, MODES, LUCKY, TILE, Compas, lucky, lantern, Field, LEVELS, Bot, tally, script, clamp };
 }

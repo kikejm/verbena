@@ -80,8 +80,10 @@ def tile(base, deco, deco2, spot, rough=.10, metal=0., emit=0., side=None, op=.9
 
 FT = (0, 0, 1.14, 1.20)
 TILE = dict(norm=dict(base='#fffdf8', deco='#1f4fdc', deco2='#6f92f6', spot='#ffc21f', op=.8, emit=.2), sel=dict(base='#ffd024', deco='#f0441f', deco2='#ffe48a', spot='#fff3c0', side='#c97410', op=.8, emit=.18), good=dict(base='#25b968', deco='#0c8a48', deco2='#8df0b8', spot='#e8ffe8', side='#0b6e3a', op=.8), bad=dict(base='#f23a4c', deco='#b80f2c', deco2='#ffa4a4', spot='#ffe0d8', side='#8e0e26', op=.8), repe=dict(base='#bba9c4', deco='#8a7596', deco2='#dccfe2', spot='#f2eaf6', side='#6d5a78', op=.8), gold=dict(base='#ffb91a', deco='#ff8a00', deco2='#fff0a8', spot='#fffbe0', side='#a85a00', metal=.75, rough=.16, op=.85, emit=.10), bomb=dict(base='#ff6a24', deco='#c22a10', deco2='#ffd06a', spot='#fff0b8', side='#8e2408', op=.85), dark=dict(base='#33194c', deco='#46266a', deco2='#3c2058', spot='#46266a', side='#1a0a2a', op=.8, rough=.3), warm=dict(base='#ffdf96', deco='#f08a1c', deco2='#ffc45c', spot='#fff6d8', side='#c07a28', op=.75, emit=.30))
-for c in ('b8621f', '2f55d4', 'e0263a', 'f2951b', '1f9ddb', 'ee4a8b', '129a5b', '8aba1c'):
+for c in ('b8621f', '2f55d4', 'e0263a', 'f2951b', '1f9ddb', 'ee4a8b', '129a5b', '8aba1c', '7a3cc8', 'e8a81c'):
     r, g, b = [int(c[i:i + 2], 16) for i in (0, 2, 4)]; hx = lambda k, t: '#%02x%02x%02x' % tuple(int(v + (t - v) * k) for v in (r, g, b)); TILE['own' + c] = dict(base='#' + c, deco=hx(.35, 0), deco2=hx(.45, 255), spot=hx(.8, 255), side=hx(.55, 0), op=.75)
+# azulejos que se ganan: el mismo motivo con otra loza
+for c, v in dict(verde=('#f6fff2', '#159a4c', '#8fe0a0', '#ffc21f'), barro=('#f4c69a', '#b8431f', '#e88a54', '#fff0d0'), noche=('#2c2c80', '#5c5ce0', '#8a6af0', '#ffd84a'), hielo=('#eaf8ff', '#2f9fe8', '#a8e4ff', '#ffffff'), carnaval=('#fffdf8', '#8a2be0', '#12a05a', '#ffc21f'), rosa=('#fff4f8', '#ff4a90', '#ffb0d0', '#ffffff'), fuego=('#fff2d8', '#e8401a', '#ffb02e', '#8a1a0a'), uva=('#fbf4ff', '#7a2a9a', '#c89ae8', '#b8d040'), otono=('#fff6e4', '#c8601a', '#f0b040', '#8a2a12'), pino=('#12583e', '#f2fff8', '#58b48a', '#e8283c')).items(): TILE['piel_' + c] = dict(base=v[0], deco=v[1], deco2=v[2], spot=v[3], op=.82, emit=.12 if c != 'noche' else .25, side='#1a1a50' if c == 'noche' else None)
 for k, v in TILE.items(): item('az_' + k, FT, 2.8, -13)(lambda v=v: tile(**v))
 
 

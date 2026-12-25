@@ -2,6 +2,7 @@ package es.verbena.juego;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -36,6 +37,8 @@ public class Juego extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // En móvil, siempre en vertical; en tablet, como se sujete.
+        setRequestedOrientation(getResources().getConfiguration().smallestScreenWidthDp >= 600 ? ActivityInfo.SCREEN_ORIENTATION_FULL_USER : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         nov = new Novedades(this);
         Window w = getWindow();
         if (Build.VERSION.SDK_INT >= 28) {

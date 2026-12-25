@@ -312,7 +312,9 @@ def aspas(t):
 
 if __name__ == '__main__':
     layer, mood, out, W, spp = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); md = MOOD[mood]; S = reset(spp); S.cycles.max_bounces = 6; import time; t0 = time.time(); sky_and_sun(md)
+    vida = layer.endswith('-vida'); layer = layer[:-5] if vida else layer
     if layer == 'plaza': plaza(md, W)
     elif layer == 'carpa': carpa(md, W)
     elif layer == 'lomas': lomas(md, W)
+    if vida: import vida as v_; r_ = S.render; v_.mascara(out[:-4], r_.resolution_x, r_.resolution_y); print('HECHO', layer, 'vida'); sys.exit()
     t1 = time.time(); shoot(out); print('HECHO', layer, mood, 'modelo', round(t1 - t0), 'render', round(time.time() - t1))

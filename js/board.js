@@ -49,8 +49,9 @@
     do n = Math.round(D.media * Math.exp(D.sd * Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(2 * Math.PI * R())) * k); while (n < D.lo * k || n > D.hi * k); return n;
   }
 
-  function make(seed, { size = 16 } = {}) {
-    const R = VB.rng(seed), G = layout(size), quiere = cuantas(seed, size), margen = Math.max(1, Math.round(quiere * 0.06)), lo = quiere - margen, hi = quiere + margen; let best = null, b = lo < 28 * Math.sqrt(size / 16) ? 2 : 0, sobra = 0;
+  /* «igual»: el mismo reparto que en 4×4 sea cual sea el tamaño (los niveles del camino). */
+  function make(seed, { size = 16, igual = false } = {}) {
+    const R = VB.rng(seed), G = layout(size), quiere = cuantas(seed, igual ? 16 : size), margen = Math.max(1, Math.round(quiere * 0.06)), lo = quiere - margen, hi = quiere + margen; let best = null, b = lo < 28 * Math.sqrt(size / 16) ? 2 : 0, sobra = 0;
     for (let k = 0; k < 70; k++) {
       const star = R.pick(VB.dict.long), g0 = plant(R, star, G); if (!g0) continue;
       const letters = fill(R, g0, G, ESCALA[b]), words = VB.dict.solve(letters, G.nb, true), n = words.size, off = n < lo ? lo - n : n > hi ? n - hi : 0;

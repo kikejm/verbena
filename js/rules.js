@@ -34,7 +34,7 @@
   /* Estado de tablero de un jugador durante la ronda. */
   class Field {
     constructor(mode, seed, opt = {}) {
-      const b = VB.board.make(seed, { size: opt.size }), n = b.letters.length;
+      const b = VB.board.make(seed, { size: opt.size, igual: opt.igual }), n = b.letters.length;
       this.mode = mode; this.seed = seed; this.letters = b.letters; this.words = b.words; this.star = b.star; this.G = VB.board.layout(n); this.first = b.letters.slice(); this.total = b.words.size;
       this.n = 0; this.by = {}; this.owner = Array(n).fill(null); this.lit = new Set(); this.bombs = new Set(); if (mode === 'traca') this.arm(rng(seed + 5));
     }

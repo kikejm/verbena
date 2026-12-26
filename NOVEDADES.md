@@ -1,5 +1,8 @@
 # Novedades
 
+## 8
+La pista aparece antes: a los pocos segundos sin tocar el tablero, en lugar de a los doce.
+
 ## 7
 Nueva pantalla final con columnas y corona para quien encadena partidas ganadas en la sala. Rachas con fuego en tres niveles (3, 6 y 10) que ven los demás, y tu récord en el perfil. Botón de pista. Invita con QR o enlace y vuelve a la sala sin perder el sitio. En sala, todos con la versión nueva.
 

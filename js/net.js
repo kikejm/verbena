@@ -8,7 +8,7 @@
   const GEN = 2;
   /* Banco de pruebas en local (?mock): varias pestañas hacen de móviles. */
   function mock() {
-    return { join: async name => { const me = 'p' + Math.random().toString(36).slice(2, 10); addEventListener('pagehide', () => bc.postMessage({ me, bye: 1 })); const bc = new BroadcastChannel('vb-' + name), P = new Map([[me, {}]]); let cb = () => {}, seen = {};
+    return { join: async name => { const me = 'p' + Math.random().toString(36).slice(2, 10); addEventListener('pagehide', () => { try { bc.postMessage({ me, bye: 1 }); } catch {} }); const bc = new BroadcastChannel('vb-' + name), P = new Map([[me, {}]]); let cb = () => {}, seen = {};
       const say = () => bc.postMessage({ me, p: P.get(me) }); const fire = () => cb();
       bc.onmessage = e => { const m = e.data; if (m.bye) P.delete(m.me); else { if (!P.has(m.me)) setTimeout(say, 5); P.set(m.me, m.p); seen[m.me] = 1; } fire(); };
       const mk = () => [...P].map(([peer, presence]) => ({ peer, presence, isMe: peer === me, sameTab: peer === me, kind: 'viewer' }));

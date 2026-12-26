@@ -19,7 +19,7 @@
       const chip = p => { const a = C.avatar(p.char, p.acc, 48, 48, 'idle', { bust: true }), n = h('b', { 'data-v': 0 }, '0'); chips[p.id] = { a, n, score: 0, words: 0, el: h('div.chip', { style: { '--c': p.color } }, VB.premios.viste(h('div.face', {}, a), p.marco), n, h('small', {}, p.name)) }; return chips[p.id].el; };
       const el = await U.show(() => h('main.screen.play', { 'data-mode': mode, 'data-tramp': rep ? '1' : null }, h('header', {}, U.icon('pause', di('Pausa'), () => pause(), 'pausa'), fuse.cv, clock), strip, others.length ? h('div.rivals', {}, others.map(chip)) : null, h('div.mine', {}, VB.premios.viste(h('div.face.big', { style: { '--c': me.color } }, (chips[me.id] = { a: C.avatar(me.char, me.acc, 58, 58, 'idle', { bust: true }) }).a), me.marco), pts, meter), cv, found), { scene: mode + (zona && zona !== 'plaza' ? '@' + zona : '') });
       /* Si se lleva un rato sin tocar el tablero, se ofrece una pista: una palabra de tres letras marcada en las fichas. */
-      const ESPERA = 12; let parado = 0; const ayuda = h('button.pista', { type: 'button', onclick: () => darPista() }, h('i', { 'aria-hidden': 'true' }), h('span', {}, di('Pista'))); el.append(ayuda);
+      const ESPERA = 5.5; let parado = 0; const ayuda = h('button.pista', { type: 'button', onclick: () => darPista() }, h('i', { 'aria-hidden': 'true' }), h('span', {}, di('Pista'))); el.append(ayuda);
       const toca = () => { parado = 0; ayuda.classList.remove('on'); }; cv.addEventListener('pointerdown', toca);
       function darPista() {
         if (state !== 'on') return; toca(); const mias = new Set(log.map(x => x.w)), libres = solo => [...VB.dict.solve(field.letters, G.nb, solo)].filter(([w]) => !mias.has(w));

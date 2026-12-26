@@ -38,8 +38,7 @@ const PANTALLAS = {
   'menu:En línea': P('linea', 0, 0, 'En línea', 'Partida rápida o sala de amigos.'),
   'rapida': P('linea', 1, 0, 'Partida rápida', 'Cola por idioma. Si a los 20 s no hay nadie, lo dice y ofrece otra cosa.'),
   'door': P('linea', 2, 0, 'Puerta de la sala', 'Abrir una sala o entrar con un código de cuatro letras.'),
-  'lobby': P('linea', 3, 0, 'Sala', 'Quien la lleva pone los ajustes y empieza. Si se va, hereda otra persona.'),
-  'hoja:Invitar a la sala': P('linea', 4, 0, 'Invitar a la sala', 'QR para escanear con la cámara y enlace para compartir.'),
+  'lobby': P('linea', 3, 0, 'Sala', 'Código y QR a la vista, y enlace para compartir. Quien la lleva pone los ajustes y empieza. Si se va, hereda otra persona.'),
   'hoja:Entrar a la sala {0}': P('linea', 5, 0, 'Entrar con enlace', 'Al abrir el enlace de una sala en Android: seguir en la app o jugar en el navegador.'),
 
   'intro': P('ronda', 0, 0, 'Cartel de la ronda', 'Tipo de ronda y reglas. En línea pasa solo a los 6,5 s.'),

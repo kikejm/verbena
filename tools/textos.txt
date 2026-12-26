@@ -1905,14 +1905,6 @@ Code
 Codice
 Código
 
-Comparte el juego y dales este código
-Comparteix el joc i dona'ls aquest codi
-Share the game and give them this code
-Partage le jeu et donne-leur ce code
-Teile das Spiel und gib ihnen diesen Code
-Condividi il gioco e dai loro questo codice
-Partilha o jogo e dá-lhes este código
-
 Descargar para Android
 Baixa per a Android
 Download for Android
@@ -3968,22 +3960,6 @@ Une partie est en cours. Tu entres à la suivante.
 Ein Spiel läuft. Du bist beim nächsten dabei.
 C’è una partita in corso. Entri alla prossima.
 Há um jogo a decorrer. Entras no próximo.
-
-Invitar con QR
-Convida amb QR
-Invite with QR
-Inviter par QR
-Mit QR einladen
-Invita con QR
-Convidar com QR
-
-Invitar a la sala
-Convida a la sala
-Invite to the room
-Inviter dans la salle
-In den Raum einladen
-Invita nella stanza
-Convidar para a sala
 
 Escanéalo con la cámara del móvil.
 Escaneja’l amb la càmera del mòbil.

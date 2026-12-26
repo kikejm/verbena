@@ -295,11 +295,12 @@
   }
   /* ---------- invitar ---------- */
   const enlace = code => `${VB.config.origen}jugar/?sala=${code}`;
+  /* El QR va siempre a la vista, junto al código: se escanea sin abrir nada. Sin corrección de sobra, para que los cuadros salgan grandes. */
   function invita(code) {
-    const q = qrcode(0, 'M'); q.addData(enlace(code)); q.make(); const n = q.getModuleCount(), k = 8, cv = h('canvas.qr', { role: 'img', 'aria-label': di('Código de la sala') }); cv.width = cv.height = (n + 8) * k;
+    const q = qrcode(0, 'L'); q.addData(enlace(code)); q.make(); const n = q.getModuleCount(), k = 12, cv = h('canvas.qr', { role: 'img', 'aria-label': di('Código de la sala') }); cv.width = cv.height = (n + 8) * k;
     const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#1d0a14'; for (let f = 0; f < n; f++) for (let c = 0; c < n; c++) if (q.isDark(f, c)) g.fillRect((c + 4) * k, (f + 4) * k, k, k);
-    const s = U.sheet(di('Invitar a la sala'), cv, h('p', {}, di('Escanéalo con la cámara del móvil.')), U.ticket(di('Compartir enlace'), async () => { const txt = `${di('Entra en mi sala de Verbena: {0}', code)} ${enlace(code)}`; if (await VB.app.compartir(txt)) return; try { await navigator.clipboard.writeText(txt); U.toast(di('Copiado. Pégalo donde quieras.')); } catch { U.toast(di('No se pudo copiar.')); } }), U.plain(di('Cerrar'), () => s.end()));
-    return s;
+    const comparte = async () => { const txt = `${di('Entra en mi sala de Verbena: {0}', code)} ${enlace(code)}`; if (await VB.app.compartir(txt)) return; try { await navigator.clipboard.writeText(txt); U.toast(di('Copiado. Pégalo donde quieras.')); } catch { U.toast(di('No se pudo copiar.')); } };
+    return h('section.invita', {}, cv, h('div.datos', {}, h('div.plate', {}, h('small', {}, di('Código')), h('b', {}, code)), U.plain(di('Compartir enlace'), comparte)), h('p.small', {}, di('Escanéalo con la cámara del móvil.')));
   }
   /* Se ha abierto el enlace de una sala (desde el QR o un mensaje). */
   function invitacion() {
@@ -339,9 +340,9 @@
   const coronaDe = L => L.map(p => p.co).filter(Boolean).sort((a, b) => b.s - a.s)[0] || null;
   function lobby(T) {
     let sabida = 0;
-    A.music('home', 2); const folk = h('div.guests'), foot = h('div.foot'), t0 = Date.now(); let started = false, seen = '', off = () => {}, hoja = null, tm = 0, base = T.list().find(p => p.host)?.g?.ep || 0; T.set({ s: 0, log: '', en: null }); const isHost = () => T.list().find(p => p.me)?.host; if (isHost()) T.set({ g: { ep: base, ph: 'lobby', lang: VB.idioma.cur } });
+    A.music('home', 2); const folk = h('div.guests'), foot = h('div.foot'), t0 = Date.now(); let started = false, seen = '', off = () => {}, tm = 0, base = T.list().find(p => p.host)?.g?.ep || 0; T.set({ s: 0, log: '', en: null }); const isHost = () => T.list().find(p => p.me)?.host; if (isHost()) T.set({ g: { ep: base, ph: 'lobby', lang: VB.idioma.cur } });
     const conf = h('div.conf'), habla = h('p.small.habla'), falta = h('p.small.habla');
-    const sale = () => { off(); if (hoja) hoja.end(); hoja = null; };
+    const sale = () => off();
     const draw = () => {
       if (T.dead) { sale(); T.leave(); U.toast(di('Se ha perdido la sala')); return home(); } const L = T.list(), hst = L.find(p => p.host), mine = L.find(p => p.me); if (L.length > 1) T.visto = true;
       /* la corona se pasa de móvil en móvil: así sigue aunque quien estaba al principio se haya ido */
@@ -356,7 +357,7 @@
       if (mine && g && g.ph === 'round' && !started && g.ep > base && Array.isArray(g.ids) && g.ids.includes(mine.id)) { started = true; sale(); netMatch(T, g); }
     };
     const un = T.on(draw); off = () => { un(); clearInterval(tm); };
-    U.show(() => fija('lobby', top(di('Sala'), () => { sale(); T.leave(); enLinea(); }), [h('div.plate', {}, h('small', {}, di('Código')), h('b', {}, T.code)), h('div.share', {}, h('p.small', {}, di('Comparte el juego y dales este código')), U.plain(di('Invitar con QR'), () => (hoja = invita(T.code)))), folk, habla, falta, conf], foot), { scene: 'home' }).then(el => { if (started) return; draw(); tm = setInterval(() => (el.isConnected ? draw() : clearInterval(tm)), 1000); });
+    U.show(() => fija('lobby', top(di('Sala'), () => { sale(); T.leave(); enLinea(); }), [invita(T.code), folk, habla, falta, conf], foot), { scene: 'home' }).then(el => { if (started) return; draw(); tm = setInterval(() => (el.isConnected ? draw() : clearInterval(tm)), 1000); });
   }
   async function netMatch(T, g, rapida = false) {
     const L = T.list(), plan = (Array.isArray(g.plan) ? g.plan : []).filter(m => MODES[m]).slice(0, 5), M = { kind: 'net', rapida, tramp: !!g.tramp, esc: Array.isArray(g.esc) ? g.esc.slice(0, 5).map(k => (VB.camino.ZONAS.some(z => z.k === k) ? k : 'plaza')) : null, ...foto(), lang: VB.idioma.IDIOMAS[g.lang] ? g.lang : 'es', table: T, players: paint(L.filter(p => g.ids.includes(p.id)).map(sentado).concat((Array.isArray(g.fuera) ? g.fuera : []).slice(0, 8).map(ausente).filter(x => !L.some(p => p.u && p.u === x.u)))), plan: plan.length ? plan : ['plaza'], dur: DUR.includes(g.dur) ? g.dur : 90, opt: { size: VB.board.SIZES.includes(g.size) ? g.size : 16 }, seed: Number(g.seed) || 1, i: Math.max(0, Math.min(4, g.i | 0)), ep: g.ep, rounds: [], totals: {}, words: {}, co: VB.corona.limpia(g.co) }; const lleva = (G, id, k = 'tot') => Math.max(0, Number(G[k] && G[k][id]) || 0); M.players.forEach(p => { M.totals[p.id] = p.tot !== undefined ? p.tot : lleva(g, p.id); M.words[p.id] = p.pal !== undefined ? p.pal : lleva(g, p.id, 'pal'); }); T.set({ en: 1 });

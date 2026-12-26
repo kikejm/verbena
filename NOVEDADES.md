@@ -1,5 +1,8 @@
 # Novedades
 
+## 9
+Luz y materiales nuevos en escenarios, mapa y personajes, que ahora giran suaves. Música nueva, con una melodía por pueblo. Logros de bronce a uranio. La pista es un azulejo y espera a que la uses. En la sala, el QR sale a la vista. Más fluido y con menos gasto.
+
 ## 8
 La pista aparece antes: a los pocos segundos sin tocar el tablero, en lugar de a los doce.
 

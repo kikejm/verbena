@@ -11,7 +11,7 @@
 .ticket:active::after{transform:translateY(3px) scaleY(.96);filter:brightness(.93)}.ticket:active span{transform:translateY(4px)}
 .ticket:disabled{--c0:#ffead6;--img:url(../img/ui/btn_papel.webp)}.ticket:disabled span{opacity:.6}
 .plain{position:relative;isolation:isolate;background:none;box-shadow:none;min-height:54px;padding:8px 18px 14px;filter:drop-shadow(0 4px 5px rgb(40 4 26/.3))}
-.plain::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#ffead6,#ffead6) 50% 15%/calc(100% - 42px) 72% no-repeat border-box;border:0 solid transparent;border-width:0 24px;border-image:url(../img/ui/btn_papel.webp) 0 84 fill/0 24px stretch;transition:transform .09s,filter .09s}
+.plain::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#ffead6 82%,#dfbfa6 86%,#d3b299 92%) 50% 50%/calc(100% - 42px) 96% no-repeat border-box;border:0 solid transparent;border-width:0 24px;border-image:url(../img/ui/btn_papel.webp) 0 84 fill/0 24px stretch;transition:transform .09s,filter .09s}
 .plain:active{box-shadow:none}.plain:active::before{filter:brightness(.93)}section .plain{background:none}
 .icon{width:48px;height:50px;border-radius:50%;background:url(../img/ui/redondo_papel.webp) center/100% 100%;box-shadow:none;padding-bottom:5px;filter:drop-shadow(0 4px 4px rgb(40 4 26/.3))}.icon:active{filter:brightness(.92)}
 .step .icon{background:url(../img/ui/redondo_yema.webp) center/100% 100%;box-shadow:none}.person .icon{background:none;filter:none}.top{grid-template-columns:48px 1fr 48px}
@@ -43,6 +43,7 @@ input{border:0;box-shadow:inset 0 3px 6px rgb(80 20 40/.28),0 0 0 3px #7d1c47,0 
 .podium h1,.premios h1,.fin h1{background:linear-gradient(#ffc330 82%,#dba00c 86%,#d0984f 92%) 50% 50%/calc(100% - 52px) 96% no-repeat border-box;border:0 solid transparent;border-width:0 30px;border-image:url(../img/ui/btn_yema.webp) 0 84 fill/0 30px stretch;box-shadow:none;border-radius:0;padding:10px 6px 20px;filter:drop-shadow(0 8px 10px rgb(40 4 26/.4))}
 .lamp img{width:60px;height:auto;filter:grayscale(1) brightness(.92) opacity(.75);transition:filter .3s}.lit .lamp img{filter:drop-shadow(0 0 12px #ffb52e)}
 .plate{border:0;background:url(../img/ui/btn_azul.webp) center/100% 100%;box-shadow:none;border-radius:0;padding:12px 44px 20px;filter:drop-shadow(0 8px 9px rgb(40 4 26/.35));text-shadow:0 2px 3px rgb(6 18 80/.6)}
+.invita .plate{align-self:stretch;padding:9px 6px 16px;filter:drop-shadow(0 4px 4px rgb(40 4 26/.28))}.invita .plate b{font-size:clamp(27px,8.4vw,36px)}.invita .plain{width:100%;padding-inline:14px}.lobby .invita p.small{color:var(--ink);text-shadow:none;font-weight:600}
 #toldo{background:url(../img/ui/toldo.webp) 0 100%/120px 150px repeat-x,linear-gradient(rgb(40 4 26/.3),transparent 45%),repeating-linear-gradient(90deg,#fff4e2 0 30px,#e3202f 30px 90px,#fff4e2 90px 120px);background-clip:border-box;-webkit-mask:none;mask:none;background-size:120px 150px,auto,auto;filter:drop-shadow(0 16px 12px rgb(40 4 26/.45))}
 #toldo{-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 60px) no-repeat,url(../img/ui/toldo.webp) 0 100%/120px 150px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 60px) no-repeat,url(../img/ui/toldo.webp) 0 100%/120px 150px repeat-x}
 #boot{background:radial-gradient(circle at 50% 40%,#ff8a5e,#d9364f 75%)}

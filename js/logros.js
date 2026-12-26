@@ -1,4 +1,4 @@
-/* Estadísticas y logros por hitos. Cada logro sube siete niveles; la medalla y la tarjeta se van vistiendo de gala. */
+/* Estadísticas y logros por hitos. Cada logro sube siete niveles; la medalla, el dibujo y la tarjeta son del material del nivel: de bronce a uranio. */
 {
   const { h, di, store, wait } = VB, U = VB.ui, A = VB.audio;
   const stats = Object.assign({ games: 0, wins: 0, words: 0, long: '', best: 0, streak: 0, day: '', pts: 0, rounds: 0, uni: 0, largas: 0, esp: 0, gente: 0, retos: 0, faros: 0, seg: 0, pseg: 0, ppm: 0, ronda: 0, jamones: 0, jam: [], top: null, len: {}, racha: 0, rachaMax: 0, seguidas: 0 }, store.get('stats', {}));
@@ -18,7 +18,7 @@
     retos: { t: 'Un día tras otro', d: 'Retos del día', v: 'retos', h: [1, 3, 7, 15, 30, 100, 365] },
     jamones: { t: 'Pata negra', d: 'Jamones ganados', v: 'jamones', h: [1, 3, 5, 10, 20, 35, 50] }
   };
-  const CLASE = ['Por empezar', 'Barro', 'Bronce', 'Plata', 'Oro', 'Loza fina', 'Realeza', 'Leyenda'];
+  const CLASE = ['Por empezar', 'Bronce', 'Plata', 'Oro', 'Diamante', 'Platino', 'Rubí', 'Uranio'], ORDEN = Object.keys(L);
   const nivel = (id, n) => L[id].h.filter(x => n >= x).length, foto = () => Object.fromEntries(Object.keys(L).map(k => [k, stats[L[k].v] || 0]));
 
   /* ¿Ha subido algún logro desde «antes»? */
@@ -42,10 +42,10 @@
   /* ---------- tarjeta ---------- */
   const F = n => n.toLocaleString(VB.idioma.loc);
   function tarjeta(id, n) {
-    const l = L[id], im = h('img.med', { alt: '', draggable: 'false' }), ico = h('img.ico', { src: `img/logros/lg_${id}.webp`, alt: '', draggable: 'false' }), med = h('div.medalla', {}, im, ico), cl = h('em', {}), bar = h('i'), num = h('b', {}), e = h('li.logro', {}, med, h('div.dice', {}, h('div.cab', {}, h('b', {}, di(l.t)), cl), h('small', {}, di(l.d)), h('div.hito', {}, h('div.barra', {}, bar), num)));
+    const l = L[id], im = h('img.med', { alt: '', draggable: 'false' }), ico = h('i.ico'), sitio = ORDEN.indexOf(id), med = h('div.medalla', {}, im, ico), bar = h('i'), num = h('b', {}); let magma = null; const e = h('li.logro.metal', {}, med, h('div.dice', {}, h('div.cab', {}, h('b', {}, di(l.t))), h('small', {}, di(l.d)), h('div.hito', {}, h('div.barra', {}, bar), num)));
     /* q: nivel que se enseña (en pleno desfile la barra llega al tope antes de subir). */
-    const pon = (v, q = nivel(id, v)) => { const meta = l.h[Math.min(q, 6)], fin = q > 6; if (e.dataset.n !== String(q)) { e.dataset.n = q; im.src = `img/logros/log_${Math.max(1, q)}.webp`; cl.textContent = di(CLASE[q]); } bar.style.transform = `scaleX(${fin ? 1 : Math.min(1, v / meta)})`; num.textContent = fin ? F(Math.round(v)) : `${F(Math.round(v))}/${F(meta)}`; e.setAttribute('aria-label', `${di(l.t)}. ${di(l.d)}: ${num.textContent}`); };
-    pon(n); e.pon = pon; e.med = med; return e;
+    const pon = (v, q = nivel(id, v)) => { const meta = l.h[Math.min(q, 6)], fin = q > 6; if (e.dataset.n !== String(q)) { e.dataset.n = q; const k = Math.max(1, q); im.src = `img/logros/log_${k}.webp`; ico.style.backgroundImage = `url(img/logros/ico_${k}.webp)`; if (q > 6) magma || e.prepend(magma = VB.uranio.lienzo()); else if (magma) { magma.remove(); magma = null; } } bar.style.transform = `scaleX(${fin ? 1 : Math.min(1, v / meta)})`; num.textContent = fin ? F(Math.round(v)) : `${F(Math.round(v))}/${F(meta)}`; e.setAttribute('aria-label', `${di(l.t)}. ${di(CLASE[q])}. ${di(l.d)}: ${num.textContent}`); };
+    ico.style.backgroundPosition = `${sitio % 4 * 100 / 3}% ${(sitio >> 2) * 50}%`; pon(n); e.pon = pon; e.med = med; return e;
   }
 
   /* ---------- desfile de fin de partida ---------- */

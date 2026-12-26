@@ -3233,14 +3233,6 @@ Noch offen
 Da iniziare
 Por começar
 
-Barro
-Fang
-Clay
-Argile
-Ton
-Argilla
-Barro
-
 Bronce
 Bronze
 Bronze
@@ -3265,29 +3257,37 @@ Gold
 Oro
 Ouro
 
-Loza fina
-Pisa fina
-Fine china
-Faïence fine
-Porzellan
-Maiolica
-Louça fina
+Diamante
+Diamant
+Diamond
+Diamant
+Diamant
+Diamante
+Diamante
 
-Realeza
-Reialesa
-Royalty
-Royauté
-Königlich
-Regale
-Realeza
+Platino
+Platí
+Platinum
+Platine
+Platin
+Platino
+Platina
 
-Leyenda
-Llegenda
-Legend
-Légende
-Legende
-Leggenda
-Lenda
+Rubí
+Robí
+Ruby
+Rubis
+Rubin
+Rubino
+Rubi
+
+Uranio
+Urani
+Uranium
+Uranium
+Uran
+Uranio
+Urânio
 
 palabras por minuto
 paraules per minut

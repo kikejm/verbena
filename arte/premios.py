@@ -1,4 +1,5 @@
-"""Medallas de los logros (siete niveles, cada uno más vistoso) y sus dibujos. Uso: premios.py carpeta filtro[,filtro] [muestras]; premios.py hoja carpeta proyecto"""
+"""Medallas de los logros (bronce, plata, oro, diamante, platino, rubí y uranio) y sus dibujos, también acuñados en cada material.
+Uso: premios.py carpeta filtro[,filtro] [muestras]; premios.py dibujos carpeta [muestras] [niveles]; premios.py hoja carpeta proyecto"""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from cosas import *
 import cosas
@@ -58,34 +59,86 @@ def coronita(m, z, k, y, g='#e8142e'):
     P.append(ball('rubi', (0, y - .045, z + .115 * k), (.036 * k, .02, .046 * k), Mat('rubi', g, .03, coat=1.), 4)); return P
 
 
+def tintes(n, C, **k): return [Mat(f'{n}{i}', c, .05, coat=1., coatr=.01, **k) for i, c in enumerate(C)]
+
+
+def facetas(n, V, F_, M, q):
+    """Malla de caras planas en la que cada faceta lleva su tono: así una gema brilla igual a cualquier tamaño."""
+    o = mesh(n, V, F_, M[0], False); [o.data.materials.append(m.m) for m in M[1:]]
+    for p, k in zip(o.data.polygons, q): p.material_index = k % len(M)
+    return o
+
+
+def brillante(x, z, r, M, y=0., h=.5, n=8, a0=0.):
+    """Talla brillante vista de frente: tabla, estrellas, cometas y filetín."""
+    A = lambda k: a0 + TAU * k / n; T = [(math.sin(A(i)) * r * .54, -h * r, math.cos(A(i)) * r * .54) for i in range(n)]; K = [(math.sin(A(i + .5)) * r * .79, -h * r * .66, math.cos(A(i + .5)) * r * .79) for i in range(n)]; G = [(math.sin(A(i / 2)) * r, 0, math.cos(A(i / 2)) * r) for i in range(2 * n)]
+    F_ = [tuple(range(n))[::-1]]; q = [0]
+    for i in range(n): j = (i + 1) % n; p = (i - 1) % n; g = 2 * n; F_ += [(i, n + i, j), (i, n + p, g + 2 * i, n + i), (n + i, g + 2 * i, g + 2 * i + 1), (n + i, g + 2 * i + 1, g + (2 * i + 2) % (2 * n))]; q += [1 + i % 2, 3 + i % 3, 2 + i % 2, 4 + i % 2]
+    o = facetas('brillante', T + K + G, F_, M, q); o.location = (x, y, z); return o
+
+
+def cristal(a, r0, r1, w, M, y=0., h=.07, k=0):
+    """Punta de cristal que sale del centro: cuatro facetas con arista."""
+    p = lambda r, l, d=0.: (math.sin(a) * r + math.cos(a) * l, y - d, math.cos(a) * r - math.sin(a) * l); m = r0 + (r1 - r0) * .42
+    return facetas('cristal', [p(r0, 0), p(m, w), p(r1, 0), p(m, -w), p(m, 0, h)], [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0)], M, [k, k + 1, k + 2, k + 3])
+
+
+def vuelta(n, a0=0.): return [a0 + TAU * i / n for i in range(n)]
+def filo(m, r, y, g): return tube('filo', [(math.sin(a) * r, y, math.cos(a) * r) for a in vuelta(72)], g, m, 7, None, True)
+def filo_en(m, x, z, r, y, g): return tube('filo', [(x + math.sin(a) * r, y, z + math.cos(a) * r) for a in vuelta(40)], g, m, 7, None, True)
+def aro(m, a, b, y): return cara(lathe('aro', [(a, .05), (b - .015, .06), (b, .03), (a, .02)], m, 160, 20), y)
+
+
+def calcinada():
+    """Roca quemada, casi negra, con la energía asomando por las grietas."""
+    c = Mat('calcinada', '#38332d', .78); n = c.noise(9, 7, .7); c.set('Base Color', c.ramp(n, [(.3, '#1b1815'), (.7, '#4e473f')])); c.bump(n, .8, .022); d = c.math('ADD', c.voronoi(3.1, 'DISTANCE_TO_EDGE'), c.math('MULTIPLY', c.noise(6, 5), .07))
+    c.set('Emission Color', c.ramp(d, [(.035, '#e8ffa0'), (.055, '#5cff14'), (.11, '#0f7a04')])); c.set('Emission Strength', c.math('MULTIPLY', c.ramp(d, [(.045, 1.), (.075, .28), (.14, 0.)]), 3.4)); c.borde('#8cff4a', .35); return c
+
+
 FR = (0, -.02, 1.72, 1.92)
+HIELO = ('#f4fcff', '#c2ecff', '#74cdf8', '#e2f7ff', '#4aaeea', '#a4e0ff')
+SANGRE = ('#ff5a74', '#e8103e', '#a80428', '#ff2c52', '#780018', '#d00a34')
 @item('log_1', FR, 1.6)
 def l1():
-    b = Mat('barro', '#c8683a', .8); b.set('Base Color', b.ramp(b.noise(5, 6), [(.3, '#a84e26'), (.7, '#dd8650')])); b.bump(b.noise(16, 6), .25, .01); c = Mat('soga', '#e6bf7c', .8, sheen=.3)
-    return disco(b, .40) + [tube('soga', [(math.sin(a) * (.405 + .012 * math.sin(a * 34 + q)), -.03 + .012 * math.cos(a * 34 + q), math.cos(a) * (.405 + .012 * math.sin(a * 34 + q))) for a in np.linspace(0, TAU, 330, endpoint=False)], .017, c, 5, None, True) for q in (0, math.pi)]
+    m = metal('bronce', '#c8743a', .28); o = metal('bronce2', '#8a4520', .4); return colas('#a8572a', .30) + [cara(lathe('orla', [(.0, .02), (.42, .02), (.455, .0), (.0, -.02)], o, 200, 20), .02)] + disco(m, .42, 0, esmalte('ver', '#7a3414', '#b0602c')) + [ball('cuenta', (math.sin(a) * .432, -.02, math.cos(a) * .432), .030, m, 3) for a in vuelta(32)]
 @item('log_2', FR, 1.6)
 def l2():
-    m = metal('bronce', '#c8743a', .28); return disco(m, .42, 0, esmalte('ver', '#7a3a1a', '#a85a2a')) + [ball('cuenta', (math.sin(a) * .425, -.02, math.cos(a) * .425), .030, m, 3) for a in np.linspace(0, TAU, 32, endpoint=False)]
+    m = metal('plata', '#dfe6f2', .16); return colas('#8fa0be') + [cara(lathe('orla', [(.0, .02), (.42, .02), (.47, .0), (.0, -.02)], m, 300, 30, lambda t, v, r, z: (r * (1 + .045 * abs(math.cos(8 * t)) * (r > .4)), z)), .02)] + disco(m, .41, -.02, esmalte('pizarra', '#34435f', '#5d7196')) + [ball('cuenta', (math.sin(a) * .455, -.02, math.cos(a) * .455), .020, m, 3) for a in vuelta(16)]
 @item('log_3', FR, 1.6)
 def l3():
-    m = metal('plata', '#dfe6f2', .16); return colas('#2553dc') + [cara(lathe('orla', [(.0, .02), (.42, .02), (.47, .0), (.0, -.02)], m, 300, 30, lambda t, v, r, z: (r * (1 + .045 * abs(math.cos(8 * t)) * (r > .4)), z)), .02)] + disco(m, .41, -.02, esmalte('az', '#1c46c4', '#3a72f0')) + [ball('cuenta', (math.sin(a) * .455, -.02, math.cos(a) * .455), .020, m, 3) for a in np.linspace(0, TAU, 16, endpoint=False)]
+    m = metal('oro', '#ffbe28', .15); return colas('#ffb91e', .44) + [roseta('#ffb91e', .53, .05), roseta('#fff0c4', .47, .02), rayos(m, 16, .40, .50, -.01, .92)] + disco(m, .41, -.05, esmalte('ambar', '#7a3604', '#b8661a'))
 @item('log_4', FR, 1.6)
 def l4():
-    m = metal('oro', '#ffbe28', .15); return colas('#e61f36', .44) + [roseta('#e61f36', .53, .05), roseta('#fff0d8', .47, .02), rayos(m, 16, .40, .50, -.01, .92)] + disco(m, .41, -.05, esmalte('roj', '#c4122c', '#ff4a4a'))
+    """Diamante: estallido de cristales de hielo y doce brillantes alrededor."""
+    m = metal('plata', '#eaf4ff', .1); M = tintes('hielo', HIELO, emit='#bfe8ff', emits=.18); P = colas('#1f9be0', .46, .09) + colas('#e8f8ff', .36, .06, .12)
+    P += [cristal(a, .34, .70 if i % 2 else .60, .085, M, .03, .09, i) for i, a in enumerate(vuelta(16))] + [cristal(a, .34, .54, .06, M, .0, .08, i + 2) for i, a in enumerate(vuelta(16, math.pi / 16))]
+    P += [aro(esmalte('mar', '#0a4fa8', '#2f8fe8'), .31, .455, -.05), filo(m, .455, -.09, .016)] + disco(m, .33, -.07, esmalte('cielo', '#0a5cc0', '#3ab4f4'), .035) + [brillante(math.sin(a) * .392, math.cos(a) * .392, .046, M, -.10, .5, 6) for a in vuelta(12)]
+    return P + [brillante(0, .60, .165, M, -.06, .55, 8, math.pi / 8), filo_en(m, 0, .60, .165, -.055, .020)]
 @item('log_5', FR, 1.6)
 def l5():
-    m = metal('oro', '#ffbe28', .14); w = Mat('punto', '#fff8ec', .1, coat=1.); az = esmalte('coral', '#0f8f86', '#22d0b8'); P = colas('#12a05a', .46, .07) + laurel(m, .60, .02) + [roseta('#1b3fb8', .52, .06), rayos(m, 24, .43, .53, .0, .94), cara(lathe('aro', [(.30, .05), (.42, .055), (.43, .03), (.30, .02)], esmalte('azul', '#1c46c4', '#2f6af0'), 160, 20), -.045)] + disco(m, .315, -.06, az, .04) + [tube('filo', [(math.sin(a) * .43, -.09, math.cos(a) * .43) for a in np.linspace(0, TAU, 60, endpoint=False)], .016, m, 6, None, True)]
-    for i in range(16): a = TAU * i / 16; P.append(ball('p', (math.sin(a) * .372, -.10, math.cos(a) * .372), (.022, .012, .022) if i % 2 else (.013, .010, .013), w if i % 2 else m, 3))
-    return P
+    """Platino: laurel y rayos pulidos sobre azul de medianoche."""
+    m = metal('platino', '#e9edf4', .09); g = metal('grafito', '#6f7f9a', .22); P = colas('#1d2b52', .48, .09) + colas('#c9d4e6', .36, .06, .12) + laurel(m, .64, .02, 11) + [roseta('#1d2b52', .57, .07, 30), rayos(m, 24, .43, .56, .0, .86)]
+    P += [aro(g, .31, .44, -.045), filo(m, .445, -.09, .020)] + disco(m, .325, -.065, esmalte('medianoche', '#0c1636', '#33508e'), .04) + [box('trazo', (math.sin(a) * .385, -.105, math.cos(a) * .385), (.012, .02, .075), m, .004, 2, (0, a, 0)) for a in vuelta(40)]
+    return P + coronita(m, .50, .95, -.06, '#2f6af0')
 @item('log_6', FR, 1.6)
 def l6():
-    m = metal('oro', '#ffbe28', .12); return colas('#8a1cc0', .48, .09) + colas('#ffc21f', .36, .06, .12) + laurel(m, .64, .02, 11) + [roseta('#8a1cc0', .58, .07, 30), roseta('#ffd0ee', .52, .045, 30), rayos(m, 20, .44, .57, .0, .88), cara(lathe('aro', [(.31, .05), (.44, .06), (.45, .03), (.31, .02)], esmalte('gran', '#8a0c2a', '#e01840'), 160, 20), -.05)] + disco(m, .325, -.07, esmalte('violeta', '#4a148c', '#9a3ae8'), .04) + gemas(('#ff2f5a', '#2fd8f0', '#ffe03a', '#3ae07a'), .383, 12, .034, -.115) + [tube('filo', [(math.sin(a) * .45, -.10, math.cos(a) * .45) for a in np.linspace(0, TAU, 60, endpoint=False)], .018, m, 6, None, True)] + coronita(m, .50, .95, -.06)
+    """Rubí: corona de gemas talladas, oro y raso carmesí."""
+    m = metal('oro', '#ffbe28', .1); M = tintes('rubi', SANGRE, emit='#ff1038', emits=.14); P = colas('#c00a34', .50, .10) + colas('#ffc21f', .38, .07, .12)
+    P += [cristal(a, .40, .80 if i % 2 == 0 else .66, .095, M, .05, .10, i) for i, a in enumerate(vuelta(16))] + [rayos(m, 24, .46, .61, .02, .9)] + [aro(esmalte('vino', '#4a0014', '#8a0a2a'), .31, .49, -.05), filo(m, .49, -.095, .022)] + disco(m, .325, -.07, esmalte('dorado', '#c98412', '#ffd25a'), .04)
+    P += [brillante(math.sin(a) * .408, math.cos(a) * .408, .062, M, -.10, .55, 6, a) for a in vuelta(12)] + [ball('grano', (math.sin(a) * .408, -.11, math.cos(a) * .408), .017, m, 3) for a in vuelta(12, math.pi / 12)]
+    return P + coronita(m, .52, 1.12, -.08, '#e8143e')
 @item('log_7', FR, 1.6)
 def l7():
-    m = metal('oro', '#ffc42e', .10); b = Mat('bombilla', '#fff0b8', .2); b.set('Emission Color', '#ffc24a'); b.set('Emission Strength', 5.5); P = colas('#e61f36', .50, .12) + colas('#2553dc', .40, .09, .12) + [rayos(m, 12, .52, .84, .07, .82, .035), rayos(esmalte('turq', '#0a9ab0', '#3af0e0'), 12, .50, .70, .04, .86, .04), rayos(metal('oro2', '#fff0b0', .1), 24, .48, .62, .015, .92, .03)]
-    P += [cara(lathe('aro', [(.33, .05), (.52, .07), (.535, .03), (.33, .02)], esmalte('noche', '#1a1060', '#5a2ad0'), 200, 20), -.05), tube('filo', [(math.sin(a) * .53, -.10, math.cos(a) * .53) for a in np.linspace(0, TAU, 70, endpoint=False)], .022, m, 7, None, True)] + disco(m, .345, -.075, esmalte('fuego', '#e0143a', '#ff9a1e'), .045)
-    P += [ball('bombilla', (math.sin(a) * .44, -.125, math.cos(a) * .44), .036, b, 3) for a in np.linspace(0, TAU, 14, endpoint=False)] + [ball('punta', (math.sin(a) * r, .02, math.cos(a) * r), .032, q, 3) for i, a in enumerate(np.linspace(0, TAU, 12, endpoint=False)) for r, q in [((.85, .70)[i % 2], Mat('pt%d' % i, ('#ff2f5a', '#2fd8f0', '#ffe03a')[i % 3], .04, coat=1.))]]
-    return P + coronita(m, .52, 1.15, -.10, '#2fd8f0')
+    """Uranio: roca calcinada que se abre por dentro, cristales encendidos y el trébol de aviso."""
+    c = calcinada()
+    m = metal('plomo', '#4a5248', .3); L = metal('latón', '#c8e83a', .16); M = tintes('uranio', ('#d8ff8a', '#8cff3a', '#3fd01a', '#b4ff5a', '#1f9a10', '#64ee2a'), emit='#5aff1e', emits=1.1); rnd = np.random.RandomState(4)
+    P = [cristal(a, .40, r, .085, M, .06, .10, i) for i, (a, r) in enumerate(zip(vuelta(12, .13), (.84, .70, .78, .72, .86, .70, .80, .74, .84, .70, .82, .72)))]
+    for i, a in enumerate(vuelta(15)): o = rock('roca', .150 + .035 * rnd.rand(), c, 3 + i, 2, .75, (1, .75, 1)); o.data.shade_flat(); r = .535 + .03 * (i % 2); o.location = (math.sin(a) * r, -.01, math.cos(a) * r); P.append(o)
+    P += [aro(m, .31, .47, -.06), filo(L, .47, -.10, .018)] + disco(L, .325, -.075, None, .035); q = esmalte('nucleo', '#050a04', '#12240c'); q.set('Emission Color', '#38d81a'); q.set('Emission Strength', q.math('MULTIPLY', q.ramp(q.math('ADD', q.voronoi(5.5, 'DISTANCE_TO_EDGE'), q.math('MULTIPLY', q.noise(7, 5), .05)), [(.028, 1.), (.06, 0.)]), .45)); P.append(cara(lathe('nucleo', [(.0, .054), (.24, .052), (.285, .042)], q, 120, 20), -.075))
+    b = Mat('luz', '#e8ffb0', .2); b.set('Emission Color', '#8cff2e'); b.set('Emission Strength', 5.); P += [ball('luz', (math.sin(a) * .395, -.115, math.cos(a) * .395), .030, b, 3) for a in vuelta(12)]
+    n = Mat('aviso', '#14160f', .3, coat=1.); a = Mat('amarillo', '#d8ff2a', .18, coat=1.); a.set('Emission Color', '#b8ff1e'); a.set('Emission Strength', .5); z = .63; O = cara(lathe('chapa', [(.0, .05), (.17, .045), (.19, .02), (.0, -.03)], a, 90, 12), -.16); O.location.z = z; P += [O, filo_en(m, 0, z, .19, -.17, .022), ball('eje', (0, -.215, z), (.034, .014, .034), n, 3)]
+    for k in range(3): u = TAU * k / 3 + math.pi; P.append(plate('aspa', [(math.sin(u + d) * r, z + math.cos(u + d) * r) for r, D_ in ((.055, np.linspace(-.52, .52, 6)), (.150, np.linspace(.52, -.52, 12))) for d in D_], .02, n, .003, 2, -.215))
+    return P
 
 
 # ---------------------------------------------------------------- dibujos
@@ -168,10 +221,48 @@ def i14():
     return P + [ball('nudo', (0, -.05, .27), .075, y, 4)]
 
 
+# ---------------------------------------------------------------- acuñado
+ORDEN = ['palabras', 'largas', 'unicas', 'pelotazo', 'rondas', 'puestos', 'victorias', 'gente', 'farolillos', 'retos', 'jamones']      # el mismo de js/logros.js
+CUNO = [('#4a1f08', '#d98a4c', '#ffd2a4', .85, .26, 0), ('#3a4660', '#cfd8e8', '#ffffff', .85, .2, 0), ('#7a3800', '#ffbe28', '#fff2b0', .85, .16, 0), ('#1a78d0', '#a9e2ff', '#ffffff', 0, .04, .12), ('#5a6b92', '#e6ecf6', '#ffffff', .6, .12, .06), ('#5a0014', '#f0123e', '#ffb4c2', 0, .04, .14), ('#0c3204', '#6cff22', '#efffc0', 0, .2, 1.5)]
+
+
+def acuna(k):
+    """El dibujo entero en el material de su nivel: el tono de cada parte sale de lo clara que era."""
+    a, b, c, me, ru, em = CUNO[k]
+    for m in D.materials:
+        if not m.use_nodes: continue
+        T = m.node_tree; p = next((n for n in T.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if not p: continue
+        i = p.inputs['Base Color']; bw = T.nodes.new('ShaderNodeRGBToBW'); src = i.links[0].from_socket if i.links else None
+        if src: T.links.new(src, bw.inputs[0])
+        else: bw.inputs[0].default_value = tuple(i.default_value)
+        q = T.nodes.new('ShaderNodeValToRGB'); T.links.new(bw.outputs[0], q.inputs[0]); e = q.color_ramp.elements; e.new(.5)
+        for el, (x, h) in zip(e, ((.0, a), (.17, b), (.85, c))): el.position = x; el.color = lin(h)
+        for n, v in (('Metallic', me), ('Roughness', ru), ('Emission Strength', em), ('Coat Weight', 1.), ('Subsurface Weight', 0. if me else .15), ('Sheen Weight', 0.)):
+            for l in list(p.inputs[n].links): T.links.remove(l)
+            p.inputs[n].default_value = v
+        T.links.new(q.outputs[0], i); T.links.new(q.outputs[0], p.inputs['Emission Color'])
+
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'dibujos':      # premios.py dibujos carpeta [muestras] [niveles]
+        out = sys.argv[2]; spp = int(sys.argv[3]) if len(sys.argv) > 3 else 32; os.makedirs(out, exist_ok=True)
+        for k in (map(int, sys.argv[4].split(',')) if len(sys.argv) > 4 else range(1, 8)):
+            for d in ORDEN:
+                if os.path.exists(f'{out}/ico_{k}_{d}.png'): continue
+                fn, fr, px, pitch = P_['lg_' + d] if d != 'jamones' else (cosas.jamon, (0, -.42, 1.36, 1.36), 1.3, 4); reset(spp); studio(); fn(); acuna(k - 1); ortho(*fr, px, pitch); shoot(f'{out}/ico_{k}_{d}.png')
+            print('HECHO dibujos', k, flush=True)
+        sys.exit()
     if sys.argv[1] == 'hoja':
         src, pro = sys.argv[2:4]; os.makedirs(pro + '/img/logros', exist_ok=True); tot = 0
-        for k in P_: im = Image.open(f'{src}/{k}.png'); im = im.resize((round(im.width * (1. if k[:4] == 'log_' else .8)), round(im.height * (1. if k[:4] == 'log_' else .8))), Image.LANCZOS); f = f'{pro}/img/logros/{k}.webp'; im.save(f, quality=86, alpha_quality=92, method=6); tot += os.path.getsize(f)
+        def recorta(im, z): a, h = im.size; w, v = a / z, h / z; x, y = a / 2 - w / 2, h * .44 - v * .44; return im.resize((a, h), Image.LANCZOS, (x, y, x + w, y + v))      # las sencillas, algo más grandes, sin mover el centro
+        for k in P_:
+            if not os.path.exists(f'{src}/{k}.png'): continue
+            im = Image.open(f'{src}/{k}.png').convert('RGBA'); g = k[:4] == 'log_'; im = recorta(im, {'log_1': 1.2, 'log_2': 1.12, 'log_3': 1.1}.get(k, 1.)) if g else im.resize((round(im.width * .8), round(im.height * .8)), Image.LANCZOS); f = f'{pro}/img/logros/{k}.webp'; im.save(f, quality=86, alpha_quality=92, method=6); tot += os.path.getsize(f)
+        for k in range(1, 8):      # una hoja por nivel, de cuatro en cuatro
+            h = Image.new('RGBA', (512, 384), (0, 0, 0, 0))
+            for i, d in enumerate(ORDEN): im = Image.open(f'{src}/ico_{k}_{d}.png').convert('RGBA'); im.thumbnail((128, 128), Image.LANCZOS); h.paste(im, (i % 4 * 128 + (128 - im.width) // 2, i // 4 * 128 + (128 - im.height) // 2))
+            f = f'{pro}/img/logros/ico_{k}.webp'; h.save(f, quality=84, alpha_quality=90, method=6); tot += os.path.getsize(f)
         print(len(P_), tot // 1024, 'KB'); sys.exit()
     out, fil = sys.argv[1], sys.argv[2].split(','); spp = int(sys.argv[3]) if len(sys.argv) > 3 else 64; os.makedirs(out, exist_ok=True)
     for k, (fn, fr, px, pitch) in P_.items():

@@ -32,7 +32,7 @@ void main(){
   col+=vec3(.92,1.,.38)*(a1*1.1+a2*.8);
   gl_FragColor=vec4(col/(col*.16+.93),1.);
 }`;
-  const L = new Set(); let cv, gl, uT, tarea = null, roto = false, vig = null; const ANCHO = [640, 512, 400, 320];
+  const L = new Set(); let cv, gl, uT, tarea = null, roto = false, vig = null; const ANCHO = [512, 448, 384, 320];
   function arma() {
     cv = document.createElement('canvas'); gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: true }); if (!gl) throw Error('sin contexto');
     const so = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };

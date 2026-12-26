@@ -17,6 +17,10 @@ Palabras
 Qué palabras son corrientes (para los rivales y los tableros)
   FrequencyWords 2018, Hermit Dave (CC BY-SA 4.0)        https://github.com/hermitdave/FrequencyWords
 
+Código QR de las salas
+  qrcode-generator, Kazuhiko Arase (MIT)                https://github.com/kazuhikoarase/qrcode-generator
+  «QR Code» es una marca registrada de DENSO WAVE INCORPORATED
+
 Tipografías
   Shrikhand y Gabarito (SIL Open Font License 1.1)
 

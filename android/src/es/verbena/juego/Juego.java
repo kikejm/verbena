@@ -50,16 +50,29 @@ public class Juego extends Activity {
             p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             w.setAttributes(p);
         }
+        if (b == null) invitado(getIntent());
         monta();
         if (b == null && getIntent().getBooleanExtra("actualiza", false)) nov.actualizaYa();
         else nov.busca(false);
         Aviso.programa(this);
     }
 
-    /** Se ha tocado la notificación con el juego ya abierto. */
+    /** Código de la sala a la que invita el enlace con el que se ha abierto el juego. */
+    private volatile String sala = "";
+
+    private void invitado(Intent i) {
+        android.net.Uri d = i.getData();
+        if (d == null || !"verbena".equals(d.getScheme()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String c = d.getLastPathSegment();
+        if (c != null && c.matches("[A-Z]{4}")) sala = c;
+    }
+
+    /** Se ha tocado la notificación o un enlace de sala con el juego ya abierto. */
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        invitado(i);
+        if (!sala.isEmpty()) js("window.VB&&VB.screens&&VB.screens.invitacion&&VB.screens.invitacion()");
         if (i.getBooleanExtra("actualiza", false)) nov.actualizaYa();
     }
 
@@ -158,6 +171,7 @@ public class Juego extends Activity {
         if (web != null) {
             web.onResume();
             web.resumeTimers();
+            js("window.VB&&VB.net&&VB.net.fondo&&VB.net.fondo(false)");
         }
         Aviso.delante = true;
         Aviso.retira(this);
@@ -172,6 +186,7 @@ public class Juego extends Activity {
     protected void onPause() {
         Aviso.delante = false;
         if (web != null) {
+            js("window.VB&&VB.net&&VB.net.fondo&&VB.net.fondo(true)");
             web.onPause();
             web.pauseTimers();
         }
@@ -283,6 +298,13 @@ public class Juego extends Activity {
         }
 
         /** El juego avisa de que ha arrancado bien; si no lo hace, se vuelve a la versión anterior. */
+        @JavascriptInterface
+        public String salaPendiente() {
+            String c = sala;
+            sala = "";
+            return c;
+        }
+
         @JavascriptInterface
         public void listo() {
             nov.confirma();

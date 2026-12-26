@@ -98,8 +98,33 @@
         g.restore();
         if (this.lucky === i) this.ticket(x, y); if (this.bombs && this.bombs.has(i) && !this.T[i].fall) this.fuse(x, y, i);
       }
+      this.estela(dt);
       if (this.tramp) this.tramp.pinta(g, this, D);
       if (!this.on.bare) this.pennants(dt);
+    }
+    /* Pista: una luz recorre la palabra en bucle, dejando rastro, y va encendiendo sus fichas en orden. */
+    pista(path) { this.guia = { path: path.slice(), t: 0, a: 0, fin: false }; }
+    sinPista() { if (this.guia) this.guia.fin = true; }
+    estela(dt) {
+      const G = this.guia; if (!G) return; G.t += dt; G.a += ((G.fin ? 0 : this.live ? 0.2 : 1) - G.a) * Math.min(1, dt * 6); if (G.fin && G.a < 0.02) { this.guia = null; return; }
+      const { g } = this, quieto = VB.calm(), n = G.path.length, P = G.path.map(i => this.pos(i)), paso = 0.6, ciclo = (n - 1) * paso + 1.5, en = G.t % ciclo;
+      const u = quieto ? n : en / paso, fin = quieto ? 1 : clamp((ciclo - en) / 0.55, 0, 1) * clamp(en / 0.15, 0, 1), alfa = G.a * fin, lado = Math.hypot(this.pos(1)[0] - this.pos(0)[0], this.pos(1)[1] - this.pos(0)[1]);
+      const punto = s => { const k = Math.min(n - 2, Math.floor(s)), f = clamp(s - k, 0, 1); return [lerp(P[k][0], P[k + 1][0], f), lerp(P[k][1], P[k + 1][1], f)]; };
+      g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+      /* las fichas se encienden al llegar la luz y se quedan en penumbra dorada */
+      for (let k = 0; k < n; k++) {
+        const llega = clamp((u - k + 0.3) * 2.6, 0, 1); if (!llega) continue; const brillo = llega * (0.5 + 0.45 * clamp(1 - (u - k) / 1.6, 0, 1)) * alfa, [x, y] = P[k], l = lado * 0.86;
+        g.globalCompositeOperation = 'multiply'; g.globalAlpha = brillo; g.fillStyle = '#ffd23a'; g.beginPath(); g.roundRect(x - l / 2, y - l / 2, l, l, l * 0.17); g.fill();
+        g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#ffb300'; g.lineWidth = lado * 0.06; g.stroke();
+      }
+      /* el rastro: más vivo cuanto más cerca de la cabeza */
+      const hasta = Math.min(u, n - 1);
+      for (const [ancho, fuerza, color] of [[0.34, 0.22, '#ffe27a'], [0.18, 0.5, '#ffc21f'], [0.07, 0.95, '#fffbe6']]) {
+        g.strokeStyle = color; g.lineWidth = lado * ancho;
+        for (let s = 0; s < hasta; s += 0.25) { const e = Math.min(hasta, s + 0.25); g.globalAlpha = fuerza * alfa * (quieto ? 0.8 : clamp(1 - (u - e) / 2.4, 0.18, 1)); g.beginPath(); g.moveTo(...punto(s)); g.lineTo(...punto(e)); g.stroke(); }
+      }
+      if (!quieto && u <= n - 0.6) { const [x, y] = punto(hasta), r = lado * 0.3, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(0.4, 'rgba(255,214,60,.8)'); q.addColorStop(1, 'rgba(255,190,20,0)'); g.globalAlpha = alfa; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+      g.restore();
     }
     ticket(x, y) { const { g, R } = this, a = this.t * 2.2; g.save(); g.translate(x, y); for (let i = 0; i < 16; i++) { const q = (i / 16 + a * 0.03) % 1 * 4, e = q % 1 * 2 - 1, m = R * 0.8, [bx, by] = [[e, -1], [1, e], [-e, 1], [-1, -e]][Math.floor(q)]; g.fillStyle = (i + Math.floor(this.t * 6)) % 2 ? '#fff8ef' : '#e0263a'; g.beginPath(); g.arc(bx * m, by * m, R * 0.075, 0, TAU); g.fill(); } g.translate(R * 0.5, -R * 0.62); g.rotate(0.16 + Math.sin(this.t * 4) * 0.08); g.fillStyle = '#e0263a'; g.beginPath(); g.roundRect(-R * 0.36, -R * 0.23, R * 0.72, R * 0.46, R * 0.12); g.fill(); g.fillStyle = '#fff8ef'; g.font = `800 ${R * 0.36}px Gabarito, sans-serif`; g.textAlign = 'center'; g.fillText('×3', 0, R * 0.125); g.restore(); }
     fuse(x, y, i) { const { g, R } = this, a = this.t * 9 + i; g.save(); g.translate(x + R * 0.42, y - R * 0.5); g.strokeStyle = '#5e1236'; g.lineWidth = R * 0.07; g.lineCap = 'round'; g.beginPath(); g.moveTo(-R * 0.12, R * 0.16); g.quadraticCurveTo(R * 0.02, -R * 0.02, R * 0.14, -R * 0.12); g.stroke(); g.translate(R * 0.16, -R * 0.15); for (let k = 0; k < 7; k++) { const b = k / 7 * TAU + a, r = R * (0.12 + 0.1 * Math.abs(Math.sin(a * 1.7 + k * 2))); g.strokeStyle = k % 2 ? '#fff8ef' : '#ffcf3b'; g.lineWidth = R * 0.045; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(b) * r, Math.sin(b) * r); g.stroke(); } g.restore(); }

@@ -87,6 +87,10 @@
     lucky: () => { const t = now(); [76, 81, 88].forEach((m, i) => tone(t + i * 0.06, hz(m), { d: 0.25, v: 0.12 })); },
     dark: () => { const t = now(); tone(t, 320, { to: 40, d: 0.8, v: 0.3, type: 'sawtooth' }); hit(t, { f: 900, to: 80, v: 0.3, d: 0.7, type: 'lowpass' }); },
     rocket: () => { const t = now(); tone(t, 500, { to: 2200, d: 0.55, v: 0.12 }); hit(t, { f: 900, to: 5000, v: 0.2, d: 0.55 }); },
+    /* la racha: prende, chisporrotea con cada palabra y se apaga */
+    arde: lv => { const t = now(); hit(t, { f: 400, to: 3600, v: 0.34, d: 0.45 }); tone(t, hz(50 + lv * 4), { to: hz(62 + lv * 4), d: 0.34, v: 0.14, type: 'triangle' }); for (let i = 0; i < 8; i++) hit(t + 0.08 + Math.random() * 0.55, { f: 4600, v: 0.09, d: 0.025 }); },
+    chispa: n => { const t = now() + 0.1; tone(t, hz(74 + Math.min(n, 12)), { d: 0.2, v: 0.1 }); tone(t + 0.06, hz(81 + Math.min(n, 12)), { d: 0.16, v: 0.07 }); },
+    apaga: () => { const t = now() + 0.12; hit(t, { f: 6500, to: 700, v: 0.26, d: 0.6 }); tone(t, 260, { to: 90, d: 0.3, v: 0.09 }); },
     fire: () => { const t = now(); tone(t, 110, { to: 34, d: 0.6, v: 0.5 }); hit(t, { f: 4200, to: 300, v: 0.4, d: 0.5, type: 'lowpass' }); for (let i = 0; i < 9; i++) hit(t + 0.18 + Math.random() * 0.5, { f: 5200, v: 0.08, d: 0.03 }); },
     ole: i => { const t = now(); [64, 68, 71].forEach((m, k) => pluck(m + (i % 5) * 2, t + k * 0.02, 0.3)); palma(t, 0.4); },
     count: i => pluck(64 + (i % 12), now(), 0.24),

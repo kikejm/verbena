@@ -28,6 +28,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Invitación a una sala: verbena://sala/ABCD -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="verbena" android:host="sala" />
+            </intent-filter>
         </activity>
         <receiver android:name=".Instalado" android:exported="false" />
         <service android:name=".Aviso" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />

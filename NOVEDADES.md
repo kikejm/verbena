@@ -1,5 +1,8 @@
 # Novedades
 
+## 7
+Nueva pantalla final con columnas y corona para quien encadena partidas ganadas en la sala. Rachas con fuego en tres niveles (3, 6 y 10) que ven los demás, y tu récord en el perfil. Botón de pista. Invita con QR o enlace y vuelve a la sala sin perder el sitio. En sala, todos con la versión nueva.
+
 ## 6
 Durante la partida ves cuántas palabras lleva cada rival, no sus puntos: esos salen en el recuento.
 

@@ -48,6 +48,7 @@ Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow sci
 - `cast.py`, `hornear_cast.py`, `todo_cast.sh`, `parpados.sh`, `atlas_cast.py`: personajes, manos, zapatos y complementos.
 - `plaza.py`, `todo_plaza.sh`, `atlas_plaza.py`: la plaza en sus cinco luces, las lomas y la carpa.
 - `cosas.py`, `todo_cosas.sh`, `atlas_cosas.py`: azulejos, letras, botones, rótulo, farolillos y medallas.
+- `corona.py`: pantalla final (columnas, números del puesto) y las siete coronas.
 - `iconos.js`: iconos de la app.
 
 ## Diccionarios

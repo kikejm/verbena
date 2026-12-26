@@ -46,7 +46,8 @@ const PANTALLAS = {
   'count': P('ronda', 0, 1, 'Recuento', 'Primero las compartidas y luego las únicas, con una columna por jugador que sube con sus puntos. Si salen todas, jamón para todos.'),
   'hoja:Repaso': P('ronda', 1, 1, 'Repaso', 'Palabras de cada cual y las que nadie vio.'),
   'rank': P('ronda', 2, 1, 'Clasificación', 'Cómo va la fiesta entre ronda y ronda. No sale si juega una sola persona.'),
-  'podium': P('ronda', 0, 2, 'Podio', 'Final de la fiesta: logros que han subido y chispas de la temporada.'),
-  'regalo': P('ronda', 1, 2, 'Premio nuevo', 'Uno por cada premio ganado, encima del podio o del resultado.'),
+  'podium': P('ronda', 0, 2, 'Podio', 'Final de la fiesta: puntos, palabras y puesto de cada cual, y la corona de quien encadena victorias.'),
+  'premios': P('ronda', 1, 2, 'Logros de la fiesta', 'Al salir del podio, solo si ha subido alguna medalla o hay premio: logros y chispas de la temporada.'),
+  'regalo': P('ronda', 2, 2, 'Premio nuevo', 'Uno por cada premio ganado, encima de los logros o del resultado.'),
 };
 module.exports = { ZONAS, PANTALLAS };

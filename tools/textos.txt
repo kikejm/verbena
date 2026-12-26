@@ -1537,6 +1537,14 @@ Du hast gewonnen!
 Hai vinto!
 Ganhaste!
 
+¡Empate!
+Empat!
+It's a tie!
+Égalité !
+Unentschieden!
+Pareggio!
+Empate!
+
 ¡Gana {0}!
 Guanya {0}!
 {0} wins!
@@ -3944,3 +3952,235 @@ Pas maintenant
 Jetzt nicht
 Non ora
 Agora não
+
+Hay una partida en marcha. Entras en la siguiente ronda.
+Hi ha una partida en marxa. Entres a la ronda següent.
+A game is under way. You join in the next round.
+Une partie est en cours. Tu entres à la prochaine manche.
+Ein Spiel läuft. Du steigst in der nächsten Runde ein.
+C’è una partita in corso. Entri al prossimo turno.
+Há um jogo a decorrer. Entras na próxima ronda.
+
+Hay una partida en marcha. Entras en la próxima.
+Hi ha una partida en marxa. Entres a la propera.
+A game is under way. You join the next one.
+Une partie est en cours. Tu entres à la suivante.
+Ein Spiel läuft. Du bist beim nächsten dabei.
+C’è una partita in corso. Entri alla prossima.
+Há um jogo a decorrer. Entras no próximo.
+
+Invitar con QR
+Convida amb QR
+Invite with QR
+Inviter par QR
+Mit QR einladen
+Invita con QR
+Convidar com QR
+
+Invitar a la sala
+Convida a la sala
+Invite to the room
+Inviter dans la salle
+In den Raum einladen
+Invita nella stanza
+Convidar para a sala
+
+Escanéalo con la cámara del móvil.
+Escaneja’l amb la càmera del mòbil.
+Scan it with your phone camera.
+Scanne-le avec l’appareil photo du téléphone.
+Mit der Handykamera scannen.
+Inquadralo con la fotocamera del telefono.
+Lê-o com a câmara do telemóvel.
+
+Compartir enlace
+Comparteix l’enllaç
+Share link
+Partager le lien
+Link teilen
+Condividi il link
+Partilhar ligação
+
+Entra en mi sala de Verbena: {0}
+Entra a la meva sala de Verbena: {0}
+Join my Verbena room: {0}
+Rejoins ma salle Verbena : {0}
+Komm in meinen Verbena-Raum: {0}
+Entra nella mia stanza di Verbena: {0}
+Entra na minha sala Verbena: {0}
+
+Entrar a la sala {0}
+Entra a la sala {0}
+Join room {0}
+Entrer dans la salle {0}
+Raum {0} beitreten
+Entra nella stanza {0}
+Entrar na sala {0}
+
+Abrir en la app
+Obre a l’app
+Open in the app
+Ouvrir dans l’appli
+In der App öffnen
+Apri nell’app
+Abrir na app
+
+Jugar aquí
+Juga aquí
+Play here
+Jouer ici
+Hier spielen
+Gioca qui
+Jogar aqui
+
+Sal de la partida y vuelve a escanear el código.
+Surt de la partida i torna a escanejar el codi.
+Leave the game and scan the code again.
+Quitte la partie et scanne à nouveau le code.
+Verlasse das Spiel und scanne den Code erneut.
+Esci dalla partita e inquadra di nuovo il codice.
+Sai do jogo e lê o código outra vez.
+
+No se ve a nadie en la sala {0}. Comprueba el código.
+No es veu ningú a la sala {0}. Comprova el codi.
+Nobody is in room {0}. Check the code.
+Personne dans la salle {0}. Vérifie le code.
+Niemand im Raum {0}. Prüfe den Code.
+Nella stanza {0} non c’è nessuno. Controlla il codice.
+Não está ninguém na sala {0}. Confirma o código.
+
+La sala está llena.
+La sala és plena.
+The room is full.
+La salle est pleine.
+Der Raum ist voll.
+La stanza è piena.
+A sala está cheia.
+
+Falta actualizar el juego: {0}
+Falta actualitzar el joc: {0}
+Still need to update the game: {0}
+Doivent encore mettre à jour le jeu : {0}
+Müssen das Spiel noch aktualisieren: {0}
+Devono ancora aggiornare il gioco: {0}
+Falta atualizar o jogo: {0}
+
+Hay una versión nueva del juego: actualízalo para jugar con el resto.
+Hi ha una versió nova del joc: actualitza’l per jugar amb la resta.
+There is a new version of the game: update it to play with the others.
+Il y a une nouvelle version du jeu : mets-le à jour pour jouer avec les autres.
+Es gibt eine neue Spielversion: Aktualisiere, um mitzuspielen.
+C’è una nuova versione del gioco: aggiornalo per giocare con gli altri.
+Há uma versão nova do jogo: atualiza para jogares com os outros.
+
+Ha salido un momento
+Ha sortit un moment
+Stepped out
+Sorti un instant
+Kurz weg
+Uscito un attimo
+Saiu um instante
+
+¡Racha!
+Ratxa!
+On a roll!
+Série !
+Serie!
+Serie!
+Sequência!
+
+¡Que arde!
+Que crema!
+Heating up!
+Ça chauffe !
+Es brennt!
+Che fiamme!
+Está a arder!
+
+¡Fuego!
+Foc!
+On fire!
+En feu !
+Feuer!
+Fuoco!
+Fogo!
+
+Racha de {0}
+Ratxa de {0}
+Streak of {0}
+Série de {0}
+{0}er-Serie
+Serie di {0}
+Sequência de {0}
+
+Pista
+Pista
+Hint
+Indice
+Tipp
+Indizio
+Pista
+
+racha más larga
+ratxa més llarga
+longest streak
+plus longue série
+längste Serie
+serie più lunga
+maior sequência
+
+palabras seguidas
+paraules seguides
+words in a row
+mots d’affilée
+Wörter am Stück
+parole di fila
+palavras seguidas
+
+1 palabra
+1 paraula
+1 word
+1 mot
+1 Wort
+1 parola
+1 palavra
+
+Corona: {0} seguidas
+Corona: {0} seguides
+Crown: {0} in a row
+Couronne : {0} d’affilée
+Krone: {0} am Stück
+Corona: {0} di fila
+Coroa: {0} seguidas
+
+Tu corona
+La teva corona
+Your crown
+Ta couronne
+Deine Krone
+La tua corona
+Sua coroa
+
+partida ganada seguida
+partida guanyada seguida
+game won in a row
+partie gagnée d’affilée
+Sieg in Folge
+partita vinta di fila
+partida ganha seguida
+
+partidas ganadas seguidas
+partides guanyades seguides
+games won in a row
+parties gagnées d’affilée
+Siege in Folge
+partite vinte di fila
+partidas ganhas seguidas
+
+récord: {0}
+rècord: {0}
+best: {0}
+record : {0}
+Rekord: {0}
+record: {0}
+recorde: {0}

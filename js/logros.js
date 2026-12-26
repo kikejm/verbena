@@ -1,7 +1,7 @@
 /* Estadísticas y logros por hitos. Cada logro sube siete niveles; la medalla y la tarjeta se van vistiendo de gala. */
 {
   const { h, di, store, wait } = VB, U = VB.ui, A = VB.audio;
-  const stats = Object.assign({ games: 0, wins: 0, words: 0, long: '', best: 0, streak: 0, day: '', pts: 0, rounds: 0, uni: 0, largas: 0, esp: 0, gente: 0, retos: 0, faros: 0, seg: 0, pseg: 0, ppm: 0, ronda: 0, jamones: 0, jam: [], top: null, len: {}, racha: 0, rachaMax: 0 }, store.get('stats', {}));
+  const stats = Object.assign({ games: 0, wins: 0, words: 0, long: '', best: 0, streak: 0, day: '', pts: 0, rounds: 0, uni: 0, largas: 0, esp: 0, gente: 0, retos: 0, faros: 0, seg: 0, pseg: 0, ppm: 0, ronda: 0, jamones: 0, jam: [], top: null, len: {}, racha: 0, rachaMax: 0, seguidas: 0 }, store.get('stats', {}));
   /* Quien viene de la versión 3 conserva lo hecho: los retos se cuentan por lo guardado de cada día. */
   if (!stats.v) { try { stats.retos = new Set(Object.keys(localStorage).map(k => (k.match(/^verbena\.reto\.(\d{4}-\d\d-\d\d)/) || [])[1]).filter(Boolean)).size; } catch { /* sin guardado */ } stats.v = 4; }
   const guarda = () => store.set('stats', stats);
@@ -21,6 +21,9 @@
   const CLASE = ['Por empezar', 'Barro', 'Bronce', 'Plata', 'Oro', 'Loza fina', 'Realeza', 'Leyenda'];
   const nivel = (id, n) => L[id].h.filter(x => n >= x).length, foto = () => Object.fromEntries(Object.keys(L).map(k => [k, stats[L[k].v] || 0]));
 
+  /* ¿Ha subido algún logro desde «antes»? */
+  const sube = antes => Object.keys(L).some(k => nivel(k, stats[L[k].v] || 0) > nivel(k, antes[k] || 0));
+
   /* Apunta lo que ha pasado: suma en las estadísticas y en las misiones de la temporada. */
   function apunta(e) { for (const k in e) stats[k] = (stats[k] || 0) + e[k]; guarda(); VB.temporada && VB.temporada.suma(e); }
   /* Una ronda de quien juega: r es su fila del recuento. */
@@ -29,7 +32,9 @@
     for (const x of w) { const n = Math.min(8, x.w.length); stats.len[n] = (stats.len[n] || 0) + 1; if (x.w.length > stats.long.length) stats.long = x.w; if (!stats.top || x.tot > stats.top.n) stats.top = { w: x.w, n: x.tot }; }
     stats.ppm = Math.max(stats.ppm, Math.round(w.length / dur * 600) / 10); stats.ronda = Math.max(stats.ronda, r.sum); apunta(e);
   }
-  function partida({ puntos, gana, rivales, gente }) { stats.best = Math.max(stats.best, puntos || 0); if (rivales) { stats.racha = gana ? stats.racha + 1 : 0; stats.rachaMax = Math.max(stats.rachaMax, stats.racha); } apunta({ games: 1, wins: gana && rivales ? 1 : 0, gente: gente ? 1 : 0 }); }
+  /* La racha más larga: palabras encadenadas sin que se apagara el fuego. */
+  function encadena(n) { if (n > (stats.seguidas || 0)) { stats.seguidas = n; guarda(); } }
+  function partida({ puntos, gana, empata, rivales, gente }) { stats.best = Math.max(stats.best, puntos || 0); if (rivales && !empata) { stats.racha = gana ? stats.racha + 1 : 0; stats.rachaMax = Math.max(stats.rachaMax, stats.racha); } apunta({ games: 1, wins: gana && rivales ? 1 : 0, gente: gente ? 1 : 0 }); }
 
   /* Un jamón por cada tablero descubierto entero. De los diez últimos se guarda de cuántas palabras era y cuándo cayó. */
   function jamon({ n, m }) { stats.jam = [{ n, m, d: Date.now() }, ...(stats.jam || [])].slice(0, 10); apunta({ jamones: 1 }); }
@@ -81,12 +86,14 @@
       h('div.yo', {}, h('button.pose', { type: 'button', onclick: abre, 'aria-label': di('Cambiar personaje') }, cara), h('div', {}, h('h2', {}, me.name || di('Tu personaje')), h('p', {}, di('{0} medallas de {1}', hechos, Object.keys(L).length * 7)), U.plain(di('Vestirme'), () => S.piezas.dress(() => perfil(volver))))),
       h('section.record', {}, h('h2', {}, di('Tu palabra más larga')), letras, stats.long ? h('p.small', {}, di('{0} letras', stats.long.length)) : null),
       jamonero(),
+      h('section.cetro', {}, h('h2', {}, di('Tu corona')), VB.corona.dibuja(stats.racha), h('p', {}, h('b', {}, F(stats.racha)), ' ', di(stats.racha === 1 ? 'partida ganada seguida' : 'partidas ganadas seguidas')), h('p.small', {}, di('récord: {0}', F(stats.rachaMax)))),
       h('section', {}, h('h2', {}, di('Tus números')), h('div.fichas', {},
+        h('div.ficha.ancha', {}, h('b', {}, F(stats.seguidas)), h('span', {}, di('racha más larga')), h('small', {}, di('palabras seguidas'))),
         ficha(min ? dec(stats.pseg / min) : '0', 'palabras por minuto', di('mejor ronda: {0}', dec(stats.ppm))), ficha(F(stats.words), 'palabras encontradas'), ficha(F(stats.best), 'puntos en una fiesta', di('récord')), ficha(F(stats.ronda), 'puntos en una ronda', di('récord')),
-        ficha(stats.top ? F(stats.top.n) : '0', 'puntos con una palabra', stats.top ? stats.top.w : null), ficha(F(stats.uni), 'palabras únicas', tot ? di('{0} % de las tuyas', Math.round(stats.uni / tot * 100)) : null), ficha(F(stats.wins), 'fiestas ganadas', stats.games ? di('de {0}', F(stats.games)) : null), ficha(F(stats.rachaMax), 'victorias seguidas', di('récord')), ficha(F(stats.streak), 'días seguidos de reto'), ficha(min < 60 ? Math.round(min) + ' min' : dec(min / 60) + ' h', 'de juego'))),
+        ficha(stats.top ? F(stats.top.n) : '0', 'puntos con una palabra', stats.top ? stats.top.w : null), ficha(F(stats.uni), 'palabras únicas', tot ? di('{0} % de las tuyas', Math.round(stats.uni / tot * 100)) : null), ficha(F(stats.wins), 'fiestas ganadas', stats.games ? di('de {0}', F(stats.games)) : null), ficha(F(stats.streak), 'días seguidos de reto'), ficha(min < 60 ? Math.round(min) + ' min' : dec(min / 60) + ' h', 'de juego'))),
       tot ? h('section.largos', {}, h('h2', {}, di('Palabras por letras')), h('ul', {}, Object.keys(LARGO).map(k => h('li', { 'aria-label': di('{0} letras', LARGO[k]) + ': ' + (stats.len[k] || 0) }, h('b', {}, LARGO[k]), h('div', {}, h('i', { style: { '--w': VB.tint(Number(k)), width: Math.max(stats.len[k] ? 3 : 0, (stats.len[k] || 0) / max * 100) + '%' } })), h('span', {}, F(stats.len[k] || 0)))))) : null,
       h('h2.titulo', {}, di('Logros')), h('ul.logros', {}, Object.keys(L).map(k => tarjeta(k, foto0[k])))
     ], U.ticket(di('Listo'), volver)), { scene: 'home' });
   }
-  VB.logros = { L, stats, guarda, foto, nivel, apunta, ronda, partida, jamon, tarjeta, desfile, perfil };
+  VB.logros = { L, stats, guarda, foto, nivel, sube, apunta, encadena, ronda, partida, jamon, tarjeta, desfile, perfil };
 }

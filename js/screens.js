@@ -1,7 +1,7 @@
 /* Pantallas y flujo: portada, avatar, práctica, programa, sala, recuento, podio y reto del día. */
 {
   const { h, wait, store, rng, hash, di } = VB, U = VB.ui, A = VB.audio, C = VB.cast, P = VB.premios, LG = VB.logros, { MODES, LEVELS, TILE } = VB.rules, KEYS = Object.keys(MODES);
-  const me = Object.assign({ name: '', char: P.SERIE.char[Math.floor(Math.random() * 8)], acc: 'nada', marco: '', azul: '', conf: '', ready: false }, store.get('yo', {})); if (!P.tengo('char', me.char)) me.char = 'churri'; if (!P.tengo('acc', me.acc)) me.acc = 'nada'; P.aplica(me);
+  const me = Object.assign({ name: '', char: P.SERIE.char[Math.floor(Math.random() * 8)], acc: 'nada', marco: '', azul: '', conf: '', ready: false }, store.get('yo', {})); if (!me.uid) { me.uid = Math.random().toString(36).slice(2, 12); store.set('yo', me); } if (!P.tengo('char', me.char)) me.char = 'churri'; if (!P.tengo('acc', me.acc)) me.acc = 'nada'; P.aplica(me);
   /* Tiempos que se pueden elegir por ronda, en segundos. */
   const DUR = [60, 90, 120, 150, 180, 240, 300];
   const cfg = Object.assign({ n: 3, level: 'media', dur: 90, size: 16, plan: ['plaza', 'tombola', 'plaza'] }, store.get('cfg', {})); cfg.plan = cfg.plan.filter(m => MODES[m]); if (!cfg.plan.length || cfg.plan.length > 5) cfg.plan = ['plaza', 'tombola', 'plaza']; if (!VB.rules.LEVELS[cfg.level]) cfg.level = 'media'; if (cfg.vel !== 2) cfg.vel = 1; cfg.tramp = !!cfg.tramp; if (!VB.board.SIZES.includes(cfg.size)) cfg.size = 16; if (!DUR.includes(cfg.dur)) cfg.dur = 90; delete cfg.dens; delete cfg.esc;
@@ -133,13 +133,13 @@
   /* ---------- partida ---------- */
   /* Diccionario de la partida: si no se puede cargar, se avisa y se vuelve a la portada. */
   async function dicc(l) { try { await VB.dict.use(l); return true; } catch { U.toast(di('No se ha podido cargar. Mira la conexión y prueba otra vez.')); return false; } }
-  function begin(o) { const M = { lang: VB.idioma.cur, ...o, ...foto(), players: paint(o.players), i: 0, seed: o.seed || (Math.random() * 1e9) | 0, rounds: [], totals: Object.fromEntries(o.players.map(p => [p.id, 0])) }; return run(M); }
+  function begin(o) { const M = { lang: VB.idioma.cur, ...o, ...foto(), players: paint(o.players), i: 0, seed: o.seed || (Math.random() * 1e9) | 0, rounds: [], words: {}, totals: Object.fromEntries(o.players.map(p => [p.id, 0])) }; return run(M); }
   function resume(M) { try { if (!M.players.length || !MODES[M.plan[M.i]]) throw 0; return run(M); } catch { store.del('fiesta'); return home(); } }
   const quit = () => { store.del('fiesta'); home(); };
   /* Flecha del cartel: antes de la primera ronda, a los ajustes de la partida; después, a la portada con la fiesta guardada. */
   function vuelve(M) { if (M.i) return home(); store.del('fiesta'); A.music('home', 2); return M.kind === 'pass' ? passSetup() : setup(); }
   async function run(M) {
-    for (; M.i < M.plan.length; M.i++) { if (M.kind !== 'net') store.set('fiesta', M); if (!(await oneRound(M))) return; }
+    for (; M.i < M.plan.length; M.i++) { if (M.kind !== 'net') store.set('fiesta', M); if (M.entran) M.entran(); if (!(await oneRound(M))) return; }
     store.del('fiesta'); podium(M);
   }
   async function oneRound(M) {
@@ -147,7 +147,7 @@
     const mode = M.plan[M.i], seed = hash(M.seed + ':' + M.i), T = M.table, opt = M.opt || {}, info = new VB.rules.Field(mode, seed, opt); if (!(await intro(M, mode, info))) { vuelve(M); return false; } let logs = {}, field, letters, gone = false; const onQuit = () => { gone = true; if (T) T.leave(); quit(); };
     if (M.kind === 'pass') for (const p of M.players) { await handoff(p, M.players.length); const r = await VB.round.play({ mode, seed, dur: M.dur, me: p, others: [], onQuit, opt, zona: M.esc && M.esc[M.i] }); logs[p.id] = r.logs[p.id]; field = r.field; letters = r.letters; }
     else { const mine = M.players.find(p => p.kind === 'me'); const r = await VB.round.play({ mode, seed, dur: M.dur, me: mine, others: M.players.filter(p => p !== mine), level: M.level, table: T, ep: M.ep, onQuit, opt, zona: M.esc && M.esc[M.i], tramp: M.tramp }); ({ logs, field, letters } = r); }
-    if (gone) return false; const res = VB.rules.tally(mode, M.players, logs, field), round = { mode, letters, res }; M.rounds.push(round); const before = { ...M.totals }; for (const r of res) M.totals[r.id] += r.sum; const mio = M.players.find(p => p.kind === 'me'); if (mio) LG.ronda(res.find(x => x.id === mio.id), mode, M.dur);
+    if (gone) return false; const res = VB.rules.tally(mode, M.players, logs, field), round = { mode, letters, res }; M.rounds.push(round); const before = { ...M.totals }; M.words = M.words || {}; for (const r of res) { M.totals[r.id] += r.sum; M.words[r.id] = (M.words[r.id] || 0) + r.words.length; } const mio = M.players.find(p => p.kind === 'me'); if (mio) LG.ronda(res.find(x => x.id === mio.id), mode, M.dur);
     if (M.kind !== 'net') store.set('fiesta', { ...M, i: M.i + 1 }); if (M.i + 1 >= M.plan.length) store.del('fiesta'); await recount(M, round, field); await ranking(M, res, before, M.i + 1 >= M.plan.length); return true;
   }
   /* El cartel, la ronda y el recuento van en el mismo pueblo. */
@@ -229,21 +229,47 @@
     const next = last ? di('Entrega de premios') : di('Siguiente: {0}', di(MODES[M.plan[M.i + 1]].name)); let btn, off = () => {}, was = '';
     if (T) {
       /* Se sigue cuando han llegado todos (o a los veinte segundos). Si quien lleva la sala se va, el botón pasa a quien hereda. */
-      btn = h('div'); const t0 = Date.now(), draw = () => { const L = T.list().filter(q => M.players.some(p => p.id === q.id)), miss = L.filter(q => q.rd !== M.ep).length, late = Date.now() - t0 > 20000, st = isHost() ? (miss && !late ? 'wait' + miss : 'go') : 'guest'; if (st === was) return; was = st; btn.replaceChildren(st === 'guest' ? h('p.small.note', {}, di('Esperando a quien lleva la sala')) : U.ticket(next, () => nudge(T, M), { off: st !== 'go', sub: st === 'go' ? null : di('Faltan {0} por acabar el recuento', miss) })); };
+      btn = h('div'); const t0 = Date.now(), draw = () => { const L = T.list().filter(q => M.players.some(p => p.id === q.id)), miss = L.filter(q => !q.aus && q.rd !== M.ep).length, late = Date.now() - t0 > 20000, st = isHost() ? (miss && !late ? 'wait' + miss : 'go') : 'guest'; if (st === was) return; was = st; btn.replaceChildren(st === 'guest' ? h('p.small.note', {}, di('Esperando a quien lleva la sala')) : U.ticket(next, () => nudge(T, M), { off: st !== 'go', sub: st === 'go' ? null : di('Faltan {0} por acabar el recuento', miss) })); };
       T.set({ rd: M.ep }); off = T.on(draw); const tm = setInterval(draw, 1000), un = off; off = () => { un(); clearInterval(tm); }; draw(); M.onNext = go; M.check && M.check(); if (M.rapida) setTimeout(() => { if (btn.isConnected && isHost()) nudge(T, M); }, 9000);
     } else btn = U.ticket(next, go);
     const el = await U.show(() => h('main.screen.rank', {}, h('h1', {}, di(last ? 'Así acaba' : 'Así va la cosa')), h('ol', { style: { height: rows.length * hgt + 'px' } }, rows.map(r => r.el)), btn)); await wait(420); rows.forEach(r => { U.count(r.n, r.b, 900); r.bar.style.transform = `scaleX(${0.16 + 0.84 * r.b / max})`; }); for (let i = 0; i < 7; i++) { A.play('count', i); await wait(100); } await wait(250); byB.forEach((r, i) => { r.el.style.transform = `translateY(${i * hgt}px)`; const up = byA.indexOf(r) - i; r.av.actor.play(i === 0 ? 'dance' : up > 0 ? 'happy' : up < 0 ? 'sad' : 'idle'); }); if (byA[0] !== byB[0]) A.play('level', 2); await wait(520); if (el.isConnected) { const b = byB[0].el.getBoundingClientRect(); byB[0].el.classList.add('lead'); VB.fx.confetti(b.left + 40, b.top + 20, 24); } await over; off();
   }
 
   /* ---------- podio ---------- */
+  /* El puesto, como se dice en cada idioma. */
+  const SUFIJO = n => { const l = VB.idioma.cur; if (l === 'en') return [null, 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'; if (l === 'ca') return [null, 'r', 'n', 'r', 't'][n] || 'è'; if (l === 'fr') return n === 1 ? 'er' : 'e'; return l === 'de' ? '.' : 'º'; };
+  /* La pantalla final: por persona, su cara, sus puntos, cuántas palabras encontró y en qué puesto queda. La corona, solo quien la lleva. */
   function podium(M) {
-    const ord = M.players.slice().sort((a, b) => M.totals[b.id] - M.totals[a.id]), mine = M.players.find(p => p.kind === 'me'), won = mine && ord[0] === mine, T = M.table, host = T && T.list().find(p => p.me)?.host, antes = M.foto || LG.foto(), chis = M.chis === undefined ? VB.temporada.puntos() : M.chis;
-    LG.partida({ puntos: mine ? M.totals[mine.id] : 0, gana: won, rivales: mine ? ord.length - 1 : 0, gente: M.kind === 'net' || M.kind === 'pass' }); A.music('fin', 3); const three = ord.slice(0, 3), slots = [1, 0, 2].filter(i => three[i]), w = Math.min(Math.min(VB.hor ? VB.W * 0.48 : VB.W, 560) / 3.25, VB.H * 0.17), logros = h('ul.logros.desfile'), fuera = () => { if (T) T.leave(); };
-    U.show(() => fija('podium', h('h1', {}, won ? di('¡Has ganado!') : di('¡Gana {0}!', ord[0].name)), [h('div.stand', {}, slots.map(i => { const p = three[i]; const c = C.avatar(p.char, p.acc, w, w * 1.22, i ? 'clap' : 'dance'); c.addEventListener('pointerdown', () => { c.actor.play('ole', 1.5); A.play('ole', i); }); return h('div.p' + (i + 1), { style: { '--c': p.color } }, c, h('div.box', {}, pic('medalla_' + (i + 1)), h('span', {}, p.name), h('small', {}, M.totals[p.id]))); })), ord.length > 3 ? h('p.rest', {}, ord.slice(3).map((p, i) => `${i + 4}. ${p.name}, ${M.totals[p.id]}`).join('   ')) : null, logros], [
-      M.rapida ? U.ticket(di('Buscar otra partida'), () => { fuera(); rapida(); }) : T ? U.ticket(di(host ? 'Otra fiesta en la sala' : 'Volver a la sala'), () => lobby(T)) : U.ticket(di('Otra fiesta'), () => begin({ ...M, seed: 0, lang: VB.idioma.cur, players: M.players.map(({ color, ...p }) => p) })), U.plain(di('A la portada'), () => { fuera(); home(); })]), { scene: 'traca' }).then(async el => {
+    const ord = M.players.slice().sort((a, b) => M.totals[b.id] - M.totals[a.id]), mine = M.players.find(p => p.kind === 'me'), top = M.totals[ord[0].id], empate = ord.length > 1 && M.totals[ord[1].id] === top, won = mine && ord[0] === mine && !empate, T = M.table, host = T && T.list().find(p => p.me)?.host, antes = M.foto || LG.foto(), chis = M.chis === undefined ? VB.temporada.puntos() : M.chis;
+    LG.partida({ puntos: mine ? M.totals[mine.id] : 0, gana: won, empata: empate && mine && M.totals[mine.id] === top, rivales: mine ? ord.length - 1 : 0, gente: M.kind === 'net' || M.kind === 'pass' }); A.music('fin', 3); const fuera = () => { if (T) T.leave(); };
+    M.co = VB.corona.sigue(M.co, ord, M.totals); if (T && M.co) T.set({ co: M.co });
+    /* Tres columnas escalonadas y, si hay más gente, el resto en fichas debajo. Las medidas salen del hueco que queda en la pantalla. */
+    const n = ord.length, puestoDe = p => 1 + ord.filter(x => M.totals[x.id] > M.totals[p.id]).length, ancho = Math.min(VB.W - 28, VB.hor ? 620 : 520), parte = n === 1 ? [0.54] : n === 2 ? [0.51, 0.46] : [0.37, 0.31, 0.31], resto = Math.max(0, n - 3);
+    const corona = !!(M.co && M.co.n), alto = Math.max(184, Math.min(VB.H - 304 - (corona ? 90 : 40) - resto * 46 - (resto ? 14 : 0), ancho * parte[0] * 1.9, 390)), lado = Math.round(Math.min(ancho * parte[0] * 0.46, alto * 0.27, 82)), altura = q => Math.round(Math.max(180, alto * [1, 0.88, 0.78][Math.min(2, q - 1)]));
+    /* El número del puesto mide lo mismo en todas las columnas; solo el del primero crece. */
+    const tope = Math.min(...ord.slice(0, 3).map((p, i) => Math.min(ancho * parte[i] * 0.5, altura(puestoDe(p)) - lado * 0.5 - 100 - ancho * parte[i] * 0.15))), cifra = q => Math.round(Math.min(q === 1 ? tope * 1.4 : tope, altura(q) - lado * 0.5 - 100 - ancho * parte[0] * 0.15, 118));
+    const datos = p => { const k = (M.words || {})[p.id] || 0; return { puntos: h('b.tantos', {}, '0'), pals: h('small', {}, k === 1 ? di('1 palabra') : di('{0} palabras', k)), nom: h('span.nom', {}, p.name), lleva: M.co && M.co.n && M.co.u === VB.corona.llave(p), puesto: puestoDe(p) }; };
+    const cara = (p, lado, i) => { const c = P.cara(p, lado, i ? 'clap' : 'dance'); c.style.width = c.style.height = lado + 'px'; c.addEventListener('click', () => { c.actor.play('ole', 1.5); A.play('ole', i % 3); }); return c; };
+    const orden = q => h('strong', {}, h('span', {}, h('img', { src: `img/final/puesto_${q}.webp`, alt: String(q), draggable: 'false' }), h('sup' + (VB.idioma.cur === 'de' ? '.punto' : ''), {}, SUFIJO(q))));
+    const columna = (p, i) => {
+      const d = datos(p), w = Math.round(ancho * parte[i]);
+      return h('li.columna.p' + d.puesto, { style: { '--c': p.color, '--d': (Math.min(n, 3) - 1 - i) * 0.24 + 's', '--k': w / 440 + 'px', '--bt': Math.round(w * 0.352) + 'px', '--bl': Math.round(w * 0.386) + 'px', '--bb': Math.round(w * 0.17) + 'px', '--l': lado + 'px', '--h': cifra(d.puesto) + 'px', '--s': Math.round(Math.min(w * 0.25, 40)) + 'px', width: w + 'px', height: altura(d.puesto) + 'px' } },
+        cara(p, lado, i), d.lleva ? VB.corona.dibuja(M.co.n) : null, h('div.cinta', {}, d.nom), d.puntos, d.pals, orden(d.puesto));
+    };
+    const ficha = (p, i) => { const d = datos(p); return h('li.puesto-ficha.p' + d.puesto, { style: { '--c': p.color, '--d': 0.7 + i * 0.09 + 's' } }, orden(d.puesto), cara(p, 32, i + 3), d.nom, d.pals, d.puntos); };
+    const lista = h('div.final', { style: { 'padding-top': Math.round(lado * (corona ? 1.46 : 0.62)) + 'px' } }, h('ol.columnas', {}, ord.slice(0, 3).map(columna)), n > 3 ? h('ol.resto', { start: 4 }, ord.slice(3).map(ficha)) : null);
+    /* Las medallas y los premios van en su propia pantalla, solo cuando hay algo que celebrar. */
+    const tras = fn => () => (VB.premios.cola.length || LG.sube(antes) ? premios(antes, chis, fn) : fn());
+    U.show(() => fija('podium', h('h1', {}, empate ? di('¡Empate!') : won ? di('¡Has ganado!') : di('¡Gana {0}!', ord[0].name)), [lista], [
+      M.rapida ? U.ticket(di('Buscar otra partida'), tras(() => { fuera(); rapida(); })) : T ? U.ticket(di(host ? 'Otra fiesta en la sala' : 'Volver a la sala'), tras(() => lobby(T))) : U.ticket(di('Otra fiesta'), tras(() => begin({ ...M, seed: 0, lang: VB.idioma.cur, players: M.players.map(({ color, ...p }) => p) }))), U.plain(di('A la portada'), tras(() => { fuera(); home(); }))]), { scene: 'traca' }).then(async el => {
       VB.fx.rain(80); (async () => { for (let i = 0; i < 7 && el.isConnected; i++) { VB.fx.rocket(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * 0.75); await wait(520 + Math.random() * 500); } })();
-      await wait(2300); if (!el.isConnected) return; await LG.desfile(logros, antes, { extra: () => VB.temporada.cierre(chis) }); if (el.isConnected) await P.entrega();
+      /* cada marcador sube cuando su columna ha llegado, de la última a la primera */
+      lista.querySelectorAll('.tantos').forEach((b, i) => { const fin = M.totals[ord[i].id], t0 = performance.now() + Math.max(0, 2 - i) * 240 + 450; const paso = t => { if (!b.isConnected) return; const k = VB.calm() ? 1 : Math.max(0, Math.min(1, (t - t0) / 900)); b.textContent = Math.round(fin * VB.ease.io(k)); if (k < 1) requestAnimationFrame(paso); else if (!i) A.play('level', 2); }; requestAnimationFrame(paso); });
     });
+  }
+  function premios(antes, chis, luego) {
+    const logros = h('ul.logros.desfile'); let ya = false;
+    U.show(() => fija('premios', h('h1', {}, di('Logros')), [logros], U.ticket(di('Listo'), () => { if (!ya) { ya = true; luego(); } })), { scene: 'traca' }).then(async el => { await wait(350); if (!el.isConnected) return; await LG.desfile(logros, antes, { extra: () => VB.temporada.cierre(chis) }); if (el.isConnected) await P.entrega(); });
   }
 
   /* ---------- reto del día ---------- */
@@ -260,10 +286,31 @@
   const lamp = () => h('span.lamp', {}, pic('farol_yema'));
 
   /* ---------- sala de amigos ---------- */
-  async function lobbyDoor() {
+  async function lobbyDoor(invitado) {
+    if (typeof invitado !== 'string') invitado = ''; // desde el menú llega el toque, no un código
     const inp = h('input', { id: 'codigo', maxlength: 4, placeholder: 'ABCD', autocomplete: 'off', autocapitalize: 'characters', 'aria-label': di('Código de la sala') }), msg = h('p.small', {}, di('Cada persona abre este mismo juego en su móvil y escribe el código.')); inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, ''); });
-    const enter = async (code, host) => { msg.textContent = di('Buscando mesa…'); try { const t = await Promise.race([VB.net.Table.open(code), wait(12000).then(() => { throw Error(); })]); await t.set({ n: me.name, c: me.char, a: me.acc, m: me.marco || null, at: Date.now(), host: host || null, s: 0, ep: 0, done: 0, log: '', g: host ? { ep: 0, ph: 'lobby', lang: VB.idioma.cur } : null }); lobby(t); } catch { msg.textContent = di('No se puede abrir la sala ahora. Mirad la conexión y probad otra vez, o jugad pasando el móvil.'); } };
-    U.show(() => h('main.screen.door', {}, top(di('Sala de amigos'), enLinea), h('div.poster', { style: { '--c': '#129a5b' } }, h('h2', {}, di('Cada uno con su móvil')), msg, U.ticket(di('Abrir una sala'), () => enter(VB.net.code(), true)), h('div.or', {}, di('o entra en una')), h('div.code', {}, inp, U.ticket(di('Entrar'), () => { if (inp.value.length === 4) enter(inp.value, false); else { msg.textContent = di('El código tiene cuatro letras.'); inp.focus(); } }, { cls: 'blue' }))), h('div.peek', {}, C.IDS.slice(0, 4).map(i => C.avatar(i, 'nada', 72, 90, 'dance')))), { scene: 'home' });
+    let entrando = false; const enter = async (code, host) => { if (entrando) return; entrando = true; msg.textContent = di('Buscando mesa…'); try { const abre = VB.net.Table.open(code); let t = null; t = await Promise.race([abre, wait(12000).then(() => { if (t) return t; abre.then(x => x.leave(), () => {}); throw Error(); })]); if (!msg.isConnected) return t.leave(); t.mia = !!host; await t.set({ n: me.name, c: me.char, a: me.acc, m: me.marco || null, at: Date.now(), host: host || null, s: 0, ep: 0, done: 0, log: '', g: host ? { ep: 0, ph: 'lobby', lang: VB.idioma.cur } : null }); lobby(t); } catch { entrando = false; msg.textContent = di('No se puede abrir la sala ahora. Mirad la conexión y probad otra vez, o jugad pasando el móvil.'); } };
+    await U.show(() => h('main.screen.door', {}, top(di('Sala de amigos'), enLinea), h('div.poster', { style: { '--c': '#129a5b' } }, h('h2', {}, di('Cada uno con su móvil')), msg, U.ticket(di('Abrir una sala'), () => enter(VB.net.code(), true)), h('div.or', {}, di('o entra en una')), h('div.code', {}, inp, U.ticket(di('Entrar'), () => { if (inp.value.length === 4) enter(inp.value, false); else { msg.textContent = di('El código tiene cuatro letras.'); inp.focus(); } }, { cls: 'blue' }))), h('div.peek', {}, C.IDS.slice(0, 4).map(i => C.avatar(i, 'nada', 72, 90, 'dance')))), { scene: 'home' });
+    if (invitado) { inp.value = invitado; enter(invitado, false); }
+  }
+  /* ---------- invitar ---------- */
+  const enlace = code => `${VB.config.origen}jugar/?sala=${code}`;
+  function invita(code) {
+    const q = qrcode(0, 'M'); q.addData(enlace(code)); q.make(); const n = q.getModuleCount(), k = 8, cv = h('canvas.qr', { role: 'img', 'aria-label': di('Código de la sala') }); cv.width = cv.height = (n + 8) * k;
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#1d0a14'; for (let f = 0; f < n; f++) for (let c = 0; c < n; c++) if (q.isDark(f, c)) g.fillRect((c + 4) * k, (f + 4) * k, k, k);
+    const s = U.sheet(di('Invitar a la sala'), cv, h('p', {}, di('Escanéalo con la cámara del móvil.')), U.ticket(di('Compartir enlace'), async () => { const txt = `${di('Entra en mi sala de Verbena: {0}', code)} ${enlace(code)}`; if (await VB.app.compartir(txt)) return; try { await navigator.clipboard.writeText(txt); U.toast(di('Copiado. Pégalo donde quieras.')); } catch { U.toast(di('No se pudo copiar.')); } }), U.plain(di('Cerrar'), () => s.end()));
+    return s;
+  }
+  /* Se ha abierto el enlace de una sala (desde el QR o un mensaje). */
+  function invitacion() {
+    const N = window.VerbenaApp; let c = '';
+    if (N) c = N.salaPendiente ? N.salaPendiente() : ''; else { const u = new URL(location.href); c = u.searchParams.get('sala') || ''; if (c) { u.searchParams.delete('sala'); history.replaceState(null, '', u); } }
+    c = String(c).toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) return;
+    if (document.querySelector('.play, .count, .rank, .intro, .lobby, .podium, .premios')) return U.toast(di('Sal de la partida y vuelve a escanear el código.'));
+    const entrar = () => first(() => lobbyDoor(c));
+    if (N || !/Android/i.test(navigator.userAgent)) return entrar();
+    const app = `intent://sala/${c}#Intent;scheme=verbena;package=es.verbena.juego;S.browser_fallback_url=${encodeURIComponent(VB.config.origen)};end`;
+    const s = U.sheet(di('Entrar a la sala {0}', c), U.ticket(di('Abrir en la app'), () => { s.end(); location.href = app; }), U.plain(di('Jugar aquí'), () => { s.end(); entrar(); }));
   }
   /* ---------- partida rápida ---------- */
   function rapida() {
@@ -278,20 +325,53 @@
       try { B = VB.linea.busca(me, plan, dice); const q = await B.p; clearInterval(tm); if (!q || ido) return; A.play('level', 3); A.buzz([30, 40, 60]); await wait(500); if (ido || !el.isConnected) { q.T.leave(); return; } netMatch(q.T, q.g, true); } catch { clearInterval(tm); if (!ido && el.isConnected) { falla(); U.encaja(el); } }
     });
   }
-  const nudge = (T, M) => { const g = T.list().find(p => p.me).g; T.set({ g: { ...g, ep: g.ep + 1, i: M.i + 1, ph: M.i + 1 >= M.plan.length ? 'end' : 'round' } }); };
+  /* Al pasar de ronda entra quien esté en la sala, también quien llegó (o volvió) a mitad. «tot» son los puntos de
+     quien está; «fuera», quien jugó y se fue (así todos los móviles enseñan la misma clasificación). */
+  const sentado = q => ({ id: q.id, u: q.u, kind: q.me ? 'me' : 'net', name: q.name, char: q.char, acc: q.acc, marco: q.marco });
+  const ausente = (x, i) => ({ id: 'x' + i, u: String((x && x.u) || '').slice(0, 16), kind: 'net', name: VB.net.clean(x && x.n) || di('Alguien'), char: C.CAST[x && x.c] ? x.c : C.IDS[0], acc: C.ACC[x && x.a] ? x.a : 'nada', marco: P.COSAS.marco[x && x.m] ? x.m : '', tot: Math.max(0, Number(x && x.t) || 0), pal: Math.max(0, Number(x && x.w) || 0) });
+  const sitio = (M, q, L) => M.players.findIndex(p => p.u && p.u === q.u && !L.some(x => x.id === p.id));
+  const nudge = (T, M) => {
+    const L = T.list(), g = L.find(p => p.me).g, tot = {}, pal = {}, w = M.words || {}; for (const q of L) { const p = M.players.find(x => x.id === q.id) || M.players[sitio(M, q, L)]; tot[q.id] = p ? M.totals[p.id] || 0 : 0; pal[q.id] = p ? w[p.id] || 0 : 0; }
+    const fuera = M.players.filter(p => !L.some(x => x.id === p.id || (p.u && x.u === p.u))).slice(0, 8).map(p => ({ u: p.u, n: p.name, c: p.char, a: p.acc, m: p.marco, t: M.totals[p.id] || 0, w: w[p.id] || 0 }));
+    T.set({ g: { ...g, ep: g.ep + 1, i: M.i + 1, ph: M.i + 1 >= M.plan.length ? 'end' : 'round', ids: L.map(p => p.id), tot, pal, fuera } });
+  };
+  /* La corona más reciente que alguien de la sala conozca. */
+  const coronaDe = L => L.map(p => p.co).filter(Boolean).sort((a, b) => b.s - a.s)[0] || null;
   function lobby(T) {
-    A.music('home', 2); const folk = h('div.guests'), foot = h('div.foot'); let started = false, seen = '', base = T.list().find(p => p.host)?.g?.ep || 0; T.set({ s: 0, log: '' }); const isHost = () => T.list().find(p => p.me)?.host; if (isHost()) T.set({ g: { ep: base, ph: 'lobby', lang: VB.idioma.cur } });
-    const conf = h('div.conf'), habla = h('p.small.habla'); const draw = () => {
-      if (T.dead) { off(); T.leave(); U.toast(di('Se ha perdido la sala')); return home(); } const L = T.list(), hst = L.find(p => p.host); if (!hst && L.length) { const f = L[0]; if (f.me) setTimeout(() => { if (!T.list().some(p => p.host)) T.set({ host: true, g: { ep: base, ph: 'lobby', lang: VB.idioma.cur } }); }, 1500); }
-      const key = L.map(p => p.id + p.name + p.char + p.acc + p.host).join(); if (key !== seen) { const had = seen; seen = key; folk.replaceChildren(...L.map(p => h('div', { style: { '--c': C.CAST[p.char].color } }, C.avatar(p.char, p.acc, 78, 96, 'dance'), h('b', {}, p.name), h('small', {}, p.me ? di('Tú') : p.host ? di('Lleva la sala') : ' ')))); if (had) A.play('ole', L.length); const H = isHost(); foot.replaceChildren(H ? U.ticket(di(L.length > 1 ? 'Empezar la fiesta' : 'Esperando gente'), () => { const me0 = T.list().find(p => p.me); T.set({ g: { ...me0.g, ep: (me0.g.ep || 0) + 1, ph: 'round', i: 0, seed: (Math.random() * 1e9) | 0, lang: VB.idioma.cur, plan: cfg.plan.slice(), dur: cfg.dur, size: cfg.size, tramp: cfg.tramp, esc: lugares(cfg.plan), ids: T.list().map(p => p.id) } }); }, { off: L.length < 2, sub: di('{0} en la sala', L.length) }) : h('p.small', {}, di('Empieza cuando quiera quien lleva la sala.'))); conf.replaceChildren(...(H ? [partida(true), rondas(() => cfg.plan)] : [])); }
-      const g = hst && hst.g, lg = g && VB.idioma.IDIOMAS[g.lang]; if (lg) habla.textContent = g.lang === VB.idioma.cur ? '' : di('Se juega con palabras en: {0}', lg.n); if (g && g.ph === 'round' && !started && g.ep > base && Array.isArray(g.ids) && g.i === 0) { const mine = L.find(p => p.me); if (!g.ids.includes(mine.id)) return; started = true; off(); netMatch(T, g); }
-    }; const off = T.on(draw);
-    U.show(() => fija('lobby', top(di('Sala'), () => { off(); T.leave(); enLinea(); }), [h('div.plate', {}, h('small', {}, di('Código')), h('b', {}, T.code)), h('div.share', {}, h('p.small', {}, di('Comparte el juego y dales este código'))), folk, habla, conf], foot), { scene: 'home' }).then(draw);
+    let sabida = 0;
+    A.music('home', 2); const folk = h('div.guests'), foot = h('div.foot'), t0 = Date.now(); let started = false, seen = '', off = () => {}, hoja = null, tm = 0, base = T.list().find(p => p.host)?.g?.ep || 0; T.set({ s: 0, log: '', en: null }); const isHost = () => T.list().find(p => p.me)?.host; if (isHost()) T.set({ g: { ep: base, ph: 'lobby', lang: VB.idioma.cur } });
+    const conf = h('div.conf'), habla = h('p.small.habla'), falta = h('p.small.habla');
+    const sale = () => { off(); if (hoja) hoja.end(); hoja = null; };
+    const draw = () => {
+      if (T.dead) { sale(); T.leave(); U.toast(di('Se ha perdido la sala')); return home(); } const L = T.list(), hst = L.find(p => p.host), mine = L.find(p => p.me); if (L.length > 1) T.visto = true;
+      /* la corona se pasa de móvil en móvil: así sigue aunque quien estaba al principio se haya ido */
+      const co = coronaDe(L); if (mine && co && co.s > Math.max(sabida, (mine.co && mine.co.s) || 0)) { sabida = co.s; T.set({ co }); }
+      /* Nadie lleva la sala: la toma quien llegó antes. No si hay una partida en marcha (eligen quienes juegan) ni con un código en el que no se ha visto a nadie. */
+      const puedo = M => { const P0 = M.find(p => p.me); return P0 && M[0] === P0 && (T.mia || T.visto) && !M.some(p => p.host || p.en); };
+      if (puedo(L)) setTimeout(() => { if (puedo(T.list())) T.set({ host: true, g: { ep: base, ph: 'lobby', lang: VB.idioma.cur } }); }, 1500);
+      if (mine && mine.pide && !mine.host) T.set({ host: null }); const H = !!(mine && mine.host), key = L.map(p => p.id + p.name + p.char + p.acc + p.host + p.aus).join() + H; if (key !== seen) { const had = seen; seen = key; folk.replaceChildren(...L.map(p => h('div', { style: { '--c': C.CAST[p.char].color } }, C.avatar(p.char, p.acc, 78, 96, 'dance'), h('b', {}, p.name), h('small', {}, p.me ? di('Tú') : p.aus ? di('Ha salido un momento') : p.host ? di('Lleva la sala') : ' ')))); if (had) A.play('ole', L.length); foot.replaceChildren(H ? U.ticket(di(L.length > 1 ? 'Empezar la fiesta' : 'Esperando gente'), () => { const me0 = T.list().find(p => p.me); T.set({ g: { ...me0.g, ep: ((me0.g && me0.g.ep) || 0) + 1, ph: 'round', i: 0, seed: (Math.random() * 1e9) | 0, lang: VB.idioma.cur, plan: cfg.plan.slice(), dur: cfg.dur, size: cfg.size, tramp: cfg.tramp, esc: lugares(cfg.plan), ids: T.list().map(p => p.id), tot: {}, pal: {}, fuera: [], co: coronaDe(T.list()) } }); }, { off: L.length < 2, sub: di('{0} en la sala', L.length) }) : h('p.small', {})); conf.replaceChildren(...(H ? [partida(true), rondas(() => cfg.plan)] : [])); }
+      const g = hst && hst.g, lg = g && VB.idioma.IDIOMAS[g.lang]; habla.textContent = lg && g.lang !== VB.idioma.cur ? di('Se juega con palabras en: {0}', lg.n) : '';
+      const v = VB.config.version, viejos = L.filter(p => !p.me && p.v < v); falta.textContent = L.some(p => p.v > v) ? di('Hay una versión nueva del juego: actualízalo para jugar con el resto.') : viejos.length ? di('Falta actualizar el juego: {0}', viejos.map(p => p.name).join(', ')) : '';
+      if (!H) { const p = foot.querySelector('p'); if (p) p.textContent = !mine ? di('La sala está llena.') : !T.mia && !T.visto && Date.now() - t0 > 6000 ? di('No se ve a nadie en la sala {0}. Comprueba el código.', T.code) : !g || g.ph !== 'round' ? di('Empieza cuando quiera quien lleva la sala.') : g.i + 1 < (g.plan || []).length ? di('Hay una partida en marcha. Entras en la siguiente ronda.') : di('Hay una partida en marcha. Entras en la próxima.'); }
+      if (mine && g && g.ph === 'round' && !started && g.ep > base && Array.isArray(g.ids) && g.ids.includes(mine.id)) { started = true; sale(); netMatch(T, g); }
+    };
+    const un = T.on(draw); off = () => { un(); clearInterval(tm); };
+    U.show(() => fija('lobby', top(di('Sala'), () => { sale(); T.leave(); enLinea(); }), [h('div.plate', {}, h('small', {}, di('Código')), h('b', {}, T.code)), h('div.share', {}, h('p.small', {}, di('Comparte el juego y dales este código')), U.plain(di('Invitar con QR'), () => (hoja = invita(T.code)))), folk, habla, falta, conf], foot), { scene: 'home' }).then(el => { if (started) return; draw(); tm = setInterval(() => (el.isConnected ? draw() : clearInterval(tm)), 1000); });
   }
   async function netMatch(T, g, rapida = false) {
-    const L = T.list(), plan = (Array.isArray(g.plan) ? g.plan : []).filter(m => MODES[m]).slice(0, 5), M = { kind: 'net', rapida, tramp: !!g.tramp, esc: Array.isArray(g.esc) ? g.esc.slice(0, 5).map(k => (VB.camino.ZONAS.some(z => z.k === k) ? k : 'plaza')) : null, ...foto(), lang: VB.idioma.IDIOMAS[g.lang] ? g.lang : 'es', table: T, players: paint(L.filter(p => g.ids.includes(p.id)).map(p => ({ id: p.id, kind: p.me ? 'me' : 'net', name: p.name, char: p.char, acc: p.acc, marco: p.marco }))), plan: plan.length ? plan : ['plaza'], dur: DUR.includes(g.dur) ? g.dur : 90, opt: { size: VB.board.SIZES.includes(g.size) ? g.size : 16 }, seed: Number(g.seed) || 1, i: 0, ep: g.ep, rounds: [], totals: {} }; M.players.forEach(p => (M.totals[p.id] = 0));
+    const L = T.list(), plan = (Array.isArray(g.plan) ? g.plan : []).filter(m => MODES[m]).slice(0, 5), M = { kind: 'net', rapida, tramp: !!g.tramp, esc: Array.isArray(g.esc) ? g.esc.slice(0, 5).map(k => (VB.camino.ZONAS.some(z => z.k === k) ? k : 'plaza')) : null, ...foto(), lang: VB.idioma.IDIOMAS[g.lang] ? g.lang : 'es', table: T, players: paint(L.filter(p => g.ids.includes(p.id)).map(sentado).concat((Array.isArray(g.fuera) ? g.fuera : []).slice(0, 8).map(ausente).filter(x => !L.some(p => p.u && p.u === x.u)))), plan: plan.length ? plan : ['plaza'], dur: DUR.includes(g.dur) ? g.dur : 90, opt: { size: VB.board.SIZES.includes(g.size) ? g.size : 16 }, seed: Number(g.seed) || 1, i: Math.max(0, Math.min(4, g.i | 0)), ep: g.ep, rounds: [], totals: {}, words: {}, co: VB.corona.limpia(g.co) }; const lleva = (G, id, k = 'tot') => Math.max(0, Number(G[k] && G[k][id]) || 0); M.players.forEach(p => { M.totals[p.id] = p.tot !== undefined ? p.tot : lleva(g, p.id); M.words[p.id] = p.pal !== undefined ? p.pal : lleva(g, p.id, 'pal'); }); T.set({ en: 1 });
     /* Quien lleva la sala marca el paso; si se va, hereda la siguiente persona. */
-    let ep = g.ep, lastG = g; M.check = () => { const Q = T.list(), hh = Q.find(p => p.host); if (hh && hh.g) lastG = hh.g; else if (!hh && Q[0] && Q[0].me && !M.heir) { M.heir = 1; setTimeout(() => { if (!T.list().some(p => p.host)) T.set({ host: true, g: lastG }); M.heir = 0; }, 2500); } if (lastG.ep > ep && M.onNext) { ep = M.ep = lastG.ep; const f = M.onNext; M.onNext = null; f(); } else if (lastG.ep > ep && M.onTarde) M.onTarde(); }; const off = T.on(M.check); await run(M); off();
+    let ep = g.ep, lastG = g; M.check = () => { const Q = T.list(), hh = Q.find(p => p.host), mio = Q.find(p => p.me), J = Q.filter(p => (p.me || p.en) && !p.aus); if (mio && mio.pide && !mio.host) T.set({ host: null }); if (hh && hh.g) lastG = hh.g;
+      /* Sin nadie que lleve la sala, o si ha salido y tarda en volver, la toma quien sigue jugando. */
+      if ((!hh || hh.aus) && J[0] && J[0].me && !M.heir) { M.heir = 1; setTimeout(() => { const x = T.list().find(p => p.host); if (!x || x.aus) T.set({ host: true, g: lastG }); M.heir = 0; }, hh ? 8000 : 2500); } if (lastG.ep > ep && M.onNext) { ep = M.ep = lastG.ep; const f = M.onNext; M.onNext = null; f(); } else if (lastG.ep > ep && M.onTarde) M.onTarde(); }; const off = T.on(M.check);
+    /* Antes de cada ronda se sienta quien se haya incorporado. Quien vuelve recupera su sitio y sus puntos. */
+    M.entran = () => {
+      const L = T.list(), ids = Array.isArray(lastG.ids) ? lastG.ids : [];
+      /* Quien se quedó atrás salta a la ronda en la que va la sala, para no jugar otro tablero. */
+      if (lastG.ph === 'round' && lastG.i > M.i && lastG.i < M.plan.length) M.i = lastG.i; ep = M.ep = Math.max(ep, lastG.ep);
+      for (const q of L) { if (!ids.includes(q.id) || M.players.some(p => p.id === q.id)) continue; const k = sitio(M, q, L), p = sentado(q); if (k >= 0) { const antes = M.players[k].id; M.totals[p.id] = M.totals[antes]; delete M.totals[antes]; M.words[p.id] = M.words[antes]; delete M.words[antes]; M.players[k] = p; } else { M.totals[p.id] = lleva(lastG, p.id); M.words[p.id] = lleva(lastG, p.id, 'pal'); M.players.push(p); } } paint(M.players);
+    };
+    await run(M); off();
   }
-  VB.screens = { home, learn, me, cfg, stats, resume, guarda: save, piezas: { podium, fija, top, dress, pic, emblem, lamp, paint, dicc, recount } };
+  VB.screens = { home, invitacion, learn, me, cfg, stats, resume, guarda: save, piezas: { podium, fija, top, dress, pic, emblem, lamp, paint, dicc, recount } };
 }

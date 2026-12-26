@@ -35,7 +35,7 @@
   /* El fuego de un icono: lo lleva tu cara y es lo que ven los demás en tu ficha. Prende y se apaga poco a poco,
      por detrás de la cara. Todas las auras comparten el mismo reloj, que se para cuando no arde ninguna. */
   const VIVAS = new Set(); let girando = false, antes = 0, reloj = 0;
-  const gira = ahora => { const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora; if (!VB.calm()) reloj += dt; for (const a of VIVAS) a.paso(dt); if (VIVAS.size) requestAnimationFrame(gira); else girando = false; };
+  const gira = ahora => { const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora; if (!VB.calm()) reloj += dt; for (const a of VIVAS) a.paso(dt); if (!VIVAS.size) return (girando = false); };
   class Aura {
     constructor(caja, cara) { this.caja = caja; this.cara = cara; this.lv = 0; this.tinta = 1; this.i = 0; this.empuje = 0; this.k = h('canvas.aura', { 'aria-hidden': 'true' }); this.g = this.k.getContext('2d'); caja.insertBefore(this.k, caja.firstChild);
       /* la caja del conteo de palabras, si la ficha la tiene: le salen púas de fuego de su mismo color */
@@ -63,7 +63,7 @@
       this.R = this.cara.classList.contains('marco') ? S * 0.68 : S * 0.5 + 4;
       if (this.k.width !== Math.round(this.W * D)) { this.k.width = this.k.height = Math.round(this.W * D); this.D = D; this.k.style.width = this.k.style.height = this.W + 'px'; }
       this.k.style.left = this.cara.offsetLeft + S / 2 - this.W / 2 + 'px'; this.k.style.top = this.cara.offsetTop + S / 2 - this.W / 2 + 'px';
-      VIVAS.add(this); if (!girando) { girando = true; antes = performance.now(); requestAnimationFrame(gira); }
+      VIVAS.add(this); if (!girando) { girando = true; antes = performance.now(); VB.ritmo.pon(gira, 2); }
     }
     paso(dt) {
       this.i += ((this.lv ? 1 : 0) - this.i) * Math.min(1, dt * (this.lv ? 6 : 2.6)); this.empuje *= Math.exp(-dt * 2.6);
@@ -147,8 +147,8 @@
     ascua(brio = 1) { const { cx, cy, U } = this.view; this.ascuas.push({ x: cx + (Math.random() - 0.5) * U * 2, y: cy - U + 4, vx: (Math.random() - 0.5) * 40 * brio, vy: -(30 + Math.random() * 70) * brio, t: 0, life: 0.6 + Math.random() * 0.8, r: 1.2 + Math.random() * 2.2, c: (this.tinta === 3 ? CICLO[Math.floor(Math.random() * 3)] : TINTA[this.tinta]).chispa }); }
     anda() {
       if (this.run) return; this.run = true; let antes = performance.now();
-      const f = ahora => { if (!this.run || !this.lienzo.isConnected) { this.run = false; return; } const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora; this.pinta(dt); if (this.lv || this.i > 0.01 || this.ascuas.length || this.humo.length) requestAnimationFrame(f); else { this.run = false; this.i = 0; this.g.clearRect(0, 0, this.lienzo.width, this.lienzo.height); } };
-      requestAnimationFrame(f);
+      const f = ahora => { if (!this.run || !this.lienzo.isConnected) { this.run = false; return false; } const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora; this.pinta(dt); if (this.lv || this.i > 0.01 || this.ascuas.length || this.humo.length) return; this.run = false; this.i = 0; this.g.clearRect(0, 0, this.lienzo.width, this.lienzo.height); return false; };
+      VB.ritmo.pon(f, 2);
     }
     pinta(dt) {
       const L = this.lienzo, v = this.view, W = this.el.clientWidth, H = this.cv.offsetHeight, D = Math.min(2, VB.dpr || 1), quieto = VB.calm(); if (!H) return;

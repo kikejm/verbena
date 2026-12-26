@@ -1,15 +1,24 @@
 """Junta los renders de zonas y mapa: fondos, máscaras de vida y atlas de piezas móviles.
 Uso: atlas_vida.py renders proyecto   (renders: carpeta con todos los .png y .json, sin subcarpetas)"""
 import sys, glob, os, json
+import numpy as np
 from PIL import Image, ImageFilter
 R, P = sys.argv[1:3]; tot = 0; V = {}; it = []; sys.path.insert(0, os.path.dirname(__file__))
 for d in ('plaza', 'mapa'): os.makedirs(f'{P}/img/{d}', exist_ok=True)
 def guarda(im, f, **k):
     global tot; im.save(f'{P}/{f}', method=6, **k); tot += os.path.getsize(f'{P}/{f}')
+def noche(k, m):
+    """De noche se encienden ventanas y farolas: su resplandor sale del canal azul de la máscara."""
+    b = m.getchannel('B').point(lambda v: v if v > 60 else 0); w = 300; b = b.resize((w, round(w * b.height / b.width)), Image.BOX); s = [np.asarray(b.filter(ImageFilter.GaussianBlur(r)), float) / 255 * q for r, q in ((1.6, .55), (5, .8), (13, 1.1))]
+    a = np.clip(sum(s), 0, 1)[..., None] * np.array([255, 176, 92]); guarda(Image.fromarray(a.astype('uint8')), f'img/plaza/halo-{k}-n.webp', quality=72)
 afila = ImageFilter.UnsharpMask(1.1, 45, 2)
 for f in sorted(glob.glob(f'{R}/*.png')):
     k = os.path.basename(f)[:-4]
+    if k.endswith('-h'):      # resplandor de las luces de cada escenario
+        if k.startswith(('plaza-', 'lomas-')) and not k.endswith('-plaza-h') and '-c' not in k: guarda(Image.open(f).convert('RGB'), f'img/plaza/halo-{k[:-2]}.webp', quality=72)
+        continue
     if k.endswith('-v'):
+        if k.startswith(('plaza-', 'lomas-')): noche(k[:-2], Image.open(f).convert('RGB'))
         k = k[:-2]; im = Image.open(f).convert('RGB'); guarda(im, f'img/mapa/v{k[1:]}.webp' if k[0] == 'z' else f'img/mapa/w{k[1:]}.webp' if k[0] == 'l' and k[1:].isdigit() else f'img/plaza/vida-{k}.webp', quality=70)
     elif '-c' in k and k.rsplit('-c', 1)[1].isdigit(): it.append((k.replace('-c', '-'), Image.open(f).convert('RGBA'), 0, 0, 1))
     elif k[0] in 'zl' and k[1:].isdigit(): guarda(Image.open(f).convert('RGB').filter(afila), f'img/mapa/{k}.webp', quality=84)

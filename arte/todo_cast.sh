@@ -1,4 +1,5 @@
 #!/bin/bash
-# Hornea todo el reparto en paralelo. PY=python con bpy, SAL=carpeta de salida
-A=$(dirname $(realpath $0)); export HILOS=2
-printf '%s\n' faro clavel cordobes croque boti peineta churri dina parpusa casta sandi gafas pimi pimi_rojo bigote pajarita piezas | xargs -P 2 -I{} sh -c "$PY $A/hornear_cast.py {} $SAL > $SAL/{}.log 2>&1; grep -E 'HECHO|Error' $SAL/{}.log | tail -2"
+# Hornea todo el reparto en paralelo: color, párpados y profundidad de cada postura. PY = python con bpy, SAL = carpeta de salida, P = a la vez.
+A=$(dirname $(realpath $0)); mkdir -p "$SAL"; export HILOS=${HILOS:-1} PY SAL A
+printf '%s\n' faro pimi boti flan churri dina bere sandi casta croque pimi_rojo piezas cordobes clavel peineta parpusa gafas bigote pajarita verbenera corona gorro antifaz flores estrellas paja hojas |
+xargs -P ${P:-4} -I{} sh -c '[ -f $SAL/{}.ok ] || { "$PY" $A/hornear_cast.py {} $SAL 3 40 > $SAL/{}.log 2>&1 && touch $SAL/{}.ok; grep -E "HECHO|Error" $SAL/{}.log | grep -v CUEW | tail -1; }'

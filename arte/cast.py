@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 def eyes(z, surf, gap, r=.135, skin=None, tall=1.18, out=.34):
     """Ojos que asoman del cuerpo y párpados cerrados (solo se ven en el pase cerrado)."""
-    white = Mat('ojo', '#fffdf9', .1, coat=1., coatr=.02, sss=.1, ssss=.02); E, L = [], []; dark = Mat('pliegue', '#3a0d1f', .6)
+    white = Mat('ojo', '#fffdf9', .1, coat=1., coatr=.02, sss=.35, ssss=.03, sssr=(1., .55, .45)); white.mugre('#8a4a58', .10, .75, .35, .95); white.borde('#fff4ea', .10); E, L = [], []; dark = Mat('pliegue', '#3a0d1f', .6)
     ys = {s: surf(s * gap, z) for s in (-1, 1)}; ym = min(ys.values()) * .6 + max(ys.values()) * .4
     for s in (-1, 1):
         rot = (0, 0, s * .16); y = min(ym + .01, ys[s])
@@ -28,7 +28,7 @@ def faro():
             u = ((i + off) / n + .5) % 1; du = abs(u - .5)
             if du < .125 and .22 < v < .7: continue
             for q in (-1, 0, 1): x = (u + q) * W; y = H * v; d.ellipse((x - rx, y - ry, x + rx, y + ry), fill='#fff6e8')
-    m = Mat('papel', rough=.55, sheen=.15, spec=.35); col = m.image(pil_image(im, 'faro'))[0]; fib = m.noise(38, 5, .6, stretch=(1, 1, .35)); c2 = m.mix(m.ramp(fib, [(.4, 0.), (.8, .3)]), col, '#c8102a', 'MULTIPLY'); m.set('Base Color', c2); m.bump(fib, .12, .006); m.set('Emission Color', c2); m.set('Emission Strength', .12)
+    m = Mat('papel', rough=.55, sheen=.15, spec=.35); col = m.image(pil_image(im, 'faro'))[0]; fib = m.noise(38, 5, .6, stretch=(1, 1, .35)); c2 = m.mix(m.ramp(fib, [(.4, 0.), (.8, .3)]), col, '#c8102a', 'MULTIPLY'); m.set('Base Color', c2); m.bump(m.noise(60, 4, .7), .22, .004, m.bump(fib, .22, .008)); m.rug(m.noise(7, 6), .38, .75); lw = m.node('LayerWeight', Blend=.5).outputs['Facing']; m.set('Emission Color', m.mix(m.ramp(lw, [(.0, 1.), (.6, 0.)]), c2, m.mix(.22, c2, '#ff8a20'))); m.set('Emission Strength', m.math('MULTIPLY', m.ramp(m.alto(.35, 1.6), [(.0, .3), (.5, 1.), (1., .35)]), .40)); m.mugre('#5a0418', .07, .8); m.pie('#9a0a30', .35, .8, .6); m.trasluz(.22); m.borde('#ff7a60', .34)
     a, b, cz = .67, .60, .985; ribs = 12
     def fold(t, v, r, z):
         t = (t + math.pi) % TAU - math.pi; face = (1 - smooth01(.45, .85, abs(t))) * smooth01(.60, .72, z) * (1 - smooth01(1.16, 1.28, z)); k = math.cos(v * ribs * TAU) * (1 - .82 * face); return r * (1 + .024 * k) + .004 * noise.noise(Vector((math.sin(t) * 3, math.cos(t) * 3, v * 9))), z
@@ -44,16 +44,22 @@ def faro():
 
 
 def croque():
-    m = Mat('rebozado', rough=.7, sss=.18, ssss=.05, sssr=(1., .45, .15)); n1 = m.noise(9, 8, .62); m.set('Base Color', m.ramp(n1, [(.28, '#b9660c'), (.46, '#ea951a'), (.62, '#fbb233'), (.8, '#ffd46e')])); m.bump(m.noise(30, 8, .7), .5, .02)
+    m = Mat('rebozado', rough=.7, sss=.18, ssss=.05, sssr=(1., .45, .15)); n1 = m.noise(9, 8, .62); m.set('Base Color', m.ramp(n1, [(.28, '#b9660c'), (.46, '#ea951a'), (.62, '#fbb233'), (.8, '#ffd46e')])); m.set('Base Color', m.mix(m.ramp(m.noise(26, 6, .75), [(.36, .5), (.5, 0.)]), m.base(), '#a8560a', 'MULTIPLY')); m.mugre('#8a3c08', .05, .8, .3, .85); m.pie('#b0560e', -.52, .05, .7); m.bump(m.noise(70, 5, .7), .5, .006, m.bump(m.noise(24, 9, .74), .7, .026)); m.rug(m.noise(14, 5), .34, .85); m.borde('#ffd890', 0.42)
     b = ball('cuerpo', (0, 0, .85), 1, m, 7)
     for v in b.data.vertices:
         c = v.co.copy(); p = 2.5; c = c / (abs(c.x) ** p + abs(c.y) ** p + abs(c.z) ** p) ** (1 / p); v.co = Vector((c.x * .67, c.y * .50, c.z * .545 + .02 * math.sin(c.x * 2.2)))
     b.data.update(); displace(b, lambda c: .022 * noise.fractal(c * 5.5, 1., 2., 4) + .010 * noise.noise(c * 19)); crumb = []
-    for i, c in enumerate(('#ffc04a', '#e08e18', '#ffdf96', '#cb7610', '#f3a929', '#ffe7ac')): crumb.append(rock('miga', .021 + .004 * (i % 3), Mat('miga%d' % i, c, .6, sss=.2, ssss=.02), i, 2, .7, (1, .8, .55)))
+    for i, c in enumerate(('#ffc04a', '#e08e18', '#ffdf96', '#cb7610', '#f3a929', '#ffe7ac')): crumb.append(rock('miga', .021 + .004 * (i % 3), Mat('miga%d' % i, c, .48, sss=.45, ssss=.03, sssr=(1., .55, .2)).mugre('#a85a10', .03, .5, .3, .9), i, 2, .7, (1, .8, .55)))
     b2 = to_mesh(b); random.seed(4)
     face = lambda p, n: not (n.y < -.2 and ((abs(abs(p.x) - .21) < .17 and abs(p.z - .06) < .19) or (abs(p.x) < .17 and -.30 < p.z < -.05 and random.random() < .9)))
-    cr = scatter('miga', b2, crumb, 2400, 3, face, (.45, 1.35), .004); skin = Mat('piel', '#f0a328', .6, sss=.2, ssss=.03); skin.bump(skin.noise(40, 6, .7), .4, .012)
+    cr = scatter('miga', b2, crumb, 2400, 3, face, (.45, 1.35), .004); skin = Mat('piel', '#f0a328', .55, sss=.3, ssss=.03); skin.set('Base Color', skin.ramp(skin.noise(22, 6, .7), [(.35, '#d9881a'), (.6, '#f7b03a')])); skin.bump(skin.noise(40, 6, .7), .5, .012); skin.borde('#ffd890', 0.38)
     return pack([b2, *cr], probe(b2), .92, .21, .69, (.40, .74), '#e2901a', 1.385, .74, (.62, .80), .2, .47, skin, .142)
+
+
+def esmalte(m):
+    """Vidriado: craquelado finísimo, ondas del torno y zonas donde el barniz quedó más mate."""
+    v = m.voronoi(15, 'DISTANCE_TO_EDGE'); m.set('Base Color', m.mix(m.math('MULTIPLY', m.ramp(v, [(.0, .55), (.022, 0.)]), m.ramp(m.noise(2.4, 4), [(.42, 0.), (.62, 1.)])), m.base(), '#a87848', 'MULTIPLY')); m.rug(m.noise(4, 6), .06, .30)
+    m.bump(m.noise(26, 4, .6), .05, .010, m.bump(m.noise(7, 4, stretch=(.3, .3, 3)), .20, .022)); m.set('Coat Normal', m.b.inputs['Normal'].links[0].from_socket)
 
 
 def boti():
@@ -76,15 +82,15 @@ def boti():
     for u in (.325, .675): x = u * W; rama(x, Z(.90), 1, 1.25); rama(x, Z(.90), -1, 1.25); flor(x, Z(.90), 1.7)
     for u in (0, 1): flor(u * W, Z(.92), 1.4)
     tex = pil_image(im.filter(ImageFilter.GaussianBlur(1.8)), 'boti')
-    m = Mat('loza', rough=.16, coat=1., coatr=.03, sss=.1, ssss=.03); col = m.image(tex)[0]; m.set('Base Color', m.mix(m.ramp(m.noise(3.2, 5), [(.4, 0.), (.85, .3)]), col, '#f0cfa0', 'MULTIPLY')); m.bump(m.noise(7, 4, stretch=(.3, .3, 3)), .08, .02)
+    m = Mat('loza', rough=.16, coat=1., coatr=.03, sss=.3, ssss=.05, sssr=(1., .88, .76)); col = m.image(tex)[0]; m.set('Base Color', m.mix(m.ramp(m.noise(3.2, 5), [(.4, 0.), (.85, .3)]), col, '#f0cfa0', 'MULTIPLY')); esmalte(m); m.mugre('#b08068', .16, .7); m.pie('#a88890', .28, .9, .75); m.borde('#dfeaff', 0.53)
     prof = [(.0, .30), (.30, .30), (.385, .315), (.40, .36), (.47, .46), (.62, .66), (.685, .92), (.61, 1.18), (.42, 1.36), (.24, 1.45), (.14, 1.475), (.0, 1.48)]
-    body = lathe('cuerpo', prof, m, 160, 260, uvz=True); clay = Mat('loza2', '#fff5e4', .16, coat=1., coatr=.03, sss=.1, ssss=.03); blue = Mat('azul', B, .16, coat=1., coatr=.03)
+    body = lathe('cuerpo', prof, m, 160, 260, uvz=True); clay = Mat('loza2', '#fff5e4', .16, coat=1., coatr=.03, sss=.3, ssss=.05, sssr=(1., .88, .76)); esmalte(clay); clay.mugre('#c08858', .12, .8); clay.borde('#dfeaff', 0.53); blue = Mat('azul', B, .16, coat=1., coatr=.03)
     parts = [body, tube('asa', [(-.21, 0, 1.40), (-.25, 0, 1.56), (-.13, 0, 1.72), (.06, 0, 1.75), (.20, 0, 1.63), (.21, 0, 1.40)], .066, clay, 14, [1.25, 1, .95, .95, 1, 1.25])]
     for a in (.14, .32, .5, .68, .86): t = a * math.pi; parts.append(ball('gota', (-.235 * math.cos(t), -.058, 1.52 + .215 * math.sin(t)), (.028, .02, .028), blue, 3))
     sp = lathe('pitorro', [(.13, 0), (.10, .10), (.07, .22), (.05, .33), (.058, .36), (.05, .375), (.028, .36), (.02, .30)], clay, 64, 70); sp.location = (.41, -.02, 1.29); sp.rotation_euler = (0, .52, 0)
     mo = lathe('boca', [(.17, 0), (.13, .09), (.115, .17), (.15, .24), (.165, .265), (.15, .28), (.11, .25), (.09, .12)], clay, 64, 70); mo.location = (-.41, -.02, 1.28); mo.rotation_euler = (0, -.52, 0)
     for host, pr in ((mo, [(.150, .235), (.174, .262), (.152, .286)]), (sp, [(.052, .335), (.066, .358), (.050, .38)]), (sp, [(.092, .12), (.098, .135), (.088, .15)])): ra = lathe('filo', pr, blue, 64, 20); ra.location = host.location; ra.rotation_euler = host.rotation_euler; parts.append(ra)
-    return pack(parts + [sp, mo], probe(body), 1.0, .19, .78, (.38, .85), '#e6c49a', 1.76, .60, (.61, .92), .18, .56, Mat('piel', '#fff0da', .2, coat=.9, coatr=.04))
+    return pack(parts + [sp, mo], probe(body), 1.0, .19, .78, (.38, .85), '#e6c49a', 1.76, .60, (.61, .92), .18, .56, Mat('piel', '#fff0da', .2, coat=.9, coatr=.04, sss=.3, ssss=.04).borde('#dfeaff', 0.42))
 
 
 def churri():
@@ -93,13 +99,13 @@ def churri():
     def star(t, v, r, z):
         t2 = (t + math.pi) % TAU - math.pi; face = (1 - smooth01(.55, 1.0, abs(t2))) * smooth01(.80, .95, z) * (1 - smooth01(1.36, 1.5, z)); k = abs(math.cos((t + .32 * (z - 1.1)) * ridges / 2)) ** .62
         return r * (1 - .20 * (1 - k) * (1 - .75 * face)) + .006 * noise.noise(Vector((math.sin(t) * 4, math.cos(t) * 4, z * 6))), z
-    m = Mat('masa', rough=.62, sss=.15, ssss=.05, sssr=(1, .5, .2)); n1 = m.noise(6, 8, .62, stretch=(1, 1, .45)); m.set('Base Color', m.ramp(n1, [(.25, '#b45f14'), (.45, '#e0902c'), (.62, '#f7b551'), (.82, '#ffd487')])); m.bump(m.noise(34, 7, .7, stretch=(1, 1, .4)), .4, .014)
+    m = Mat('masa', rough=.62, sss=.28, ssss=.06, sssr=(1, .5, .2)); n1 = m.noise(6, 8, .62, stretch=(1, 1, .45)); m.set('Base Color', m.ramp(n1, [(.25, '#b45f14'), (.45, '#e0902c'), (.62, '#f7b551'), (.82, '#ffd487')])); m.set('Base Color', m.mix(m.ramp(m.noise(30, 6, .72, stretch=(1, 1, .5)), [(.34, .55), (.5, 0.)]), m.base(), '#a85a14', 'MULTIPLY')); m.mugre('#7a3208', .20, .9, .35, .9); m.pie('#b8641c', .28, .95, .6); m.bump(m.voronoi(30, stretch=(1, 1, .6)), .35, .008, m.bump(m.noise(34, 8, .72, stretch=(1, 1, .4)), .65, .018)); m.rug(m.noise(9, 6, stretch=(1, 1, .4)), .28, .80); m.borde('#ffd9a0', 0.46)
     body = lathe('cuerpo', prof, m, 256, N, star); P = smooth_path(prof, N); P[:, 0] = np.maximum(P[:, 0], 1e-4)
     sug = Mat('azucar', '#ffffff', .12, trans=.35, ior=1.45, sss=.3, ssss=.01); cubes = []
     for i in range(3): c = box('grano', (0, 0, -50), (.014 + i * .003, .012, .013), sug, .002, 1); cubes.append(to_mesh(c))
     random.seed(2); face = lambda p, n: p.z < 1.72 and not (n.y < -.1 and abs(p.x) < .30 and .93 < p.z < 1.36) and (p.z < .85 or random.random() < .5)
     grains = scatter('grano', body, cubes, 1500, 5, face, (.6, 1.35), .002)
-    ch = Mat('choco', '#5a2412', .13, coat=1., coatr=.03, sss=.05, ssss=.02); ch.bump(ch.noise(3, 3), .15, .03); seg = 256; V, F = [], []; R = 60
+    ch = Mat('choco', '#5a2412', .13, coat=1., coatr=.03, sss=.05, ssss=.02); ch.bump(ch.noise(14, 5), .05, .01, ch.bump(ch.noise(3, 3), .25, .03)); ch.rug(ch.noise(5, 5), .06, .26); ch.mugre('#200804', .10, .7); ch.borde('#ff9a5a', 0.30); seg = 256; V, F = [], []; R = 60
     edge = lambda t: 1.66 - .07 * math.sin(t * 3 + .8) - .10 * max(0, math.sin(t * 5 + 2.2)) ** 2 - .16 * max(0, math.sin(t * 2 + 4.1)) ** 6
     for i in range(R + 1):
         s = i / R
@@ -111,7 +117,7 @@ def churri():
     cho = mesh('choco', V, F, ch); parts = [body, cho, *grains]; random.seed(8)
     for c in ('#ff5a8a', '#ffd23f', '#6fd3f2', '#ffffff', '#8fe07a'):
         fm = Mat('fideo' + c, c, .25, coat=.6); f = to_mesh(tube('fideo', [(-.022, 0, 0), (.022, 0, 0)], .0095, fm, 5)); D.objects[f.name].location = (0, 0, -50); parts += scatter('fideo', to_copy(cho), [f], 11, hash(c) % 97 if False else ord(c[1]), lambda p, n: p.z > 1.74, (.9, 1.2), -.004)
-    skin = Mat('piel', '#eea142', .6, sss=.15, ssss=.03); skin.bump(skin.noise(40, 6, .7), .3, .01)
+    skin = Mat('piel', '#eea142', .55, sss=.3, ssss=.03); skin.set('Base Color', skin.ramp(skin.noise(18, 6, .7), [(.35, '#d98a2c'), (.6, '#f6b050')])); skin.bump(skin.noise(40, 6, .7), .45, .01); skin.borde('#ffd9a0', 0.38)
     return pack(parts, probe(body), 1.18, .155, .955, (.27, 1.04), '#d4832e', 2.03, .72, (.33, .92), .15, .72, skin, .125)
 
 
@@ -125,10 +131,10 @@ def dina():
     esc = pil_image(im.filter(ImageFilter.GaussianBlur(2.2)), 'escama')
     m = Mat('escama', rough=.2, metal=.35, coat=.9, coatr=.04, film=420.); h = m.image(esc, nc=True)[0]
     sep = m.node('SeparateXYZ'); m.l.new(m.coord('UV'), sep.inputs[0]); u = m.math('ABSOLUTE', m.math('SUBTRACT', sep.outputs[0], .5)); wob = m.math('MULTIPLY', m.math('SUBTRACT', m.noise(4, 3), .5), .05); u2 = m.math('ADD', u, wob)
-    belly = m.ramp(u2, [(.0, '#ffffff'), (.085, '#f4fbff'), (.125, '#9fe2f5'), (.19, '#25b3e6'), (.30, '#0d74c4'), (.5, '#0a3f8f')]); m.set('Base Color', m.mix(m.ramp(h, [(.25, .55), (.7, 0.)]), belly, '#0c4f8f', 'MULTIPLY')); m.bump(h, .35, .014)
+    belly = m.ramp(u2, [(.0, '#ffffff'), (.085, '#f4fbff'), (.125, '#9fe2f5'), (.19, '#25b3e6'), (.30, '#0d74c4'), (.5, '#0a3f8f')]); m.set('Base Color', m.mix(m.ramp(h, [(.25, .55), (.7, 0.)]), belly, '#0c4f8f', 'MULTIPLY')); lw = m.node('LayerWeight', Blend=.5).outputs['Facing']; m.set('Base Color', m.mix(m.ramp(lw, [(.15, 0.), (.45, .34), (.7, .12), (.95, .4)]), m.base(), m.ramp(m.math('ADD', lw, m.math('MULTIPLY', m.noise(3, 4), .5)), [(.3, '#8af0ff'), (.55, '#c8a0ff'), (.8, '#ff9ad8'), (1., '#7affd8')]))); m.set('Roughness', m.math('ADD', m.ramp(h, [(.25, .42), (.75, .13)]), m.ramp(m.noise(6, 5), [(.35, 0.), (.7, .14)]))); m.bump(m.noise(60, 4), .06, .004, m.bump(h, .6, .017)); m.mugre('#0a2a60', .12, .7); m.pie('#5a86d0', .3, 1.0, .7); m.borde('#a8f0ff', 0.80)
     def fish(t, v, r, z): return r * (1 + .03 * math.cos(2 * t)), z
     body = lathe('cuerpo', [(.0, .30), (.09, .315), (.13, .40), (.26, .62), (.395, .90), (.44, 1.18), (.425, 1.45), (.34, 1.72), (.20, 1.93), (.09, 2.02), (.0, 2.04)], m, 192, 300, fish, .82, uvz=True)
-    fin = Mat('aleta', '#2ab4ea', .25, coat=.8, sss=.2, ssss=.03); fin.set('Base Color', fin.ramp(fin.noise(4, 2), [(.3, '#1286cc'), (.7, '#55cdf5')])); parts = [body]
+    fin = Mat('aleta', '#2ab4ea', .25, coat=.8, sss=.2, ssss=.03); fin.set('Base Color', fin.ramp(fin.noise(4, 2), [(.3, '#1286cc'), (.7, '#55cdf5')])); fin.bump(fin.noise(10, 5, stretch=(.4, 1, 3)), .3, .01); fin.trasluz(.3); fin.borde('#a8f0ff', 0.66); parts = [body]
     def ray_fin(pts, base, y, s=1):
         for i in range(len(pts)): parts.append(tube('radio', [(base[0] * s, y, base[1]), ((base[0] + pts[i][0]) / 2 * s, y - .01, (base[1] + pts[i][1]) / 2 + .02), (pts[i][0] * s, y, pts[i][1])], .024, fin, 5, [1.1, 1, .45]))
     for s in (-1, 1):
@@ -137,12 +143,12 @@ def dina():
     dk = Mat('punto', '#0b4a86', .2, coat=.8)
     for s in (-1, 1):
         for k in range(4): z = .80 + k * .155; y = probe(body)(s * .335, z); parts.append(ball('punto', (s * .335, y - .002, z), (.026, .012, .026), dk, 3))
-    skin = Mat('piel', '#5cc9ef', .2, metal=.2, coat=.9, coatr=.04)
+    skin = Mat('piel', '#5cc9ef', .2, metal=.2, coat=.9, coatr=.04).borde('#a8f0ff', 0.57)
     return pack(parts, probe(body), 1.27, .155, 1.05, (.27, 1.12), '#1c93d2', 1.95, .46, (.40, .92), .12, .74, skin, .13)
 
 
 def dina_tail():
-    fin = Mat('cola', '#2ab4ea', .25, coat=.8, sss=.2, ssss=.03); fin.set('Base Color', fin.ramp(fin.noise(4, 2), [(.3, '#0f7cc2'), (.7, '#4cc8f3')])); parts = []
+    fin = Mat('cola', '#2ab4ea', .25, coat=.8, sss=.2, ssss=.03); fin.set('Base Color', fin.ramp(fin.noise(4, 2), [(.3, '#0f7cc2'), (.7, '#4cc8f3')])); fin.trasluz(.3); fin.borde('#a8f0ff', 0.66); parts = []
     for s in (-1, 1):
         o = bez([('M', 0, -46), ('C', s * 14, -26, s * 34, -22, s * 54, -2), ('Q', s * 30, 6, s * 16, -8), ('Q', s * 6, -16, 0, -14)]); parts.append(plate('cola', o[::s], .05, fin, .022, 5))
         for k in range(4): a = .15 + k * .085; parts.append(tube('radio', [(0, -.02, .36), (s * a * .55, -.040, .25 - a * .10), (s * a, -.030, .115 - a * .10)], .012, fin, 4, [1.1, 1, .3]))
@@ -152,12 +158,12 @@ def dina_tail():
 def shell(col, depth=.34, y=0.):
     O = resample(bez([('M', -15, -160), ('C', -24, -146, -42, -147, -55, -128), ('C', -80, -92, -58, -29, 0, -29), ('C', 58, -29, 80, -92, 55, -128), ('C', 42, -147, 24, -146, 15, -160), ('Q', 0, -167, -15, -160)], 24), 160)
     m = Mat('laca', col, .12, coat=1., coatr=.02); w = m.node('TexWave', wave_type='BANDS', bands_direction='X'); m.l.new(m.coord('Object', (1, 1, .22)), w.inputs['Vector']); w.inputs['Scale'].default_value = 3.2; w.inputs['Distortion'].default_value = 7; w.inputs['Detail'].default_value = 5; w.inputs['Detail Scale'].default_value = 1.6
-    base = lin(col); dk = tuple(c * .72 for c in base[:3]) + (1,); m.set('Base Color', m.ramp(w.outputs[1], [(.0, dk), (.7, base), (1., base)])); o = inflate('concha', O, (0, .88), depth, m, 2.3, 60, .10); o.location.y = y; return o
+    base = lin(col); dk = tuple(c * .72 for c in base[:3]) + (1,); m.set('Base Color', m.ramp(w.outputs[1], [(.0, dk), (.7, base), (1., base)])); po = m.noise(90, 3, .6, stretch=(1, 1, .05)); m.set('Base Color', m.mix(m.ramp(po, [(.34, .6), (.46, 0.)]), m.base(), dk)); m.mugre('#5a0838', .12, .9, .35, .95); m.pie('#8a1050', .3, .95, .75); m.rug(m.noise(3, 6, .65), .05, .28); m.bump(m.noise(12, 4), .04, .01, m.bump(w.outputs[1], .16, .008)); m.set('Coat Normal', m.node('NewGeometry').outputs['Normal']); m.borde('#ffb0e0', 0.80); o = inflate('concha', O, (0, .88), depth, m, 2.3, 60, .10); o.location.y = y; return o
 
 
 def casta():
-    f = shell('#ff3d86'); f = to_mesh(f); gold = Mat('cordon', '#ffc42c', .4, sheen=.5); tw = gold.node('TexWave'); gold.l.new(gold.coord('Generated', (1, 1, 1)), tw.inputs['Vector']); tw.inputs['Scale'].default_value = 14; gold.bump(tw.outputs[1], .5, .02); parts = [f]; S = probe(f)
-    ring = Mat('talla', '#ffb8d6', .2, coat=.8)
+    f = shell('#ff3d86'); f = to_mesh(f); gold = Mat('cordon', '#ffc42c', .4, sheen=.5); tw = gold.node('TexWave'); gold.l.new(gold.coord('Generated', (1, 1, 1)), tw.inputs['Vector']); tw.inputs['Scale'].default_value = 14; gold.mugre('#c87a18', .03, .5); gold.bump(tw.outputs[1], .7, .022); gold.borde('#fff0a0', 0.47); parts = [f]; S = probe(f)
+    ring = Mat('talla', '#ffb8d6', .2, coat=.8).mugre('#a02060', .03, .8)
     for rx, rz, w in ((.52, .475, .011), (.475, .43, .006)):
         pts = []
         for i in range(48): t = TAU * i / 48; x, z = math.sin(t) * rx, .885 + math.cos(t) * rz; pts.append((x, S(x, z) - .001, z))
@@ -168,7 +174,7 @@ def casta():
     for s in (-1, 1):
         parts.append(tube('lazo', [(0, -.17, 1.55), (s * .16, -.21, 1.69), (s * .33, -.19, 1.66), (s * .30, -.18, 1.52), (s * .14, -.19, 1.50), (0, -.17, 1.55)], .040, gold, 8)); parts.append(tube('cabo', [(0, -.18, 1.55), (s * .10, -.24, 1.44), (s * .15, -.25, 1.33)], .036, gold, 8)); t = lathe('borla', [(.0, .05), (.045, .045), (.05, .0), (.06, -.10), (.0, -.105)], gold, 40, 40, lambda a, v, r, z: (r * (1 + .10 * math.cos(a * 12)), z)); t.location = (s * .155, -.25, 1.30); parts.append(t)
     parts.append(ball('nudo', (0, -.20, 1.55), (.075, .06, .07), gold, 4)); parts.append(tube('cuerda', [(-.17, .0, 1.56), (0, -.12, 1.575), (.17, .0, 1.56)], .034, gold, 8))
-    return pack(parts, S, .95, .195, .72, (.38, .80), '#e02a72', 1.52, .60, (.61, .84), .18, .47, Mat('piel', '#ff4a8e', .15, coat=1., coatr=.03))
+    return pack(parts, S, .95, .195, .72, (.38, .80), '#e02a72', 1.52, .60, (.61, .84), .18, .47, Mat('piel', '#ff4a8e', .15, coat=1., coatr=.03).borde('#ffb0e0', 0.57))
 
 
 def casta_back(): return [shell('#c4205f', .12, .12)]
@@ -179,46 +185,52 @@ def sandi():
     O = [r(a, R - .10 * abs(a / ha) ** 5) for a in np.linspace(-ha, ha, 60)] + [r(ha, q) for q in np.linspace(R - .16, .20, 30)] + [(math.sin(t) * .085, 1.915 + math.cos(t) * .05) for t in np.linspace(1.1, -1.1, 16)] + [r(-ha, q) for q in np.linspace(.20, R - .16, 30)]
     b = to_mesh(plate('tajada', O[::-1], .56, None, .085, 8)); 
     mod(b, 'REMESH', mode='VOXEL', voxel_size=.018, use_smooth_shade=True); mod(b, 'SMOOTH', factor=.5, iterations=3); b = to_mesh(b)
-    m = Mat('sandia', rough=.24, coat=.7, coatr=.08, sss=.22, ssss=.06, sssr=(1, .35, .3)); geo = m.node('NewGeometry').outputs[0]; vm = m.node('VectorMath', operation='SUBTRACT'); m.l.new(geo, vm.inputs[0]); vm.inputs[1].default_value = A; mu = m.node('VectorMath', operation='MULTIPLY'); m.l.new(vm.outputs[0], mu.inputs[0]); mu.inputs[1].default_value = (1, 0, 1); ln = m.node('VectorMath', operation='LENGTH'); m.l.new(mu.outputs[0], ln.inputs[0]); q = m.math('ADD', m.math('DIVIDE', ln.outputs['Value'], 2.), m.math('MULTIPLY', m.math('SUBTRACT', m.noise(7, 3), .5), .012))
+    m = Mat('sandia', rough=.24, coat=.7, coatr=.08, sss=.5, ssss=.10, sssr=(1, .32, .26)); geo = m.node('NewGeometry').outputs[0]; vm = m.node('VectorMath', operation='SUBTRACT'); m.l.new(geo, vm.inputs[0]); vm.inputs[1].default_value = A; mu = m.node('VectorMath', operation='MULTIPLY'); m.l.new(vm.outputs[0], mu.inputs[0]); mu.inputs[1].default_value = (1, 0, 1); ln = m.node('VectorMath', operation='LENGTH'); m.l.new(mu.outputs[0], ln.inputs[0]); q = m.math('ADD', m.math('DIVIDE', ln.outputs['Value'], 2.), m.math('MULTIPLY', m.math('SUBTRACT', m.noise(7, 3), .5), .012))
     rind = m.ramp(q, [(.0, '#ff5262'), (.55, '#ff3049'), (.700, '#ff4a56'), (.722, '#ffb3a4'), (.745, '#fbffe2'), (.795, '#d9f5a4'), (.822, '#2fae4d'), (.86, '#0c7a3a')]); 
     st = m.node('TexWave', bands_direction='X'); m.l.new(m.coord('Object'), st.inputs['Vector']); st.inputs['Scale'].default_value = 1.7; st.inputs['Distortion'].default_value = 6; st.inputs['Detail Scale'].default_value = 2.5
-    m.set('Base Color', m.mix(m.math('MULTIPLY', m.ramp(q, [(.825, 0.), (.84, 1.)]), m.ramp(st.outputs[1], [(.45, 0.), (.6, 1.)])), rind, '#064f28')); m.bump(m.math('MULTIPLY', m.noise(26, 6, .65), m.ramp(q, [(.70, 1.), (.76, .15)])), .30, .02); b.data.materials.clear(); b.data.materials.append(m.m); S = probe(b); sm = Mat('pepita', '#2a0f16', .12, coat=1.); parts = [b]
+    m.set('Base Color', m.mix(m.math('MULTIPLY', m.ramp(q, [(.825, 0.), (.84, 1.)]), m.ramp(st.outputs[1], [(.45, 0.), (.6, 1.)])), rind, '#064f28')); pu = m.ramp(q, [(.68, 1.), (.76, 0.)]); gr = m.voronoi(34); m.set('Base Color', m.mix(m.math('MULTIPLY', pu, m.ramp(gr, [(.05, .5), (.35, 0.)])), m.base(), '#ff8a86')); m.set('Base Color', m.mix(m.math('MULTIPLY', pu, m.ramp(m.noise(5, 6, .65), [(.36, .6), (.55, 0.)])), m.base(), '#e01838', 'MULTIPLY')); m.mugre('#8a0a24', .09, .6); m.pie('#8a98a0', .28, .75, .6); m.set('Roughness', m.mix(pu, m.ramp(m.noise(8, 5), [(.35, .12), (.7, .34)]), m.ramp(gr, [(.05, .10), (.4, .48)]))); m.bump(m.math('MULTIPLY', gr, m.ramp(q, [(.68, 1.), (.76, .06)])), .35, .012, m.bump(m.math('MULTIPLY', m.noise(22, 7, .7), m.ramp(q, [(.70, 1.), (.76, .12)])), .5, .026)); m.borde('#ffd0c0', 0.61); b.data.materials.clear(); b.data.materials.append(m.m); S = probe(b); sm = Mat('pepita', '#2a0f16', .12, coat=1.); parts = [b]
     for x, z, a in [(-.46, .82, .3), (-.27, .68, .15), (.27, .68, -.15), (.46, .82, -.3), (-.13, 1.58, .1), (.12, 1.66, -.12), (-.02, 1.80, 0), (.31, 1.33, -.2), (-.32, 1.36, .2), (0, .62, 0), (.50, .66, -.3), (-.52, .67, .3)]:
         parts.append(ball('hueco', (x, S(x, z) + .012, z), (.044, .02, .064), Mat('hueco', '#d81f3c', .3, coat=.6), 3, (0, a, 0))); parts.append(ball('pepita', (x, S(x, z) - .006, z), (.030, .020, .050), sm, 3, (0, a, 0)))
-    sk = Mat('piel', '#ff4254', .24, coat=.7, coatr=.08, sss=.2, ssss=.04)
+    sk = Mat('piel', '#ff4254', .24, coat=.7, coatr=.08, sss=.4, ssss=.05); sk.bump(sk.noise(26, 6, .7), .25, .01); sk.borde('#ffd0c0', 0.47)
     return pack(parts, S, 1.06, .175, .84, (.34, .92), '#159a4b', 1.93, .40, (.56, .80), .2, .58, sk, .13)
+
+
+def piel_huerta(m, tonos, z0, z1, esc):
+    """Piel de hortaliza: el color cambia con la altura y en vetas finas a lo largo, con lunares claros y ceras desiguales."""
+    f = m.math('ADD', m.math('MULTIPLY', m.alto(z0, z1), .55), m.math('ADD', m.math('MULTIPLY', m.noise(9, 5, .5, stretch=(1, 1, .10)), .34), m.math('MULTIPLY', m.noise(1.6, 3), .20))); m.set('Base Color', m.ramp(f, [(.22, tonos[0]), (.45, tonos[1]), (.74, tonos[2]), (1., tonos[3])], 'EASE'))
+    m.set('Base Color', m.mix(m.ramp(m.voronoi(esc), [(.05, .32), (.13, 0.)]), m.base(), tonos[3])); m.rug(m.noise(3.2, 6, .6, stretch=(1, 1, .5)), .07, .34)
 
 
 def pimi(red=0.):
     a, b2, c, d0 = (('#e01b12', '#ff4a26', '#a30c12', '#ff8a4a') if red else ('#7fb51a', '#a8d92e', '#4f8a0c', '#d8f060'))
-    m = Mat('pimiento', rough=.17, coat=1., coatr=.04, sss=.12, ssss=.05); m.set('Base Color', m.ramp(m.noise(2.6, 5, .6, stretch=(1, 1, .4)), [(.25, c), (.48, a), (.66, b2), (.9, d0)])); m.bump(m.noise(5, 5, .55, stretch=(1, 1, .28), dist=.6), .28, .05)
+    m = Mat('pimiento', rough=.17, coat=1., coatr=.04, sss=.35, ssss=.09, sssr=(1., .25, .1) if red else (.6, 1., .15)); piel_huerta(m, (c, a, b2, d0), .3, 1.6, 34); m.bump(m.noise(48, 4, .6), .05, .006, m.bump(m.noise(4.2, 4, .5, stretch=(1, 1, .22), dist=.5), .34, .05)); m.mugre(c, .22, .9, .3, .95); m.pie(c, .28, .95, .75); m.borde('#ffc8a0' if red else '#f4ffc0', 0.80)
     def lob(t, v, r, z): return r * (1 + .075 * math.cos(3 * t + .5 + z * .5) * smooth01(.3, .7, z) + .03 * noise.noise(Vector((math.sin(t) * 1.7, math.cos(t) * 1.7, z * 1.5)))) + .012 * noise.noise(Vector((math.sin(t) * 5, math.cos(t) * 5, z * 1.6))), z + (.05 * math.cos(3 * t + .5) if r > .1 else 0) * smooth01(1.45, 1.62, z)
     body = lathe('cuerpo', [(.0, .275), (.09, .28), (.20, .36), (.34, .58), (.455, .88), (.515, 1.18), (.505, 1.42), (.42, 1.58), (.26, 1.645), (.12, 1.60), (.0, 1.575)], m, 192, 260, lob, .94)
     for v in body.data.vertices: v.co.x += .05 * math.sin(v.co.z * 2.2 - 1.2) * (1 - smooth01(.8, 1.3, v.co.z))
-    st = Mat('rabo', '#5f8f16', .5, sss=.1, ssss=.02); st.set('Base Color', st.ramp(st.noise(12, 4, stretch=(1, 1, .2)), [(.3, '#46700d'), (.7, '#8cbb2f')])); st.bump(st.noise(24, 4, stretch=(1, 1, .15)), .4, .012)
+    st = Mat('rabo', '#5f8f16', .5, sss=.1, ssss=.02); st.set('Base Color', st.ramp(st.noise(12, 4, stretch=(1, 1, .2)), [(.3, '#46700d'), (.7, '#8cbb2f')])); st.mugre('#24440a', .08, .8); st.bump(st.noise(24, 6, .7, stretch=(1, 1, .15)), .6, .014); st.borde('#e8ffb0', 0.57)
     cal = lathe('caliz', [(.0, 1.70), (.07, 1.70), (.12, 1.66), (.20, 1.655), (.25, 1.63), (.24, 1.61), (.0, 1.60)], st, 96, 60, lambda t, v, r, z: (r * (1 + .16 * math.cos(5 * t) * smooth01(.1, .24, r)), z - .03 * smooth01(.14, .25, r)))
     tal = tube('rabo', [(0, 0, 1.64), (-.01, 0, 1.76), (.05, 0, 1.88), (.17, 0, 1.97), (.20, 0, 1.985)], .062, st, 12, [1.15, .85, .8, 1.0, 1.15])
-    return pack([body, cal, tal], probe(body), 1.12, .175, .90, (.35, .98), '#6fa51a', 1.62, .66, (.46, .86), .14, .62, Mat('piel', '#e8281a' if red else '#93c824', .18, coat=1., coatr=.04))
+    return pack([body, cal, tal], probe(body), 1.12, .175, .90, (.35, .98), '#6fa51a', 1.62, .66, (.46, .86), .14, .62, Mat('piel', '#e02414' if red else '#8cc422', .18, coat=1., coatr=.04, sss=.3, ssss=.04).borde('#ffc8a0' if red else '#f4ffc0', 0.57))
 
 
 # ---------------------------------------------------------------- los que se ganan jugando
 def bere():
-    m = Mat('berenjena', rough=.13, coat=1., coatr=.03, sss=.08, ssss=.04); m.set('Base Color', m.ramp(m.noise(2.2, 5, .6, stretch=(1, 1, .35)), [(.25, '#3a1470'), (.5, '#6a2cb4'), (.72, '#8a45d6'), (.92, '#b07cf0')])); m.bump(m.noise(4, 4, .5, stretch=(1, 1, .3)), .12, .03)
+    m = Mat('berenjena', rough=.13, coat=1., coatr=.03, sss=.25, ssss=.07, sssr=(.9, .25, 1.)); piel_huerta(m, ('#3c1478', '#5e24a8', '#7a38ca', '#a878ee'), .1, 1.9, 40); m.set('Base Color', m.mix(m.ramp(m.alto(1.10, 1.52), [(.35, 0.), (1., .75)]), m.base(), '#c49af0')); m.bump(m.noise(44, 4, .6), .04, .006, m.bump(m.noise(4, 4, .5, stretch=(1, 1, .3)), .20, .03)); m.mugre('#1c0644', .16, .9, .3, .95); m.pie('#2c0c60', .28, .85, .7); m.borde('#ff9af0', 0.91)
     body = lathe('cuerpo', [(.0, .275), (.12, .28), (.30, .33), (.47, .47), (.565, .70), (.575, .94), (.51, 1.18), (.41, 1.38), (.315, 1.52), (.22, 1.60), (.0, 1.62)], m, 192, 260, lambda t, v, r, z: (r * (1 + .012 * noise.noise(Vector((math.sin(t) * 1.6, math.cos(t) * 1.6, z * 1.5)))), z), .92)
-    st = Mat('rabo', '#4f9a2c', .5, sss=.1, ssss=.02); st.set('Base Color', st.ramp(st.noise(12, 4, stretch=(1, 1, .2)), [(.3, '#2f7a24'), (.7, '#86c24a')])); st.bump(st.noise(24, 4, stretch=(1, 1, .15)), .4, .012); V, F = [], []; n, R = 140, 24
+    st = Mat('rabo', '#4f9a2c', .5, sss=.1, ssss=.02); st.set('Base Color', st.ramp(st.noise(12, 4, stretch=(1, 1, .2)), [(.3, '#2f7a24'), (.7, '#86c24a')])); st.mugre('#123c10', .08, .75); st.bump(st.noise(24, 6, .7, stretch=(1, 1, .15)), .6, .014); st.trasluz(.12); st.borde('#e0ffb0', 0.57); V, F = [], []; n, R = 140, 24
     for i in range(R + 1):                       # cáliz de cinco puntas que se pega al cuerpo
         for j in range(n):
             t = TAU * j / n; pt = max(0, math.cos(2.5 * ((t + .3) % (TAU / 5) - TAU / 10) * 1.0)) ** 1.5; l = (.16 + .30 * pt) * i / R; z = 1.665 - l * .95; rr = float(np.interp(z, [1.18, 1.38, 1.52, 1.60, 1.665], [.535, .435, .345, .25, .02])) + .012 + .02 * (i == R) * 0; V.append((math.sin(t) * rr, -math.cos(t) * rr * .92, z + .012 * math.sin(i / R * math.pi)))
     for i in range(R):
         for j in range(n): F.append((i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n))
     cal = mesh('caliz', V, F, st); mod(cal, 'SOLIDIFY', thickness=.028); tal = tube('rabo', [(0, 0, 1.63), (.01, 0, 1.75), (.07, 0, 1.86), (.17, 0, 1.92), (.20, 0, 1.93)], .058, st, 12, [1.3, .9, .85, 1.05, 1.2])
-    return pack([body, cal, tal], probe(body), 1.03, .185, .79, (.37, .85), '#6a2cb4', 1.68, .60, (.57, .84), .17, .57, Mat('piel', '#7a38c6', .16, coat=1., coatr=.04))
+    return pack([body, cal, tal], probe(body), 1.03, .185, .79, (.37, .85), '#6a2cb4', 1.68, .60, (.57, .84), .17, .57, Mat('piel', '#6e2cba', .16, coat=1., coatr=.04, sss=.2, ssss=.04).borde('#ff9af0', 0.61))
 
 
 def flan():
-    m = Mat('flan', rough=.30, sss=.45, ssss=.09, sssr=(1., .62, .22), coat=.55, coatr=.12); m.set('Base Color', m.ramp(m.noise(2.4, 4, .5), [(.3, '#ffd25a'), (.6, '#ffe07a'), (.85, '#ffeca4')])); m.bump(m.noise(16, 4, .5), .06, .01); pf = [(.655, .33), (.665, .38), (.625, .66), (.575, .96), (.525, 1.22), (.497, 1.32), (.455, 1.375)]
+    m = Mat('flan', rough=.30, sss=.8, ssss=.16, sssr=(1., .58, .16), coat=.7, coatr=.08); m.set('Base Color', m.mix(m.ramp(m.alto(.3, 1.4), [(.0, .55), (.35, 0.), (.72, 0.), (1., .8)]), m.ramp(m.noise(2.4, 4, .5), [(.3, '#ffd25a'), (.6, '#ffe07a'), (.85, '#ffeca4')]), '#f0a030')); po = m.voronoi(20); hu = m.ramp(po, [(.06, 0.), (.12, 1.)]); m.set('Base Color', m.mix(m.ramp(po, [(.05, .45), (.12, 0.)]), m.base(), '#d88a28')); m.rug(m.noise(5, 6), .14, .42); m.bump(hu, .30, .010, m.bump(m.noise(16, 5, .6), .12, .012)); m.mugre('#c8701a', .16, .6); m.pie('#d08030', .3, .7, .7); m.borde('#fff0b0', 0.65); pf = [(.655, .33), (.665, .38), (.625, .66), (.575, .96), (.525, 1.22), (.497, 1.32), (.455, 1.375)]
     def ond(t, v, r, z): return r * (1 + .022 * math.cos(t * 18) * smooth01(.30, .44, r) * smooth01(.34, .5, z)), z
-    b = lathe('cuerpo', [(.0, .28), (.56, .28), (.63, .295), *pf, (.38, 1.39), (.0, 1.392)], m, 216, 260, ond, .92); k = Mat('caramelo', '#8a2f06', .06, coat=1., coatr=.02, sss=.15, ssss=.04); k.set('Base Color', k.ramp(k.noise(3, 4), [(.3, '#3e1604'), (.6, '#74300a'), (.85, '#a04c10')])); V, F = [], []; n, R = 260, 40; zs = [q[1] for q in pf]; rs = [q[0] for q in pf]
+    b = lathe('cuerpo', [(.0, .28), (.56, .28), (.63, .295), *pf, (.38, 1.39), (.0, 1.392)], m, 216, 260, ond, .92); k = Mat('caramelo', '#8a2f06', .06, coat=1., coatr=.02, sss=.15, ssss=.04); k.set('Base Color', k.ramp(k.noise(3, 4), [(.3, '#3e1604'), (.6, '#74300a'), (.85, '#a04c10')])); lk = k.node('LayerWeight', Blend=.5).outputs['Facing']; k.set('Base Color', k.mix(k.ramp(lk, [(.45, 0.), (.95, .8)]), k.base(), '#d8680c')); k.bump(k.noise(7, 4), .10, .02); k.rug(k.noise(5, 5), .03, .16); k.borde('#ffb060', 0.65); V, F = [], []; n, R = 260, 40; zs = [q[1] for q in pf]; rs = [q[0] for q in pf]
     for i in range(R + 1):                       # caramelo que chorrea
         for j in range(n):
             t = TAU * j / n; dr = max(0, math.sin(t * 7 + .6)) ** 3 * (.17 + .12 * math.sin(t * 3 + 2)) + max(0, math.sin(t * 4 + 2.3)) ** 6 * .10; fr = 1 - .75 * (1 - smooth01(.30, .75, abs((t + math.pi) % TAU - math.pi))); L = .50 + .075 + dr * fr + .012 * math.sin(t * 11); s = L * i / R
@@ -228,7 +240,7 @@ def flan():
     for i in range(R):
         for j in range(n): F.append((i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n))
     c = mesh('caramelo', V, F, k); mod(c, 'SMOOTH', factor=.5, iterations=6)
-    S = probe(b); return pack([b, c], lambda x, z: S(x, z) - (.05 if z == .90 else 0), .90, .19, .66, (.39, .73), '#f2c04a', 1.43, .68, (.61, .74), .2, .46, Mat('piel', '#ffd870', .32, sss=.4, ssss=.06, coat=.5, coatr=.12), .14)
+    S = probe(b); return pack([b, c], lambda x, z: S(x, z) - (.05 if z == .90 else 0), .90, .19, .66, (.39, .73), '#f2c04a', 1.43, .68, (.61, .74), .2, .46, Mat('piel', '#ffd870', .32, sss=.7, ssss=.08, sssr=(1., .58, .16), coat=.5, coatr=.12).borde('#fff0b0', 0.47), .14)
 
 
 CAST = dict(churri=churri, boti=boti, faro=faro, croque=croque, dina=dina, casta=casta, sandi=sandi, pimi=pimi, bere=bere, flan=flan)
@@ -237,15 +249,15 @@ COLOR = dict(churri='#c8702a', boti='#2f55d4', faro='#e8233a', croque='#ff9f1a',
 
 # ---------------------------------------------------------------- manos, alpargatas y complementos
 def hand(col, pose='abierta'):
-    m = Mat('mano', col, .42, sss=.18, ssss=.03, coat=.25, coatr=.25); P = [ball('palma', (0, 0, .055), (.088, .058, .095), m, 4)]
+    m = Mat('mano', col, .42, sss=.4, ssss=.035, coat=.3, coatr=.22); m.mugre('#5a2030', .05, .55); m.bump(m.noise(30, 5), .10, .006); m.rug(m.noise(8, 5), .30, .55); m.borde('#fff0dc', 0.49); P = [ball('palma', (0, 0, .055), (.088, .058, .095), m, 4)]
     F = ([(-.062, .13, -.30, .115), (-.004, .15, -.02, .135), (.056, .13, .28, .115)] if pose == 'abierta' else [(-.050, .115, -.10, .050), (.0, .125, .0, .055), (.050, .115, .10, .050)])
     for x, z, a, l in F: P.append(tube('dedo', [(x * .8, 0, z - .03), (x + math.sin(a) * l * .5, -.012, z + math.cos(a) * l * .5), (x + math.sin(a) * l, -.02 if pose == 'abierta' else -.05, z + math.cos(a) * l)], .036, m, 8)); e = P[-1].data.splines[0].bezier_points[-1].co; P.append(ball('yema', tuple(e), .036, m, 3))
     a = .95 if pose == 'abierta' else .5; e = (.075 + math.sin(a) * .085, -.02, .035 + math.cos(a) * .085); P.append(tube('pulgar', [(.05, 0, .02), ((.05 + e[0]) / 2 + .015, -.01, .045), e], .035, m, 8)); P.append(ball('yema', e, .035, m, 3)); P.append(ball('muneca', (0, 0, -.02), (.055, .05, .05), m, 3)); return [fuse('mano', P, m, .008, 7)]
 
 
 def shoe(col):
-    m = Mat('lona', col, .75, sheen=.35); w = m.node('TexChecker'); m.l.new(m.coord('Object', 1), w.inputs['Vector']); w.inputs['Scale'].default_value = 130; m.bump(w.outputs[1], .35, .004)
-    rope = Mat('yute', '#e6bf7c', .8, sheen=.3); wv = rope.node('TexWave', bands_direction='DIAGONAL'); rope.l.new(rope.coord('Object'), wv.inputs['Vector']); wv.inputs['Scale'].default_value = 16; rope.set('Base Color', rope.ramp(wv.outputs[1], [(.2, '#b98a48'), (.6, '#f0d096')])); rope.bump(wv.outputs[1], .7, .012); parts = []
+    m = Mat('lona', col, .75, sheen=.35); w = m.node('TexChecker'); m.l.new(m.coord('Object', 1), w.inputs['Vector']); w.inputs['Scale'].default_value = 130; m.mugre('#2a1030', .05, .7); m.set('Base Color', m.mix(m.ramp(m.noise(9, 6, .7), [(.35, .30), (.6, 0.)]), m.base(), '#a08890', 'MULTIPLY')); m.bump(w.outputs[1], .5, .005); m.borde('#fff0dc', 0.38)
+    rope = Mat('yute', '#e6bf7c', .8, sheen=.3); wv = rope.node('TexWave', bands_direction='DIAGONAL'); rope.l.new(rope.coord('Object'), wv.inputs['Vector']); wv.inputs['Scale'].default_value = 16; rope.set('Base Color', rope.ramp(wv.outputs[1], [(.2, '#b98a48'), (.6, '#f0d096')])); rope.mugre('#6a3c14', .03, .8); rope.bump(wv.outputs[1], .9, .014); parts = []
     def foot(t, k): x, y = math.sin(t), -math.cos(t); w = .108 * (1 + .12 * max(0, -y)); return x * w * k, (y * .185 - .03) * k
     for i in range(2): parts.append(tube('suela', [(*foot(TAU * j / 20, 1.05 - .01 * i), .016 + i * .022) for j in range(20)], .0145, rope, 6, None, True))
     V, F = [], []; n, R = 48, 22

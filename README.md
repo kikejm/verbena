@@ -36,20 +36,30 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 - Puntos, modos y rivales: `js/rules.js` (n letras valen n − 2; las únicas, por 2).
 - Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`).
 - Pantallas y recuento: `js/screens.js`. Ronda: `js/round.js`. Tablero: `js/boardview.js`.
-- Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música y sonidos: `js/audio.js`.
+- Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música: `js/musica.js`. Sonidos y mezcla: `js/audio.js`. Reloj y consumo: `js/ritmo.js`.
 - Salas entre móviles: `js/sala.js`. Van cifradas por servidores MQTT públicos y gratuitos (lista al principio del fichero). No tienen garantía de servicio: si el juego crece, pon uno propio en esa lista.
 - Textos: el español está en el propio código, dentro de `di('…')`, y hace de clave. Las traducciones, en `tools/textos.txt`; tras tocarlas, `python3 tools/textos.py`. Si cambias una frase en español, cámbiala también ahí.
 - Idiomas: `js/idioma.js`. En una sala se juega con las palabras del idioma de quien la abre.
 - Dirección desde la que se actualiza la app: `origen` en `js/config.js`. Va dentro del APK, así que cambiarla exige un APK nuevo.
 
 ## Arte
-Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow scipy scikit-image`), en `arte/`:
+Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow scipy scikit-image OpenEXR opencolorio`), en `arte/`:
 
-- `cast.py`, `hornear_cast.py`, `todo_cast.sh`, `parpados.sh`, `atlas_cast.py`: personajes, manos, zapatos y complementos.
-- `plaza.py`, `todo_plaza.sh`, `atlas_plaza.py`: la plaza en sus cinco luces, las lomas y la carpa.
+- `kit.py`: materiales y luz de estudio. Cada material lleva su rugosidad, relieve fino, suciedad en los rincones, borde claro y, si es carne o fruta, luz que la atraviesa.
+- `revelado.py`: del render en bruto a la imagen. De día, tono neutro; al atardecer y de noche, ACES 2.0. Añade el resplandor de las bombillas y saca los halos aparte.
+- `cast.py`, `hornear_cast.py`, `todo_cast.sh`, `parpados.sh`, `atlas_cast.py`: personajes, manos, zapatos y complementos. `*-d.webp` es la profundidad de cada postura, que usa `js/giro.js` para girar sin saltos.
+- `plaza.py`, `escenas.py`, `todo_plaza.sh`, `atlas_plaza.py`: la plaza en sus cinco luces, los pueblos, las lomas y la carpa.
+- `mapa.py`, `vida.py`, `todo_mapa.sh`, `atlas_vida.py`: el camino visto desde arriba y lo que se mueve en él.
 - `cosas.py`, `todo_cosas.sh`, `atlas_cosas.py`: azulejos, letras, botones, rótulo, farolillos y medallas.
+- `pista.py`: el azulejo de la pista en cada idioma y su pestaña de madera (letra Abril Fatface, licencia OFL).
 - `corona.py`: pantalla final (columnas, números del puesto) y las siete coronas.
 - `iconos.js`: iconos de la app.
+
+## Música
+`js/musica.js` guarda las ocho piezas en notación ABC y las toca con instrumentos hechos por código: no hay ficheros de audio. `DONDE` dice qué pieza suena en cada sitio.
+
+## Rendimiento
+`js/ritmo.js` es el único reloj: tablero y dedos a 60 cuadros por segundo, personajes a 60 y decorado a 30. Si el móvil no llega, baja la definición del decorado y, en último caso, fija todo a 30. Lo nuevo que se mueva debe entrar por `VB.ritmo.pon(función, clase)` y no con un `requestAnimationFrame` propio.
 
 ## Diccionarios
 `python3 tools/build_dict.py es palabras.json frecuencias.txt js/dic/es.js`

@@ -1,7 +1,7 @@
 import sys, time; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from kit import *; import cast
 who, out = sys.argv[1], sys.argv[2]; px = float(sys.argv[3]) if len(sys.argv) > 3 else 2.4
-s = reset(int(sys.argv[4]) if len(sys.argv) > 4 else 48); studio(); t = time.time(); K = dict(cola=lambda: cast.dina_tail(), dorso=lambda: cast.casta_back(), mano=lambda: cast.hand('#d3152c'), puno=lambda: cast.hand('#d3152c', 'cerrada'), zapato=lambda: cast.shoe('#2f55d4'))
+s = reset(int(sys.argv[4]) if len(sys.argv) > 4 else 48); studio(1.08, 1.9, 1.5, .34); t = time.time(); K = dict(cola=lambda: cast.dina_tail(), dorso=lambda: cast.casta_back(), mano=lambda: cast.hand('#d3152c'), puno=lambda: cast.hand('#d3152c', 'cerrada'), zapato=lambda: cast.shoe('#2f55d4'))
 fr = (0, 1.06, 1.9, 2.24)
 if who in cast.CAST: d = cast.CAST[who]()
 elif who in cast.ACC: d = dict(parts=cast.ACC[who][0](), eyes=[], lids=[]); fr = cast.ACC[who][1]

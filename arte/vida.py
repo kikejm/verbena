@@ -1,7 +1,7 @@
 """Lo que se mueve en el mapa y en los escenarios.
 Las piezas móviles no se pintan en el fondo: se apunta dónde van (JSON) o se recortan aparte.
 Y una máscara dice qué se mece (rojo), qué es agua (verde) y qué da luz (azul); la usa el sombreador de js/scene.js."""
-import json
+import json, revelado
 from plaza import *
 MOV = []
 
@@ -30,7 +30,7 @@ def datos(W, H):
     return Q
 
 
-def cortes(base, W, H):
+def cortes(base, W, H, md=None):
     """Cada pieza suelta, con la misma cámara y la misma luz, sobre transparente."""
     from PIL import Image
     from bpy_extras.object_utils import world_to_camera_view as wv
@@ -40,7 +40,7 @@ def cortes(base, W, H):
     for i, m in enumerate(L):
         G = set(hijos(m['g']));
         for o in todo: o.hide_render = o not in G
-        shoot(f'{base}-c{i}.png'); im = Image.open(f'{base}-c{i}.png').convert('RGBA'); b = im.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox(); w = m['g'].matrix_world; a = wv(S, S.camera, w @ m['p'])
+        crudo(f'{base}-c{i}.exr'); revelado.revela(f'{base}-c{i}', md or {}); im = Image.open(f'{base}-c{i}.png').convert('RGBA'); b = im.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox(); w = m['g'].matrix_world; a = wv(S, S.camera, w @ m['p'])
         if not b: continue
         im.crop(b).save(f'{base}-c{i}.png'); Q.append(dict(k='corte', z=m['z'], i=i, b=[round(v / W, 5) for v in b], c=[round(a.x, 5), round((1 - a.y) * H / W, 5)], **m['o']))
     for o, v in antes.items(): o.hide_render = v
@@ -80,9 +80,9 @@ def mascara(out, W, H, suelo=0.):
     r = r.filter(ImageFilter.MaxFilter(d)).filter(ImageFilter.GaussianBlur(W / 260)); g = g.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(W / 400)); b = b.filter(ImageFilter.GaussianBlur(W / 900)); Image.merge('RGB', (r, g, b)).save(out + '.png')
 
 
-def todo(out, W, H, W2=None):
+def todo(out, W, H, W2=None, md=None):
     """Fondo, recortes, datos y máscara de una escena ya montada."""
-    b = out[:-4]; S = bpy.context.scene; S.render.resolution_x, S.render.resolution_y = W, H; bpy.context.view_layer.update(); esconde(); shoot(out); esconde(False); Q = datos(W, H) + cortes(b, W, H); json.dump(Q, open(b + '.json', 'w'))
+    b = out[:-4]; S = bpy.context.scene; S.render.resolution_x, S.render.resolution_y = W, H; bpy.context.view_layer.update(); esconde(); crudo(b + '.exr'); revelado.revela(b, md or {}); esconde(False); Q = datos(W, H) + cortes(b, W, H, md); json.dump(Q, open(b + '.json', 'w'))
     k = (W2 or W // 3) / W; S.render.resolution_x, S.render.resolution_y = round(W * k), round(H * k); esconde(); mascara(b + '-v', round(W * k), round(H * k)); print('HECHO', b, len(Q), flush=True)
 
 

@@ -84,7 +84,7 @@ class Mat:
         n = s.node('Mix', data_type='RGBA', blend_type=blend)
         for i, v in ((0, fac), (6, a), (7, b)):
             if hasattr(v, 'is_output'): s.l.new(v, n.inputs[i])
-            else: n.inputs[i].default_value = lin(v) if isinstance(v, str) else v
+            else: n.inputs[i].default_value = lin(v) if isinstance(v, str) else (v, v, v, 1) if i and not hasattr(v, '__len__') else v
         return n.outputs[2]
 
     def math(s, op, a, b=0.):
@@ -98,6 +98,34 @@ class Mat:
         n = s.node('Bump'); n.inputs['Strength'].default_value = strength; n.inputs['Distance'].default_value = dist; s.l.new(h, n.inputs['Height'])
         if chain is not None: s.l.new(chain, n.inputs['Normal'])
         s.l.new(n.outputs[0], s.b.inputs['Normal']); return n.outputs[0]
+
+    def base(s):
+        i = s.b.inputs['Base Color']; return i.links[0].from_socket if i.links else tuple(i.default_value)
+
+    def rug(s, fac, lo, hi, a=.35, b=.7):
+        """Mapa de rugosidad: dónde pule el roce y dónde queda mate."""
+        return s.set('Roughness', s.ramp(fac, [(a, lo), (b, hi)]))
+
+    def mugre(s, color='#6b4630', dist=.22, f=.65, a=.45, b=.92):
+        """Oclusión ambiental: oscurece rincones, juntas y encuentros con el suelo."""
+        n = s.node('AmbientOcclusion', samples=6); n.inputs['Distance'].default_value = dist; return s.set('Base Color', s.mix(s.ramp(n.outputs['AO'], [(a, f), (b, 0.)]), s.base(), color, 'MULTIPLY'))
+
+    def trasluz(s, k=.35, color=None):
+        """La luz de detrás atraviesa hojas, lonas y papel."""
+        t = s.node('BsdfTranslucent'); c = color or s.base(); s.l.new(c, t.inputs[0]) if hasattr(c, 'is_output') else setattr(t.inputs[0], 'default_value', lin(c)); x = s.node('MixShader'); x.inputs[0].default_value = k; s.l.new(s.b.outputs[0], x.inputs[1]); s.l.new(t.outputs[0], x.inputs[2]); s.l.new(x.outputs[0], s.out.inputs['Surface']); return s
+
+    def borde(s, color='#ffe6c0', k=.5, a=.36, arriba=.3):
+        """Luz de borde: por Fresnel, el contorno recoge la luz del cielo. Más por arriba que por abajo."""
+        f = s.node('LayerWeight', Blend=.5).outputs['Facing']; z = s.node('SeparateXYZ'); s.l.new(s.node('NewGeometry').outputs['Normal'], z.inputs[0]); q = s.math('MULTIPLY', s.ramp(f, [(a, 0.), (.72, .42), (1., 1.)]), s.ramp(s.math('ADD', s.math('MULTIPLY', z.outputs[2], .5), .5), [(.15, arriba), (.75, 1.)]))
+        e = s.node('Emission'); e.inputs[0].default_value = lin(color); s.l.new(s.math('MULTIPLY', q, k), e.inputs[1]); x = s.node('AddShader'); s.l.new(s.out.inputs['Surface'].links[0].from_socket, x.inputs[0]); s.l.new(e.outputs[0], x.inputs[1]); s.l.new(x.outputs[0], s.out.inputs['Surface']); return s
+
+    def pie(s, color, z0, z1, k=.6):
+        """Lo que queda cerca del suelo recibe menos cielo: se apaga hacia abajo."""
+        return s.set('Base Color', s.mix(s.ramp(s.alto(z0, z1), [(.0, k), (1., 0.)], 'EASE'), s.base(), color, 'MULTIPLY'))
+
+    def alto(s, z0, z1, eje=2):
+        """De 0 a 1 según la altura."""
+        z = s.node('SeparateXYZ'); s.l.new(s.coord('Object'), z.inputs[0]); m = s.node('MapRange'); s.l.new(z.outputs[eje], m.inputs[0]); m.inputs[1].default_value, m.inputs[2].default_value = z0, z1; return m.outputs[0]
 
     def image(s, img, kind='UV', interp='Cubic', nc=False):
         n = s.node('TexImage', interpolation=interp); n.image = img
@@ -255,13 +283,13 @@ def world(top='#bcd4ff', bottom='#ffcf9c', strength=.55):
     return w
 
 
-def studio(k=1.):
+def studio(k=1., contra=1., penumbra=1., ambiente=.5):
     """Luz de estudio común a personajes, piezas y objetos: así todo parece del mismo mundo."""
-    world('#c9dcff', '#ffc99a', .5 * k)
-    area((-3.2, -4.2, 5.2), (0, 0, .9), 2.6, 400 * k, '#fff0da')      # principal, cálida
+    world('#c9dcff', '#ffc99a', ambiente * k)
+    area((-3.2, -4.2, 5.2), (0, 0, .9), 2.6 * penumbra, 400 * k, '#fff0da')      # principal, cálida
     area((4.2, -2.4, 2.2), (0, 0, .9), 3.0, 95 * k, '#ffd9ec')       # relleno
-    area((2.6, 3.6, 3.6), (0, 0, 1.0), 1.6, 330 * k, '#ffd08a')      # contraluz cálido
-    area((-3.6, 3.0, 2.0), (0, 0, .8), 1.6, 160 * k, '#9ec4ff')      # contraluz frío
+    area((2.6, 3.6, 3.6), (0, 0, 1.0), 1.6 * penumbra, 330 * k * contra, '#ffd08a')      # contraluz cálido
+    area((-3.6, 3.0, 2.0), (0, 0, .8), 1.6 * penumbra, 160 * k * contra, '#9ec4ff')      # contraluz frío
 
 
 def ortho(cx, cz, w, h, px, pitch=7., dist=12.):
@@ -275,6 +303,26 @@ def ortho(cx, cz, w, h, px, pitch=7., dist=12.):
 def project(p, cz=0.):
     """Punto 3D a unidades del juego (x a la derecha, y hacia abajo, suelo en 0)."""
     cam = bpy.context.scene.camera; v = cam.matrix_world.inverted() @ Vector(p); base = cam.matrix_world.inverted() @ Vector((0, 0, 0)); return [round((v.x - base.x) * 100, 1), round(-(v.y - base.y) * 100, 1)]
+
+
+def pases():
+    """Guarda la luz sin revelar y, aparte, la que emiten las lámparas y la distancia. Lo revela revelado.py."""
+    s = bpy.context.scene; v = bpy.context.view_layer; v.use_pass_emit = v.use_pass_mist = True; m = s.world.mist_settings; m.start, m.depth, m.falloff = 8, 72, 'LINEAR'
+
+
+def crudo(path):
+    i = bpy.context.scene.render.image_settings; pases(); i.media_type = 'MULTI_LAYER_IMAGE'; i.file_format = 'OPEN_EXR_MULTILAYER'; i.color_depth = '16'; shoot(path); i.media_type = 'IMAGE'; i.file_format = 'PNG'; i.color_mode = 'RGBA'; i.color_depth = '8'; return path
+
+
+def profundo(path, rango=1.8):
+    """Mapa de profundidad: cuánto adelanta o atrasa cada punto (eje y, gris medio = 0). Con él, el juego calcula los giros intermedios."""
+    s = bpy.context.scene; v = bpy.context.view_layer; r, w, c = s.render, s.view_settings, s.cycles; antes = (r.resolution_percentage, w.view_transform, w.exposure, c.samples, c.use_denoising, c.max_bounces)
+    m = D.materials.get('hondura')
+    if not m:
+        m = D.materials.new('hondura'); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; n.clear(); g, x, k, e, o = [n.new('ShaderNode' + q) for q in ('NewGeometry', 'SeparateXYZ', 'MapRange', 'Emission', 'OutputMaterial')]
+        k.inputs[1].default_value, k.inputs[2].default_value = -rango / 2, rango / 2; l.new(g.outputs['Position'], x.inputs[0]); l.new(x.outputs[1], k.inputs[0]); l.new(k.outputs[0], e.inputs[0]); l.new(e.outputs[0], o.inputs[0])
+    v.material_override = m; r.resolution_percentage, w.view_transform, w.exposure, c.samples, c.use_denoising, c.max_bounces = 50, 'Raw', 0., 4, False, 0; shoot(path)
+    v.material_override = None; r.resolution_percentage, w.view_transform, w.exposure, c.samples, c.use_denoising, c.max_bounces = antes; return path
 
 
 def shoot(path):

@@ -23,7 +23,7 @@
   let uso = '';
   const rnd = (a, b) => a + Math.random() * (b - a);
   function size() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; }
-  function add(p) { if (p.k === 'conf' && uso && !p.f3) { p.f3 = uso; p.n = Math.floor(Math.random() * 12); } if (L.length > 520) L.splice(0, 40); p = Object.assign({ t: 0, life: 1, vx: 0, vy: 0, gr: 0, r: 0, vr: 0, s: 4 }, p); p.s *= VB.z; L.push(p); if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); } }
+  function add(p) { if (p.k === 'conf' && uso && !p.f3) { p.f3 = uso; p.n = Math.floor(Math.random() * 12); } if (L.length > 520) L.splice(0, 40); p = Object.assign({ t: 0, life: 1, vx: 0, vy: 0, gr: 0, r: 0, vr: 0, s: 4 }, p); p.s *= VB.z; L.push(p); if (!on) { on = true; last = performance.now(); VB.ritmo.pon(tick); } }
   function tick(now) {
     const dt = Math.min(0.04, (now - last) / 1000); last = now; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
     L = L.filter(p => (p.t += dt) < p.life && p.y < H + 60);
@@ -38,7 +38,7 @@
       else if (p.k === 'rocket') { if (Math.random() < 0.8) add({ k: 'spark', x: p.x, y: p.y, vx: rnd(-30, 30), vy: rnd(40, 160), c: '#ffcf3b', s: 2.5, life: 0.4 }); g.fillStyle = '#fff8ef'; g.beginPath(); g.arc(0, 0, 3, 0, TAU); g.fill(); if (p.t + dt >= p.life) { bloom(p.x, p.y, p.c); if (p.snd) VB.audio.play('fire'); } }
       g.restore();
     }
-    if (L.length) requestAnimationFrame(tick); else { on = false; g.clearRect(0, 0, W, H); }
+    if (!L.length) { on = false; g.clearRect(0, 0, W, H); return false; }
   }
   function confetti(x, y, n = 40, pow = 420) { if (VB.calm()) n = Math.min(n, 8); for (let i = 0; i < n; i++) { const a = rnd(-Math.PI * 0.92, -Math.PI * 0.08), v = rnd(0.35, 1) * pow; add({ k: 'conf', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 1.25, gr: 620, drag: 1.5, vr: rnd(-6, 6), w: rnd(6, 14), o: rnd(0, 6), s: rnd(7, 12), sh: Math.random() < 0.3, c: COL[i % 7], life: rnd(1.4, 2.6) }); } }
   function rain(n = 70) { if (VB.calm()) return; for (let i = 0; i < n; i++) add({ k: 'conf', t: -rnd(0, 1.6), x: rnd(0, W), y: -14, vx: rnd(-30, 30), vy: rnd(90, 190), gr: 20, vr: rnd(-4, 4), w: rnd(4, 10), o: rnd(0, 6), s: rnd(7, 12), sh: Math.random() < 0.3, c: COL[i % 7], life: 6 }); }

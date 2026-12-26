@@ -33,7 +33,11 @@
   }
   /* Fotograma i de una hoja 3×3 (3 píxeles por unidad). */
   function cell(g, S, A, i) { const [im, k] = S; g.drawImage(im, (i % 3) * A.w * k, Math.floor(i / 3) * A.h * k, A.w * k, A.h * k, A.x, A.y, A.w / 3, A.h / 3); }
-  function turn(g, n, A, f, px, al = 1) { const S = sheet(n, px); if (!S) return; const i = Math.floor(f), t = f - i, a = g.globalAlpha; g.globalAlpha = a * al; cell(g, S, A, i); if (t > 0.04) { g.globalAlpha = a * al * t; cell(g, S, A, i + 1); } g.globalAlpha = a; }
+  /* Giro continuo: la foto más cercana por debajo y, encima, la siguiente vista con el resto. Entre foto y foto las calcula giro.js. */
+  function turn(g, n, A, f, px, al = 1) {
+    const S = sheet(n, px); if (!S) return; const a = g.globalAlpha, G = VB.giro, u = f * G.PASO, j = Math.floor(u), t = u - j, k = Math.min(S[1] * 3, Math.max(0.5, Math.ceil(px * 0.9 * 4) / 4)), put = c => g.drawImage(c, A.x, A.y, A.w / 3, A.h / 3), v = G.vista(n, A, j, k, S[0], S[1]), w = v && t > 0.06 ? G.vista(n, A, j + 1, k, S[0], S[1]) : null;
+    g.globalAlpha = a * al; if (v) { put(v); if (w) { g.globalAlpha = a * al * t; put(w); } } else { const i = Math.floor(f), q = f - i; cell(g, S, A, i); if (q > 0.04) { g.globalAlpha = a * al * q; cell(g, S, A, i + 1); } } g.globalAlpha = a;
+  }
   function piece(g, k, px) { const S = sheet('piezas', px / 1.4), p = ART.pieza[k]; if (S && p) g.drawImage(S[0], p[0] * S[1], p[1] * S[1], p[2] * S[1], p[3] * S[1], p[4], p[5], p[2] / p[6], p[3] / p[6]); }
 
   /* Iris pintado una vez por color: aro oscuro, fibras, pupila y luz baja. */
@@ -170,28 +174,27 @@
   }
 
   /* ---- lienzos vivos: <canvas class="av"> se anima solo mientras está en pantalla ---- */
-  const live = new Set(); let last = 0;
+  const live = new Set(), ojo = window.IntersectionObserver ? new IntersectionObserver(L => L.forEach(e => { e.target.fuera = !e.isIntersecting; }), { rootMargin: '8%' }) : null;
   function avatar(id, acc, w, h, move = 'idle', opt = {}) {
     const c = document.createElement('canvas'); c.className = 'av ' + (opt.cls || ''); const d = VB.dpr;
     /* Los de cuerpo entero llevan margen alrededor para que los brazos, el sombrero y los saltos no se corten; en la página ocupan w×h. */
     const ex = opt.bust || opt.justo ? 0 : Math.ceil(w * 0.24), et = opt.bust || opt.justo ? 0 : Math.ceil(h * 0.26);
     c.width = Math.round((w + ex * 2) * d); c.height = Math.round((h + et) * d); c.style.width = w + ex * 2 + 'px'; c.style.height = h + et + 'px'; c.setAttribute('aria-hidden', 'true');
     if (ex) c.style.margin = `calc(var(--mt,0px) - ${et}px) calc(var(--mx,0px) - ${ex}px) var(--mb,0px)`;
-    if (!CAST[id]) id = 'churri'; if (!ACC[acc]) acc = 'nada'; c.actor = new Actor(id, acc, move); c.opt = opt; c.dim = [w, h, d, ex, et]; c.age = 0; live.add(c); return c;
+    if (!CAST[id]) id = 'churri'; if (!ACC[acc]) acc = 'nada'; c.actor = new Actor(id, acc, move); c.opt = opt; c.dim = [w, h, d, ex, et]; c.age = 0; c.antes = 0; live.add(c); ojo && ojo.observe(c); return c;
   }
   function paint(c, dt) {
     const g = c.getContext('2d'), [w, h, d, ex, et] = c.dim, a = c.actor; a.step(dt); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w + ex * 2, h + et); g.translate(ex, et);
     if (c.opt.bust) { const C = CAST[a.id], s = w / 122; g.translate(w / 2, h / 2 + (-C.face.y - 2) * s); g.scale(s, s); draw(g, a.id, a.acc, { ...a.q, hop: a.q.hop * 0.16, lean: a.q.lean * 0.6 }); }
     else { if (c.opt.shadow !== false) { const s = Math.min(w / 210, h / 262); const k = s * (1 - a.q.hop / 160); g.save(); g.translate(w / 2 + 3 * s, h - h * 0.045); g.scale(1, 0.17); const r = g.createRadialGradient(0, 0, 4 * k, 0, 0, 66 * k); r.addColorStop(0, 'rgba(40,4,30,.5)'); r.addColorStop(0.55, 'rgba(40,4,30,.24)'); r.addColorStop(1, 'rgba(40,4,30,0)'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 66 * k, 0, TAU); g.fill(); g.restore(); } a.draw(g, w, h); }
   }
-  let odd = 0;
-  function loop(now) {
-    requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; odd ^= 1; const calm = VB.calm();
+  /* Los de cuerpo entero van a 60 y los retratos pequeños, a 30. Los que no se ven no se pintan. */
+  function loop(now, busto) {
+    const calm = VB.calm();
     for (const c of live) {
-      c.age += dt; if (!c.isConnected) { if (c.age > 3) live.delete(c); continue; } c.acc2 = (c.acc2 || 0) + dt;
-      if (c.opt.bust && live.size > 5 && odd) continue; if (c.offsetParent === null && c.age > 1) continue;
-      paint(c, calm ? (c.done ? 0 : 1) : c.acc2); c.done = 1; c.acc2 = 0;
+      if (!!c.opt.bust !== busto) continue; const dt = Math.min(0.05, (now - (c.antes || now)) / 1000); c.antes = now; c.age += dt; if (!c.isConnected) { if (c.age > 3) { live.delete(c); ojo && ojo.unobserve(c); } continue; }
+      if (c.fuera) continue; paint(c, calm ? (c.done ? 0 : 1) : dt); c.done = 1;
     }
   }
-  VB.cast = { CAST, IDS, ACC, ACCS: Object.keys(ACC), Actor, avatar, draw, load, start: () => requestAnimationFrame(loop), INK };
+  VB.cast = { CAST, IDS, ACC, ACCS: Object.keys(ACC), Actor, avatar, draw, load, start: () => { VB.ritmo.pon(n => loop(n, false), 1); VB.ritmo.pon(n => loop(n, true), 2); }, INK };
 }

@@ -26,11 +26,11 @@
     constructor(cv, on = {}) {
       this.cv = cv; this.g = cv.getContext('2d'); this.on = on; this.letters = null; this.path = []; this.live = false; this.t = 0; this.run = true; this.mode = 'plaza'; this.owner = null; this.colorOf = () => '#2f55d4';
       this.G = layout(16); this.mk = () => this.G.cells.map(() => ({ y: new Spring(0, 420, 21), s: new Spring(1, 460, 20), x: new Spring(0, 700, 15), r: new Spring(0, 260, 14), fall: null, st: 'norm', until: 0, lit: new Spring(1, 90, 17), flip: 1, luz: 0, ola: 0 })); this.T = this.mk();
-      this.pen = []; this.sagK = new Spring(0, 160, 9); this.msg = null; this.locked = true; this.bind(); this.size(); this.last = performance.now(); const f = n => { if (!this.run) return; requestAnimationFrame(f); this.frame(n); }; requestAnimationFrame(f);
+      this.pen = []; this.sagK = new Spring(0, 160, 9); this.msg = null; this.locked = true; this.bind(); this.size(); this.last = performance.now(); VB.ritmo.pon(n => { if (!this.run) return false; this.frame(n); });
       this.ro = new ResizeObserver(() => this.size()); this.ro.observe(cv);
     }
     kill() { this.run = false; this.ro.disconnect(); }
-    size() { const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w) return; this.W = w; this.H = h; this.nv = VB.nivel; this.D = Math.min(this.nv ? 2 : 3, VB.dpr); this.cv.width = Math.round(w * this.D); this.cv.height = Math.round(h * this.D); this.top = this.on.bare ? 0 : clamp(h * 0.19, 62, 92); const av = h - this.top; const hw = this.G.hw + 0.1; this.R = Math.min((w - 4) * HUECO / (hw * 2), (av - 6) * HUECO / (hw * 2.03), VB.ap ? 90 : 62); this.U = this.R * hw / HUECO; this.cx = w / 2; this.cy = this.top + av / 2; }
+    size() { const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w) return; this.quieto = 0; this.W = w; this.H = h; this.nv = VB.nivel; this.D = Math.min(this.nv ? 2 : 3, VB.dpr); this.cv.width = Math.round(w * this.D); this.cv.height = Math.round(h * this.D); this.top = this.on.bare ? 0 : clamp(h * 0.19, 62, 92); const av = h - this.top; const hw = this.G.hw + 0.1; this.R = Math.min((w - 4) * HUECO / (hw * 2), (av - 6) * HUECO / (hw * 2.03), VB.ap ? 90 : 62); this.U = this.R * hw / HUECO; this.cx = w / 2; this.cy = this.top + av / 2; }
     pos(i) { const c = this.G.cells[i], o = this.off; return [this.cx + c.x * this.R + (o ? o[0] : 0), this.cy + c.y * this.R + (o ? o[1] : 0)]; }
     /* Posición en la ventana, para lanzar partículas desde ahí. */
     abs(i) { const r = this.cv.getBoundingClientRect(), p = this.pos(i); return [r.left + p[0] * VB.z, r.top + p[1] * VB.z]; }
@@ -70,8 +70,17 @@
       const t = this.T[i]; if (t.until && this.t > t.until) { t.until = 0; if (t.st !== 'sel') t.st = 'norm'; } if (t.st !== 'norm') return FACE[t.st]; if (this.lucky === i) return FACE.gold; if (this.bombs && this.bombs.has(i)) return FACE.bomb;
       if (this.owner && this.owner[i]) { const c = this.colorOf(this.owner[i].who); if (!c) return ART.norma; const k = 'own' + c; return FACE[k] || (FACE[k] = [VB.ARTE.tablero['az_own' + c.slice(1)] ? 'own' + c.slice(1) : 'good', 'blanco']); } return ART.norma;
     }
+    /* ¿Hay algo que se mueva? 2: sí, y rápido. 1: solo luces y mechas, que van a la mitad de cuadros. 0: nada, y entonces no se
+       vuelve a pintar. Es lo que más ahorra durante la partida. */
+    vivo() {
+      if (this.live || this.path.length || this.tramp || this.msg) return 2;
+      const q = s => Math.abs(s.v - s.to) > 0.002 || Math.abs(s.d) > 0.02; if (Math.abs(this.sagK.v) > 0.02 || Math.abs(this.sagK.d) > 0.1 || this.pen.length) return 2;
+      let f = this.G.n + VB.ritmo.vuelta * 13 + (VB.scene.amb.dark ? 7 : 0) + (ART.norma[0] === 'norm' ? 0 : 3); for (let i = 0; i < this.T.length; i++) { const t = this.T[i]; if (t.fall || t.until || t.flip < 1 || t.ola > 0.001 || t.luz > 0.003 || q(t.y) || q(t.s) || q(t.x)) return 2; const o = this.owner && this.owner[i], l = this.letters[i]; f = (f * 31 + l.charCodeAt(0) + (o ? o.n * 7 + VB.hash(String(o.who)) % 9973 : 0) + t.st.charCodeAt(0)) | 0; }
+      if (f !== this.firma) { this.firma = f; return 2; } return this.guia || this.mode === 'apagon' || (this.bombs && this.bombs.size) || this.lucky >= 0 ? 1 : 0;
+    }
     frame(now) {
-      const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.t += dt; if (this.nv !== VB.nivel) this.size(); const { g, D, W, H, R } = this; if (!W || !this.letters) return; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
+      if (this.nv !== VB.nivel) this.size(); const { g, D, W, H, R } = this, v = W && this.letters ? this.vivo() : 0; if (v) this.quieto = 0; if (v === 1 && (this.par ^= 1)) return;
+      const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.t += dt; if (!W || !this.letters || (!v && ++this.quieto > 3)) return; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
       /* marco de madera lacada con el fondo forrado */
       if (this.tramp && !this.tramp.step(dt)) this.tramp = null; this.off = this.tramp ? this.tramp.marco(R) : null; const dk = this.mode === 'apagon'; g.save(); g.translate(this.cx + (this.off ? this.off[0] : 0), this.cy + (this.off ? this.off[1] : 0)); if (this.G.n) ART.put(g, dk ? 'marco_noche' : 'marco', this.U, D); g.restore();
       /* orden de pintado: por filas, y las levantadas al final */
@@ -102,28 +111,20 @@
       if (this.tramp) this.tramp.pinta(g, this, D);
       if (!this.on.bare) this.pennants(dt);
     }
-    /* Pista: una luz recorre la palabra en bucle, dejando rastro, y va encendiendo sus fichas en orden. */
+    /* Pista: las fichas de la palabra se encienden en orden, en bucle. */
     pista(path) { this.guia = { path: path.slice(), t: 0, a: 0, fin: false }; }
     sinPista() { if (this.guia) this.guia.fin = true; }
     estela(dt) {
       const G = this.guia; if (!G) return; G.t += dt; G.a += ((G.fin ? 0 : this.live ? 0.2 : 1) - G.a) * Math.min(1, dt * 6); if (G.fin && G.a < 0.02) { this.guia = null; return; }
       const { g } = this, quieto = VB.calm(), n = G.path.length, P = G.path.map(i => this.pos(i)), paso = 0.6, ciclo = (n - 1) * paso + 1.5, en = G.t % ciclo;
       const u = quieto ? n : en / paso, fin = quieto ? 1 : clamp((ciclo - en) / 0.55, 0, 1) * clamp(en / 0.15, 0, 1), alfa = G.a * fin, lado = Math.hypot(this.pos(1)[0] - this.pos(0)[0], this.pos(1)[1] - this.pos(0)[1]);
-      const punto = s => { const k = Math.min(n - 2, Math.floor(s)), f = clamp(s - k, 0, 1); return [lerp(P[k][0], P[k + 1][0], f), lerp(P[k][1], P[k + 1][1], f)]; };
-      g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
-      /* las fichas se encienden al llegar la luz y se quedan en penumbra dorada */
+      g.save();
+      /* cada ficha se enciende con un golpe de luz y se queda dorada */
       for (let k = 0; k < n; k++) {
         const llega = clamp((u - k + 0.3) * 2.6, 0, 1); if (!llega) continue; const brillo = llega * (0.5 + 0.45 * clamp(1 - (u - k) / 1.6, 0, 1)) * alfa, [x, y] = P[k], l = lado * 0.86;
         g.globalCompositeOperation = 'multiply'; g.globalAlpha = brillo; g.fillStyle = '#ffd23a'; g.beginPath(); g.roundRect(x - l / 2, y - l / 2, l, l, l * 0.17); g.fill();
         g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#ffb300'; g.lineWidth = lado * 0.06; g.stroke();
       }
-      /* el rastro: más vivo cuanto más cerca de la cabeza */
-      const hasta = Math.min(u, n - 1);
-      for (const [ancho, fuerza, color] of [[0.34, 0.22, '#ffe27a'], [0.18, 0.5, '#ffc21f'], [0.07, 0.95, '#fffbe6']]) {
-        g.strokeStyle = color; g.lineWidth = lado * ancho;
-        for (let s = 0; s < hasta; s += 0.25) { const e = Math.min(hasta, s + 0.25); g.globalAlpha = fuerza * alfa * (quieto ? 0.8 : clamp(1 - (u - e) / 2.4, 0.18, 1)); g.beginPath(); g.moveTo(...punto(s)); g.lineTo(...punto(e)); g.stroke(); }
-      }
-      if (!quieto && u <= n - 0.6) { const [x, y] = punto(hasta), r = lado * 0.3, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(0.4, 'rgba(255,214,60,.8)'); q.addColorStop(1, 'rgba(255,190,20,0)'); g.globalAlpha = alfa; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
       g.restore();
     }
     ticket(x, y) { const { g, R } = this, a = this.t * 2.2; g.save(); g.translate(x, y); for (let i = 0; i < 16; i++) { const q = (i / 16 + a * 0.03) % 1 * 4, e = q % 1 * 2 - 1, m = R * 0.8, [bx, by] = [[e, -1], [1, e], [-e, 1], [-1, -e]][Math.floor(q)]; g.fillStyle = (i + Math.floor(this.t * 6)) % 2 ? '#fff8ef' : '#e0263a'; g.beginPath(); g.arc(bx * m, by * m, R * 0.075, 0, TAU); g.fill(); } g.translate(R * 0.5, -R * 0.62); g.rotate(0.16 + Math.sin(this.t * 4) * 0.08); g.fillStyle = '#e0263a'; g.beginPath(); g.roundRect(-R * 0.36, -R * 0.23, R * 0.72, R * 0.46, R * 0.12); g.fill(); g.fillStyle = '#fff8ef'; g.font = `800 ${R * 0.36}px Gabarito, sans-serif`; g.textAlign = 'center'; g.fillText('×3', 0, R * 0.125); g.restore(); }

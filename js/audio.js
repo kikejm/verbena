@@ -1,12 +1,16 @@
 /* Sonido sintetizado al vuelo: guitarra (cuerda pulsada), palmas, cajón y bajo. Ni un archivo de audio.
-   La música es generativa: cadencia y motivos salen de un sorteo sobre una escala, y gana capas con el compás. */
+   La música la toca la orquestina de musica.js; los efectos con nota se afinan con el acorde que esté sonando. */
 {
   let ac, master, mus, sfx, noise, on = { music: true, sfx: true, buzz: true };
-  let timer = 0, step = 0, next = 0, level = 0, mood = 'plaza', R = VB.rng(1), motif = [];
+  let timer = 0, next = 0, orq = null, suena = '', listo = '', pedido = null;
   const plucks = {};
   const hz = m => 440 * 2 ** ((m - 69) / 12);
-  /* Escala de mi con el segundo grado bemol y la tercera cambiante. */
-  const SCALE = [52, 53, 56, 57, 59, 60, 62, 64, 65, 68, 69, 71, 72, 74, 76, 77, 80, 81];
+  /* Sin música se juega en mi mayor. Con música, en el acorde y la escala del compás que suena. */
+  const MI = [0, { son: [4, 8, 11], bajo: 40 }, 4], MAYOR = [0, 2, 4, 5, 7, 9, 11], CROMA = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+  const aqui = () => (orq && suena && orq.ahora()) || MI;
+  /* n-ésima nota del acorde desde mi agudo, y n-ésimo peldaño de su escala. */
+  function arpegio(n) { const s = aqui()[1].son; let m = 63, k = Math.max(0, n) + 1; while (k) if (s.includes(++m % 12)) k--; return m; }
+  function peldano(n) { const [, A, arm] = aqui(), ton = CROMA[(arm + 12) % 12], S = MAYOR.map(i => (ton + i) % 12), vale = p => A.son.includes(p) || (S.includes(p) && !A.son.includes((p + 1) % 12)); let m = 70; while (!A.son.includes(++m % 12)); for (let k = Math.max(0, n - 1); k; k--) while (!vale(++m % 12)); return Math.min(m, 95); }
 
   function boot() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
@@ -19,7 +23,7 @@
     noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     for (const m of [40, 52, 64, 76]) plucks[m] = string(hz(m));
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state === 'suspended') ac.resume(); if (pedido) music(...pedido);
   }
   /* Cuerda de nailon: Karplus-Strong precalculado. */
   function string(f) {
@@ -51,56 +55,50 @@
   const cajon = (t, low, v = 0.5, out = sfx) => { tone(t, low ? 96 : 190, { to: low ? 52 : 130, d: low ? 0.18 : 0.07, v }, out); hit(t, { f: low ? 500 : 2600, v: v * (low ? 0.2 : 0.45), d: 0.05 }, out); };
 
   /* ---- música ---- */
-  const BPM = { home: 96, plaza: 108, traca: 126, banderines: 112, tombola: 118, apagon: 88, fin: 120 };
-  const CH = [[45, 57, 60, 64], [43, 55, 59, 62], [41, 53, 57, 60], [40, 52, 56, 59]];
-  function newMotif() { let p = 6 + R.int(6); motif = Array.from({ length: 8 }, (_, i) => { if (R() < (i % 2 ? 0.55 : 0.2)) return null; p = VB.clamp(p + R.int(5) - 2, 3, 15); return SCALE[p]; }); }
-  function beat(t, s) {
-    const d = 60 / BPM[mood] / 4, bar = Math.floor(s / 16) % 4, k = s % 16, c = CH[bar];
-    if (s % 32 === 0) newMotif();
-    if (k === 0 || k === 6 || k === 10) tone(t, hz(c[0] - (k === 10 ? 5 : 0)), { d: 0.26, v: 0.34, type: 'triangle' }, mus);
-    const arp = [1, null, 2, 3, null, 2, 1, null, 3, null, 2, 1, null, 3, 2, null][k];
-    if (arp) pluck(c[arp] + (mood === 'apagon' ? 12 : 0), t, 0.22, mus);
-    if (level >= 1) { if ([2, 5, 8, 11, 14].includes(k)) palma(t, k === 8 ? 0.2 : 0.13, mus); if (k === 0 || k === 7) cajon(t, true, 0.4, mus); if (k === 4 || k === 12) cajon(t, false, 0.24, mus); }
-    if (level >= 2) { const m = motif[(k >> 1) % 8]; if (k % 2 === 0 && m && bar % 2 === 0) pluck(m + 12, t, 0.26, mus); if (k % 4 === 0) c.slice(1).forEach((m, i) => pluck(m + 12, t + i * 0.014, 0.11, mus)); }
-    if (level >= 3) { if (k % 2) palma(t, 0.09, mus); const m = motif[(k >> 1) % 8]; if (k % 2 === 0 && m) { tone(t, hz(m + 12), { d: d * 2.2, v: 0.06, type: 'square' }, mus); tone(t, hz(m + 12) * 1.005, { d: d * 2.2, v: 0.05, type: 'sawtooth' }, mus); } }
+  function pump() { if (!ac || ac.state !== 'running' || !orq || !orq.lista) return; if (next < ac.currentTime + 0.02) next = ac.currentTime + 0.12; while (next < ac.currentTime + 0.42) next += orq.toca(next); }
+  /* Pide lo que toca en este sitio. Si ya está sonando, sigue por donde va y solo cambia el número de capas. */
+  function music(modo, nivel = 1, zona) {
+    pedido = [modo, nivel, zona]; if (!ac || !on.music) return; const [k, arr] = VB.musica.donde(modo, zona), id = k + JSON.stringify(arr); orq = orq || new VB.Orquesta(ac, mus);
+    orq.nivel = nivel; if (id === suena) return; if (suena) orq.calla(); suena = id; if (listo !== id) orq.pide(k, arr); listo = ''; if (!timer) timer = setInterval(pump, 120);
   }
-  function pump() { if (!ac || ac.state !== 'running') return; if (next < ac.currentTime - 0.3) next = ac.currentTime + 0.05; while (next < ac.currentTime + 0.18) { beat(next, step++); next += 60 / BPM[mood] / 4; } }
-  function music(m, l = 1) { mood = m; level = l; R = VB.rng(VB.hash(m) + (Date.now() & 1023)); step = 0; newMotif(); if (!timer) timer = setInterval(pump, 60); }
-  function hush() { clearInterval(timer); timer = 0; }
+  /* Durante la cuenta atrás se van fabricando los instrumentos, para entrar a tiempo. */
+  function alista(modo, zona) { if (!ac || !on.music || suena) return; const [k, arr] = VB.musica.donde(modo, zona); orq = orq || new VB.Orquesta(ac, mus); listo = k + JSON.stringify(arr); orq.pide(k, arr); }
+  function para() { clearInterval(timer); timer = 0; if (suena || listo) orq.calla(0.35); suena = listo = ''; }
+  function hush() { pedido = null; para(); }
 
   const now = () => (ac ? ac.currentTime : 0);
   const FX = {
     tap: () => { cajon(now(), false, 0.3); },
     /* Cada letra trazada sube un peldaño de la escala: la palabra suena a falseta. */
-    letter: n => pluck(SCALE[Math.min(4 + n, 17)] + 12, now(), 0.5),
-    back: n => pluck(SCALE[Math.min(4 + n, 17)] + 12, now(), 0.22),
-    good: (n, lv) => { const t = now(); [0, 1, 2, 3].slice(0, Math.min(4, n - 1)).forEach(i => pluck([64, 68, 71, 76][i] + (lv - 1) * (lv > 2 ? 2.5 : 1), t + i * 0.045, 0.5)); palma(t, 0.45); if (n > 4) palma(t + 0.12, 0.4); if (n > 5) { palma(t + 0.24, 0.45); cajon(t + 0.24, true, 0.6); } },
-    bad: () => { const t = now(); cajon(t, true, 0.5); cajon(t + 0.09, true, 0.35); pluck(41, t, 0.3); },
-    repe: () => { const t = now(); pluck(60, t, 0.35); pluck(60, t + 0.1, 0.25); },
-    level: l => { const t = now(); [64, 68, 71, 74, 76].forEach((m, i) => pluck(m + (l - 2) * 3, t + i * 0.05, 0.42)); palma(t + 0.25, 0.5); },
+    letter: n => pluck(peldano(n), now(), 0.5),
+    back: n => pluck(peldano(n), now(), 0.22),
+    good: (n, lv) => { const t = now(); [0, 1, 2, 3].slice(0, Math.min(4, n - 1)).forEach(i => pluck(arpegio(i + lv - 1), t + i * 0.045, 0.5)); palma(t, 0.45); if (n > 4) palma(t + 0.12, 0.4); if (n > 5) { palma(t + 0.24, 0.45); cajon(t + 0.24, true, 0.6); } },
+    bad: () => { const t = now(); cajon(t, true, 0.5); cajon(t + 0.09, true, 0.35); pluck(aqui()[1].bajo, t, 0.3); },
+    repe: () => { const t = now(); const m = arpegio(0) - 12; pluck(m, t, 0.35); pluck(m, t + 0.1, 0.25); },
+    level: l => { const t = now(); for (let i = 0; i < 5; i++) pluck(arpegio(i + l - 2), t + i * 0.05, 0.42); palma(t + 0.25, 0.5); },
     boom: () => { const t = now(); tone(t, 150, { to: 38, d: 0.42, v: 0.6 }); hit(t, { f: 3000, to: 220, v: 0.5, d: 0.35, type: 'lowpass' }); },
     pop: i => { const t = now() + i * 0.03; hit(t, { f: 2400, v: 0.3, d: 0.05 }); tone(t, 420 + i * 40, { to: 160, d: 0.07, v: 0.2 }); },
     drop: () => { const t = now(); [0, 0.05, 0.1].forEach(o => cajon(t + o, false, 0.2)); },
     claim: () => { const t = now(); hit(t, { f: 700, to: 2600, v: 0.22, d: 0.16 }); },
     steal: () => { const t = now(); pluck(53, t, 0.35); pluck(47, t + 0.07, 0.3); },
     tick: () => { const t = now(); cajon(t, false, 0.34); },
-    lucky: () => { const t = now(); [76, 81, 88].forEach((m, i) => tone(t + i * 0.06, hz(m), { d: 0.25, v: 0.12 })); },
+    lucky: () => { const t = now(); [0, 1, 2].forEach(i => tone(t + i * 0.06, hz(arpegio(i + 3)), { d: 0.25, v: 0.12 })); },
     dark: () => { const t = now(); tone(t, 320, { to: 40, d: 0.8, v: 0.3, type: 'sawtooth' }); hit(t, { f: 900, to: 80, v: 0.3, d: 0.7, type: 'lowpass' }); },
     rocket: () => { const t = now(); tone(t, 500, { to: 2200, d: 0.55, v: 0.12 }); hit(t, { f: 900, to: 5000, v: 0.2, d: 0.55 }); },
     /* la racha: prende, chisporrotea con cada palabra y se apaga */
     arde: lv => { const t = now(); hit(t, { f: 400, to: 3600, v: 0.34, d: 0.45 }); tone(t, hz(50 + lv * 4), { to: hz(62 + lv * 4), d: 0.34, v: 0.14, type: 'triangle' }); for (let i = 0; i < 8; i++) hit(t + 0.08 + Math.random() * 0.55, { f: 4600, v: 0.09, d: 0.025 }); },
-    chispa: n => { const t = now() + 0.1; tone(t, hz(74 + Math.min(n, 12)), { d: 0.2, v: 0.1 }); tone(t + 0.06, hz(81 + Math.min(n, 12)), { d: 0.16, v: 0.07 }); },
+    chispa: n => { const t = now() + 0.1; tone(t, hz(arpegio(2 + Math.min(n >> 1, 4))), { d: 0.2, v: 0.1 }); tone(t + 0.06, hz(arpegio(4 + Math.min(n >> 1, 4))), { d: 0.16, v: 0.07 }); },
     apaga: () => { const t = now() + 0.12; hit(t, { f: 6500, to: 700, v: 0.26, d: 0.6 }); tone(t, 260, { to: 90, d: 0.3, v: 0.09 }); },
     fire: () => { const t = now(); tone(t, 110, { to: 34, d: 0.6, v: 0.5 }); hit(t, { f: 4200, to: 300, v: 0.4, d: 0.5, type: 'lowpass' }); for (let i = 0; i < 9; i++) hit(t + 0.18 + Math.random() * 0.5, { f: 5200, v: 0.08, d: 0.03 }); },
-    ole: i => { const t = now(); [64, 68, 71].forEach((m, k) => pluck(m + (i % 5) * 2, t + k * 0.02, 0.3)); palma(t, 0.4); },
-    count: i => pluck(64 + (i % 12), now(), 0.24),
-    start: () => { const t = now(); [52, 56, 59, 64, 68, 71, 76].forEach((m, i) => pluck(m, t + i * 0.022, 0.42)); palma(t + 0.16, 0.6); cajon(t + 0.16, true, 0.7); },
-    end: () => { const t = now(); for (let i = 0; i < 5; i++) palma(t + i * 0.09, 0.4); [76, 71, 68, 64, 59, 56, 52].forEach((m, i) => pluck(m, t + 0.1 + i * 0.03, 0.4)); cajon(t + 0.45, true, 0.8); },
+    ole: i => { const t = now(); [0, 1, 2].forEach(k => pluck(arpegio(i % 5 + k), t + k * 0.02, 0.3)); palma(t, 0.4); },
+    count: i => pluck(peldano(1 + i % 9) - 12, now(), 0.24),
+    start: () => { const t = now(); for (let i = 0; i < 7; i++) pluck(arpegio(i) - 12, t + i * 0.022, 0.42); palma(t + 0.16, 0.6); cajon(t + 0.16, true, 0.7); },
+    end: () => { const t = now(); for (let i = 0; i < 5; i++) palma(t + i * 0.09, 0.4); for (let i = 0; i < 7; i++) pluck(arpegio(6 - i) - 12, t + 0.1 + i * 0.03, 0.4); cajon(t + 0.45, true, 0.8); },
     slide: () => hit(now(), { f: 600, to: 2400, v: 0.12, d: 0.14 })
   };
   const play = (k, ...a) => { if (ac && on.sfx && ac.state === 'running') FX[k](...a); };
   const buzz = p => { if (on.buzz && navigator.vibrate) try { navigator.vibrate(p); } catch { /* sin vibración */ } };
-  function set(o) { Object.assign(on, o); if (ac) { mus.gain.setTargetAtTime(on.music ? 0.5 : 0, ac.currentTime, 0.05); sfx.gain.value = on.sfx ? 1 : 0; } }
+  function set(o) { Object.assign(on, o); if (ac) { if (o.music === false) para(); else if (o.music && pedido) music(...pedido); mus.gain.setTargetAtTime(on.music ? 0.5 : 0, ac.currentTime, 0.05); sfx.gain.value = on.sfx ? 1 : 0; } }
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  VB.audio = { boot, play, buzz, music, hush, set, on, level: l => { level = l; }, duck: d => { if (ac && on.music) mus.gain.setTargetAtTime(d ? 0.18 : 0.5, ac.currentTime, 0.1); } };
+  VB.audio = { get suena() { return suena && { id: suena, nivel: orq.nivel, lista: orq.lista, muestras: Object.keys(orq.muestras).length }; }, boot, play, buzz, music, alista, hush, set, on, level: l => { if (pedido) pedido[1] = l; if (orq) orq.nivel = l; }, duck: d => { if (ac && on.music) mus.gain.setTargetAtTime(d ? 0.18 : 0.5, ac.currentTime, 0.1); } };
 }

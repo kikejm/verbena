@@ -1,5 +1,7 @@
 """Junta los renders del reparto en hojas WebP (entera y media) y escribe js/arte-cast.js. Uso: atlas_cast.py renders proyecto"""
 import sys, json, os, glob, math
+import numpy as np
+from scipy import ndimage
 from PIL import Image
 R, P = sys.argv[1:3]; O = f'{P}/img/cast'; os.makedirs(O, exist_ok=True); D = dict(cast={}, acc={}, pieza={}); PX = 3
 CH = ['churri', 'boti', 'faro', 'croque', 'dina', 'casta', 'sandi', 'pimi', 'pimi_rojo', 'bere', 'flan']; AC = ['cordobes', 'clavel', 'peineta', 'parpusa', 'gafas', 'bigote', 'pajarita', 'verbenera', 'corona', 'gorro', 'antifaz', 'flores', 'estrellas', 'paja', 'hojas']
@@ -17,16 +19,22 @@ def grid(ims, box, extra=()):
     E = []
     for i, m in enumerate(extra): x, y = i % ec * ew, h * rows + G + i // ec * eh; S.paste(m, (x, y)); E.append([x, y, m.width, m.height])
     return S, w, h, E
+def hondo(f, ims, box, n):
+    """Profundidad en la misma rejilla, a media escala. Fuera de la silueta se prolonga la del borde: el juego la consulta al girar."""
+    L = []
+    for i, im in enumerate(ims):
+        m = Image.open(f'{f}_d{i}.png').convert('RGBA'); a = np.asarray(m); q = ndimage.distance_transform_edt(a[..., 3] < 250, return_distances=False, return_indices=True); L.append(Image.fromarray(a[..., 0][tuple(q)]).resize(im.size, Image.BILINEAR).convert('RGBA'))
+    S, w, h, _ = grid(L, box); S.crop((0, 0, w * 3, h * 3)).convert('L').resize((w * 3 // 2, h * 3 // 2), Image.BOX).convert('RGB').save(f'{O}/{n}-d.webp', quality=82, method=6)
 for c in CH:
     f = f'{R}/{c}.json'
     if not os.path.exists(f): print('falta', c); continue
-    J = json.load(open(f)); ims = [Image.open(f'{R}/{c}_{i}.png').convert('RGBA') for i in range(9)]; cl = [Image.open(f'{R}/{c}_c{i}.png').convert('RGBA') for i in range(9)]; b = ubox(ims); S, w, h, E = grid(ims, b, cl); save(S, c); F = J['frame']
+    J = json.load(open(f)); ims = [Image.open(f'{R}/{c}_{i}.png').convert('RGBA') for i in range(9)]; cl = [Image.open(f'{R}/{c}_c{i}.png').convert('RGBA') for i in range(9)]; b = ubox(ims); S, w, h, E = grid(ims, b, cl); save(S, c); hondo(f'{R}/{c}', ims, b, c); F = J['frame']
     for a, e in zip(J['a'], E): L = a.pop('lid'); a['l'] = [*e, round(F['x'] + L[0] / PX, 2), round(F['y'] + L[1] / PX, 2)]
     D['cast'][c] = dict(x=round(F['x'] + b[0] / PX, 2), y=round(F['y'] + b[1] / PX, 2), w=w, h=h, a=J['a'], limb=J['limb'], hatw=J['hatw'], er=J['er'])
 for c in AC:
     f = f'{R}/{c}.json'
     if not os.path.exists(f): print('falta', c); continue
-    J = json.load(open(f)); ims = [Image.open(f'{R}/{c}_{i}.png').convert('RGBA') for i in range(9)]; b = ubox(ims); S, w, h, _ = grid(ims, b); save(S, c); F = J['frame']; D['acc'][c] = dict(x=round(F['x'] + b[0] / PX, 2), y=round(F['y'] + b[1] / PX, 2), w=w, h=h)
+    J = json.load(open(f)); ims = [Image.open(f'{R}/{c}_{i}.png').convert('RGBA') for i in range(9)]; b = ubox(ims); S, w, h, _ = grid(ims, b); save(S, c); hondo(f'{R}/{c}', ims, b, c); F = J['frame']; D['acc'][c] = dict(x=round(F['x'] + b[0] / PX, 2), y=round(F['y'] + b[1] / PX, 2), w=w, h=h)
 if os.path.exists(f'{R}/piezas.json'):
     J = json.load(open(f'{R}/piezas.json')); x = y = rh = 0; S = Image.new('RGBA', (1040, 1400)); items = sorted(J.items(), key=lambda k: -Image.open(f'{R}/{k[0]}.png').height)
     for k, F in items:

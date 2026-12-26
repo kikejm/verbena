@@ -5,17 +5,45 @@ R = random.Random(11); HOR = .62
 
 MOOD = {
     #            sol: dirección(x,y,z) color fuerza ; cielo arriba/abajo fuerza ; ventanas ; bombillas ; niebla
-    'home':       dict(sun=((-6.5, 2.2, 3.4), '#ffb868', 6.4, .04), fill=((-7, -13, 8), '#ffd9c4', 700), sky=('#ffb3a0', '#ffd9b4', .62), win=(1.6, '#ffb84a'), bulb=16, expo=.02),
-    'plaza':      dict(sun=((-7, -6.5, 7.5), '#ffe2b4', 5.6, .03), fill=((8, -12, 6), '#ffb9a0', 500), sky=('#ffe2c6', '#ffd2b0', .72), win=(.15, '#ffb84a'), bulb=3, expo=.0),
-    'banderines': dict(sun=((-6, -7, 10), '#fff6e0', 5.6, .02), fill=((8, -12, 6), '#c8f4ff', 500), sky=('#8fdcf0', '#e6fbe8', 1.0), win=(.0, '#ffb84a'), bulb=0, expo=-.05),
-    'traca':      dict(sun=((6, 4, 8), '#8fe3e0', .55, .03), fill=((-6, -13, 6), '#2aa7a8', 420), sky=('#0b5f70', '#1d7f80', .42), win=(5.5, '#ffb347'), bulb=70, expo=.25),
-    'tombola':    dict(sun=((-4, -9, 9), '#fff0d8', .5, .3), fill=((6, -13, 5), '#fff0dc', 380), sky=('#ffe9cc', '#ffe0c0', .22), win=(1., '#ffb84a'), bulb=16, expo=-.1),
-    'apagon':     dict(sun=((7, 3, 8), '#b7a6ff', 1.25, .03), fill=((-6, -13, 6), '#5a3a9a', 260), sky=('#2a1450', '#54306e', .34), win=(.0, '#ffb347'), bulb=0, expo=.2),
+    'home':       dict(sat=1.12, vista='ACES 2.0', colgados=.35, mojado=.42, bruma=('#ffb487', .006), sun=((-6.5, 2.2, 3.4), '#ffb868', 6.4, .04), fill=((-7, -13, 8), '#ffd9c4', 700), sky=('#ffb3a0', '#ffd9b4', .62), win=(1.6, '#ffb84a'), bulb=16, expo=.02),
+    'plaza':      dict(mojado=.62, humedad=.12, bruma=('#ffdcb4', .003), sun=((-7, -6.5, 7.5), '#ffe2b4', 5.6, .03), fill=((8, -12, 6), '#ffb9a0', 500), sky=('#ffe2c6', '#ffd2b0', .72), win=(.15, '#ffb84a'), bulb=3, expo=.0),
+    'banderines': dict(mojado=.6, humedad=.12, bruma=('#b8e6ff', .003), sun=((-6, -7, 10), '#fff6e0', 5.6, .02), fill=((8, -12, 6), '#c8f4ff', 500), sky=('#8fdcf0', '#e6fbe8', 1.0), win=(.0, '#ffb84a'), bulb=0, expo=-.05),
+    'traca':      dict(estrellado=(('#0a4a6a', '#2fa8b8'), .9), vista='ACES 2.0', colgados=1., mojado=.85, bruma=('#0f5a66', .012), sun=((6, 4, 8), '#8fe3e0', .55, .03), fill=((-6, -13, 6), '#2aa7b8', 900), sky=('#0b5f80', '#2590a0', .6), win=(5.5, '#ffb347'), bulb=70, expo=.25),
+    'tombola':    dict(vista='ACES 2.0', mojado=0., bruma=('#ffd9a0', .004), sun=((-4, -9, 9), '#fff0d8', .5, .3), fill=((6, -13, 5), '#fff0dc', 380), sky=('#ffe9cc', '#ffe0c0', .22), win=(1., '#ffb84a'), bulb=16, expo=-.1),
+    'apagon':     dict(estrellado=(('#2a1a6a', '#8a6ad0'), .6), vista='ACES 2.0', mojado=.6, bruma=('#3a2470', .014), sun=((7, 3, 8), '#b7a6ff', 1.25, .03), fill=((-6, -13, 6), '#5a3a9a', 340), sky=('#2a1450', '#6a3a8a', .42), win=(.0, '#ffb347'), bulb=0, expo=.2),
 }
 
 
 def rnd_ramp(m, stops):
     return m.ramp(m.node('ObjectInfo').outputs['Random'], stops)
+
+
+def losas(m, esc, tonos, junta, mojado=0., rand=1., musgo=None, hum_=None):
+    """Empedrado: cada losa con su tono, su caída y su desgaste, tierra en las juntas y, si se ha regado la plaza, charcos que reflejan."""
+    def suma(a, b, op='ADD'):
+        n = m.node('VectorMath', operation=op)
+        for i, v in enumerate((a, b)):
+            if hasattr(v, 'is_output'): m.l.new(v, n.inputs[i])
+            else: n.inputs[i].default_value = v
+        return n
+    q = m.coord('Object'); w = m.node('TexNoise'); m.l.new(q, w.inputs['Vector']); w.inputs['Scale'].default_value = esc * .9; w.inputs['Detail'].default_value = 3
+    q = suma(q, suma(suma(w.outputs[1], (.5, .5, .5), 'SUBTRACT').outputs[0], (.26 / esc, .26 / esc, 0), 'MULTIPLY').outputs[0]).outputs[0]
+    ed, ce = m.node('TexVoronoi', feature='DISTANCE_TO_EDGE', voronoi_dimensions='2D'), m.node('TexVoronoi', voronoi_dimensions='2D')
+    for n in (ed, ce): m.l.new(q, n.inputs['Vector']); n.inputs['Scale'].default_value = esc; n.inputs['Randomness'].default_value = rand
+    v = ed.outputs['Distance']; se = m.node('SeparateColor'); m.l.new(ce.outputs['Color'], se.inputs[0]); A = m.math
+    caida = suma(suma(suma(q, ce.outputs['Position'], 'SUBTRACT').outputs[0], suma(ce.outputs['Color'], (.5, .5, 0), 'SUBTRACT').outputs[0], 'MULTIPLY').outputs[0], (1, 1, 0), 'DOT_PRODUCT').outputs['Value']
+    grano, uso, gordo = m.noise(esc * 5, 8, .68), m.noise(esc * .55, 5, .6), m.noise(esc * 1.5, 5, .6)
+    h = A('ADD', A('MULTIPLY', m.ramp(v, [(.0, 0.), (.045, .55), (.17, 1.)], 'EASE'), .74), A('ADD', A('MULTIPLY', caida, .5 * esc), A('ADD', A('MULTIPLY', grano, .13), A('MULTIPLY', gordo, .12))))
+    piedra = m.ramp(se.outputs[0], [(i / (len(tonos) - 1), c) for i, c in enumerate(tonos)]); piedra = m.mix(m.ramp(grano, [(.3, .24), (.6, 0.)]), piedra, junta, 'MULTIPLY'); piedra = m.mix(m.ramp(uso, [(.35, .16), (.65, 0.)]), piedra, junta)
+    piedra = m.mix(m.ramp(v, [(.0, 1.), (.035, .8), (.11, 0.)]), piedra, junta)
+    if musgo: piedra = m.mix(A('MULTIPLY', m.ramp(v, [(.025, 1.), (.11, 0.)]), m.ramp(m.noise(esc * .32, 6, .7), [(.52, 0.), (.68, .7)])), piedra, musgo)
+    roce = m.ramp(A('ADD', A('MULTIPLY', uso, .6), A('MULTIPLY', grano, .4)), [(.38, .34), (.62, .78)])
+    if mojado:                                              # hum_: cuánto oscurece la humedad alrededor del charco (de día, casi nada)
+        hq = mojado if hum_ is None else hum_
+        nivel = A('MULTIPLY', m.ramp(m.noise(esc * .13, 3, .55, dist=.6), [(.44, 0.), (.64, 1.)]), 1.32 * mojado); agua = m.ramp(A('SUBTRACT', nivel, h), [(.0, 0.), (.07, 1.)]); hum = m.ramp(m.noise(esc * .2, 5, .6), [(.3, .35 * hq), (.6, hq)]); hum = A('MAXIMUM', hum, agua)
+        piedra = m.mix(A('MULTIPLY', hum, .58 if hum_ is None else .3), piedra, '#5b4a48', 'MULTIPLY'); m.set('Roughness', m.mix(agua, m.mix(hum, roce, .22), .085)); h = A('MAXIMUM', h, nivel)
+    else: m.set('Roughness', roce)
+    m.set('Base Color', piedra); m.bump(h, .85, .13 / esc); return v
 
 
 def link(src, loc, rot=(0, 0, 0), s=1., parent=None):
@@ -40,16 +68,22 @@ class Town:
         s.md = md; s.mats(); s.protos()
 
     def mats(s):
-        md = s.md
-        s.cal = Mat('cal', '#fff6ea', .85); n = s.cal.noise(1.3, 6, .6); s.cal.set('Base Color', s.cal.ramp(n, [(.3, '#f0dcc6'), (.55, '#fff7ec'), (.8, '#ffffff')])); s.cal.bump(s.cal.noise(6, 7, .65), .35, .03)
-        s.teja = Mat('teja', '#d9623a', .75); s.teja.set('Base Color', s.teja.mix(s.teja.ramp(s.teja.noise(9, 5), [(.35, 0.), (.75, .5)]), rnd_ramp(s.teja, [(.0, '#b8431f'), (.35, '#dd6a36'), (.7, '#ee8a4c'), (1., '#c9532c')]), '#8f3a22')); s.teja.bump(s.teja.noise(18, 5), .3, .01)
-        s.wood = Mat('madera', '#8a4f28', .6); w = s.wood.noise(5, 6, .6, stretch=(6, 6, .5)); s.wood.set('Base Color', s.wood.ramp(w, [(.3, '#5d3018'), (.6, '#9c5d30'), (.85, '#b97a44')])); s.wood.bump(w, .35, .01)
-        s.iron = Mat('hierro', '#241820', .45, metal=.6); s.stone = Mat('piedra', '#dcbf9a', .85); s.stone.set('Base Color', s.stone.ramp(s.stone.noise(4, 6), [(.3, '#b9966f'), (.7, '#ecd3ae')])); s.stone.bump(s.stone.voronoi(5), .3, .03)
-        e, c = md['win']; s.glass = Mat('vidrio', '#2f4a6a', .08, coat=1.)
-        if e: r = rnd_ramp(s.glass, [(.0, .1), (.30, .1), (.34, 1.), (1., .75)]); s.glass.set('Emission Color', c); s.glass.l.new(s.glass.math('MULTIPLY', r, e), s.glass.b.inputs['Emission Strength']); s.glass.set('Base Color', '#7a4a2a')
-        s.paint = {k: Mat('pintura' + k, v, .5, coat=.2) for k, v in dict(azul='#2a62d8', verde='#1d9a5e', rojo='#d9333a', ocre='#f0a024', turq='#1fb0b0', vino='#a02450', blanco='#fff8ee').items()}
-        for m in s.paint.values(): m.bump(m.noise(8, 4, .6, stretch=(5, 5, .5)), .12, .006)
-        s.leaf = Mat('hoja', '#3f9a3c', .5, sss=.15, ssss=.02); s.leaf.set('Base Color', rnd_ramp(s.leaf, [(.0, '#1f6e2e'), (.5, '#3f9e3a'), (1., '#7cc24a')])); s.red = Mat('geranio', '#f0244a', .5, sss=.2, ssss=.02); s.pink = Mat('geranio2', '#ff6aa0', .5, sss=.2, ssss=.02); s.clay = Mat('tiesto', '#cf6a3c', .8); s.orange = Mat('naranja', '#ff8a14', .4, sss=.2, ssss=.03, coat=.3)
+        md = s.md; E = md.get('escala', 1.)
+        s.cal = Mat('cal', '#fff6ea', .85); n = s.cal.noise(1.3, 6, .6); s.cal.set('Base Color', s.cal.ramp(n, [(.3, '#f0dcc6'), (.55, '#fff7ec'), (.8, '#ffffff')])); alto = s.cal.node('SeparateXYZ'); s.cal.l.new(s.cal.node('NewGeometry').outputs['Position'], alto.inputs[0])
+        chorro = s.cal.math('MULTIPLY', s.cal.ramp(s.cal.noise(2.2, 6, .65, stretch=(2.6, 2.6, .22)), [(.5, 0.), (.72, 1.)]), .55); s.cal.set('Base Color', s.cal.mix(chorro, s.cal.base(), '#dcb48c', 'MULTIPLY')); pie = s.cal.math('MULTIPLY', s.cal.ramp(s.cal.math('ADD', s.cal.math('MULTIPLY', alto.outputs[2], 1 / E), s.cal.math('MULTIPLY', n, -1.2)), [(.0, 1.), (.75, 0.)]), .6); s.cal.set('Base Color', s.cal.mix(pie, s.cal.base(), '#cfa27c', 'MULTIPLY')); s.cal.mugre('#b07850', .35 * E, .7)
+        llana = s.cal.math('ADD', s.cal.math('MULTIPLY', s.cal.noise(2.4, 3, .5, dist=1.6), .7), s.cal.math('MULTIPLY', s.cal.noise(14, 7, .7), .3)); s.cal.bump(llana, .55, .045); s.cal.rug(s.cal.noise(3, 5), .62, .95)
+        s.teja = Mat('teja', '#d9623a', .75); s.teja.set('Base Color', s.teja.mix(s.teja.ramp(s.teja.noise(9, 5), [(.35, 0.), (.75, .5)]), rnd_ramp(s.teja, [(.0, '#b8431f'), (.35, '#dd6a36'), (.7, '#ee8a4c'), (1., '#c9532c')]), '#8f3a22')); mu = s.teja.node('TexNoise'); s.teja.l.new(s.teja.node('NewGeometry').outputs['Position'], mu.inputs['Vector']); mu.inputs['Scale'].default_value = 1.7 / E; mu.inputs['Detail'].default_value = 7; s.teja.set('Base Color', s.teja.mix(s.teja.ramp(mu.outputs[0], [(.56, 0.), (.70, .55)]), s.teja.base(), '#b99a5a')); s.teja.mugre('#7a2c18', .12 * E, .75); s.teja.bump(s.teja.noise(18, 6, .7), .45, .014); s.teja.rug(mu.outputs[0], .48, .9)
+        s.wood = Mat('madera', '#8a4f28', .6); w = s.wood.noise(5, 6, .6, stretch=(6, 6, .5)); s.wood.set('Base Color', s.wood.ramp(w, [(.3, '#5d3018'), (.6, '#9c5d30'), (.85, '#b97a44')])); s.wood.mugre('#5a2c18', .12 * E, .6); s.wood.bump(w, .5, .014); s.wood.rug(w, .32, .72, .4, .75)
+        s.iron = Mat('hierro', '#241820', .45, metal=.6); s.iron.rug(s.iron.noise(12, 4), .28, .6); s.stone = Mat('piedra', '#dcbf9a', .85); s.stone.set('Base Color', s.stone.ramp(s.stone.noise(4, 6), [(.3, '#b9966f'), (.7, '#ecd3ae')])); s.stone.mugre('#9a6c48', .2 * E, .65); s.stone.bump(s.stone.math('ADD', s.stone.voronoi(5), s.stone.math('MULTIPLY', s.stone.noise(16, 7, .7), .5)), .45, .035); s.stone.rug(s.stone.noise(6, 5), .55, .92)
+        e, c = md['win']; s.glass = Mat('vidrio', '#2f4a6a', .06, coat=1.)
+        if e:                                               # visillo y lámpara detrás del cristal: la luz no es plana
+            r = rnd_ramp(s.glass, [(.0, .1), (.30, .1), (.34, 1.), (1., .75)]); vis = s.glass.ramp(s.glass.noise(2.6, 3, .5, stretch=(5, 1, .5)), [(.3, .55), (.7, 1.25)]); lam = s.glass.node('TexGradient', gradient_type='SPHERICAL'); s.glass.l.new(s.glass.coord('Object', (2.2, 0, 1.5)), lam.inputs['Vector']); luz = s.glass.math('MULTIPLY', vis, s.glass.ramp(lam.outputs[1], [(.0, .5), (1., 1.7)])); s.glass.set('Emission Color', c); s.glass.l.new(s.glass.math('MULTIPLY', luz, s.glass.math('MULTIPLY', r, e)), s.glass.b.inputs['Emission Strength']); s.glass.set('Base Color', '#7a4a2a')
+        COL = dict(azul='#2a62d8', verde='#1d9a5e', rojo='#d9333a', ocre='#f0a024', turq='#1fb0b0', vino='#a02450', blanco='#fff8ee')
+        s.paint = {k: Mat('pintura' + k, v, .5, coat=.2) for k, v in COL.items()}
+        for m in s.paint.values(): b = m.noise(8, 5, .62, stretch=(5, 5, .5)); m.set('Base Color', m.mix(m.ramp(b, [(.55, 0.), (.8, .28)]), m.base(), '#c9a88c', 'MULTIPLY')); m.mugre('#5a3038', .14 * E, .55); m.bump(b, .22, .008); m.rug(b, .3, .62)
+        s.lona = {k: Mat('tejido' + k, v, .85, sheen=.25) for k, v in COL.items()}
+        for m in s.lona.values(): m.bump(m.math('ADD', m.noise(5, 3, .5, stretch=(1, 1, 1)), m.math('MULTIPLY', m.noise(60, 2), .25)), .35, .012); m.trasluz(.38)
+        s.leaf = Mat('hoja', '#3f9a3c', .42); s.leaf.set('Base Color', rnd_ramp(s.leaf, [(.0, '#1f6e2e'), (.5, '#3f9e3a'), (1., '#7cc24a')])); s.leaf.trasluz(.36, '#a8d83a'); s.red = Mat('geranio', '#f0244a', .5, sss=.2, ssss=.02); s.pink = Mat('geranio2', '#ff6aa0', .5, sss=.2, ssss=.02); s.red.trasluz(.25); s.pink.trasluz(.25); s.clay = Mat('tiesto', '#cf6a3c', .8); s.clay.mugre('#7a3018', .1 * E, .6); s.clay.bump(s.clay.noise(20, 6, .7), .3, .008); s.orange = Mat('naranja', '#ff8a14', .4, sss=.3, ssss=.04, coat=.3); s.orange.bump(s.orange.noise(60, 2), .25, .004); s.orange.rug(s.orange.noise(8, 3), .25, .5)
         s.bulb = Mat('bombilla', '#ffe9b0', .3); s.bulb.set('Emission Color', '#ffc768'); s.bulb.set('Emission Strength', md['bulb'] if md['bulb'] else .2)
 
     def protos(s):
@@ -168,7 +202,7 @@ class Town:
             b2 = len(V[t]); m = 9
             for a in range(m + 1): xx = x0 + (x1 - x0) * a / m; V[t] += [(xx, -d / 2 - .55, h - .20), (xx, -d / 2 - .57, h - .20 - .15 - .12 * math.sin(math.pi * a / m))]
             for a in range(m): F[t].append((b2 + a * 2, b2 + a * 2 + 1, b2 + a * 2 + 3, b2 + a * 2 + 2))
-        for t, m in ((0, s.paint[c1]), (1, s.paint['blanco'])): o = mesh('toldo', V[t], F[t], m); mod(o, 'SOLIDIFY', thickness=.015); o.parent = g
+        for t, m in ((0, s.lona[c1]), (1, s.lona['blanco'])): o = mesh('toldo', V[t], F[t], m); mod(o, 'SOLIDIFY', thickness=.015); o.parent = g
         f = proto(ball('fruta', (0, 0, -60), .085, s.orange if goods == 'naranja' else s.red, 3)); lm = Mat('limon', '#ffe04a', .35, sss=.2, ssss=.02); f2 = proto(ball('fruta', (0, 0, -60), (.08, .08, .10), lm, 3))
         for c, fr in ((-.72, f), (0, f2), (.72, f)):
             cx = c * w / 2.6; box('caja', (cx, -d / 2 + .02, 1.03), (.70, .46, .16), s.wood, .015).parent = g
@@ -182,18 +216,40 @@ class Town:
         for i in range(n):
             t = (i + .5) / n; p = Vector(a).lerp(Vector(b), t) - Vector((0, 0, sag * math.sin(math.pi * t)))
             if bulbs: link(s.blub, p - Vector((0, 0, .06)), (0, 0, 0), 1.25)
-            else: o = mesh('banderin', [(-.12, 0, 0), (.12, 0, 0), (0, -.03, -.29)], [(0, 1, 2)], s.paint[keys[i % 6]], False); o.location = p; o.rotation_euler = (R.uniform(-.3, .3), R.uniform(-.1, .1), R.uniform(-.2, .2))
+            else: o = mesh('banderin', [(-.12, 0, 0), (.12, 0, 0), (0, -.03, -.29)], [(0, 1, 2)], s.lona[keys[i % 6]], False); o.location = p; o.rotation_euler = (R.uniform(-.3, .3), R.uniform(-.1, .1), R.uniform(-.2, .2))
 
 
 def sky_and_sun(md):
-    world(md['sky'][0], md['sky'][1], md['sky'][2]); l = D.lights.new('sol', 'SUN'); d, c, p, a = md['sun']; l.energy = p; l.color = lin(c)[:3]; l.angle = a; o = D.objects.new('sol', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler()
-    f = md['fill']; area(f[0], (0, 0, 2), 6, f[2], f[1]); bpy.context.scene.view_settings.exposure = md['expo']
+    world(md['sky'][0], md['sky'][1], md['sky'][2]); l = D.lights.new('sol', 'SUN'); d, c, p, a = md['sun']; l.energy = p; l.color = lin(c)[:3]; l.angle = max(a, md.get('penumbra', .06)); o = D.objects.new('sol', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler()
+    f = md['fill']; area(f[0], (0, 0, 2), 6, f[2], f[1])
 
 
 def ground(md):
-    m = Mat('empedrado', rough=.8); v = m.voronoi(3.6, 'DISTANCE_TO_EDGE', stretch=(1, 1, 1)); cell = m.node('TexVoronoi'); m.l.new(m.coord('Object'), cell.inputs['Vector']); cell.inputs['Scale'].default_value = 3.6; cell.voronoi_dimensions = v.node.voronoi_dimensions = '2D'; cell.inputs['Randomness'].default_value = v.node.inputs['Randomness'].default_value = .82; jun = m.ramp(v, [(.0, 0.), (.06, 1.)])
-    sep = m.node('SeparateColor'); m.l.new(cell.outputs[1], sep.inputs[0]); st = m.ramp(sep.outputs[0], [(.0, '#d9b48c'), (.35, '#efd6b0'), (.7, '#fbecd0'), (1., '#cfa885')]); st2 = m.mix(m.ramp(m.noise(7, 7, .65), [(.35, .45), (.7, 0.)]), st, '#b08a68'); m.set('Base Color', m.mix(jun, '#8d6a50', st2)); hh = m.math('ADD', m.math('MULTIPLY', m.ramp(v, [(.0, 0.), (.13, 1.)], 'EASE'), .8), m.math('MULTIPLY', m.noise(9, 6), .2)); m.bump(hh, .7, .035)
+    m = Mat('empedrado', rough=.8); losas(m, 3.6, ('#d9b48c', '#efd6b0', '#fbecd0', '#e4c49c', '#cfa885'), '#8d6a50', md.get('mojado', 0.), .82, None, md.get('humedad'))
     bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0)); o = bpy.context.object; o.data.materials.append(m.m); return o
+
+
+def cielo_reflejado(c, k):
+    """Un cielo que solo ven los reflejos: sin él, los charcos de noche son agujeros negros."""
+    m = Mat('luzcielo', '#000000'); n = m.noise(.09, 5, .6); m.set('Emission Color', m.ramp(n, [(.35, c[0]), (.65, c[1])])); m.set('Emission Strength', k); o = mesh('luzcielo', [(-90, -60, 34), (90, -60, 34), (90, 120, 34), (-90, 120, 34)], [(0, 1, 2, 3)], m, False); o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False
+
+
+def ramaje(md, alto=2.3, n=300, zona=((-4.5, 5.0), (-11.5, -5.2)), claro=.46, seed=4):
+    """Sombra de hojas: una copa fuera de cámara, colocada en la línea del sol, moja el suelo de sombra suave."""
+    d = Vector(md['sun'][0]); d /= d.z; m = Mat('sombra', '#6a5a40', .8); m.trasluz(.8, md.get('hoja', '#ffd9b0')); r = random.Random(seed); V, F = [], []
+    while n > 0:
+        x, y = r.uniform(*zona[0]), r.uniform(*zona[1]); q = noise.noise(Vector((x * .42 + seed, y * .42, 0))) * .5 + .5; borde = min(1, (y - zona[1][0]) / 1.5, (zona[1][1] - y) / 2.2)
+        if q + .22 * borde < claro + r.uniform(-.05, .05): n -= .12; continue
+        h = alto + r.uniform(-.7, .9); c = Vector((x, y, 0)) + d * h; a, l, w = r.uniform(0, TAU), r.uniform(.24, .44), r.uniform(.10, .17); u = Vector((math.cos(a), math.sin(a), r.uniform(-.4, .4))) * l; v = Vector((-math.sin(a), math.cos(a), r.uniform(-.4, .4))) * w; i = len(V); V += [c - u, c - v, c + u, c + v]; F.append((i, i + 1, i + 2, i + 3)); n -= 1
+    o = mesh('sombra', V, F, m, False); o.visible_camera = o.visible_glossy = False
+
+
+def farolillos(md):
+    """Los farolillos que el juego cuelga por encima de la cámara: aquí no se ven, pero alumbran y se reflejan en el suelo mojado. Van en tonos pálidos: muy vivos, el reflejo parece pintura."""
+    col = ('#ff9a7a', '#ffd070', '#a8c4ff', '#ffb0b8', '#c8e0a0', '#ffc888'); k = md['colgados']
+    for f, (y, z) in enumerate(((-1.5, 5.3), (-6.0, 4.6), (-10.5, 4.6))):
+        for i in range(9):
+            c = col[(i * 5 + f) % 6]; m = Mat('luzfiesta', c); m.set('Emission Color', c); m.set('Emission Strength', 7. * k); o = ball('luzfiesta', ((i - 4) * 1.15, y, z - .55 * math.cos((i - 4) * .36)), (.30, .30, .36), m, 3); o.visible_camera = o.visible_diffuse = False
 
 
 def confetti(n, area_):
@@ -220,6 +276,9 @@ def plaza(md, W):
         for z in (.10, .24, .50, .63): r = float(np.interp(z, [0, .12, .36, .60, .72], [.25, .30, .335, .30, .25])); q = lathe('aro', [(r + .004, z - .022), (r + .014, z), (r + .004, z + .022)], t.iron, 40, 0); q.location = b.location; q.scale = b.scale
         link(t.pot, (x, y, .70 * k), (0, 0, x), 1.5)
     t.bunting((-3.2, -1.1, 4.3), (3.3, -.7, 4.0), .85, 24); t.bunting((-3.3, -.9, 4.7), (2.0, 3.8, 5.4), .8, 20, True); t.bunting((-2.2, 2.8, 3.3), (1.8, 3.8, 3.9), .6, 16); confetti(900, ((-6, 6), (-9.5, 3)))
+    if md.get('colgados'): farolillos(md)
+    if md.get('estrellado'): cielo_reflejado(*md['estrellado'])
+    if md.get('ramaje'): ramaje(md, seed=md['ramaje'])
     # el horizonte queda a HOR anchos del borde superior: ver js/scene.js
     H = round(W * 1.75); camera(W, H, (0, 20, 2.15), (0, -14.0, 2.15), 45, (0, -(1.75 / 2 - HOR))); return H
 
@@ -317,4 +376,4 @@ if __name__ == '__main__':
     elif layer == 'carpa': carpa(md, W)
     elif layer == 'lomas': lomas(md, W)
     if vida: import vida as v_; r_ = S.render; v_.mascara(out[:-4], r_.resolution_x, r_.resolution_y); print('HECHO', layer, 'vida'); sys.exit()
-    t1 = time.time(); shoot(out); print('HECHO', layer, mood, 'modelo', round(t1 - t0), 'render', round(time.time() - t1))
+    t1 = time.time(); crudo(out[:-4] + '.exr'); import revelado; revelado.revela(out[:-4], md); print('HECHO', layer, mood, 'modelo', round(t1 - t0), 'render', round(time.time() - t1))

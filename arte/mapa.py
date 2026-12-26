@@ -13,19 +13,19 @@ def pt(x, t): return ((x - .5) * W_, t * S_ / SP)                     # de fracc
 def camino(z, t): return pt(curva(z, t), t)
 
 
-ZON = {
-    1: dict(sun=((-6, -5, 9), '#ffe4bc', 4.4, .05), fill=((8, -12, 9), '#ffd0c0', 500), sky=('#ffe6cc', '#ffd8b8', .75), win=(.1, '#ffb84a'), bulb=3, expo=-.05, g=('#c4b86a', '#ead9a4', '#8fa850'), p=('#d8b58c', '#f6e2bf', '#9a7355')),
-    2: dict(sun=((-6, -5, 9), '#fff0c4', 4.8, .04), fill=((8, -12, 9), '#d8f0c8', 500), sky=('#d8f0e8', '#f0f4d0', .8), win=(.1, '#ffb84a'), bulb=3, expo=-.05, g=('#5fa23a', '#8cc650', '#3f842f'), p=('#cf9a62', '#ecc592', '#9c6a40')),
-    3: dict(sun=((-6, -5, 9), '#fff4da', 4.8, .03), fill=((8, -12, 9), '#c0ecff', 500), sky=('#b8ecff', '#f4f4e0', .85), win=(.1, '#ffb84a'), bulb=3, expo=-.08, g=('#eecb8a', '#fbe3ae', '#d9ae6c'), p=('#c98f5a', '#e8bd88', '#8a5a36')),
-    4: dict(sun=((-7, -4, 6), '#ffd6a4', 4.4, .05), fill=((8, -12, 9), '#ffc8b0', 480), sky=('#ffe0cc', '#ffe8c8', .75), win=(.4, '#ffb84a'), bulb=6, expo=-.05, g=('#dcb552', '#f4dc8c', '#b8a044'), p=('#c98a68', '#eebf98', '#94583e')),
-    5: dict(sun=((-6, -5, 8), '#fff2e0', 4.2, .04), fill=((8, -12, 9), '#c4dcff', 500), sky=('#c8e0ff', '#e4f0f4', .85), win=(.4, '#ffb84a'), bulb=6, expo=-.05, g=('#3f8a62', '#6cb27a', '#2b6a55'), p=('#a8a4a8', '#d8d4d0', '#6f6a74')),
-    6: dict(sun=((-5, 3, 8), '#9a8cff', 1.0, .05), fill=((-7, -12, 9), '#7a4ac8', 330), sky=('#3a2078', '#6a3a98', .5), win=(5., '#ffb347'), bulb=45, expo=.25, g=('#4a3a86', '#6a56ac', '#33246a'), p=('#c08a86', '#eac0a4', '#6f4468')),
-    7: dict(sun=((-6, -5, 8), '#ffe8dc', 3.3, .05), fill=((8, -12, 9), '#c0d0ff', 420), sky=('#c0d0ff', '#ffe4e4', .7), win=(3., '#ffb347'), bulb=30, expo=-.05, g=('#eaf0fb', '#ffffff', '#cddaf2'), p=('#a8b0c8', '#d4daea', '#7f88a8')),
+ZON = {      # escala: el pueblo va a un tercio de su tamaño; con ella se ajustan suciedad y manchas
+    1: dict(escala=.4, sun=((-6, -5, 9), '#ffe4bc', 4.4, .05), fill=((8, -12, 9), '#ffd0c0', 500), sky=('#ffe6cc', '#ffd8b8', .75), win=(.1, '#ffb84a'), bulb=3, expo=-.05, g=('#c4b86a', '#ead9a4', '#8fa850'), p=('#d8b58c', '#f6e2bf', '#9a7355')),
+    2: dict(musgo='#6f8038', escala=.4, sun=((-6, -5, 9), '#fff0c4', 4.8, .04), fill=((8, -12, 9), '#d8f0c8', 500), sky=('#d8f0e8', '#f0f4d0', .8), win=(.1, '#ffb84a'), bulb=3, expo=-.05, g=('#5fa23a', '#8cc650', '#3f842f'), p=('#cf9a62', '#ecc592', '#9c6a40')),
+    3: dict(escala=.4, sun=((-6, -5, 9), '#fff4da', 4.8, .03), fill=((8, -12, 9), '#c0ecff', 500), sky=('#b8ecff', '#f4f4e0', .85), win=(.1, '#ffb84a'), bulb=3, expo=-.08, g=('#eecb8a', '#fbe3ae', '#d9ae6c'), p=('#c98f5a', '#e8bd88', '#8a5a36')),
+    4: dict(escala=.4, sun=((-7, -4, 6), '#ffd6a4', 4.4, .05), fill=((8, -12, 9), '#ffc8b0', 480), sky=('#ffe0cc', '#ffe8c8', .75), win=(.4, '#ffb84a'), bulb=6, expo=-.05, g=('#dcb552', '#f4dc8c', '#b8a044'), p=('#c98a68', '#eebf98', '#94583e')),
+    5: dict(musgo='#5f7f58', escala=.4, sun=((-6, -5, 8), '#fff2e0', 4.2, .04), fill=((8, -12, 9), '#c4dcff', 500), sky=('#c8e0ff', '#e4f0f4', .85), win=(.4, '#ffb84a'), bulb=6, expo=-.05, g=('#3f8a62', '#6cb27a', '#2b6a55'), p=('#a8a4a8', '#d8d4d0', '#6f6a74')),
+    6: dict(vista='ACES 2.0', mojado=.5, escala=.4, sun=((-5, 3, 8), '#9a8cff', 1.0, .05), fill=((-7, -12, 9), '#7a4ac8', 330), sky=('#3a2078', '#6a3a98', .5), win=(5., '#ffb347'), bulb=45, expo=.25, g=('#4a3a86', '#6a56ac', '#33246a'), p=('#c08a86', '#eac0a4', '#6f4468')),
+    7: dict(escala=.4, sun=((-6, -5, 8), '#ffe8dc', 3.3, .05), fill=((8, -12, 9), '#c0d0ff', 420), sky=('#c0d0ff', '#ffe4e4', .7), win=(3., '#ffb347'), bulb=30, expo=-.05, g=('#eaf0fb', '#ffffff', '#cddaf2'), p=('#a8b0c8', '#d4daea', '#7f88a8')),
 }
 
 
 def suelo(z):
-    c = ZON[z]['g']; m = Mat('suelo', rough=.95, sheen=.3); n = m.noise(.55, 7, .6); m.set('Base Color', m.mix(m.ramp(m.noise(5, 6, .65), [(.4, 0.), (.75, .55)]), m.ramp(n, [(.32, c[2]), (.5, c[0]), (.68, c[1])]), c[1])); m.bump(m.math('ADD', m.noise(9, 7, .7), m.math('MULTIPLY', n, 2.)), .4, .05)
+    c = ZON[z]['g']; m = Mat('suelo', rough=.95, sheen=.3); n = m.noise(.55, 7, .6); m.set('Base Color', m.mix(m.ramp(m.noise(5, 6, .65), [(.4, 0.), (.75, .55)]), m.ramp(n, [(.32, c[2]), (.5, c[0]), (.68, c[1])]), c[1])); m.mugre(c[2], .3, .7); m.bump(m.math('ADD', m.noise(9, 7, .7), m.math('MULTIPLY', n, 2.)), .5, .05); m.rug(m.noise(3, 5), .7, 1.)
     V, F = [], []; nx, ny = 90, 220; x0, x1, y0, y1 = -9, 9, -9, S_ / SP + 9; C = [Vector(camino(z, t)) for t in np.linspace(-.1, 1.1, 260)]
     from mathutils.kdtree import KDTree
     k = KDTree(len(C)); [k.insert((*c_, 0), i) for i, c_ in enumerate(C)]; k.balance()
@@ -37,8 +37,7 @@ def suelo(z):
 
 
 def senda(z):
-    c = ZON[z]['p']; m = Mat('senda', rough=.8); v = m.voronoi(3.1, 'DISTANCE_TO_EDGE'); cell = m.node('TexVoronoi'); m.l.new(m.coord('Object'), cell.inputs['Vector']); cell.inputs['Scale'].default_value = 3.1; cell.voronoi_dimensions = v.node.voronoi_dimensions = '2D'
-    sep = m.node('SeparateColor'); m.l.new(cell.outputs[1], sep.inputs[0]); m.set('Base Color', m.mix(m.ramp(v, [(.02, 1.), (.09, 0.)]), m.ramp(sep.outputs[0], [(.0, c[0]), (.6, c[1]), (1., c[0])]), c[2])); m.bump(m.ramp(v, [(.0, 0.), (.12, 1.)]), .6, .05)
+    c = ZON[z]['p']; m = Mat('senda', rough=.8); losas(m, 3.1, (c[0], c[1], c[0]), c[2], ZON[z].get('mojado', 0.), 1., ZON[z].get('musgo')); m.mugre(c[2], .25, .6)
     T = np.linspace(-.06, 1.06, 360); V, F = [], []; n = 10; w = .50
     for i, t in enumerate(T):
         a, b = Vector(camino(z, t - .002)), Vector(camino(z, t + .002)); d = (b - a).normalized(); q = Vector((-d.y, d.x)); p = Vector(camino(z, t)); k = w * (1 + .06 * noise.noise(Vector((t * 40, z, 0))))
@@ -78,19 +77,19 @@ class Mapa:
         return s.pon(g, x, t, k, 1.0 * k / .36, s.rn.uniform(-.35, .35))
     def arbol(s, x, y, k=.42, **o): a = dict(h=1.2, r=.75, fruit=True, pot=False, n=420); a.update(o); g = s.t.tree(0, 0, **a); g.location = (x, y, 0); g.scale = (k,) * 3; return g
     def matas(s, n=900, cols=('#3f8f34', '#6cb648', '#a4d060'), flor=('#ff5a8a', '#ffd23f', '#ffffff')):
-        m = Mat('hierba', cols[1], .6, sss=.1, ssss=.02); m.set('Base Color', rnd_ramp(m, [(.0, cols[0]), (.5, cols[1]), (1., cols[2])])); P = []; rn = random.Random(5)
+        m = Mat('hierba', cols[1], .6, sss=.1, ssss=.02); m.set('Base Color', rnd_ramp(m, [(.0, cols[0]), (.5, cols[1]), (1., cols[2])])); m.trasluz(.3); P = []; rn = random.Random(5)
         for i in range(9): a = rn.uniform(0, TAU); l = rn.uniform(.6, 1.); P.append(tube('h', [(0, 0, 0), (math.cos(a) * .25 * l, math.sin(a) * .25 * l, .5 * l), (math.cos(a) * .55 * l, math.sin(a) * .55 * l, .8 * l)], .08, m, 3, [1, .8, .1]))
         g = join('mata', P); g.location.z = -60; F = []
         for c in flor: q = Mat('flor' + c, c, .5, sss=.2, ssss=.02); y = Mat('boton', '#ffb52e', .5); o = join('flor', [ball('p', (math.cos(a) * .5, math.sin(a) * .5, .75), (.40, .30, .10), q, 2, (0, 0, a)) for a in np.linspace(0, TAU, 5, endpoint=False)] + [ball('b', (0, 0, .82), (.26, .26, .14), y, 2)]); o.location.z = -60; F.append(o)
         s.reparte(n, .02, lambda x, y: link(g, (x, y, 0), (0, 0, s.rn.uniform(0, 6)), s.rn.uniform(.16, .30)), .54, False)
         s.reparte(n // 4, .02, lambda x, y: link(s.rn.choice(F), (x, y, 0), (0, 0, s.rn.uniform(0, 6)), s.rn.uniform(.13, .21)), .56, False)
     def rocas(s, n, c=('#a89a8a', '#d8ccb8')):
-        m = Mat('roca', c[0], .8); m.set('Base Color', m.ramp(m.noise(3, 6), [(.3, c[0]), (.7, c[1])])); m.bump(m.noise(6, 6), .4, .04); r = [proto(rock('roca%d' % i, 1, m, i, 3)) for i in range(3)]
+        m = Mat('roca', c[0], .8); m.set('Base Color', m.ramp(m.noise(3, 6), [(.3, c[0]), (.7, c[1])])); m.mugre('#4a4058', .1, .6); m.bump(m.noise(6, 7, .7), .55, .05); m.rug(m.noise(5, 5), .5, .9); r = [proto(rock('roca%d' % i, 1, m, i, 3)) for i in range(3)]
         for q in r: q.location.z = -60
         s.reparte(n, .22, lambda x, y: link(s.rn.choice(r), (x, y, .02), (s.rn.uniform(0, .4), 0, s.rn.uniform(0, 6)), s.rn.uniform(.12, .32)))
     def agua(s, bl, prof='#0f8fc8', clara='#4fe0e8'):
         """Charcos o calas: lista de (x, t, rx, ry) unidos en una sola silueta con espuma."""
-        m = Mat('agua', prof, .06, coat=1., coatr=.0, sss=.1, ssss=.1); m.set('Base Color', m.ramp(m.noise(1.3, 5, .6), [(.35, prof), (.6, clara), (.8, '#b8fff4')])); m.bump(m.noise(3.4, 6, .6, stretch=(1, 2.2, 1)), .35, .06); e = Mat('espuma', '#f4fffb', .6)
+        m = Mat('agua', prof, .06, coat=1., coatr=.0, sss=.1, ssss=.1); m.set('Base Color', m.ramp(m.noise(1.3, 5, .6), [(.35, prof), (.6, clara), (.8, '#b8fff4')])); m.bump(m.math('ADD', m.noise(3.4, 6, .6, stretch=(1, 2.2, 1)), m.math('MULTIPLY', m.noise(11, 4, .6, stretch=(1, 2, 1)), .3)), .4, .06); e = Mat('espuma', '#f4fffb', .6)
         for i, (x, t, rx, ry) in enumerate(bl):
             c = pt(x, t); q = lambda k, d: [(c[0] + math.cos(a) * rx * k * (1 + .12 * noise.noise(Vector((math.cos(a) * 1.6, math.sin(a) * 1.6, i * 3 + d)))), c[1] + math.sin(a) * ry * k * (1 + .12 * noise.noise(Vector((math.cos(a) * 1.6, math.sin(a) * 1.6, i * 3 + d))))) for a in np.linspace(0, TAU, 90, endpoint=False)]
             for k, z, mm in ((1.07, .10, e), (1., .125, m)): O = q(k, 0); o = mesh('agua', [(*p, z) for p in O] + [(*c, z)], [(j, (j + 1) % 90, 90) for j in range(90)], mm, False)
@@ -113,8 +112,8 @@ def rayada(r, h, z0, c1, c2, n=12, fal=.22):
 
 
 def carpita(t, c='rojo', r=1.5, h=1.5, z=1.5):
-    P = rayada(r, h, z, t.paint[c], t.paint['blanco']); P.append(lathe('pared', [(r * .92, 0), (r * .92, z)], t.paint['blanco'], 48, 0)); P += [tube('raya', [(math.sin(a) * r * .93, -math.cos(a) * r * .93, 0), (math.sin(a) * r * .93, -math.cos(a) * r * .93, z)], .10, t.paint[c], 4) for a in np.linspace(0, TAU, 14, endpoint=False)]
-    P += [plate('puerta', [(-.36, 0), (.36, 0), (.30, .9), (0, 1.15), (-.30, .9)], .1, Mat('hueco', '#4a1030', .9), .01, 2, -r * .96), tube('mastil', [(0, 0, z + h - .1), (0, 0, z + h + .7)], .04, t.wood, 4), mesh('banderola', [(0, 0, z + h + .68), (.6, -.05, z + h + .5), (0, 0, z + h + .30)], [(0, 1, 2)], t.paint['ocre'], False)]
+    P = rayada(r, h, z, t.lona[c], t.lona['blanco']); P.append(lathe('pared', [(r * .92, 0), (r * .92, z)], t.lona['blanco'], 48, 0)); P += [tube('raya', [(math.sin(a) * r * .93, -math.cos(a) * r * .93, 0), (math.sin(a) * r * .93, -math.cos(a) * r * .93, z)], .10, t.lona[c], 4) for a in np.linspace(0, TAU, 14, endpoint=False)]
+    P += [plate('puerta', [(-.36, 0), (.36, 0), (.30, .9), (0, 1.15), (-.30, .9)], .1, Mat('hueco', '#4a1030', .9), .01, 2, -r * .96), tube('mastil', [(0, 0, z + h - .1), (0, 0, z + h + .7)], .04, t.wood, 4), mesh('banderola', [(0, 0, z + h + .68), (.6, -.05, z + h + .5), (0, 0, z + h + .30)], [(0, 1, 2)], t.lona['ocre'], False)]
     return group('carpa', P)
 
 
@@ -132,12 +131,12 @@ def barca(t, c='rojo', vela=True):
     for i in range(n):
         for j in range(q): a = i * (q + 1) + j; F.append((a, a + 1, a + q + 2, a + q + 1))
     o = mesh('casco', V, F, t.paint[c]); mod(o, 'SOLIDIFY', thickness=.05); P = [o, tube('borda', [(math.cos(0) * .42 * (1 - abs(u) ** 2.6), u * 1.15, .42 + .22 * u * u) for u in np.linspace(-1, 1, 16)] + [(-.42 * (1 - abs(u) ** 2.6), u * 1.15, .42 + .22 * u * u) for u in np.linspace(1, -1, 16)], .035, t.paint['blanco'], 3)] + [box('banco', (0, y, .36), (.62, .16, .04), t.wood, .01) for y in (-.35, .35)]
-    if vela: P += [tube('mastil', [(0, .05, .1), (0, .05, 2.1)], .035, t.wood, 4)]; v = mesh('vela', [(0, .05, 2.05), (0, .05, .62), (.95, -.35, .66)], [(0, 1, 2)], t.paint['blanco'], False); mod(v, 'SOLIDIFY', thickness=.02); P.append(v)
+    if vela: P += [tube('mastil', [(0, .05, .1), (0, .05, 2.1)], .035, t.wood, 4)]; v = mesh('vela', [(0, .05, 2.05), (0, .05, .62), (.95, -.35, .66)], [(0, 1, 2)], t.lona['blanco'], False); mod(v, 'SOLIDIFY', thickness=.02); P.append(v)
     return group('barca', P)
 
 
 def sombrilla(t, c):
-    P = rayada(.95, .42, 1.25, t.paint[c], t.paint['blanco'], 10, .10) + [tube('palo', [(0, 0, 0), (0, 0, 1.7)], .03, t.paint['blanco'], 4)]; h = box('toalla', (.75, -.35, .03), (.55, 1.1, .03), t.paint['turq' if c == 'rojo' else 'ocre'], .01); P.append(h); g = group('sombrilla', P); return g
+    P = rayada(.95, .42, 1.25, t.lona[c], t.lona['blanco'], 10, .10) + [tube('palo', [(0, 0, 0), (0, 0, 1.7)], .03, t.paint['blanco'], 4)]; h = box('toalla', (.75, -.35, .03), (.55, 1.1, .03), t.paint['turq' if c == 'rojo' else 'ocre'], .01); P.append(h); g = group('sombrilla', P); return g
 
 
 def faro(t):
@@ -154,7 +153,7 @@ def pino(m, w):
 def castillo(t):
     P = []; b = lambda x, y, w, d, h: [box('m', (x, y, h / 2), (w, d, h), t.stone, .03, 2)] + [box('almena', (x + (i / 3 - .5) * (w - .2), y + sg * (d / 2 - .08), h + .10), (.2, .16, .24), t.stone, .015, 1) for i in range(4) for sg in (-1, 1)]
     P += b(0, 0, 3.0, 1.8, 1.7) + b(0, .4, 1.3, 1.2, 3.0)
-    for x, y in ((-1.5, -.9), (1.5, -.9), (-1.5, .9), (1.5, .9)): P += [lathe('torre', [(.46, 0), (.42, 2.3), (.52, 2.4), (.52, 2.62), (.0, 2.62)], t.stone, 32, 0), lathe('capirote', [(.58, 2.58), (.0, 3.55)], t.paint['rojo'], 32, 0), tube('asta', [(0, 0, 3.5), (0, 0, 3.95)], .02, t.wood, 3), mesh('b', [(0, 0, 3.95), (.38, -.03, 3.84), (0, 0, 3.72)], [(0, 1, 2)], t.paint['ocre'], False)]; [setattr(o, 'location', Vector((x, y, 0))) for o in P[-4:]]
+    for x, y in ((-1.5, -.9), (1.5, -.9), (-1.5, .9), (1.5, .9)): P += [lathe('torre', [(.46, 0), (.42, 2.3), (.52, 2.4), (.52, 2.62), (.0, 2.62)], t.stone, 32, 0), lathe('capirote', [(.58, 2.58), (.0, 3.55)], t.paint['rojo'], 32, 0), tube('asta', [(0, 0, 3.5), (0, 0, 3.95)], .02, t.wood, 3), mesh('b', [(0, 0, 3.95), (.38, -.03, 3.84), (0, 0, 3.72)], [(0, 1, 2)], t.lona['ocre'], False)]; [setattr(o, 'location', Vector((x, y, 0))) for o in P[-4:]]
     P += [plate('puerta', [(-.32, 0), (.32, 0), (.32, .6)] + [(math.cos(a) * .32, .6 + math.sin(a) * .32) for a in np.linspace(.1, math.pi - .1, 10)] + [(-.32, .6)], .12, t.wood, .02, 2, -.92)] + [box('vent', (x, -.23 if z > 2 else -.92, z), (.16, .06, .36), t.glass, .01) for x, z in ((-.8, 1.0), (.8, 1.0), (-.28, 2.4), (.28, 2.4))]
     return group('castillo', P)
 
@@ -171,7 +170,7 @@ def molino(t):
 
 
 def farolillo(t, c):
-    m = Mat('papel' + c, c, .55); m.set('Emission Color', c); m.set('Emission Strength', 2.2); return proto(join('farolillo', [lathe('c', [(max(.05, .15 * math.cos(p) ** .86), .14 * math.sin(p)) for p in np.linspace(-1.3, 1.3, 16)], m, 20, 24), lathe('t', [(.0, .16), (.06, .16), (.06, .12)], t.paint['ocre'], 12, 0), lathe('t', [(.06, -.12), (.06, -.16), (.0, -.16)], t.paint['ocre'], 12, 0)]))
+    m = Mat('papel' + c, c, .55); m.set('Emission Color', c); q = m.node('LayerWeight', Blend=.5); m.set('Emission Strength', m.ramp(q.outputs['Facing'], [(.0, 4.2), (.55, 2.4), (1., 1.1)])); m.set('Roughness', .8); return proto(join('farolillo', [lathe('c', [(max(.05, .15 * math.cos(p) ** .86), .14 * math.sin(p)) for p in np.linspace(-1.3, 1.3, 16)], m, 20, 24), lathe('t', [(.0, .16), (.06, .16), (.06, .12)], t.paint['ocre'], 12, 0), lathe('t', [(.06, -.12), (.06, -.16), (.0, -.16)], t.paint['ocre'], 12, 0)]))
 
 
 def poste(t, h=1.5):
@@ -186,7 +185,7 @@ def guirnalda(M, a, b, h=1.6, sag=.35, n=9, tipo='band'):
     if tipo == 'farol' and not hasattr(M, 'fl'): M.fl = [farolillo(t, c) for c in ('#ff3a4a', '#ffc42e', '#3a78ff', '#ff5aa0', '#2ec870')]; [setattr(o, 'location', Vector((0, 0, -60))) for o in M.fl]
     for i in range(n):
         p = q((i + .5) / n)
-        if tipo == 'band': o = mesh('banderin', [(-.13, 0, 0), (.13, 0, 0), (0, -.05, -.32)], [(0, 1, 2)], t.paint[keys[i % 6]], False); o.location = p; o.rotation_euler = (-.35, 0, R.uniform(-.2, .2))
+        if tipo == 'band': o = mesh('banderin', [(-.13, 0, 0), (.13, 0, 0), (0, -.05, -.32)], [(0, 1, 2)], t.lona[keys[i % 6]], False); o.location = p; o.rotation_euler = (-.35, 0, R.uniform(-.2, .2))
         elif tipo == 'luz': link(t.blub, p - Vector((0, 0, .05)), (0, 0, 0), 1.3)
         else: link(M.fl[i % 5], p - Vector((0, 0, .16)), (0, 0, 0), 1.)
 
@@ -237,7 +236,7 @@ def z6(M):          # La gran feria
     for i in range(9): x, y = camino(6, i / 8); area((x, y, 3.2), (x, y, 0), 1.6, 26, '#ffb45a')
 
 def z7(M):          # El pueblo nevado
-    import escenas; t = M.t; pm = Mat('pino', '#1f6a4a', .7); pm.set('Base Color', rnd_ramp(pm, [(.0, '#175a40'), (.5, '#2a7f52'), (1., '#4c9c5c')])); pm.bump(pm.noise(9, 5), .5, .04); [escenas.nevar(m, *((.55, .78) if m is not pm else (.42, .74))) for m in (pm, t.teja, t.wood, t.stone, t.leaf, t.clay, *t.paint.values())]; p = pino(pm, t.wood); p.location.z = -60; M.mas = lambda x, y: link(p, (x, y, 0), (0, 0, M.rn.uniform(0, 6)), M.rn.uniform(.42, .66))
+    import escenas; t = M.t; pm = Mat('pino', '#1f6a4a', .7); pm.set('Base Color', rnd_ramp(pm, [(.0, '#175a40'), (.5, '#2a7f52'), (1., '#4c9c5c')])); pm.bump(pm.noise(9, 5), .5, .04); [escenas.nevar(m, *((.55, .78) if m is not pm else (.42, .74))) for m in (pm, t.teja, t.wood, t.stone, t.leaf, t.clay, *t.paint.values(), *t.lona.values())]; p = pino(pm, t.wood); p.location.z = -60; M.mas = lambda x, y: link(p, (x, y, 0), (0, 0, M.rn.uniform(0, 6)), M.rn.uniform(.42, .66))
     M.agua([(.80, .16, 1.35, 1.0), (.17, .66, 1.25, 1.0)], '#9fd0f4', '#e4f6ff'); M.pon(t.tower(0, 0), .16, .13, .38, .8); M.casa(.13, .30, .42, base='rojo', sh='verde', dcol='rojo'); M.casa(.86, .37, .42, base='azul', sh='azul', dcol='azul'); M.casa(.84, .60, .38, base='vino', sh='verde', floors=1, h=2.2); M.casa(.14, .50, .36, base='ocre', sh='rojo', floors=1, h=2.2); M.casa(.15, .86, .40, base='turq', sh='azul'); M.casa(.86, .90, .40, base='rojo', sh='rojo'); M.pon(t.stall(0, 0, 0, 'rojo', goods='rojo'), .82, .485, .40, .7)
     for x, u, r in ((.40, .245, .2), (.66, .455, -.3), (.36, .74, .3), (.70, .78, -.2)): M.pon(escenas.monigote(t), x, u, .30, .34, r)
     for x, u in ((.10, .22), (.60, .10), (.40, .42), (.92, .70), (.34, .93)): M.pon(escenas.farola(t, 2.4), x, u, .34, .16)
@@ -269,17 +268,17 @@ def lados(M):
             for i in range(5): area((x, S_ / SP * (i + .5) / 5, 3.2), (x, S_ / SP * (i + .5) / 5, 0), 1.6, 22, '#ffb45a')
 
 
-def pinta_lados(M, out, W, H):
+def pinta_lados(M, out, W, H, md):
     """Dos tiras (izquierda y derecha) juntas en una imagen, su máscara y las piezas móviles nuevas."""
     from PIL import Image
-    import vida; antes = len(vida.MOV); lados(M); nuevas = vida.MOV[antes:]; b = out[:-4]; S = bpy.context.scene; q = S.render; an = round(W * (LADO + SOLAPE)); T = W + 2 * round(W * LADO); q.resolution_x, q.resolution_y = T, H; bpy.context.view_layer.update(); vida.esconde(); q.use_border = q.use_crop_to_border = True; q.border_min_y, q.border_max_y = 0, 1; o = Image.new('RGB', (an * 2, H))
-    for i, (x0, x1) in enumerate(((0, an / T), (1 - an / T, 1))): q.border_min_x, q.border_max_x = x0, x1; shoot(f'{b}-t{i}.png'); o.paste(Image.open(f'{b}-t{i}.png').convert('RGB').resize((an, H)), (i * an, 0)); os.remove(f'{b}-t{i}.png')
+    import vida, revelado; antes = len(vida.MOV); lados(M); nuevas = vida.MOV[antes:]; b = out[:-4]; S = bpy.context.scene; q = S.render; an = round(W * (LADO + SOLAPE)); T = W + 2 * round(W * LADO); q.resolution_x, q.resolution_y = T, H; bpy.context.view_layer.update(); vida.esconde(); q.use_border = q.use_crop_to_border = True; q.border_min_y, q.border_max_y = 0, 1; o = Image.new('RGB', (an * 2, H))
+    for i, (x0, x1) in enumerate(((0, an / T), (1 - an / T, 1))): q.border_min_x, q.border_max_x = x0, x1; crudo(f'{b}-t{i}.exr'); revelado.revela(f'{b}-t{i}', md); o.paste(Image.open(f'{b}-t{i}.png').convert('RGB').resize((an, H)), (i * an, 0)); os.remove(f'{b}-t{i}.png')
     o.save(out); q.use_border = False; vida.esconde(False); q.resolution_x, q.resolution_y = W, H; todas = vida.MOV; vida.MOV = nuevas; Q = vida.datos(W, H); vida.MOV = todas; json.dump(Q, open(b + '.json', 'w')); k = .36; w, h = round(T * k), round(H * k); q.resolution_x, q.resolution_y = w, h; vida.esconde(); vida.mascara(b + '-v', w, h); m = Image.open(b + '-v.png'); a = round(an * k); n = Image.new('RGB', (a * 2, h)); n.paste(m.crop((0, 0, a, h)), (0, 0)); n.paste(m.crop((w - a, 0, w, h)), (a, 0)); n.save(b + '-v.png'); print('HECHO', b, len(Q), flush=True)
 
 
 if __name__ == '__main__':
     z, out, W, spp = int(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); import time; t0 = time.time(); md = ZON[z]; S = reset(spp); S.cycles.max_bounces = 5; R.seed(z)
-    world(*md['sky']); l = D.lights.new('sol', 'SUN'); d, c, p, a = md['sun']; l.energy = p; l.color = lin(c)[:3]; l.angle = a; o = D.objects.new('sol', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler(); f = md['fill']; area(Vector(f[0]) + Vector((0, 11, 0)), (0, 11, 0), 9, f[2], f[1]); S.view_settings.exposure = md['expo']
+    world(*md['sky']); l = D.lights.new('sol', 'SUN'); d, c, p, a = md['sun']; l.energy = p; l.color = lin(c)[:3]; l.angle = max(a, .06); o = D.objects.new('sol', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler(); f = md['fill']; area(Vector(f[0]) + Vector((0, 11, 0)), (0, 11, 0), 9, f[2], f[1])
     M = Mapa(z); globals()['z%d' % z](M)
     ca = D.cameras.new('cam'); ca.type = 'ORTHO'; ca.sensor_fit = 'VERTICAL'; ca.ortho_scale = S_; ca.clip_end = 200; o = D.objects.new('cam', ca); S.collection.objects.link(o); S.camera = o; cy = S_ / 2 / SP; o.rotation_euler = (math.pi / 2 - PIT, 0, 0); o.location = (0, cy - CP * 60, SP * 60)
-    S.render.film_transparent = False; pinta_lados(M, out, W, round(W * ALTO)) if sys.argv[5:] == ['lados'] else todo(out, W, round(W * ALTO), 360)
+    S.render.film_transparent = False; pinta_lados(M, out, W, round(W * ALTO), md) if sys.argv[5:] == ['lados'] else todo(out, W, round(W * ALTO), 360, md)

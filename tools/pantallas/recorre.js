@@ -8,7 +8,7 @@ const sirve = () => new Promise(r => { const s = http.createServer((q, a) => { c
 /* Se instala dentro de la página: avisa de cada cambio de pantalla, con el botón que lo ha causado. */
 function espia() {
   const Q = (window.__q = { ult: null, clic: null, pasos: [], datos: [], avisos: [] }), ls = Storage.prototype;
-  const tit = e => { const t = e && e.querySelector('h1,h2'); return t ? t.textContent.trim() : ''; };
+  const tit = e => { const t = e && e.querySelector('h1,h2'); return t ? t.textContent.trim().replace(/^(Entrar a la sala) [A-Z]{4}$/, '$1 {0}') : ''; };
   Q.id = () => {
     const v = [...document.querySelectorAll('#app .veil:not(.bye)')].pop(); if (v) return v.matches('.regalo') ? 'regalo' : v.matches('.nivel') ? 'hoja:nivel' : 'hoja:' + tit(v);
     const s = document.querySelector('#app .screen'); if (!s) return null; const c = [...s.classList].filter(x => !['screen', 'fija', 'ancho', 'nob'].includes(x)); return c[0] === 'menu' || c[0] === 'setup' ? c[0] + ':' + tit(s) : c[0] === 'daily' && c.includes('end') ? 'daily.end' : c[0];
@@ -96,7 +96,7 @@ module.exports = async function recorre(vista, FOTOS) {
     },
     async 'sala de amigos'() {
       const c = await ctx({ ...YO, cfg: { ...YO.cfg, plan: ['plaza'] } }), p = await abre(c), q = await abre(c); await q.evaluate(() => { window.DUR = 3; Object.assign(VB.screens.me, { name: 'Quique', char: 'dina', uid: 'quique' }); }); await p.evaluate(() => { window.DUR = 3; });
-      for (const x of [p, q]) { await x.bringToFront(); await pulsa(x, 'En línea'); await hasta(x, 'menu:En línea'); await pulsa(x, 'Sala de amigos'); await hasta(x, 'door'); } await p.bringToFront(); await pulsa(p, 'Abrir una sala'); await hasta(p, 'lobby'); const cod = (await p.locator('.plate b').textContent()).trim(); await q.bringToFront(); await q.fill('#codigo', cod); await pulsa(q, 'Entrar'); await hasta(q, 'lobby'); await dorm(1500); await foto(q, 'lobby', 'quien entra'); await p.bringToFront(); await foto(p, 'lobby');
+      for (const x of [p, q]) { await x.bringToFront(); await pulsa(x, 'En línea'); await hasta(x, 'menu:En línea'); await pulsa(x, 'Sala de amigos'); await hasta(x, 'door'); } await p.bringToFront(); await pulsa(p, 'Abrir una sala'); await hasta(p, 'lobby'); const cod = (await p.locator('.plate b').textContent()).trim(); await q.bringToFront(); await q.fill('#codigo', cod); await pulsa(q, 'Entrar'); await hasta(q, 'lobby'); await dorm(1500); await foto(q, 'lobby', 'quien entra'); await p.bringToFront(); await foto(p, 'lobby'); await pulsa(p, 'Invitar con QR'); await hasta(p, 'hoja:Invitar a la sala'); await foto(p, 'hoja:Invitar a la sala'); await pulsa(p, 'Cerrar'); await hasta(p, 'lobby'); await dorm(500);
       await pulsa(p, 'Empezar la fiesta'); await Promise.all([p, q].map(x => hasta(x, 'intro'))); await foto(p, 'intro', 'en línea, sin botón'); await Promise.all([p, q].map(x => hasta(x, 'play'))); await Promise.all([p, q].map(x => pasaRecuento(x))); await pulsa(q, 'Clasificación'); await pulsa(p, 'Clasificación'); await Promise.all([p, q].map(x => hasta(x, 'rank'))); await q.bringToFront(); await foto(q, 'rank', 'quien no lleva la sala', 1500); await p.bringToFront(); await p.waitForSelector('.rank .ticket:not([disabled])', { timeout: 30000 }); await pulsa(p, 'Entrega de premios'); await Promise.all([p, q].map(x => hasta(x, 'podium'))); await pulsa(p, 'Otra fiesta en la sala'); await celebra(p, 'lobby'); await recoge(p); await recoge(q); await c.close();
     },
     async 'partida rápida'() {
@@ -110,6 +110,7 @@ module.exports = async function recorre(vista, FOTOS) {
       const p = await abre(c); await p.evaluate(() => { VB.logros.stats.games = 1; return VB.screens.home(); }); await hasta(p, 'hoja:¿Te avisamos?'); await foto(p, 'hoja:¿Te avisamos?'); await pulsa(p, 'Ahora no'); await hasta(p, 'home'); await pulsa(p, 'Ajustes'); await hasta(p, 'hoja:Ajustes'); await foto(p, 'hoja:Ajustes', 'en la app de Android'); await pulsa(p, 'Listo'); await hasta(p, 'home');
       await p.evaluate(() => { window.LISTA = 99; VB.app.pinta(); }); await foto(p, 'home', 'hay versión nueva'); await recoge(p); await c.close();
     },
+    async 'enlace de una sala en Android'() { const c = await ctx(YO), p = await abre(c); await p.evaluate(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Android' }); history.replaceState(null, '', '?mock&sala=OLEE'); VB.screens.invitacion(); }); await hasta(p, 'hoja:Entrar a la sala {0}'); await foto(p, 'hoja:Entrar a la sala {0}'); await recoge(p); await c.close(); },
     async 'cambio de idioma'() { const c = await ctx(YO), p = await abre(c); await pulsa(p, 'Ajustes'); await hasta(p, 'hoja:Ajustes'); await pulsa(p, 'Español'); await hasta(p, 'hoja:Idioma'); await p.evaluate(() => document.querySelector('.lenguas [lang=ca]').click()); await hasta(p, 'home'); await recoge(p); await c.close(); },
   };
   const tareas = [explora, explora, ...Object.entries(G).map(([n, f]) => () => f().catch(e => R.fallos.push(`${n}: ${e.message.split('\n')[0]}`)))], N = +process.env.HILOS || 3; ocupados = 0;

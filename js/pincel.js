@@ -5,12 +5,12 @@
   const VS = 'attribute vec2 p;attribute vec2 u;attribute vec4 c;varying vec2 v;varying vec4 k;uniform vec3 r;void main(){v=u;k=c;gl_Position=vec4((p.x+r.z)/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);}';
   const FS = HP + 'varying vec2 v;varying vec4 k;uniform sampler2D t;uniform vec4 m;void main(){vec4 a=texture2D(t,v);vec3 q=mix(a.rgb,m.rgb*a.a,m.a);gl_FragColor=vec4(q*k.rgb,a.a)*k.a;}';
   const FV = 'attribute vec2 p;varying vec2 v;uniform vec4 q;uniform vec4 w;uniform vec3 r;void main(){v=mix(w.xy,w.zw,p);vec2 o=q.xy+p*q.zw;gl_Position=vec4((o.x+r.z)/r.x*2.-1.,1.-o.y/r.y*2.,0.,1.);}';
-  /* hz: altura del horizonte en anchos (negativa en el mapa, que se ve desde arriba). so: sombra de las nubes que pasan.
+  /* El ruido (nubes, agua, bordes) sale de una textura de 256 × 256 al azar: una lectura por píxel en lugar de cuatro senos.
+     hz: altura del horizonte en anchos (negativa en el mapa, que se ve desde arriba). so: sombra de las nubes que pasan.
      El agua lleva cáusticas: dos mallas de crestas que se cruzan, puestas en perspectiva sobre su plano.
      T tiempo, g ráfaga, n noche (0 a 1), al alto/ancho, o fundido de los bordes: arriba liso, abajo a manchas, como la hierba que se come la arena. */
-  const FF = HP + `varying vec2 v;uniform sampler2D t,m;uniform float T,g,n,al,hz,so;uniform vec2 o;
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+  const FF = HP + `varying vec2 v;uniform sampler2D t,m,rz;uniform float T,g,n,al,hz,so;uniform vec2 o;
+float ru(vec2 p){vec2 i=floor(p),f=fract(p);return texture2D(rz,(i+f*f*(3.-2.*f)+.5)/256.).r;}
 float cr(vec2 p){return 1.-abs(2.*ru(p)-1.);}
 void main(){vec3 k=texture2D(m,v).rgb;k*=k;float y=v.y*al,b=y-hz;
 float s=sin(T*1.4+v.x*9.+y*5.)+.5*sin(T*2.9+v.x*27.-y*13.);vec2 d=vec2(s,s*.22/al)*k.r*(.0062+g*.012);
@@ -32,6 +32,8 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y);if(o.y>0.){float q=(1.-v.y)/o.y;if(q<1.
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return { t, w: src.width || src.naturalWidth, h: src.height || src.naturalHeight };
     }
+    /* ruido, siempre puesto en la unidad 2 */
+    { const R = VB.rng(77), d = new Uint8Array(65536).map(() => R() * 256); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 256, 256, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, d); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0); }
     const P = prog(VS, FS), F = prog(FV, FF), buf = gl.createBuffer(), uno = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, uno); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enable(gl.BLEND);
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), rad = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [o, a] of [[0, 1], [0.25, 0.55], [0.6, 0.14], [1, 0]]) rad.addColorStop(o, `rgba(255,255,255,${a})`); g.fillStyle = rad; g.fillRect(0, 0, 64, 64); const dot = texture(c); g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); dot.sq = texture(c);
     /* línea con los bordes difuminados: cuerdas y pájaros sin dientes de sierra */
@@ -63,7 +65,7 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y);if(o.y>0.){float q=(1.-v.y)/o.y;if(q<1.
     /* Fondo con vida. */
     function fondo(t, m, x, y, w, h, { T = 0, g = 0, n = 0, uv = ENT, o0 = 0, o1 = 0, hz = -1, so = 0 } = {}) {
       flush(); gl.useProgram(F.p); gl.bindBuffer(gl.ARRAY_BUFFER, uno); const a = F.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform3f(F.u.r, G.W, G.H, G.ox); gl.uniform4f(F.u.q, x, y, w, h); gl.uniform4f(F.u.w, ...uv); gl.uniform1f(F.u.T, T % 1256.637); gl.uniform1f(F.u.g, g); gl.uniform1f(F.u.n, n); gl.uniform1f(F.u.hz, hz); gl.uniform1f(F.u.so, so); gl.uniform1f(F.u.al, t.h / t.w); gl.uniform2f(F.u.o, o0, o1);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m && m.ok ? m.t : nada.t); gl.uniform1i(F.u.m, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniform1i(F.u.t, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); bt = null;
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m && m.ok ? m.t : nada.t); gl.uniform1i(F.u.m, 1); gl.uniform1i(F.u.rz, 2); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniform1i(F.u.t, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); bt = null;
     }
     const nc = document.createElement('canvas'); nc.width = nc.height = 1; const ng = nc.getContext('2d'); ng.fillStyle = '#000'; ng.fillRect(0, 0, 1, 1); const nada = texture(nc);
 

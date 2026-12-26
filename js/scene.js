@@ -45,9 +45,8 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 v;uniform vec4 q;uniform vec3 c;uniform vec2 o;uniform float T,k,m;
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+varying vec2 v;uniform sampler2D rz;uniform vec4 q;uniform vec3 c;uniform vec2 o;uniform float T,k,m;
+float ru(vec2 p){vec2 i=floor(p),f=fract(p);return texture2D(rz,(i+f*f*(3.-2.*f)+.5)/256.).r;}
 void main(){float a;if(m<.5){vec2 p=vec2(v.x*q.z,v.y*q.w)/150.;p.x+=T*.055;float w=ru(p*1.6-T*.03);a=ru(p+w*1.3)*.62+ru(p*2.6+w-T*.04)*.38;a=smoothstep(.26,.80,a)*smoothstep(0.,.45,v.y)*smoothstep(1.,.5,v.y);}
 else{vec2 p=q.xy+v*q.zw-o;float d=length(p)+.01;vec2 u=p/d;a=ru(u*2.6+T*.05+9.)*.62+ru(u*6.7-T*.07+31.)*.38;a=smoothstep(.42,.86,a)*exp(-d/(q.z*.95))*smoothstep(q.z*.05,q.z*.30,d);}
 gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
@@ -58,7 +57,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   const img = n => 'img/plaza/' + n + '.webp', capas = k => { const p = amb(k); return p.tent ? ['carpa'] : ['lomas-' + p.foto, 'plaza-' + p.foto]; }, masc = k => { const p = amb(k); return p.tent ? [] : ['vida-lomas-' + (p.zona || 'plaza'), 'vida-plaza-' + (p.zona || 'plaza')]; };
   const need = n => G.need(img(n)), trim = () => G.trim(new Set([cur, prev].filter(Boolean).flatMap(k => [...capas(k), ...masc(k), ...capas(k).map(c => 'halo-' + c + (amb(k).noche === 1 ? '-n' : ''))]).concat('piezas').map(img).concat(amb(cur).zona ? 'img/vivas.webp' : [])));
   function aire(m, x, y, w, h, c, k, t, o = [0, 0]) {
-    if (k <= 0 || VB.nivel > 1) return; G.flush(); gl.useProgram(N.p); gl.bindBuffer(gl.ARRAY_BUFFER, G.uno); const a = N.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(N.u.q, x, y, w, h); gl.uniform2f(N.u.r, W, H); gl.uniform3fv(N.u.c, hex(c)); gl.uniform2f(N.u.o, ...o); gl.uniform1f(N.u.T, t % 3600); gl.uniform1f(N.u.k, k); gl.uniform1f(N.u.m, m);
+    if (k <= 0 || VB.nivel > 1) return; G.flush(); gl.useProgram(N.p); gl.bindBuffer(gl.ARRAY_BUFFER, G.uno); const a = N.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(N.u.q, x, y, w, h); gl.uniform2f(N.u.r, W, H); gl.uniform3fv(N.u.c, hex(c)); gl.uniform2f(N.u.o, ...o); gl.uniform1f(N.u.T, t % 3600); gl.uniform1f(N.u.k, k); gl.uniform1f(N.u.m, m); gl.uniform1i(N.u.rz, 2);
     m ? gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR) : gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); G.suelta();
   }
   /* Resplandor de bombillas y ventanas, sacado de la luz del propio render: se derrama por delante y titila. */

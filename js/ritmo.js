@@ -3,7 +3,7 @@
    para que ninguno cargue con todo. Si el móvil no llega, baja la definición del decorado y, en último caso, todo a 30 fijos,
    que se ve mejor que un 45 a tirones. Lo aprendido se guarda para el siguiente arranque. */
 {
-  const T = []; let per = 16.67, div = 1, prev = 0, ult = 0, golpe = 0, corre = false, toque = 0, M = [], suma = 0, vistos = -50, antes = 0, fijo = false, gasto = 0;
+  const T = []; let per = 16.67, div = 1, prev = 0, ult = 0, golpe = 0, corre = false, toque = 0, M = [], suma = 0, llevo = -900, vistos = 0, antes = 0, fijo = false, gasto = 0;
   const G = VB.store.get('ritmo', {}), hoy = new Date().toDateString(), vale = G.v === VB.config.version;
   /* cada día se prueba un escalón más arriba: quizá aquella vez el móvil andaba liado con otra cosa */
   VB.nivel = vale ? Math.max(0, (G.nivel || 0) - (G.dia === hoy ? 0 : 1)) : 0; let treinta = vale && G.dia === hoy && !!G.treinta;
@@ -17,19 +17,19 @@
 
   function paso(now) {
     if (!T.length) { corre = false; return; } requestAnimationFrame(paso); const d = prev ? now - prev : 0; prev = now; if (d > 1 && d < 250) periodo(d);
-    const e = now - ult; if (e < per * (div - 0.5)) return; if (e < 250) vigila(e / (per * div)); ult = now; golpe++; const t0 = performance.now();
+    const e = now - ult; if (e < per * (div - 0.5)) return; if (e < 400) vigila(e, e / (per * div)); ult = now; golpe++; const t0 = performance.now();
     for (const t of [...T]) { if ((golpe + t.fase) % cada(t.c)) continue; const dt = Math.max(0, (now - t.antes) / 1000); t.antes = now; let sigue; try { sigue = t.f(now, dt); } catch (e) { console.error(e); } if (sigue === false) quita(t); }
     gasto += (performance.now() - t0 - gasto) * 0.05;
   }
   /* El periodo de la pantalla es el del cuadro rápido, no la media: así una mala racha no lo engaña. */
-  function periodo(d) { M.push(d); if (M.length < 40) return; const s = M.sort((a, b) => a - b)[8]; M = []; if (s < per * 0.9 || (s > per * 1.2 && vistos < 0)) { per = VB.clamp(s, 6, 34); reparte(); } }
-  /* r: lo que ha tardado el golpe respecto a lo que debía. Cada dos segundos se hace balance: si va justo, se baja un escalón y se mira si ha servido. */
-  function vigila(r) {
-    if (fijo || ++vistos <= 0) return; suma += r; if (vistos < 120) return; const m = suma / vistos; suma = 0; vistos = -20; if (m < 1.15) return;
+  function periodo(d) { M.push(d); if (M.length < 24) return; const s = M.sort((a, b) => a - b)[5]; M = []; if (s < per * 0.9 || (s > per * 1.2 && llevo < 0)) { per = VB.clamp(s, 6, 34); reparte(); } }
+  /* r: lo que ha tardado el golpe respecto a lo que debía. Cada dos segundos de reloj (no de cuadros: el que va lento tardaría el triple en notarlo) se hace balance: si va justo, se baja un escalón y se mira si ha servido. */
+  function vigila(ms, r) {
+    if (fijo || (llevo += ms) <= 0) return; suma += r; vistos++; if (llevo < 2000) return; const m = suma / vistos; suma = vistos = 0; llevo = -350; if (m < 1.15) return;
     if (VB.nivel < 2) { if (!VB.nivel) antes = m; VB.nivel++; } else if (!treinta) { treinta = true; if (antes && m > antes * 0.9) VB.nivel = 0; /* bajar definición no servía: se devuelve */ } else if (VB.nivel < 3) VB.nivel++; else fijo = true; reparte(); avisa();
   }
   function avisa() { guarda(); cambios.forEach(f => f()); }
   addEventListener('pointerdown', () => { toque = performance.now(); }, { capture: true, passive: true });
-  document.addEventListener('visibilitychange', () => { VB.ritmo.vuelta++; prev = 0; vistos = Math.min(vistos, -30); M = []; suma = 0; });
+  document.addEventListener('visibilitychange', () => { VB.ritmo.vuelta++; prev = 0; llevo = -900; vistos = 0; M = []; suma = 0; });
   reparte(); VB.ritmo = { pon, quita, vuelta: 0, get golpe() { return golpe; }, alCambiar: f => cambios.push(f), get estado() { return { hz: Math.round(1000 / per), div, nivel: VB.nivel, treinta, tareas: T.length, gasto: +gasto.toFixed(1) }; } };
 }

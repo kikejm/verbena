@@ -1,5 +1,8 @@
 # Novedades
 
+## 10
+Más fluida en móviles modestos: la portada y la partida piden mucho menos. Y todo lo de la 9: luz nueva en escenarios y mapa, personajes que giran suaves, música por pueblos, logros de bronce a uranio, pista de azulejo y el QR de la sala a la vista.
+
 ## 9
 Luz y materiales nuevos en escenarios, mapa y personajes, que ahora giran suaves. Música nueva, con una melodía por pueblo. Logros de bronce a uranio. La pista es un azulejo y espera a que la uses. En la sala, el QR sale a la vista. Más fluido y con menos gasto.
 

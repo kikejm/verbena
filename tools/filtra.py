@@ -4,7 +4,8 @@ Uso: python3 filtra.py es|en lista.json index.aff index.dic salida.json      (ne
   index.aff/.dic   paquete npm dictionary-es (corrector de LibreOffice, sigue las normas de la RAE) o dictionary-en (SCOWL)
 Cuánto se usa cada palabra sale de wordfreq (Wikipedia, subtítulos, prensa, libros, web y redes), en escala Zipf.
 Cortas (3 y 4 letras): solo las de IDIOMA_cortas.txt, revisadas a mano.
-Largas: las que se usan de verdad, las formas de una palabra muy corriente y los plurales de una conocida."""
+Largas: las que se usan de verdad, las formas de una palabra muy corriente y los plurales de una conocida.
+Las de fuera.txt no valen en ningún caso."""
 import sys, os, re, json, unicodedata, collections
 from wordfreq import get_frequency_dict, freq_to_zipf
 LENG, LP, AFF, DIC, SALIDA = sys.argv[1:6]
@@ -82,5 +83,6 @@ partida = {norm(x) for x in json.load(open(LP, encoding='utf8'))} | set(lemas)
 aqui = os.path.dirname(os.path.abspath(__file__))
 cortas = {x for l in open(os.path.join(aqui, LENG + '_cortas.txt'), encoding='utf8') if not l.startswith('#') for x in l.split()}
 largas = {w for w in partida if len(w) > 4 and re.fullmatch('[a-zñ]+', w) and vale(w)}
-json.dump(sorted(largas | cortas), open(SALIDA, 'w', encoding='utf8'), ensure_ascii=False)
+fuera = {x for l in open(os.path.join(aqui, 'fuera.txt'), encoding='utf8') if not l.startswith('#') for x in l.split()}
+json.dump(sorted((largas | cortas) - fuera), open(SALIDA, 'w', encoding='utf8'), ensure_ascii=False)
 print('largas', len(largas), 'cortas', len(cortas))

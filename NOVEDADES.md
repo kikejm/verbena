@@ -1,5 +1,8 @@
 # Novedades
 
+## 15
+Fuera del diccionario los insultos racistas y unas abreviaturas en inglés que no son palabras.
+
 ## 14
 Diccionarios en español e inglés repasados: fuera las palabras raras que casi nadie conoce. Siguen las corrientes y sus formas.
 

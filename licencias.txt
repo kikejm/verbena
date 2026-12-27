@@ -5,7 +5,13 @@ nombres propios y palabras que no caben en el tablero. Cada fichero conserva la 
 
 Palabras
   Español     an-array-of-spanish-words (MIT)            https://github.com/words/an-array-of-spanish-words
+              y el diccionario es_ES de LibreOffice/OpenOffice, de Santiago Bosio y colaboradores
+              (GPL-3.0 / LGPL-3.0 / MPL-1.1)             https://github.com/sbosio/rla-es
   Inglés      an-array-of-english-words (MIT)            https://github.com/words/an-array-of-english-words
+              y el diccionario en_US de SCOWL, de Kevin Atkinson (licencia propia, abajo)
+                                                         http://wordlist.sourceforge.net
+              En español e inglés, las cortas se revisan a mano (tools/es_cortas.txt y en_cortas.txt)
+              y de las largas quedan solo las de uso real, medido con wordfreq.
   Francés     an-array-of-french-words (MIT)             https://github.com/words/an-array-of-french-words
   Alemán      german-wordlist, enz (CC0)                 https://github.com/enz/german-wordlist
   Italiano    paroleitaliane, napolux (MIT)              https://github.com/napolux/paroleitaliane
@@ -14,8 +20,10 @@ Palabras
   Catalán     Diccionari ortogràfic de Softcatalà, general y valenciano (GPL-2.0 / LGPL-2.1)
                                                          https://github.com/wooorm/dictionaries
 
-Qué palabras son corrientes (para los rivales y los tableros)
+Qué palabras son corrientes (para los rivales, los tableros y el filtro del español)
   FrequencyWords 2018, Hermit Dave (CC BY-SA 4.0)        https://github.com/hermitdave/FrequencyWords
+  wordfreq, Robyn Speer (código Apache-2.0, datos CC BY-SA 4.0)
+                                                         https://github.com/rspeer/wordfreq
 
 Código QR de las salas
   qrcode-generator, Kazuhiko Arase (MIT)                https://github.com/kazuhikoarase/qrcode-generator
@@ -33,6 +41,11 @@ Textos de las licencias
   OFL 1.1        https://openfontlicense.org/
 
 Avisos
+  SCOWL: Copyright 2000-2018 by Kevin Atkinson. Permission to use, copy, modify, distribute and sell these word
+  lists, the associated scripts, the output created from the scripts, and its documentation for any purpose is hereby
+  granted without fee, provided that the above copyright notice appears in all copies and that both that copyright
+  notice and this permission notice appear in supporting documentation. Kevin Atkinson makes no representations about
+  the suitability of this array for any purpose. It is provided "as is" without express or implied warranty.
   an-array-of-english-words, an-array-of-french-words, an-array-of-spanish-words: Copyright (c) 2014-2016 Zeke Sikelianos
   paroleitaliane: Copyright (c) 2016 Francesco Napoletano
   VERO: Copyright (C) 2006-2013 Raimundo Santos Moura

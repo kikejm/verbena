@@ -1,5 +1,8 @@
 # Novedades
 
+## 14
+Diccionarios en español e inglés repasados: fuera las palabras raras que casi nadie conoce. Siguen las corrientes y sus formas.
+
 ## 13
 Al acabarse el tiempo, el cohete despega, hace un rizo y revienta en fuegos por toda la pantalla. Arreglada la barra de progreso de las tarjetas de logros, que se había quedado corta.
 

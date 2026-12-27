@@ -65,6 +65,8 @@ Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow sci
 ## Diccionarios
 `python3 tools/build_dict.py es palabras.json frecuencias.txt js/dic/es.js`
 
+El español y el inglés se filtran antes: `python3 tools/filtra.py es|en lista.json index.aff index.dic palabras.json` (necesita `pip install wordfreq`) quita las palabras que casi nadie conoce. Las de 3 y 4 letras que valen son exactamente las de `tools/es_cortas.txt` y `tools/en_cortas.txt`.
+
 Uno por idioma, y el juego solo abre el que hace falta. Las letras de cada idioma, las siglas que se quitan y las palabras que los rivales no dicen están en `tools/lenguas.py`. Los acentos no cuentan; Ñ, Ä, Ö, Ü y Ç sí son letras aparte donde se usan.
 
 Fuentes y licencias: `licencias.txt`, que viaja también dentro de la app.

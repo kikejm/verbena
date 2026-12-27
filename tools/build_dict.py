@@ -16,7 +16,7 @@ if LENG=='es':
     for l in open(FREC,encoding='utf8'):
         w=norm(l.split()[0])
         if w not in seen: seen.add(w); freq.append(w)
-    extra='selfi selfis wifi tuit tuits dame dime dale dile dice vete vente ponte ponle dila dalo dala haz hazlo hazme oye oyes oid ven venid chuche chuches finde porfa majo maja movida birra birras peli pelis bici bicis moto motos boli bolis cole coles tele teles mola molan molar gambas olivas churro churros porra porras tapeo verbena feria tomate jamon sangria traca petardo'.split()
+    extra='lores selfi selfis wifi tuit tuits dame dime dale dile dice vete vente ponte ponle dila dalo dala haz hazlo hazme oye oyes oid ven venid chuche chuches finde porfa majo maja movida birra birras peli pelis bici bicis moto motos boli bolis cole coles tele teles mola molan molar gambas olivas churro churros porra porras tapeo verbena feria tomate jamon sangria traca petardo'.split()
     CL=('melo','mela','telo','tela','selo','sela','noslo','nos','los','las','les','me','te','se','lo','la','le')
     clit=set()
     for w in freq[:30000]:

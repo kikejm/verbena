@@ -22,6 +22,8 @@ Palabras
 
 Qué palabras son corrientes (para los rivales, los tableros y el filtro del español)
   FrequencyWords 2018, Hermit Dave (CC BY-SA 4.0)        https://github.com/hermitdave/FrequencyWords
+  Conjugaciones: verbecc (LGPL-3.0)                      https://github.com/bretttolbert/verbecc
+                 LemmInflect, Brad Jascob (MIT)          https://github.com/bjascob/LemmInflect
   wordfreq, Robyn Speer (código Apache-2.0, datos CC BY-SA 4.0)
                                                          https://github.com/rspeer/wordfreq
 

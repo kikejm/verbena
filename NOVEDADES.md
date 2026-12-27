@@ -1,5 +1,8 @@
 # Novedades
 
+## 16
+Ya valen todas las conjugaciones de todos los verbos, en español y en inglés. Y también «CEO», «SEO» y «lore».
+
 ## 15
 Fuera del diccionario los insultos racistas y unas abreviaturas en inglés que no son palabras.
 

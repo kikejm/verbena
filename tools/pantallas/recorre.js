@@ -22,7 +22,7 @@ function espia() {
   document.addEventListener('DOMContentLoaded', () => { new MutationObserver(mira).observe(document.querySelector('#app'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); });
 }
 
-const YO = { yo: { char: 'churri', name: 'Nora', acc: 'nada', ready: true }, idioma: 'es', sound: { music: false, sfx: false, buzz: false }, cfg: { n: 3, plan: ['plaza', 'tombola'], dur: 60, vel: 2, tramp: true }, stats: { games: 9, wins: 4, words: 3212, long: 'responsabilidad', best: 88, streak: 3, v: 4, pts: 33640, rounds: 27, uni: 444, largas: 38, esp: 12, gente: 2, retos: 5, faros: 25, seg: 2430, pseg: 212, ppm: 9.3, ronda: 41, top: { w: 'verbenero', n: 14 }, len: { 3: 90, 4: 70, 5: 30, 6: 12, 7: 7, 8: 3 }, racha: 1, rachaMax: 3 }, camino: { f: [3, 2, 3, 1, 3, 2, 3, 3, 3, 2, 2], v: 1 } };
+const YO = { yo: { char: 'churri', name: 'Nora', acc: 'nada', ready: true }, idioma: 'es', baul: { tengo: { 'conf:farolillos': 1 } }, sound: { music: false, sfx: false, buzz: false }, cfg: { n: 3, plan: ['plaza', 'tombola'], dur: 60, vel: 2, tramp: true }, stats: { games: 9, wins: 4, words: 3212, long: 'responsabilidad', best: 88, streak: 3, v: 4, pts: 33640, rounds: 27, uni: 444, largas: 38, esp: 12, gente: 2, retos: 5, faros: 25, seg: 2430, pseg: 212, ppm: 9.3, ronda: 41, top: { w: 'verbenero', n: 14 }, len: { 3: 90, 4: 70, 5: 30, 6: 12, 7: 7, 8: 3 }, racha: 1, rachaMax: 3 }, camino: { f: [3, 2, 3, 1, 3, 2, 3, 3, 3, 2, 2], v: 1 } };
 const VISTAS = { movil: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5 }, tablet: { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 } };
 
 module.exports = async function recorre(vista, FOTOS) {

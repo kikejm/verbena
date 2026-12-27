@@ -1241,86 +1241,6 @@ de {0}
 {0} lettere
 {0} letras
 
-{0} punto
-{0} punt
-{0} point
-{0} point
-{0} Punkt
-{0} punto
-{0} ponto
-
-{0} puntos
-{0} punts
-{0} points
-{0} points
-{0} Punkte
-{0} punti
-{0} pontos
-
-Tres letras
-Tres lletres
-Three letters
-Trois lettres
-Drei Buchstaben
-Tre lettere
-Três letras
-
-Cuatro letras
-Quatre lletres
-Four letters
-Quatre lettres
-Vier Buchstaben
-Quattro lettere
-Quatro letras
-
-Cinco letras
-Cinc lletres
-Five letters
-Cinq lettres
-Fünf Buchstaben
-Cinque lettere
-Cinco letras
-
-Seis letras
-Sis lletres
-Six letters
-Six lettres
-Sechs Buchstaben
-Sei lettere
-Seis letras
-
-Siete letras
-Set lletres
-Seven letters
-Sept lettres
-Sieben Buchstaben
-Sette lettere
-Sete letras
-
-Ocho letras
-Vuit lletres
-Eight letters
-Huit lettres
-Acht Buchstaben
-Otto lettere
-Oito letras
-
-Nueve letras
-Nou lletres
-Nine letters
-Neuf lettres
-Neun Buchstaben
-Nove lettere
-Nove letras
-
-Diez letras
-Deu lletres
-Ten letters
-Dix lettres
-Zehn Buchstaben
-Dieci lettere
-Dez letras
-
 Ni una palabra. La próxima será.
 Ni una paraula. La pròxima serà.
 Not a single word. Next time.
@@ -3681,7 +3601,7 @@ Kacheln
 Piastrelle
 Azulejos
 
-Total de palabras
+Palabras totales
 Total de paraules
 Total words
 Total de mots

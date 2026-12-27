@@ -136,14 +136,20 @@ def palo2():
 
 
 @item('cohete', (0, .03, .62, 1.24), 2.0, 6)
-def cohete():
+def cohete(vuela=False):
     im = Image.new('RGB', (1024, 512), '#ee1f35'); d = ImageDraw.Draw(im)
     for i in range(12): d.polygon([(i * 85, 330), (i * 85 + 42, 210), (i * 85 + 85, 330)], fill='#ffc21f')
     d.rectangle((0, 330, 1024, 352), fill='#fff6e8'); d.rectangle((0, 190, 1024, 206), fill='#fff6e8')
     for i in range(16): x = (i + .5) * 64; d.ellipse((x - 13, 420, x + 13, 446), fill='#fff6e8'); d.ellipse((x - 13, 90, x + 13, 116), fill='#ffc21f')
-    m = Mat('carton', rough=.4, coat=.4); m.set('Base Color', m.image(pil_image(im, 'coh'))[0]); P = [lathe('t', [(.0, -.22), (.17, -.22), (.18, -.20), (.18, .26), (.17, .28), (.0, .28)], m, 64, 0, uvz=True), lathe('p', [(.25, .26), (.235, .30), (.0, .62)], Mat('punta', '#ffc21f', .3, coat=.6), 64, 0), tube('vara', [(.05, .12, .1), (.05, .12, -.56)], .022, Mat('vara', '#c98f55', .6), 5), tube('mecha', [(0, 0, -.2), (-.05, -.03, -.30), (-.16, -.03, -.33), (-.26, -.02, -.29)], .022, Mat('mecha', '#fff0d6', .8), 5)]
+    m = Mat('carton', rough=.4, coat=.4); m.set('Base Color', m.image(pil_image(im, 'coh'))[0]); P = [lathe('t', [(.0, -.22), (.17, -.22), (.18, -.20), (.18, .26), (.17, .28), (.0, .28)], m, 64, 0, uvz=True), lathe('p', [(.25, .26), (.235, .30), (.0, .62)], Mat('punta', '#ffc21f', .3, coat=.6), 64, 0), tube('vara', [(.05, .12, .1), (.05, .12, -.56)], .022, Mat('vara', '#c98f55', .6), 5)]
+    if vuela: return P
+    P.append(tube('mecha', [(0, 0, -.2), (-.05, -.03, -.30), (-.16, -.03, -.33), (-.26, -.02, -.29)], .022, Mat('mecha', '#fff0d6', .8), 5))
     for o in P: o.rotation_euler.y += .16
     return P
+
+
+# El mismo cohete en grande, derecho y sin mecha: el que despega cuando se acaba el tiempo.
+item('cohete_g', (0, .03, .62, 1.24), 8.0, 6)(lambda: cohete(True))
 
 
 def medalla(n, c, r1, r2):

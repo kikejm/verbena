@@ -29,7 +29,7 @@
 
   /* ---------- piezas ---------- */
   const llama = n => h('img.llama' + (n ? '' : '.off'), { src: `img/racha/r${nivel(n)}.webp`, alt: '', draggable: 'false' });
-  const medalla = (m, ya) => h('span.hito' + (ya ? '' : '.no'), {}, h('img', { src: `img/logros/log_${METAS.indexOf(m) + 1}.webp`, alt: '', draggable: 'false' }), h('b', {}, m));
+  const medalla = (m, ya) => h('span.medallon' + (ya ? '' : '.no'), {}, h('img', { src: `img/logros/log_${METAS.indexOf(m) + 1}.webp`, alt: '', draggable: 'false' }), h('b', {}, m));
   const premio = (m, px) => { const id = PREMIOS[m]; if (!id) return medalla(m, true); const [t, k] = id.split(':'); return P.vista(t, k, t === 'char' ? px * 1.3 : px, VB.screens.me); };
   const queNombre = m => { const id = PREMIOS[m]; if (!id) return di('Medalla'); const [t, k] = id.split(':'); return P.nombre(t, k); };
   const faltan = n => (n === 1 ? di('Falta 1 día') : di('Faltan {0} días', n));

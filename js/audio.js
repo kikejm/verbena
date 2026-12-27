@@ -84,6 +84,9 @@
     tick: () => { const t = now(); cajon(t, false, 0.34); },
     lucky: () => { const t = now(); [0, 1, 2].forEach(i => tone(t + i * 0.06, hz(arpegio(i + 3)), { d: 0.25, v: 0.12 })); },
     dark: () => { const t = now(); tone(t, 320, { to: 40, d: 0.8, v: 0.3, type: 'sawtooth' }); hit(t, { f: 900, to: 80, v: 0.3, d: 0.7, type: 'lowpass' }); },
+    /* el cohete que cierra la partida: mecha, silbido que sube y estallido con su traca */
+    despega: () => { const t = now(); hit(t, { f: 6000, to: 3200, v: 0.16, d: 0.42, type: 'highpass' }); tone(t + 0.4, 420, { to: 2400, d: 1.1, v: 0.13 }); tone(t + 0.4, 434, { to: 2460, d: 1.1, v: 0.07, type: 'triangle' }); hit(t + 0.4, { f: 700, to: 5200, v: 0.22, d: 1.1 }); },
+    traca: () => { const t = now(); tone(t, 140, { to: 30, d: 0.9, v: 0.7 }); hit(t, { f: 5200, to: 180, v: 0.6, d: 0.8, type: 'lowpass' }); for (const d of [0.22, 0.34, 0.48, 0.6, 0.74]) { tone(t + d, 120, { to: 40, d: 0.35, v: 0.28 }); hit(t + d, { f: 2600, to: 300, v: 0.22, d: 0.3, type: 'lowpass' }); } for (let i = 0; i < 34; i++) hit(t + 0.3 + Math.random() * 1.2, { f: 4200 + Math.random() * 3000, v: 0.09, d: 0.03 }); },
     rocket: () => { const t = now(); tone(t, 500, { to: 2200, d: 0.55, v: 0.12 }); hit(t, { f: 900, to: 5000, v: 0.2, d: 0.55 }); },
     /* la racha: prende, chisporrotea con cada palabra y se apaga */
     arde: lv => { const t = now(); hit(t, { f: 400, to: 3600, v: 0.34, d: 0.45 }); tone(t, hz(50 + lv * 4), { to: hz(62 + lv * 4), d: 0.34, v: 0.14, type: 'triangle' }); for (let i = 0; i < 8; i++) hit(t + 0.08 + Math.random() * 0.55, { f: 4600, v: 0.09, d: 0.025 }); },

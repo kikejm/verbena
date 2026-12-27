@@ -1,5 +1,8 @@
 # Novedades
 
+## 13
+Al acabarse el tiempo, el cohete despega, hace un rizo y revienta en fuegos por toda la pantalla. Arreglada la barra de progreso de las tarjetas de logros, que se había quedado corta.
+
 ## 12
 Reto del día: botón de volver a jugar, los retos de días anteriores y racha de días seguidos con medallas y premios exclusivos, hasta un personaje nuevo a los 30 días. En el recuento, los puntos salen en un sello bajo la palabra, más espectacular cuanto más vale, y los banderines ya no se mueven. El tablero sube a lo más alto y «Compartidas» y «Únicas» van junto a la palabra.
 

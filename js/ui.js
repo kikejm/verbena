@@ -36,6 +36,8 @@
       this.im = new Image(); this.im.onload = () => this.draw(this.k || 0, 0); this.im.src = 'img/ui/cohete.webp'; this.sp = [];
     }
     pon(s) { this.n.textContent = s; this.n.classList.toggle('tres', s > 99); this.el.classList.toggle('hot', s <= 10); this.n.classList.toggle('hot', s <= 10); }
+    /* el cohete se ha ido: ya no se pinta */
+    sin() { this.vacio = true; this.draw(1, 0); }
     draw(k, dt, hot) {
       this.k = k; const c = this.cv, S = this.el.clientWidth; if (!S) return; const D = VB.dpr, L = S * 1.4; if (c.width !== Math.round(L * D)) c.width = c.height = Math.round(L * D);
       const g = c.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, L, L);
@@ -44,7 +46,7 @@
       g.lineCap = 'round'; arco(0, k, 'rgba(255,226,190,.34)', an * 0.34, [1, an * 0.9]);
       arco(k, 1, 'rgba(30,2,14,.6)', an * 1.34); arco(k, 1, '#a8773f', an); arco(k, 1, '#f0d3a0', an * 0.68); arco(k, 1, '#c98f4e', an * 0.68, [an * 0.34, an * 0.8]); arco(k, 1, 'rgba(255,255,255,.4)', an * 0.18);
       /* el cohete, en las doce */
-      if (this.im.complete && this.im.naturalWidth) { const q = S * 0.46, r = q * this.im.naturalWidth / this.im.naturalHeight; g.save(); g.translate(C, C - R - q * 0.12); g.rotate(-0.16 + (hot ? Math.sin(performance.now() / 28) * 0.09 : 0)); g.drawImage(this.im, -r / 2, -q * 0.55, r, q); g.restore(); }
+      if (!this.vacio && this.im.complete && this.im.naturalWidth) { const q = S * 0.46, r = q * this.im.naturalWidth / this.im.naturalHeight; g.save(); g.translate(C, C - R - q * 0.12); g.rotate(-0.16 + (hot ? Math.sin(performance.now() / 28) * 0.09 : 0)); g.drawImage(this.im, -r / 2, -q * 0.55, r, q); g.restore(); }
       const x = C + Math.cos(A(k)) * R, y = C + Math.sin(A(k)) * R;
       if (k < 1 && dt) for (let i = 0; i < (hot ? 3 : 2); i++) this.sp.push({ x, y, a: Math.random() * 6.3, v: S * (0.3 + Math.random() * 0.7), t: 0, l: 0.16 + Math.random() * 0.26 });
       this.sp = this.sp.filter(s => (s.t += dt) < s.l); for (const s of this.sp) { const d = s.v * s.t; g.strokeStyle = Math.random() < 0.5 ? '#ffcf3b' : '#ff7a3a'; g.globalAlpha = 1 - s.t / s.l; g.lineWidth = 1.8; g.beginPath(); g.moveTo(s.x + Math.cos(s.a) * d, s.y + Math.sin(s.a) * d); g.lineTo(s.x + Math.cos(s.a) * (d + 5), s.y + Math.sin(s.a) * (d + 5)); g.stroke(); } g.globalAlpha = 1;

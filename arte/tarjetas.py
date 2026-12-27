@@ -1,6 +1,6 @@
 """Fondos de las tarjetas de logros, cada uno del material de su nivel. Uso: tarjetas.py proyecto
 Bronce batido, plata cepillada, oro pulido en ondas, diamante y rubí tallados en facetas y platino grabado. El de uranio lo dibuja en vivo js/uranio.js."""
-import sys, os
+import sys, os, math
 import numpy as np
 from scipy.ndimage import gaussian_filter as G
 from scipy.spatial import Delaunay, cKDTree
@@ -33,3 +33,9 @@ def platino():
     v = .30 + .52 * np.exp(-((q - .30) / .085) ** 2) + .20 * np.exp(-((q - .47) / .03) ** 2) + .24 * np.exp(-((q - .80) / .11) ** 2) - .12 * np.exp(-((q - .60) / .05) ** 2) + ruido(150, .55, 11) * .016
     r = np.sin((X * .62 - Y * 1.05) / 1.9); v = v + np.clip(r - .55, 0, 1) * .10 - Y / H * .08; return rampa(v, ['#1a2238', '#3b4866', '#7382a0', '#bac5d8', '#ffffff'])
 for k, a in enumerate((bronce(), plata(), oro(), tallada(['#3fa4e6', '#86cff7', '#bfe8ff', '#e6f7ff', '#ffffff'], 92, 12, .86, .85, 16), platino(), tallada(['#4a0010', '#8c0422', '#c80c34', '#ee2a50', '#ff8a9c'], 104, 21, .80, .55, 9)), 1): guarda(a, k)
+# fuera de los niveles: madera lacada (puestos sin medalla) y un relieve gris de azulejo, que se tiñe con el color de la temporada
+def laca():
+    w = ruido(210, 34, 31) * 2.2; v = .42 + ruido(150, 1.1, 32) * .075 + ruido(60, 2.6, 33) * .045 + np.sin((Y + w * 9) / 7.5) * .045 + (bandas(160) ** 3 - .3) * .20 - Y / H * .12; return rampa(v, ['#2c0614', '#560d28', '#801438', '#a82646', '#d4606a'])
+def relieve():
+    u, w = (X + Y) / 66 % 1, (X - Y) / 66 % 1; h = (np.sin(math.pi * u) * np.sin(math.pi * w)) ** .3 * 6 - ((u - .5) ** 2 + (w - .5) ** 2 < .035) * 2.2; l, _ = luz(G(h, 1.6)); v = .50 + (l - l.mean()) * .55 + ruido(60, .7, 34) * .012 + (bandas(150) ** 3 - .3) * .14; return np.repeat(np.clip(v, 0, 1)[..., None] * 255, 3, -1)
+guarda(laca(), 'm'); guarda(relieve(), 'f')

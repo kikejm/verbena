@@ -1001,14 +1001,6 @@ Takt
 Ritmo
 Compasso
 
-Encontradas
-Trobades
-Found
-Trouvés
-Gefunden
-Trovate
-Achadas
-
 Palabras encontradas
 Paraules trobades
 Words found
@@ -1152,14 +1144,6 @@ Gagné ! ×3
 Gewonnen! ×3
 Premio! ×3
 Prémio! ×3
-
-{0}, {1} puntos
-{0}, {1} punts
-{0}, {1} points
-{0}, {1} points
-{0}, {1} Punkte
-{0}, {1} punti
-{0}, {1} pontos
 
 Quedan diez segundos
 Queden deu segons

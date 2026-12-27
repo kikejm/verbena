@@ -1,5 +1,8 @@
 # Novedades
 
+## 11
+En la partida: reloj en grande, pausa junto al tablero y tu marcador cuenta palabras. En el recuento, los banderines se quedan y solo se añade uno cuando las palabras crecen. Resultados con tarjetas nuevas. Corregido: en racha, un bloque tapaba tu marcador.
+
 ## 10
 Más fluida en móviles modestos: la portada y la partida piden mucho menos. Y todo lo de la 9: luz nueva en escenarios y mapa, personajes que giran suaves, música por pueblos, logros de bronce a uranio, pista de azulejo y el QR de la sala a la vista.
 

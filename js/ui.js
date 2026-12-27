@@ -27,20 +27,31 @@
   const say = t => { const l = $('#live'); l.textContent = ''; requestAnimationFrame(() => (l.textContent = t)); };
   let tt; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => (e.className = ''), 2200); };
 
-  /* Mecha: se quema de izquierda a derecha hasta el cohete. */
-  class Fuse {
-    constructor() { this.cv = h('canvas.fuse', { 'aria-hidden': 'true' }); this.im = new Image(); this.im.src = 'img/ui/cohete.webp'; this.sp = []; }
+  /* El reloj de la partida: un plato con los segundos en grande y la mecha alrededor. La chispa sale de las doce,
+     da la vuelta y vuelve al cohete; al llegar, se acabó. */
+  class Reloj {
+    constructor(noche) {
+      this.n = h('b.clock', { 'aria-label': VB.di('Segundos') }); this.cv = h('canvas', { 'aria-hidden': 'true' });
+      this.el = h('div.reloj', {}, h('img', { src: `img/ui/reloj${noche ? '_noche' : ''}.webp`, alt: '', draggable: 'false' }), this.cv, this.n);
+      this.im = new Image(); this.im.onload = () => this.draw(this.k || 0, 0); this.im.src = 'img/ui/cohete.webp'; this.sp = [];
+    }
+    pon(s) { this.n.textContent = s; this.n.classList.toggle('tres', s > 99); this.el.classList.toggle('hot', s <= 10); this.n.classList.toggle('hot', s <= 10); }
     draw(k, dt, hot) {
-      const c = this.cv, w = c.clientWidth, H = c.clientHeight; if (!w) return; const D = VB.dpr; if (c.width !== Math.round(w * D)) { c.width = Math.round(w * D); c.height = Math.round(H * D); } const g = c.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, H);
-      const x1 = w - 34, Y = u => H * 0.56 + Math.sin(u * 9 + 0.6) * H * 0.14, X = u => 5 + (x1 - 5) * u, dark = VB.scene.amb.dark; g.lineCap = 'round'; const seg = (a, b, col, lw, dash) => { if (b <= a) return; g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let u = a; u < b; u += 0.012) g.lineTo(X(u), Y(u)); g.lineTo(X(b), Y(b)); g.stroke(); g.setLineDash([]); };
-      seg(0, k, dark ? 'rgba(255,240,210,.25)' : 'rgba(59,10,38,.22)', 3, [1, 7]); seg(k, 1, 'rgba(60,6,30,.55)', 10); seg(k, 1, '#a8773f', 7.5); seg(k, 1, '#f0d3a0', 5); seg(k, 1, '#c98f4e', 5, [2.5, 6]); seg(k, 1, 'rgba(255,255,255,.45)', 1.4);
-      g.save(); g.translate(w - 17, Y(1) + 1); g.rotate(hot ? Math.sin(performance.now() / 28) * 0.08 : 0); if (this.im.complete && this.im.naturalWidth) { const q = 52, r = q * this.im.naturalWidth / this.im.naturalHeight; g.drawImage(this.im, -r / 2, -q * 0.52, r, q); } g.restore();
-      const x = X(k), y = Y(k); if (k < 1 && dt) for (let i = 0; i < (hot ? 3 : 2); i++) this.sp.push({ x, y, a: Math.random() * 6.3, v: 26 + Math.random() * 60, t: 0, l: 0.16 + Math.random() * 0.26 });
+      this.k = k; const c = this.cv, S = this.el.clientWidth; if (!S) return; const D = VB.dpr, L = S * 1.4; if (c.width !== Math.round(L * D)) c.width = c.height = Math.round(L * D);
+      const g = c.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, L, L);
+      const C = L / 2, R = S * 0.3864, an = S * 0.052, HUECO = 0.3, A = u => -Math.PI / 2 + HUECO + (Math.PI * 2 - HUECO * 2) * u;
+      const arco = (a, b, col, lw, dash) => { if (b <= a) return; g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.arc(C, C, R, A(a), A(b)); g.stroke(); g.setLineDash([]); };
+      g.lineCap = 'round'; arco(0, k, 'rgba(255,226,190,.34)', an * 0.34, [1, an * 0.9]);
+      arco(k, 1, 'rgba(30,2,14,.6)', an * 1.34); arco(k, 1, '#a8773f', an); arco(k, 1, '#f0d3a0', an * 0.68); arco(k, 1, '#c98f4e', an * 0.68, [an * 0.34, an * 0.8]); arco(k, 1, 'rgba(255,255,255,.4)', an * 0.18);
+      /* el cohete, en las doce */
+      if (this.im.complete && this.im.naturalWidth) { const q = S * 0.46, r = q * this.im.naturalWidth / this.im.naturalHeight; g.save(); g.translate(C, C - R - q * 0.12); g.rotate(-0.16 + (hot ? Math.sin(performance.now() / 28) * 0.09 : 0)); g.drawImage(this.im, -r / 2, -q * 0.55, r, q); g.restore(); }
+      const x = C + Math.cos(A(k)) * R, y = C + Math.sin(A(k)) * R;
+      if (k < 1 && dt) for (let i = 0; i < (hot ? 3 : 2); i++) this.sp.push({ x, y, a: Math.random() * 6.3, v: S * (0.3 + Math.random() * 0.7), t: 0, l: 0.16 + Math.random() * 0.26 });
       this.sp = this.sp.filter(s => (s.t += dt) < s.l); for (const s of this.sp) { const d = s.v * s.t; g.strokeStyle = Math.random() < 0.5 ? '#ffcf3b' : '#ff7a3a'; g.globalAlpha = 1 - s.t / s.l; g.lineWidth = 1.8; g.beginPath(); g.moveTo(s.x + Math.cos(s.a) * d, s.y + Math.sin(s.a) * d); g.lineTo(s.x + Math.cos(s.a) * (d + 5), s.y + Math.sin(s.a) * (d + 5)); g.stroke(); } g.globalAlpha = 1;
-      if (k < 1) { g.fillStyle = '#ff7a3a'; g.beginPath(); g.arc(x, y, 6.5 + Math.random() * 1.6, 0, 7); g.fill(); g.fillStyle = '#fff3bf'; g.beginPath(); g.arc(x, y, 3.6, 0, 7); g.fill(); }
+      if (k < 1) { g.fillStyle = 'rgba(255,122,58,.45)'; g.beginPath(); g.arc(x, y, an * 1.7 + Math.random(), 0, 7); g.fill(); g.fillStyle = '#ff7a3a'; g.beginPath(); g.arc(x, y, an * 1.05 + Math.random(), 0, 7); g.fill(); g.fillStyle = '#fff3bf'; g.beginPath(); g.arc(x, y, an * 0.56, 0, 7); g.fill(); }
     }
   }
   /* Número que sube contando. */
   function count(el, to, ms = 700, from = Number(el.dataset.v) || 0) { el.dataset.v = to; if (VB.calm()) { el.textContent = to; return; } const t0 = performance.now(), f = n => { const k = Math.min(1, (n - t0) / ms); el.textContent = Math.round(VB.lerp(from, to, VB.ease.out(k))); if (k < 1 && Number(el.dataset.v) === to) requestAnimationFrame(f); }; requestAnimationFrame(f); }
-  VB.ui = { show, encaja, tap, ticket, plain, icon, pick, sheet, toggles, say, toast, Fuse, count };
+  VB.ui = { show, encaja, tap, ticket, plain, icon, pick, sheet, toggles, say, toast, Reloj, count };
 }

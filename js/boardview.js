@@ -135,6 +135,7 @@
       const { g, W, D } = this; if (this.on.bare) return; const n = this.pen.length, y0 = 9, sag = 11 + this.sagK.step(dt) * 1.2, Q = u => [lerp(6, W - 6, u), y0 + Math.sin(u * Math.PI) * sag], ink = VB.scene.amb.dark ? 'rgba(255,240,210,.65)' : 'rgba(59,10,38,.6)';
       g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 20; i++) g.lineTo(...Q(i / 20)); g.stroke(); const m = this.msg; if (m) m.t += dt; const fade = m && m.t > 0.75 ? clamp(1 - (m.t - 0.75) * 5, 0, 1) : 1; if (m && fade <= 0) { this.pen = []; this.msg = null; return; }
       const hh = this.top * 0.8, w = Math.min(hh * 0.76, (W - 26) / Math.max(n, 1)), bg = m ? { good: 'verde', bad: 'mal', repe: 'repe' }[m.kind] : 'yema';
+      this.penIzq = W / 2 - n * w / 2;
       this.pen.forEach((p, i) => { const x = W / 2 + (i - (n - 1) / 2) * w; p.x = p.x === null ? x + w / 2 : lerp(p.x, x, 1 - Math.exp(-dt * 18)); const s = p.s.step(dt), a = p.a.step(dt), y = Q(p.x / W)[1], c = bg, lt = c === 'yema', up = m && m.kind === 'good' ? -Math.sin(clamp(m.t * 5 - i * 0.22, 0, 1) * Math.PI) * 9 : 0;
         g.save(); g.globalAlpha = fade; g.translate(p.x, y + up); g.rotate(a * 0.24); g.scale(s, s); const u = hh / 1.36, kx = Math.min(1, w / (u * 0.98)); ART.put(g, 'pano_' + c, u, D, kx, 1); g.translate(0, hh * 0.41); ART.put(g, `let_${lt ? 'vino' : 'blanco'}_${ART.letter(p.l)}`, Math.min(w * 0.68, hh * 0.52), D); g.restore(); });
     }

@@ -38,7 +38,7 @@
   /* Tarjeta del final de partida: chispas ganadas desde la foto. */
   function cierre(antes) {
     const [t, s] = lee(), b = s.p, a = Math.min(antes, b); if (b <= a) return null; const q = tramo(a) || { de: HITOS[3], a: HITOS[3], fin: 1 }, bar = h('i'), num = h('b', {}), pon = v => { const z = tramo(v) || { de: 0, a: 1, fin: 1 }; bar.style.transform = `scaleX(${z.fin ? 1 : (v - z.de) / (z.a - z.de)})`; num.textContent = z.fin ? Math.round(v) : `${Math.round(v)}/${z.a}`; };
-    const e = h('li.logro.chispas', { style: { '--c': t.c, '--c2': t.c2 } }, h('div.medalla', {}, h('img.ico', { src: 'img/logros/lg_regalo.webp', alt: '' })), h('div.dice', {}, h('div.cab', {}, h('b', {}, di(t.n)), h('em', {}, '+' + (b - a))), h('small', {}, di('Chispas de la temporada')), h('div.hito', {}, h('div.barra', {}, bar), num))); pon(a); e.llena = async () => { const t0 = performance.now(); for (let k = 0; k < 1 && e.isConnected;) { k = Math.min(1, (performance.now() - t0) / 650); pon(VB.lerp(a, b, VB.ease.io(k))); await new Promise(requestAnimationFrame); } pon(b); }; return e;
+    const e = h('li.logro.chispas', { style: { '--c': t.c, '--c2': t.c2 } }, h('div.medalla', {}, h('img.med', { src: 'img/logros/log_3.webp', alt: '' }), h('img.ico', { src: 'img/logros/lg_regalo.webp', alt: '' })), h('div.dice', {}, h('div.cab', {}, h('b', {}, di(t.n)), h('em', {}, '+' + (b - a))), h('small', {}, di('Chispas de la temporada')), h('div.hito', {}, h('div.barra', {}, bar), num))); pon(a); e.llena = async () => { const t0 = performance.now(); for (let k = 0; k < 1 && e.isConnected;) { k = Math.min(1, (performance.now() - t0) / 650); pon(VB.lerp(a, b, VB.ease.io(k))); await new Promise(requestAnimationFrame); } pon(b); }; return e;
   }
 
   /* Pantalla de la temporada. */

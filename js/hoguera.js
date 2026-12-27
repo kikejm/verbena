@@ -39,7 +39,7 @@
   class Aura {
     constructor(caja, cara) { this.caja = caja; this.cara = cara; this.lv = 0; this.tinta = 1; this.i = 0; this.empuje = 0; this.k = h('canvas.aura', { 'aria-hidden': 'true' }); this.g = this.k.getContext('2d'); caja.insertBefore(this.k, caja.firstChild);
       /* la caja del conteo de palabras, si la ficha la tiene: le salen púas de fuego de su mismo color */
-      this.marca = caja.querySelector(':scope > b'); if (this.marca) { this.p = h('canvas.puas', { 'aria-hidden': 'true' }); this.pg = this.p.getContext('2d'); caja.insertBefore(this.p, this.marca); }
+      this.marca = caja.classList.contains('chip') ? caja.querySelector(':scope > b') : null; if (this.marca) { this.p = h('canvas.puas', { 'aria-hidden': 'true' }); this.pg = this.p.getContext('2d'); caja.insertBefore(this.p, this.marca); }
     }
     /* Púas alrededor de la caja, de lado a lado: largas hacia los costados, cortas por arriba. */
     puas() {
@@ -143,7 +143,7 @@
       path.forEach((i, k) => setTimeout(() => { const [x, y] = this.view.abs(i); VB.fx.sparks(x, y - R * 0.3, n, c, 190); if (this.n >= 3 && !VB.calm()) VB.fx.add({ k: 'puff', x, y: y - R * 0.2, c, a: 0.75, vy: -75, s: R * 0.42, life: 0.5 }); }, k * 45));
     }
     arriba() { const r = this.cv.getBoundingClientRect(), v = this.view; return [r.left + v.cx * VB.z, r.top + (v.cy - v.U) * VB.z]; }
-    coloca() { this.cartel.style.top = this.cv.offsetTop + this.view.cy - this.view.U + 3 + 'px'; }
+    coloca() { this.cartel.style.top = this.cv.offsetTop + this.view.cy - this.view.U + 3 + 'px'; this.cartel.style.left = this.cv.offsetLeft + this.view.cx + 'px'; }
     ascua(brio = 1) { const { cx, cy, U } = this.view; this.ascuas.push({ x: cx + (Math.random() - 0.5) * U * 2, y: cy - U + 4, vx: (Math.random() - 0.5) * 40 * brio, vy: -(30 + Math.random() * 70) * brio, t: 0, life: 0.6 + Math.random() * 0.8, r: 1.2 + Math.random() * 2.2, c: (this.tinta === 3 ? CICLO[Math.floor(Math.random() * 3)] : TINTA[this.tinta]).chispa }); }
     anda() {
       if (this.run) return; this.run = true; let antes = performance.now();

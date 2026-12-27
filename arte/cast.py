@@ -243,8 +243,30 @@ def flan():
     S = probe(b); return pack([b, c], lambda x, z: S(x, z) - (.05 if z == .90 else 0), .90, .19, .66, (.39, .73), '#f2c04a', 1.43, .68, (.61, .74), .2, .46, Mat('piel', '#ffd870', .32, sss=.7, ssss=.08, sssr=(1., .58, .16), coat=.5, coatr=.12).borde('#fff0b0', 0.47), .14)
 
 
-CAST = dict(churri=churri, boti=boti, faro=faro, croque=croque, dina=dina, casta=casta, sandi=sandi, pimi=pimi, bere=bere, flan=flan)
-COLOR = dict(churri='#c8702a', boti='#2f55d4', faro='#e8233a', croque='#ff9f1a', dina='#1ea2e0', casta='#ff4a90', sandi='#12a052', pimi='#8cc21c', bere='#7a3cc8', flan='#ffc93a')
+def poma():
+    """Manzana de feria: caramelo rojo, hilo de oro, virutas y su palo con lazo."""
+    m = Mat('caramelo_rojo', '#c8061f', .07, coat=1., coatr=.015, sss=.3, ssss=.08, sssr=(1., .18, .1)); m.set('Base Color', m.mix(m.ramp(m.alto(.35, 1.35), [(.0, .0), (.55, .25), (1., .9)]), m.ramp(m.noise(2.2, 4, .5), [(.3, '#8a0014'), (.7, '#d40a24')]), '#ff2f3a')); m.bump(m.noise(6, 3), .10, .012)
+    pf = [(.0, .34), (.20, .30), (.38, .33), (.52, .47), (.61, .68), (.635, .90), (.60, 1.12), (.50, 1.29), (.36, 1.385), (.20, 1.40), (.08, 1.36), (.0, 1.35)]
+    def lob(t, v, r, z): return r * (1 + .022 * math.cos(t * 5) * smooth01(.2, .5, r)), z
+    body = lathe('cuerpo', pf, m, 216, 240, lob, .93); S = probe(body)
+    oro = Mat('hilo_oro', '#ffc23a', .16, metal=.75, coat=1.); oro.set('Emission Color', '#ffb01a'); oro.set('Emission Strength', .08); P = [body]
+    zs = [q[1] for q in pf][4:][::-1]; rs = [q[0] for q in pf][4:][::-1]
+    def sup(t, z, d=.012): r = float(np.interp(z, zs[::-1] if zs[0] > zs[-1] else zs, rs[::-1] if zs[0] > zs[-1] else rs)) * (1 + .022 * math.cos(t * 5)) + d; return (math.sin(t) * r, -math.cos(t) * r * .93, z)
+    P.append(tube('hilo', [sup(TAU * i / 90, 1.235 + .055 * math.sin(TAU * i / 90 * 9), .014) for i in range(90)], .019, oro, 6, None, True))
+    rn = random.Random(8); V = [Mat('viruta' + c, c, .2, coat=1.) for c in ('#fff6e8', '#ffd21f', '#35d0c0', '#ff8ac0')]
+    for i in range(54):
+        t = rn.uniform(0, TAU); z = rn.uniform(1.29, 1.375); a = Vector(sup(t, z, .016)); e = a + Vector((rn.uniform(-1, 1), rn.uniform(-1, 1), rn.uniform(-.35, .35))).normalized() * .045; P.append(tube('v', [a, e], .012, V[i % 4], 3))
+    madera = Mat('palo', '#d9a866', .55, coat=.3); madera.bump(madera.noise(30, 4, stretch=(1, 1, .12)), .25, .008); P.append(tube('palo', [(0, 0, 1.33), (.012, 0, 1.62), (.03, 0, 1.94)], .045, madera, 10))
+    cinta = Mat('lazo_oro', '#ffbe28', .22, metal=.6, coat=1., sheen=.4)
+    for s_ in (-1, 1):
+        P.append(tube('lazo', [(.012, -.05, 1.55), (s_ * .15, -.09, 1.66), (s_ * .23, -.08, 1.57), (s_ * .14, -.09, 1.50), (.012, -.06, 1.54)], .026, cinta, 8)); P.append(tube('cola', [(.012, -.06, 1.53), (s_ * .08, -.11, 1.47), (s_ * .15, -.12, 1.385)], .022, cinta, 6, [1, .9, .7]))
+    P.append(ball('nudo', (.012, -.07, 1.545), (.045, .035, .04), cinta, 4))
+    g = Mat('hoja', '#2c9a44', .35, coat=.5, sss=.15, ssss=.02); P.append(tube('hoja', [(.04, -.02, 1.40), (.20, -.08, 1.52), (.34, -.09, 1.50), (.42, -.08, 1.43)], .055, g, 8, [.25, 1, .8, .04]))
+    return pack(P, S, 1.0, .19, .74, (.40, .80), '#b3123f', 1.47, .64, (.60, .86), .19, .46, Mat('piel', '#d20a26', .10, coat=1., coatr=.02, sss=.25, ssss=.06, sssr=(1., .2, .12)).borde('#ffb0a0', .6))
+
+
+CAST = dict(churri=churri, boti=boti, faro=faro, croque=croque, dina=dina, casta=casta, sandi=sandi, pimi=pimi, bere=bere, flan=flan, poma=poma)
+COLOR = dict(churri='#c8702a', boti='#2f55d4', faro='#e8233a', croque='#ff9f1a', dina='#1ea2e0', casta='#ff4a90', sandi='#12a052', pimi='#8cc21c', bere='#7a3cc8', flan='#ffc93a', poma='#d4142e')
 
 
 # ---------------------------------------------------------------- manos, alpargatas y complementos

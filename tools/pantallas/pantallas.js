@@ -32,8 +32,9 @@ const PANTALLAS = {
   'hoja:Elige la ronda': P('solo', 3, 0, 'Elegir ronda', 'Cambia el tipo de una ronda del programa. También sale en la sala.'),
   'setup:Pasar el móvil': P('solo', 4, 0, 'Quién juega', 'De dos a seis personas con el mismo móvil.'),
   'hand0': P('solo', 5, 0, 'Cambio de manos', 'Se enseña entre turnos para que nadie vea el tablero.'),
-  'daily': P('solo', 6, 0, 'Reto del día', 'El mismo tablero para todo el mundo. Solo cuenta la primera vez de cada día.'),
-  'daily.end': P('solo', 7, 0, 'Resultado del reto', 'Puntos, palabras que faltaron y compartir.'),
+  'daily': P('solo', 6, 0, 'Reto del día', 'El mismo tablero para todo el mundo, con la racha de días y la semana para jugar los anteriores.'),
+  'hoja:Premios de la racha': P('solo', 6, 1, 'Premios de la racha', 'Medallas y premios por jugar días seguidos.'),
+  'daily.end': P('solo', 7, 0, 'Resultado del reto', 'Racha, puntos, palabras que faltaron, volver a jugar y compartir.'),
 
   'menu:En línea': P('linea', 0, 0, 'En línea', 'Partida rápida o sala de amigos.'),
   'rapida': P('linea', 1, 0, 'Partida rápida', 'Cola por idioma. Si a los 20 s no hay nadie, lo dice y ofrece otra cosa.'),

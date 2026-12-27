@@ -84,6 +84,21 @@ def f9():
     return P
 
 
+@item('farolillos')
+def f10():
+    soga = Mat('cordel', '#5a2a4a', .6, sheen=.3); g = metal('oro', '#ffbe28', .14); P = [aro(R0 - .02, .05, Mat('laca', '#3a1a5a', .2, coat=1.)), aro(R0 - .085, .024, g, -.04), aro(R0 + .045, .022, g, -.04)]
+    cols = [('#e8142e', '#ff4030'), ('#ffc21f', '#ffd040'), ('#12a05a', '#20d070'), ('#2f6af0', '#4a90ff'), ('#ff4a90', '#ff70b0')]; Ms = []
+    for i, (c, e) in enumerate(cols): m = Mat('fa%d' % i, c, .35, coat=.6, sss=.2, ssss=.05); m.set('Emission Color', e); m.set('Emission Strength', .55); Ms.append(m)
+    for i in range(10):
+        a = i * TAU / 10 + TAU / 20; c = Vector(en(a, R0 + .03, -.14)); m = Ms[i % 5]
+        P.append(ball('farol', tuple(c), (.125, .10, .145), m, 4))
+        for dz in (.142, -.142): P.append(lathe('tapa', [(.0, -.022), (.060, -.022), (.066, .0), (.060, .022), (.0, .022)], g, 48, 12)); P[-1].location = c + Vector((0, 0, dz))
+        for k in range(5): t = (k / 4 - .5) * 2.2; P.append(tube('costilla', [c + Vector((math.sin(t) * .127 * math.cos(u), -math.cos(t) * .102 * math.cos(u), math.sin(u) * .147)) for u in np.linspace(-1.25, 1.25, 9)], .006, soga, 3))
+        P.append(tube('fleco', [c + Vector((0, 0, -.16)), c + Vector((0, -.01, -.245))], .022, g, 4, [.5, 1.]))
+    for i in range(10): a = i * TAU / 10; P.append(ball('cuenta', en(a, R0 + .02, -.12), .036, g, 3))
+    return P
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'hoja':
         src, pro = sys.argv[2:4]; os.makedirs(pro + '/img/marcos', exist_ok=True); tot = 0

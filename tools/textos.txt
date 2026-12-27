@@ -3329,14 +3329,6 @@ Siege in Folge
 vittorie di fila
 vitórias seguidas
 
-días seguidos de reto
-dies seguits de repte
-daily challenges in a row
-jours de défi d'affilée
-Rätseltage in Folge
-giorni di sfida di fila
-dias seguidos de desafio
-
 de juego
 de joc
 played
@@ -4144,3 +4136,187 @@ record : {0}
 Rekord: {0}
 record: {0}
 recorde: {0}
+
+día seguido
+dia seguit
+day streak
+jour d'affilée
+Tag in Folge
+giorno di fila
+dia seguido
+
+días seguidos
+dies seguits
+day streak
+jours d'affilée
+Tage in Folge
+giorni di fila
+dias seguidos
+
+Premios de la racha
+Premis de la ratxa
+Streak rewards
+Récompenses de série
+Serienpreise
+Premi della serie
+Prémios da sequência
+
+Juega el reto de hoy cada día. Si fallas uno, la racha vuelve a empezar.
+Juga el repte d'avui cada dia. Si en falles un, la ratxa torna a començar.
+Play today's challenge every day. Miss one and the streak starts over.
+Joue le défi du jour chaque jour. Si tu en rates un, la série repart de zéro.
+Spiel jeden Tag das Tagesrätsel. Verpasst du einen, beginnt die Serie neu.
+Gioca la sfida di oggi ogni giorno. Se ne salti una, la serie ricomincia.
+Joga o desafio de hoje todos os dias. Se falhares um, a sequência recomeça.
+
+{0} días
+{0} dies
+{0} days
+{0} jours
+{0} Tage
+{0} giorni
+{0} dias
+
+Medalla
+Medalla
+Medal
+Médaille
+Medaille
+Medaglia
+Medalha
+
+Falta 1 día
+Falta 1 dia
+1 day to go
+Plus qu'un jour
+Noch 1 Tag
+Manca 1 giorno
+Falta 1 dia
+
+Faltan {0} días
+Falten {0} dies
+{0} days to go
+Encore {0} jours
+Noch {0} Tage
+Mancano {0} giorni
+Faltam {0} dias
+
+Todas las medallas
+Totes les medalles
+Every medal
+Toutes les médailles
+Alle Medaillen
+Tutte le medaglie
+Todas as medalhas
+
+Reto del día: {0} días seguidos
+Repte del dia: {0} dies seguits
+Daily challenge: {0}-day streak
+Défi du jour : {0} jours d'affilée
+Tagesrätsel: {0} Tage in Folge
+Sfida del giorno: {0} giorni di fila
+Desafio do dia: {0} dias seguidos
+
+Semana anterior
+Setmana anterior
+Previous week
+Semaine précédente
+Vorige Woche
+Settimana precedente
+Semana anterior
+
+Semana siguiente
+Setmana següent
+Next week
+Semaine suivante
+Nächste Woche
+Settimana successiva
+Semana seguinte
+
+Tu marca: {0} puntos. Lo que juegues ahora es por gusto.
+La teva marca: {0} punts. El que juguis ara és per gust.
+Your score: {0} points. Anything you play now is just for fun.
+Ton score : {0} points. Ce que tu joues maintenant, c'est pour le plaisir.
+Dein Ergebnis: {0} Punkte. Was du jetzt spielst, ist nur zum Spaß.
+Il tuo punteggio: {0} punti. Quello che giochi ora è per divertimento.
+A tua marca: {0} pontos. O que jogares agora é por gosto.
+
+Solo el reto de hoy cuenta para la racha.
+Només el repte d'avui compta per a la ratxa.
+Only today's challenge counts towards your streak.
+Seul le défi du jour compte pour la série.
+Nur das heutige Rätsel zählt für die Serie.
+Solo la sfida di oggi conta per la serie.
+Só o desafio de hoje conta para a sequência.
+
+Jugar este día
+Jugar aquest dia
+Play this day
+Jouer ce jour
+Diesen Tag spielen
+Gioca questo giorno
+Jogar este dia
+
+Volver a jugar
+Tornar a jugar
+Play again
+Rejouer
+Nochmal spielen
+Gioca ancora
+Jogar de novo
+
+Compartir
+Compartir
+Share
+Partager
+Teilen
+Condividi
+Partilhar
+
++{0} chispas
++{0} espurnes
++{0} sparks
++{0} étincelles
++{0} Funken
++{0} scintille
++{0} faíscas
+
+¡Medalla de {0} días!
+Medalla de {0} dies!
+{0}-day medal!
+Médaille des {0} jours !
+Medaille für {0} Tage!
+Medaglia dei {0} giorni!
+Medalha de {0} dias!
+
+Azulejos de gala
+Rajoles de gala
+Gala tiles
+Carreaux de gala
+Gala-Kacheln
+Piastrelle di gala
+Azulejos de gala
+
+Marco de farolillos
+Marc de fanalets
+Lantern frame
+Cadre à lampions
+Lampion-Rahmen
+Cornice di lanterne
+Moldura de balões
+
+Confeti de farolillos
+Confeti de fanalets
+Lantern confetti
+Confettis lampions
+Lampion-Konfetti
+Coriandoli di lanterne
+Confetes de balões
+
+Manzana de feria. Solo sale con quien no falla un día.
+Poma de fira. Només surt amb qui no falla ni un dia.
+A candy apple from the fair. Only comes out for those who never miss a day.
+Pomme d'amour de la fête. Ne sort qu'avec ceux qui ne manquent pas un jour.
+Ein Liebesapfel vom Jahrmarkt. Kommt nur zu denen, die keinen Tag verpassen.
+Mela caramellata della fiera. Esce solo con chi non salta un giorno.
+Maçã caramelizada da feira. Só sai com quem não falha um dia.

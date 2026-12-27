@@ -1,5 +1,8 @@
 # Novedades
 
+## 12
+Reto del día: botón de volver a jugar, los retos de días anteriores y racha de días seguidos con medallas y premios exclusivos, hasta un personaje nuevo a los 30 días.
+
 ## 11
 En la partida: reloj en grande, pausa junto al tablero y tu marcador cuenta palabras. En el recuento, los banderines se quedan y solo se añade uno cuando las palabras crecen. Resultados con tarjetas nuevas. Corregido: en racha, un bloque tapaba tu marcador.
 

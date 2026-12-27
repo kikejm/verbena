@@ -25,7 +25,7 @@ elif who in cast.ACC:
     for i, y in enumerate(YAW): g.rotation_euler.z = math.radians(y); SOLO or shoot(f'{out}/{who}_{i}.png'); profundo(f'{out}/{who}_d{i}.png')
 elif who == 'piezas':
     J = {}
-    LIMB = dict(churri='#d4832e', boti='#e6c49a', faro='#d3152c', croque='#e2901a', dina='#1c93d2', casta='#e02a72', sandi='#159a4b', pimi='#6fa51a', bere='#6a2cb4', flan='#f2c04a')
+    LIMB = dict(churri='#d4832e', boti='#e6c49a', faro='#d3152c', croque='#e2901a', dina='#1c93d2', casta='#e02a72', sandi='#159a4b', pimi='#6fa51a', bere='#6a2cb4', flan='#f2c04a', poma='#b3123f')
     todo = [('cola', cast.dina_tail, (0, .22, 1.2, .60), 7, 0), ('dorso', cast.casta_back, (0, .95, 1.5, 1.5), 7, 0)]
     for c in cast.CAST:
         todo += [(f'mano_{c}', lambda c=c: cast.hand(LIMB[c]), (.03, .10, .48, .48), 7, 0), (f'puno_{c}', lambda c=c: cast.hand(LIMB[c], 'cerrada'), (.03, .10, .48, .48), 7, 0)]

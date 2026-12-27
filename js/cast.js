@@ -16,7 +16,8 @@
     sandi: { name: 'Sandi', color: '#129a5b', bio: 'Tajada de sandía. Fresca y con pepitas.', quirk: { pace: 1.05, long: 1 }, face: { y: -96 }, iris: '#2c9a44', brow: '#7a0f22' },
     pimi: { name: 'Pimi', color: '#8aba1c', bio: 'De Padrón. Unas veces pica y otras no.', quirk: { pace: 0.95, long: 0.85 }, face: { y: -106 }, iris: '#c98a12', brow: '#3f6208' },
     bere: { name: 'Bere', color: '#7a3cc8', bio: 'Berenjena de Almagro. Tierna, pero con genio.', quirk: { pace: 0.92, long: 1.2 }, face: { y: -98 }, iris: '#2f9e6a', brow: '#3a1466' },
-    flan: { name: 'Flan', color: '#e8a81c', bio: 'Tiembla de nervios y luego gana.', quirk: { pace: 1.1, long: 1.05 }, face: { y: -88 }, iris: '#8a4212', brow: '#7a3a0c' }
+    flan: { name: 'Flan', color: '#e8a81c', bio: 'Tiembla de nervios y luego gana.', quirk: { pace: 1.1, long: 1.05 }, face: { y: -88 }, iris: '#8a4212', brow: '#7a3a0c' },
+    poma: { name: 'Poma', color: '#b3123f', bio: 'Manzana de feria. Solo sale con quien no falla un día.', quirk: { pace: 0.95, long: 1.15 }, face: { y: -92 }, iris: '#3a9a2c', brow: '#6e0a1c' }
   };
   const IDS = Object.keys(CAST);
   const ACC = { nada: { name: 'Sin nada' }, cordobes: { name: 'Cordobés' }, clavel: { name: 'Clavel' }, peineta: { name: 'Peineta' }, parpusa: { name: 'Parpusa' }, gafas: { name: 'Gafas' }, bigote: { name: 'Bigote' }, pajarita: { name: 'Pajarita' }, verbenera: { name: 'Gorro de fiesta' }, corona: { name: 'Corona' }, gorro: { name: 'Gorro de lana' }, antifaz: { name: 'Antifaz' }, flores: { name: 'Corona de flores' }, estrellas: { name: 'Gafas de estrellas' }, paja: { name: 'Sombrero de paja' }, hojas: { name: 'Corona de hojas' } };

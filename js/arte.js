@@ -2,7 +2,7 @@
 {
   const IM = {}, CUT = new Map(); let sheet = null, sheet2 = null, norma = ['norm', 'azul'];
   /* tinta de las letras sobre cada azulejo ganado */
-  const TINTA = { verde: 'vino', barro: 'vino', noche: 'blanco', hielo: 'azul', carnaval: 'vino', rosa: 'vino', fuego: 'vino', uva: 'vino', otono: 'miel', pino: 'blanco' };
+  const TINTA = { verde: 'vino', barro: 'vino', noche: 'blanco', hielo: 'azul', carnaval: 'vino', rosa: 'vino', fuego: 'vino', uva: 'vino', otono: 'miel', pino: 'blanco', gala: 'blanco' };
   const image = src => IM[src] || (IM[src] = new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = () => { delete IM[src]; no(Error(src)); }; im.src = src; }));
   /* Reduce por mitades antes del último paso: así no se pierden los filetes finos. */
   function shrink(im, x, y, w, h, W, H) {

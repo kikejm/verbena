@@ -4353,22 +4353,6 @@ Geschenk von heute
 Regalo di oggi
 Presente de hoje
 
-Ya habías jugado otro día antes de estrenar los regalos. También cuenta.
-Ja havies jugat un altre dia abans d'estrenar els regals. També compta.
-You had already played another day before gifts arrived. It counts too.
-Tu avais déjà joué un autre jour avant l'arrivée des cadeaux. Il compte aussi.
-Du hast schon an einem Tag gespielt, bevor es Geschenke gab. Auch der zählt.
-Avevi già giocato un altro giorno prima dell'arrivo dei regali. Conta anche quello.
-Já tinhas jogado noutro dia antes de haver presentes. Também conta.
-
-Ya habías jugado {0} días antes de estrenar los regalos. También cuentan.
-Ja havies jugat {0} dies abans d'estrenar els regals. També compten.
-You had already played on {0} days before gifts arrived. They count too.
-Tu avais déjà joué {0} jours avant l'arrivée des cadeaux. Ils comptent aussi.
-Du hast schon an {0} Tagen gespielt, bevor es Geschenke gab. Auch die zählen.
-Avevi già giocato {0} giorni prima dell'arrivo dei regali. Contano anche quelli.
-Já tinhas jogado {0} dias antes de haver presentes. Também contam.
-
 Recoger los {0}
 Recull els {0}
 Collect all {0}

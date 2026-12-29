@@ -75,8 +75,8 @@
   }
   let visto = '';
   function hoja() {
-    const q = pendientes(), pasado = S.debe; if (!q || document.querySelector('.veil')) return; visto = D.hoy();
-    const s = U.sheet(di('Regalo de hoy'), pasado ? h('p.small', {}, di(pasado === 1 ? 'Ya habías jugado otro día antes de estrenar los regalos. También cuenta.' : 'Ya habías jugado {0} días antes de estrenar los regalos. También cuentan.', pasado)) : null, tira(),
+    const q = pendientes(); if (!q || document.querySelector('.veil')) return; visto = D.hoy();
+    const s = U.sheet(di('Regalo de hoy'), tira(),
       U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), () => { s.end(); entregaDiaria(); }));
     s.el.classList.add('diaria');
   }

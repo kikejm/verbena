@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   prueba:
     runs-on: ubuntu-latest
@@ -29,7 +32,11 @@ jobs:
           gradle --no-daemon -q assembleWebDebug assemblePlayDebug bundlePlayRelease assembleWebRelease
           find build/outputs -name '*.apk' -o -name '*.aab' | xargs ls -la
       - name: Actualizador, sin móvil
-        run: ANDROID_JAR=$(ls $ANDROID_HOME/platforms/android-3*/android.jar | sort -V | tail -1) ./android/prueba/probar.sh
+        timeout-minutes: 3
+        # El android.jar del SDK solo trae moldes vacíos; aquí hace falta org.json de verdad.
+        run: |
+          curl -sSfL --retry 3 -o json.jar https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
+          ANDROID_JAR=$PWD/json.jar ./android/prueba/probar.sh
       - name: Permiso para el simulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

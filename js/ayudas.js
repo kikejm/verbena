@@ -98,6 +98,9 @@
   /* Al abrir el juego, una vez al día. A quien estrena el juego se le deja jugar antes. */
   function saluda() { if (!stats.rounds || !pendientes() || visto === D.hoy()) return; setTimeout(() => { if (document.querySelector('.home') && !document.querySelector('.veil')) hoja(); }, 650); }
 
+  /* Si el juego se quedó abierto y se vuelve otro día, el regalo también sale: no hace falta cerrarlo y abrirlo. */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && document.querySelector('.home') && !document.querySelector('.veil')) { refresca(); saluda(); } });
+
   /* ---------- enseñar lo ganado ---------- */
   const carta = (k, n, i = 0) => { const T = TIPO[k]; return h('li.carta' + (T ? '.r' + T.r : '.pi'), { style: { '--i': i } }, img(k), h('b', {}, nombre(k), n > 1 ? h('em', {}, ' ×' + n) : null), T ? h('small', {}, di(RAREZA[T.r])) : null, T ? h('p', {}, di(T.q)) : null); };
   function velo(cls, titulo, ...kids) { const el = h('div.veil.regalo.' + cls, { role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo }, h('div.rayos', { 'aria-hidden': 'true' }), h('div.caja', {}, h('h2', {}, titulo), kids)); document.querySelector('#app').append(el); return el; }

@@ -1,5 +1,8 @@
 # Novedades
 
+## 20
+El regalo de cada día sale también si dejaste el juego abierto y vuelves al día siguiente. Potenciadores para el camino y contra la peña, que salen de las piñatas y del regalo diario. Chorizos por la mitad de las palabras, y recuento nuevo con cucaña y cordel.
+
 ## 19
 Potenciadores para el camino y contra la peña: salen de las piñatas y del regalo de cada día. Mantén el dedo encima y verás qué hacen. Chorizos en el camino por la mitad de las palabras. Recuento nuevo, con cucaña y cordel. Y el camino aprieta menos desde el nivel 50.
 

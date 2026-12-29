@@ -29,9 +29,11 @@
     const z = Math.floor(n / POR), i = n % POR, zona = ZONAS[z], m = zona.g[i].match(/^(pts|pal|lar|riv|jefe|\w+?)(\d?)(?::(\w+))?(\*?)$/), esp = R.MODES[m[1]] ? m[1] : m[3] || 'plaza', tipo = R.MODES[m[1]] ? 'pts' : m[1], duelo = tipo === 'riv' || tipo === 'jefe', d = n / (TOT - 1), Q = rng(hash('nivel' + n));
     const size = z < 2 ? 16 : z < 4 ? (i % 3 === 2 ? 25 : 16) : z < 5 ? (i % 2 ? 25 : 16) : i % 4 === 3 ? 36 : 25, dur = tipo === 'jefe' ? 120 : i === 8 ? 60 : size === 36 ? 120 : 90, bot = z < 1 || (z < 2 && tipo === 'riv') ? 'suave' : z < 4 || (z < 5 && tipo === 'riv') ? 'media' : 'fuego';
     const N = { n, z, i, zona, mode: esp, tipo, duelo, size, dur, bot, min: tipo === 'lar' ? Number(m[2]) : 3, tramp: !!m[4], k: tipo === 'pal' || tipo === 'lar' ? 'num' : 'pts', d };
-    if (duelo) { const yo = VB.screens.me.char, L = P.SERIE.char.filter(c => c !== yo); let c = tipo === 'jefe' ? JEFE[z] : Q.pick(L); if (c === yo) c = L[n % L.length]; N.rival = { id: 'rival', kind: 'bot', name: C.CAST[c].name, char: c, acc: tipo === 'jefe' ? Q.pick(['corona', 'cordobes', 'peineta']) : Q.pick(P.SERIE.acc), marco: tipo === 'jefe' ? 'bombillas' : '', level: bot }; }
+    if (duelo) { const yo = VB.screens.me.char, L = P.SERIE.char.filter(c => c !== yo); let c = tipo === 'jefe' ? JEFE[z] : Q.pick(L); if (c === yo) c = L[n % L.length]; N.rival = { id: 'rival', kind: 'bot', name: C.CAST[c].name, char: c, acc: tipo === 'jefe' ? Q.pick(['corona', 'cordobes', 'peineta']) : Q.pick(P.SERIE.acc), marco: tipo === 'jefe' ? 'bombillas' : '', level: n >= 49 ? R.entre('media', 'fuego', fuerza(n, tipo === 'jefe')) : bot }; }
     return N;
   }
+  /* Desde el nivel 50 los rivales irían «a fuego», que encuentra el doble que «con salsa». Se quedan entre los dos y aprietan poco a poco hasta el final; los jefes, algo más. */
+  const fuerza = (n, jefe) => lerp(0.35, 0.65, (n - 49) / (TOT - 50)) + (jefe ? 0.1 : 0);
   /* Tablero y metas. Las metas salen de lo que da de sí el tablero en ese idioma, así que ninguna es imposible. */
   function prepara(n) {
     const N = nivel(n), opt = { size: N.size, igual: true }; let F, seed; for (let k = 0; k < 10; k++) { seed = hash(`camino${n}:${k}`); F = new R.Field(N.mode, seed, opt); const largas = N.min > 3 ? [...F.words.keys()].filter(w => w.length >= N.min).length : 0; if (N.min > 3 ? largas >= (N.min > 4 ? 5 : 9) : F.total >= 14) break; }

@@ -3609,14 +3609,6 @@ Wörter gesamt
 Parole totali
 Total de palavras
 
-Palabras contadas
-Paraules comptades
-Words counted
-Mots comptés
-Wörter gezählt
-Parole contate
-Palavras contadas
-
 Compartidas
 Compartides
 Shared

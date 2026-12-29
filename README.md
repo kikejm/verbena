@@ -22,6 +22,15 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 
 `ANDROID_JAR=… ./android/prueba/probar.sh` prueba el actualizador sin móvil.
 
+## Servidor, anuncios y Google Play
+Todo se enciende en `js/config.js`:
+- `servidor`: partidas en línea con árbitro y progreso en la nube. Ver [servidor/README.md](servidor/README.md).
+- `anuncios`: `{ google: 'ca-pub-…' }`. Dónde y cuándo salen, en `js/anuncios.js`: nunca al abrir ni durante una partida. En el ordenador, `?anuncios=prueba` enseña los huecos.
+- `tienda`: la ficha de Google Play. La web deja de dar el APK y manda allí; las apps instaladas con el APK ofrecen pasarse.
+- `titular`: nombre y correo de quien responde del juego, para `privacidad.html`.
+
+La página de entrada y la de privacidad están en `publico/`.
+
 ## Mapa de pantallas
 `https://kikejm.github.io/verbena/pantallas/` es un lienzo con todas las pantallas, en móvil y en tablet: foto, función y línea que la pinta, pasos entre pantallas, datos guardados y botones. Se rehace solo en cada publicación, recorriendo el juego de verdad.
 

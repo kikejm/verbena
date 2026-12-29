@@ -4,16 +4,18 @@
   const estado = () => { try { return N ? JSON.parse(N.estado()) : { version: VB.config.version, lista: sw ? 1 : 0, origen: !!navigator.serviceWorker }; } catch { return {}; } };
   const DICE = { 'al-dia': 'Ya tienes la última versión.', error: 'No se ha podido comprobar. Mira la conexión y prueba otra vez.', 'sin-origen': 'Esta copia no tiene de dónde actualizarse.', permiso: 'Permite instalar apps de esta fuente y vuelve a pulsar Actualizar.' };
   const hay = () => { const e = estado(); return !!(e.lista || e.apk); };
+  /* Instalada con el APK de la web y ya está en Google Play: un toque abre su ficha y se actualiza encima, con el progreso puesto. */
+  const muda = () => !!(N && VB.config.tienda && !estado().play), sale = u => { if (N) location.href = u; else window.open(u, '_blank', 'noopener'); };
   /* Llega desde Android cuando termina una búsqueda o hay algo listo. */
   function aviso(q) { if (q === 'avisos') return ajusta(); if (DICE[q]) VB.ui.toast(di(DICE[q])); pinta(); }
   function aplicar() { if (N) { VB.ui.toast(di('Preparando la versión nueva…')); N.aplicar(); } else if (sw) sw.postMessage('ya'); }
   function pinta() {
     /* Se ha abierto tocando la notificación: se actualiza sin preguntar, salvo a media partida. */
     if (N && estado().ya && document.querySelector('.home')) return aplicar();
-    if (fila && fila.isConnected) fila.replaceWith(ajustes()); const home = document.querySelector('.home nav'), old = document.querySelector('.nueva'); if (!hay()) { old && old.remove(); return; }
-    if (home && !old) home.prepend(h('button.nueva', { type: 'button', onclick: VB.ui.tap(aplicar) }, h('b', {}, di('Hay una versión nueva')), h('span', {}, di('Actualizar'))));
+    if (fila && fila.isConnected) fila.replaceWith(ajustes()); const home = document.querySelector('.home nav'), old = document.querySelector('.nueva'), nueva = hay(); if (old) old.remove(); if (!home || !(nueva || muda())) return;
+    home.prepend(nueva ? h('button.nueva', { type: 'button', onclick: VB.ui.tap(aplicar) }, h('b', {}, di('Hay una versión nueva')), h('span', {}, di('Actualizar'))) : h('button.nueva', { type: 'button', onclick: VB.ui.tap(() => sale(VB.config.tienda)) }, h('b', {}, di('Verbena ya está en Google Play')), h('span', {}, di('Pasar'))));
   }
-  function ajustes() { const e = estado(); fila = h('div.version', {}, h('span', {}, di('Versión {0}', (e.app ? e.app + '.' : '') + (e.version || VB.config.version))), hay() ? h('button', { type: 'button', onclick: VB.ui.tap(aplicar) }, di('Actualizar')) : e.origen ? h('button', { type: 'button', onclick: VB.ui.tap(() => { if (N) N.buscar(); else busca(true); }) }, di('Buscar novedades')) : null); return fila; }
+  function ajustes() { const e = estado(); fila = h('div.version', {}, h('span', {}, di('Versión {0}', (e.app ? e.app + '.' : '') + (e.version || VB.config.version))), hay() ? h('button', { type: 'button', onclick: VB.ui.tap(aplicar) }, di('Actualizar')) : e.origen ? h('button', { type: 'button', onclick: VB.ui.tap(() => { if (N) N.buscar(); else busca(true); }) }, di('Buscar novedades')) : null, h('button', { type: 'button', onclick: VB.ui.tap(() => sale(VB.config.origen + 'privacidad.html')) }, di('Privacidad'))); return fila; }
   /* Notificación de versión nueva (solo en la app de Android 2.1 o posterior). */
   const avisa = !!(N && N.avisosEstado), quiere = () => avisa && N.avisosEstado() === 'si';
   function ajusta() { if (inter) inter.setAttribute('aria-checked', String(quiere())); }

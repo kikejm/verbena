@@ -10,7 +10,7 @@ const fs = require('fs'), cp = require('child_process'), v = process.argv[2], F 
 fs.writeFileSync('dist/web/jugar/sw.js', fs.readFileSync('sw.js', 'utf8').replace("'verbena-local'", `'verbena-${v}'`).replace("['./']", JSON.stringify(F)));
 JS
 (cd $W/jugar && find . -type f ! -name sw.js | LC_ALL=C sort | TZ=UTC zip -q -X -@ ../juego-$V.zip)
-cp publico/*.* $W/
+cp publico/*.* publico/_headers $W/
 # La dirección y el titular salen de js/config.js; con el juego ya en Google Play («tienda»), la web deja de dar el APK.
 node - <<'JS'
 const fs = require('fs'); global.VB = {}; require('./js/config.js'); const C = VB.config, W = 'dist/web/', t = C.titular || {};

@@ -1,5 +1,8 @@
 # Novedades
 
+## 22
+Página de entrada nueva, con el juego a un toque. En Ajustes, qué datos guarda el juego. Todo preparado para las partidas en línea con servidor propio.
+
 ## 21
 Tus potenciadores salen siempre en la partida, uno de cada por ronda. Churro, mantón, chivato y pitonisa son ahora ventajas: las activas antes de empezar. Los modos de juego se abren al acabar cada pueblo del camino: tómbola, traca, banderines y apagón.
 

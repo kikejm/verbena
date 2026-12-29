@@ -99,6 +99,8 @@ final class Novedades {
             o.put("apk", apk != null);
             o.put("notas", notas);
             o.put("origen", !origen.isEmpty());
+            // Instalada desde Google Play: las versiones nuevas del APK llegan por allí.
+            o.put("play", "com.android.vending".equals(app.getPackageManager().getInstallerPackageName(app.getPackageName())));
             o.put("ocupada", ocupada);
             o.put("ya", quiere && (lista > 0 || apk != null));
             return o.toString();

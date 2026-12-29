@@ -1,8 +1,8 @@
 [
  {"id":"n1","v":"narra","t":"Si conoces estas cinco palabras, te ha criado tu abuela.","s":"Si conoces estas *5 palabras, te ha criado *tu *abuela.","en":0.05},
  {"id":"n2","v":"narra","t":"Levanta la mano, y baja un dedo por cada una que sepas.","s":"Levanta la mano, y *baja *un *dedo por cada una que sepas.","hueco":0.25},
- {"id":"n3","v":"narra","t":"Primera, botijo.","s":"Primera: *botijo.","hueco":0.35},
- {"id":"b1","v":"boti","t":"Ese soy yo. De nada.","s":"Ese *soy *yo. De nada.","hueco":0.45},
+ {"id":"n3","v":"narra","vel":0.92,"t":"Primera: botíjo.","s":"Primera: *botijo.","hueco":0.35},
+ {"id":"b1","v":"boti","t":"Ese soy yo. De nada.","s":"Ese *soy *yo. De nada.","hueco":0.364},
  {"id":"n4","v":"narra","t":"Segunda, candil.","s":"Segunda: *candil.","hueco":0.45},
  {"id":"n5","v":"narra","t":"La linterna del móvil, pero con aceite.","s":"La *linterna del móvil, pero con aceite.","hueco":1.9},
  {"id":"n6","v":"narra","t":"Tercera, jofaina.","s":"Tercera: *jofaina.","hueco":0.5},

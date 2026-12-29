@@ -1,7 +1,7 @@
 [
  {"id":"n1","v":"narra","t":"Esta palabra la puedes decir, pero no la puedes escribir.","s":"Esta palabra la puedes *decir, pero no la puedes *escribir.","en":0.05},
  {"id":"n2","v":"narra","t":"Mira. Lola llega al pueblo, y Boti quiere que Churri salga a su encuentro.","s":"Mira: Lola llega al pueblo, y Boti quiere que Churri *salga a su encuentro.","hueco":0.3},
- {"id":"b1","v":"boti","t":"¡Churri! ¡Sal le al encuentro!","s":"¡Churri! *¡¿=1 *?!=1 al encuentro!","hueco":0.2},
+ {"id":"b1","v":"boti","t":"¡Churri! ¡Sal le al encuentro!","s":"¡Churri! *¡¿__=1 *__?!=1 al encuentro!","hueco":0.2},
  {"id":"n3","v":"narra","t":"Lo has entendido, ¿verdad? Sal, y le.","s":"Lo has entendido, ¿verdad? *SAL, y *LE.","hueco":0.35},
  {"id":"n4","v":"narra","t":"Pues ahora, escríbelo.","s":"Pues ahora, *escríbelo.","hueco":0.25},
  {"id":"n5","v":"narra","t":"Junto, pone saye.","s":"Junto, pone *SALLE.","hueco":0.45},

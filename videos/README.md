@@ -12,11 +12,13 @@ Vídeos verticales (1080 × 1920, 30 fps) hechos enteros con código: guion, voz
 
 1. `guiones/<x>.json`: las frases. `v` quién habla, `t` lo que dice, `s` lo que se lee (`*` en amarillo; `1987.=5` son cinco palabras dichas), `hueco` segundos desde la frase anterior, `en` o `tras` para fijar el momento.
 2. `voz.py <x> <voces>/<x>`: graba cada frase varias veces, se queda con la toma que mejor se entiende al transcribirla y apunta cuándo suena cada palabra. Solo repite las frases que cambian.
-3. `decorados.py <carpeta> <nombre,…>` y `atrezo.py`: Blender (`bpy`). Cada decorado es una foto con la posición de cada punto.
-4. `../arte/hornear_cast.py <nombre> <renders> 6 20` y `reparto.py <renders> <salida>`: los personajes al doble de resolución, para los planos cercanos. Es opcional.
+3. `decorados.py <carpeta> <nombre,…>` y `atrezo.py`: Blender (`bpy`). Cada decorado es una foto con la posición (`.pos`) y la distancia (`.prof`) de cada punto, así la cámara puede moverse y los personajes meterse detrás de las cosas. Con `solo-fondo` al final solo rehace la distancia. Con desenfoque de cámara dentro de Blender (`pan`) hay que borrar el `.prof`.
+4. `../arte/hornear_cast.py <nombre> <renders> 6 12` y `reparto.py <renders> <salida>`: los personajes al doble de resolución. Es opcional y lento (media hora por personaje); los tres primeros vídeos usan el reparto del juego.
 5. `guiones/<x>.js`: la puesta en escena. Planos, cámara, gestos, letras, efectos y sonidos.
 6. `node graba.js <x> hoja.png --fotos 0,1.5,3 --esc .4`: fotos sueltas para revisar.
-7. `node graba.js <x> <x>-mudo.mp4 --paginas 4` y `sonido.py <x> <x>-mudo-sonidos.json <x>.wav`: imagen y sonido. `monta.sh` hace los dos y los junta.
+7. `monta.sh <x> <salida> [trozos]`: graba la imagen por trozos, hace el sonido y lo junta. Unos 20 minutos por minuto de vídeo con cuatro núcleos.
+
+Los decorados, objetos y voces ya hechos están en los archivos del proyecto, en `tiktok/taller/`.
 
 Las carpetas se pasan por variables: `DECO`, `ATREZO`, `VOCES`, `REPARTO`, `TRES` (paquete `three` de npm), `VOZ` (modelo de voz), `MUSICA`.
 

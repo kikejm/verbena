@@ -38,7 +38,7 @@ vec4 a=vec4(0.),b=vec4(0.);vec3 ha=vec3(0.),hb=vec3(0.);
 #define SUMA(U,L) a+=lee(A,U,L);ha+=texture2D(HA,U).rgb;
 #endif
 #ifdef FONDO
-vec2 mm=texture2D(MM,u).rg;if(mm.y<mm.x*1.05||l>1.5){SUMA(u,l)}else{vec3 dx=dFdx(P),dy=dFdy(P);for(int i=0;i<4;i++){vec2 o=i==0?vec2(.125,.375):i==1?vec2(-.375,.125):i==2?vec2(.375,-.125):vec2(-.125,-.375);rel=0.;vec2 U=busca(mm,P+dx*o.x+dy*o.y);float L=max(l,rel*2.6);SUMA(U,L)}a*=.25;b*=.25;ha*=.25;hb*=.25;}
+vec2 mm=texture2D(MM,u).rg;if(distance(cameraPosition,pos0)<.035||mm.y<mm.x*1.05||l>1.5){SUMA(u,l)}else{vec3 dx=dFdx(P),dy=dFdy(P);for(int i=0;i<2;i++){vec2 o=i==0?vec2(.25,.2):vec2(-.25,-.2);rel=0.;vec2 U=busca(mm,P+dx*o.x+dy*o.y);float L=max(l,rel*2.6);SUMA(U,L)}a*=.5;b*=.5;ha*=.5;hb*=.5;}
 #else
 SUMA(u,l)
 #endif

@@ -44,7 +44,7 @@
   }
   /* El chorizo: uno por nivel, para quien encuentra la mitad de las palabras del tablero (las corrientes, que son las que se saben antes de jugar), gane o no.
      En la traca, que cambia de letras, la mitad es la del primer tablero. */
-  const CHISPAS = 3, pideChorizo = N => di(N.mode === 'traca' ? 'Encuentra {0} palabras y te llevas un chorizo' : 'Encuentra {0} palabras, la mitad, y te llevas un chorizo', N.medio);
+  const CHISPAS = 3, pideChorizo = N => di(N.mode === 'traca' ? 'Encuentra {0} palabras y te llevas un chorizo' : 'Encuentra al menos la mitad de las palabras y te llevas un chorizo', N.medio);
   const lema = N => (N.duelo ? di('Gana a {0}', N.rival.name) : N.tipo === 'pal' ? di('Encuentra palabras') : N.tipo === 'lar' ? di('Palabras de {0} letras o más', N.min) : di('Suma puntos'));
 
   /* ---------- geometría: la misma curva que arte/mapa.py ---------- */

@@ -4257,13 +4257,13 @@ Chorizo gewonnen
 Chorizo ottenuto
 Chouriço ganho
 
-Encuentra {0} palabras, la mitad, y te llevas un chorizo
-Troba {0} paraules, la meitat, i t’emportes un xoriço
-Find {0} words, half of them all, and win a chorizo
-Trouve {0} mots, la moitié, et gagne un chorizo
-Finde {0} Wörter, also die Hälfte, und gewinne eine Chorizo
-Trova {0} parole, la metà, e ti porti via un chorizo
-Encontra {0} palavras, metade, e ganhas um chouriço
+Encuentra al menos la mitad de las palabras y te llevas un chorizo
+Troba almenys la meitat de les paraules i t’emportes un xoriço
+Find at least half of the words and win a chorizo
+Trouve au moins la moitié des mots et gagne un chorizo
+Finde mindestens die Hälfte der Wörter und gewinne eine Chorizo
+Trova almeno la metà delle parole e ti porti via un chorizo
+Encontra pelo menos metade das palavras e ganhas um chouriço
 
 Encuentra {0} palabras y te llevas un chorizo
 Troba {0} paraules i t’emportes un xoriço

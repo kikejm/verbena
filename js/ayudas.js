@@ -1,37 +1,38 @@
-/* Potenciadores, piñatas y regalo diario.
-   Potenciadores: ayudas que se eligen antes de una ronda (dos como mucho) y se gastan al usarlas. Solo en el camino y contra la peña:
-   en el reto del día, en las salas y al pasar el móvil todo el mundo juega con lo mismo.
+/* Potenciadores, ventajas, piñatas y regalo diario.
+   Potenciadores: los que se tengan salen siempre en la partida y se tocan cuando se quiera, uno de cada por ronda.
+   Ventajas: se eligen antes de empezar, las que se quieran, y actúan solas desde el primer segundo.
+   Solo en el camino y contra la peña: en el reto del día, en las salas y al pasar el móvil todo el mundo juega con lo mismo.
    Piñatas: los cofres del juego. Salen del regalo diario, de las misiones y de los niveles 3, 7 y 10 de cada pueblo.
    Regalo diario: uno por día de calendario del móvil (cambia a medianoche, como el reto y las misiones). Faltar no quita nada: se sigue donde se dejó. */
 {
   const { h, di, store, wait } = VB, U = VB.ui, A = VB.audio, D = VB.dias, stats = VB.logros.stats, img = (k, cls = '') => h('img' + cls, { src: `img/ayudas/${k}.webp`, alt: '', draggable: 'false' });
-  /* r: rareza. nec: cuándo sirve («pts», solo si cuentan los puntos; «tramp», solo con trampas).
-     Lo que aporta cada uno se midió con partidas simuladas de 90 s: comunes, de un 5 a un 15 % más; raros, un 17; épicos, de un 12 a un 35; el legendario, casi la mitad. */
+  /* r: rareza. antes: es una ventaja. nec: cuándo sirve («pts», solo si cuentan los puntos; «tramp», solo con trampas).
+     Lo que aporta cada uno se midió con partidas simuladas de 90 s: comunes, de un 5 a un 15 % más; raros, sobre un 17 (el chivato, de un 8 a un 25); épicos, de un 12 a un 35; el legendario, casi la mitad. */
   const RAREZA = ['Común', 'Raro', 'Épico', 'Legendario'];
   const TIPO = {
     abanico: { r: 0, n: 'Abanico', q: 'Para el reloj 8 segundos.', frio: 8 },
-    churro: { r: 0, n: 'Churro', q: 'Tus 3 palabras siguientes dan 1 punto más.', nec: 'pts', mas: 3 },
-    chivato: { r: 0, n: 'Chivato', q: 'Te enseña una palabra larga.', ve: 1 },
-    manton: { r: 0, n: 'Mantón', q: 'Se abre solo y para la primera trampa que te lancen.', nec: 'tramp', solo: true },
     botijo: { r: 1, n: 'Botijo', q: 'Para el reloj 18 segundos.', frio: 18 },
     pandereta: { r: 1, n: 'Pandereta', q: 'Todo vale el doble durante 15 segundos.', nec: 'pts', x: 2, s: 15 },
-    pitonisa: { r: 2, n: 'Pitonisa', q: 'Te enseña tres palabras largas, una detrás de otra.', ve: 3 },
     ramo: { r: 2, n: 'Ramo', q: 'Tus 3 palabras siguientes de cinco letras o más valen el doble.', nec: 'pts', largas: 3 },
-    duende: { r: 3, n: 'Duende', q: 'Para el reloj 15 segundos y, mientras, todo vale el triple.', frio: 15, x: 3, s: 15 }
+    duende: { r: 3, n: 'Duende', q: 'Para el reloj 15 segundos y, mientras, todo vale el triple.', frio: 15, x: 3, s: 15 },
+    churro: { r: 0, antes: true, n: 'Churro', q: 'Tus 3 primeras palabras dan 1 punto más.', nec: 'pts', mas: 3 },
+    manton: { r: 0, antes: true, n: 'Mantón', q: 'Para la primera trampa que te lancen.', nec: 'tramp' },
+    chivato: { r: 1, antes: true, n: 'Chivato', q: 'Te enseña la palabra más larga nada más empezar.', ve: 1, max: true },
+    pitonisa: { r: 2, antes: true, n: 'Pitonisa', q: 'Te enseña tres palabras largas, una detrás de otra.', ve: 3 }
   };
-  const IDS = Object.keys(TIPO), DE = [0, 1, 2, 3].map(r => IDS.filter(k => TIPO[k].r === r)), LLEVA = 2;
+  const IDS = Object.keys(TIPO), DE = [0, 1, 2, 3].map(r => IDS.filter(k => TIPO[k].r === r));
   /* n: cuántos potenciadores trae. p: probabilidad de cada rareza, en %. fija: el primero es épico o mejor. */
   const PINATA = { barro: { n: 1, p: [74, 22, 4, 0], t: 'Piñata de barro' }, papel: { n: 2, p: [58, 30, 10, 2], t: 'Piñata de papel' }, estrella: { n: 3, p: [42, 36, 17, 5], fija: true, t: 'Piñata de estrella' } }, CLASES = Object.keys(PINATA);
   /* Tras doce potenciadores seguidos sin un épico, el siguiente lo es. */
   const SECO = 12, NIVELES = { 2: 'barro', 6: 'papel', 9: 'estrella' };
   /* Cuatro semanas, cada una mejor que la anterior y con lo mejor en el séptimo día. Después vuelve a empezar. */
-  const CAL = [['abanico', 1], ['chivato', 1], ['p_barro', 1], ['churro', 2], ['pandereta', 1], ['chivato', 2], ['p_papel', 1],
-    ['abanico', 2], ['p_barro', 1], ['botijo', 1], ['chivato', 2], ['p_papel', 1], ['pandereta', 1], ['p_estrella', 1],
-    ['churro', 2], ['p_papel', 1], ['botijo', 1], ['p_papel', 1], ['chivato', 3], ['pandereta', 2], ['p_estrella', 1],
+  const CAL = [['abanico', 1], ['churro', 1], ['p_barro', 1], ['churro', 2], ['pandereta', 1], ['chivato', 1], ['p_papel', 1],
+    ['abanico', 2], ['p_barro', 1], ['botijo', 1], ['chivato', 1], ['p_papel', 1], ['pandereta', 1], ['p_estrella', 1],
+    ['churro', 2], ['p_papel', 1], ['botijo', 1], ['p_papel', 1], ['chivato', 2], ['pandereta', 2], ['p_estrella', 1],
     ['botijo', 1], ['p_papel', 1], ['pandereta', 2], ['p_papel', 1], ['pitonisa', 1], ['botijo', 2], ['p_estrella', 1, 'duende']];
 
-  /* n: potenciadores. pin: piñatas sin romper. seco: cuántos seguidos sin épico. cal: regalos diarios recogidos. dia: el último. debe: días de antes por recoger. lleva: lo elegido la última vez. */
-  const viejo = store.get('ayudas', null), S = Object.assign({ n: {}, pin: {}, seco: 0, cal: 0, dia: '', debe: 0, lleva: [], mis: 0 }, viejo), guarda = () => store.set('ayudas', S), nuevas = [];
+  /* n: potenciadores. pin: piñatas sin romper. seco: cuántos seguidos sin épico. cal: regalos diarios recogidos. dia: el último. debe: días de antes por recoger. */
+  const viejo = store.get('ayudas', null), S = Object.assign({ n: {}, pin: {}, seco: 0, cal: 0, dia: '', debe: 0, mis: 0 }, viejo), guarda = () => store.set('ayudas', S), nuevas = [];
   const tiene = k => S.n[k] || 0, mete = (k, n = 1) => { S.n[k] = tiene(k) + n; }, pinatas = () => CLASES.reduce((s, k) => s + (S.pin[k] || 0), 0);
   const clave = ms => { const d = new Date(ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 
@@ -51,11 +52,11 @@
   }
 
   /* Con el dedo quieto encima, sale qué hace; al soltar se va, y esa pulsación no cuenta como toque. */
-  function explica(b, k) {
+  function explica(b, k, abajo0) {
     let t = 0, g = null, larga = false; const T = TIPO[k], fuera = () => { clearTimeout(t); if (g) g.remove(); g = null; };
     const sale = () => {
       larga = true; A.buzz(12); g = h('div.globo.r' + T.r, { role: 'tooltip' }, h('b', {}, di(T.n)), h('small', {}, di(RAREZA[T.r])), h('p', {}, di(T.q))); document.querySelector('#app').append(g); /* En tableta todo va ampliado: se mide en pantalla y se coloca en la escala del juego. */
-      g.style.animation = 'none'; const r = b.getBoundingClientRect(), m = g.getBoundingClientRect(), z = m.width / g.offsetWidth || 1, c = r.left + r.width / 2, x = Math.max(8, Math.min(innerWidth - m.width - 8, c - m.width / 2)), abajo = r.top - m.height - 14 < 8; g.style.animation = '';
+      g.style.animation = 'none'; const r = b.getBoundingClientRect(), m = g.getBoundingClientRect(), z = m.width / g.offsetWidth || 1, c = r.left + r.width / 2, x = Math.max(8, Math.min(innerWidth - m.width - 8, c - m.width / 2)), abajo = abajo0 || r.top - m.height - 14 < 8; g.style.animation = '';
       g.style.left = x / z + 'px'; g.style.top = (abajo ? r.bottom + 12 : r.top - m.height - 12) / z + 'px'; g.style.setProperty('--x', (c - x) / z + 'px'); g.classList.toggle('abajo', abajo); U.say(`${di(T.n)}. ${di(T.q)}`);
       const mira = () => { if (!g) return; if (!b.isConnected) fuera(); else setTimeout(mira, 200); }; mira();
     };
@@ -129,11 +130,11 @@
   let volver0 = null;
   function pantalla(volver) {
     volver0 = volver; const { fija, top } = VB.screens.piezas, q = pendientes(), info = h('p.small.info', { role: 'status' }, di('Toca uno para ver qué hace.'));
-    const casilla = k => { const T = TIPO[k], n = tiene(k), b = h('button.pote.r' + T.r + (n ? '' : '.nada'), { type: 'button', 'aria-label': `${di(T.n)}. ${di(RAREZA[T.r])}. ${n}` }, img(k), h('b', {}, n), h('small', {}, di(T.n))); b.onclick = U.tap(() => { info.replaceChildren(h('b', {}, `${di(T.n)} (${di(RAREZA[T.r]).toLowerCase()}). `), di(T.q)); [...b.parentNode.children].forEach(x => x.classList.toggle('sel', x === b)); }); return explica(b, k); };
+    const casilla = k => { const T = TIPO[k], n = tiene(k), b = h('button.pote.r' + T.r + (n ? '' : '.nada'), { type: 'button', 'aria-label': `${di(T.n)}. ${di(RAREZA[T.r])}. ${n}` }, img(k), h('b', {}, n), h('small', {}, di(T.n))); b.onclick = U.tap(() => { info.replaceChildren(h('b', {}, `${di(T.n)} (${di(RAREZA[T.r]).toLowerCase()}). `), di(T.q)); document.querySelectorAll('.potes .pote').forEach(x => x.classList.toggle('sel', x === b)); }); return explica(b, k); };
     return U.show(() => fija('regalia', top(di('Regalos'), volver), [
       h('section', {}, h('h2', {}, di('Regalo diario')), tira(), q ? U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), entregaDiaria) : h('p.small', {}, falta())),
       h('section', {}, h('h2', {}, di('Piñatas')), h('div.colgadas', {}, CLASES.map(k => { const n = S.pin[k] || 0; return h('button' + (n ? '' : '.nada'), { type: 'button', disabled: !n, 'aria-label': `${di(PINATA[k].t)}: ${n}`, onclick: U.tap(async () => { await rompe(k); refresca(); }) }, img('p_' + k), h('b', {}, n), h('small', {}, di(PINATA[k].t))); })), U.plain(di('Qué puede salir'), odds)),
-      h('section', {}, h('h2', {}, di('Potenciadores')), h('div.potes', {}, IDS.map(casilla)), info, h('p.small', {}, di('Llévate hasta dos a cada ronda, en el camino y contra la peña. Los que no uses vuelven contigo.')))
+      h('section', {}, h('h2', {}, di('Potenciadores')), h('h3', {}, di('Durante la partida')), h('div.potes', {}, IDS.filter(k => !TIPO[k].antes).map(casilla)), h('h3', {}, di('Ventajas al empezar')), h('div.potes', {}, IDS.filter(k => TIPO[k].antes).map(casilla)), info)
     ], U.ticket(di('Listo'), volver)), { scene: 'home', quick: !!document.querySelector('.regalia') });
   }
   /* Las probabilidades, a la vista. */
@@ -141,43 +142,53 @@
     const s = U.sheet(di('Qué puede salir'), h('div.odds', {}, h('table', {}, h('tr', {}, h('th'), RAREZA.map((r, i) => h('th.r' + i, {}, di(r)))), CLASES.map(k => h('tr', {}, h('th', {}, img('p_' + k), h('small', {}, '×' + PINATA[k].n)), PINATA[k].p.map(p => h('td', {}, p + ' %')))))), h('p.small', {}, di('En la de estrella, el primero siempre es épico o legendario.')), h('p.small', {}, di('Tras {0} potenciadores seguidos sin un épico ni un legendario, el siguiente lo es.', SECO)), U.ticket(di('Listo'), () => s.end()));
   }
 
-  /* ---------- elegir antes de la ronda ---------- */
+  /* ---------- ventajas: se eligen antes de la ronda ---------- */
   const sirve = (k, c) => !TIPO[k].nec || !!c[TIPO[k].nec];
-  /* c: { pts, tramp }. Devuelve null si no hay nada que llevar. sel() da lo elegido. */
+  /* c: { pts, tramp }. Devuelve null si no hay ninguna que sirva. sel() da las elegidas. Nada viene marcado: se gastan al empezar. */
   function mochila(c) {
-    const L = IDS.filter(k => tiene(k) && sirve(k, c)); if (!L.length) return null; let sel = S.lleva.filter(k => L.includes(k)).slice(0, LLEVA); L.sort((a, b) => sel.includes(b) - sel.includes(a)); const info = h('p.small', { role: 'status' }), dice = k => { info.textContent = k ? `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` : di('Elige hasta dos. Solo se gastan si los usas.'); };
-    const pon = () => B.forEach(b => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.k)))), B = L.map(k => explica(h('button.pote.r' + TIPO[k].r, { type: 'button', 'data-k': k, 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, onclick: U.tap(() => { sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k].slice(-LLEVA); S.lleva = sel; guarda(); pon(); dice(k); }) }, img(k), h('b', {}, tiene(k)), h('small', {}, di(TIPO[k].n))), k)); pon(); dice(sel[0]);
-    const el = h('div.mochila', {}, h('h3', {}, di('Potenciadores')), h('div.fila', {}, B), info); el.sel = () => sel.slice(); return el;
+    const L = IDS.filter(k => TIPO[k].antes && tiene(k) && sirve(k, c)); if (!L.length) return null; let sel = []; const info = h('p.small', { role: 'status' }, di('Actívalas y empiezas con ellas.'));
+    const B = L.map(k => explica(h('button.pote.r' + TIPO[k].r, { type: 'button', 'data-k': k, 'aria-pressed': 'false', 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, onclick: U.tap(() => { sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k]; B.forEach(b => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.k)))); info.textContent = `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`; }) }, img(k), h('b', {}, tiene(k)), h('small', {}, di(TIPO[k].n))), k));
+    const el = h('div.mochila', {}, h('h3', {}, di('Ventajas')), h('div.fila', {}, B), info); el.sel = () => sel.slice(); return el;
   }
 
   /* ---------- durante la ronda ---------- */
-  /* op: { on(), larga(previa), pista(camino), texto(t, color), reloj, act }. Quien juega lo toca cuando quiere; se gasta en ese momento. Uno de cada tipo por ronda: usado, queda en gris hasta la siguiente. */
+  /* c: { antes: ventajas elegidas, pts, tramp }. op: { on(), larga(previa, max), pista(camino), texto(t, color), reloj, act }.
+     Los potenciadores que se tengan salen todos y se gastan al tocarlos; uno de cada por ronda: usado, queda en gris hasta la siguiente.
+     Las ventajas arrancan en empieza(), y ahí se gastan; el mantón, cuando para una trampa. */
   class Bolsillo {
-    constructor(ids, op) {
-      this.op = op; this.frio = this.xs = this.x = this.mas = this.largas = this.ve = 0; this.pal = null; this.B = {}; this.el = h('div.bolsillo', {}, ids.filter(k => TIPO[k] && tiene(k)).slice(0, LLEVA).map(k => { const b = this.B[k] = h('button.pote.r' + TIPO[k].r, { type: 'button', 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` }, img(k), h('b')); b.onclick = () => this.usa(k); return explica(b, k); }));
+    constructor(c, op) {
+      this.op = op; this.hielo = []; this.frio = this.xs = this.x = this.mas = this.largas = 0; this.cola = []; this.pal = null; this.B = {};
+      const L = IDS.filter(k => !TIPO[k].antes && tiene(k) && sirve(k, c)), V = (c.antes || []).filter(k => TIPO[k] && TIPO[k].antes && tiene(k) && sirve(k, c)), pon = (k, tag, mas) => explica((this.B[k] = h(`${tag}.pote.r${TIPO[k].r}`, { 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, ...mas }, img(k), h('b'))), k, true);
+      this.el = L.length ? h('div.bolsillo', {}, L.map(k => pon(k, 'button', { type: 'button', onclick: () => this.usa(k) }))) : null; this.vent = V.length ? h('div.ventajas', {}, V.map(k => pon(k, 'span', { role: 'img' }))) : null; this.V = V;
     }
-    gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); this.B[k].setAttribute('aria-disabled', 'true'); }
+    gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); if (!TIPO[k].antes) this.B[k].setAttribute('aria-disabled', 'true'); }
     marca(k, q, n) { const b = this.B[k]; if (!b) return; b.classList.toggle('activo', q > 0); b.style.setProperty('--q', q); b.lastChild.textContent = q > 0 && n ? n : ''; }
+    empieza() {
+      for (const k of this.V) { const T = TIPO[k]; if (T.mas) { this.gasta(k); this.mas = T.mas; } }
+      /* Primero la más larga y luego las de la pitonisa. */
+      for (const k of ['chivato', 'pitonisa']) if (this.V.includes(k)) this.cola.push(...Array(TIPO[k].ve).fill(k));
+      if (this.cola.length) { const van = new Set(this.cola); if (this.enseña()) van.forEach(k => this.gasta(k)); else this.cola = []; }
+      if (this.V.length) { A.play('lucky'); this.pinta(); }
+    }
     usa(k) {
-      const T = TIPO[k], b = this.B[k]; if (!this.op.on() || b.classList.contains('usado')) return; A.boot(); if (T.solo) return U.toast(di(T.q));
-      if (T.ve) { if (this.ve) return; if (!this.enseña()) return U.toast(di('No queda ninguna palabra larga')); this.ve = T.ve; this.kv = k; }
+      const T = TIPO[k], b = this.B[k]; if (!this.op.on() || b.classList.contains('usado')) return; A.boot();
       this.gasta(k); A.play('lucky'); A.buzz([15, 30, 25]); this.op.act.play('ole', 1.2); this.op.texto(di('¡{0}!', di(T.n)), ['#fff8ef', '#8fe0ff', '#e3b0ff', '#ffd95e'][T.r]); U.say(`${di(T.n)}. ${di(T.q)}`); const r = b.getBoundingClientRect(); VB.fx.sparks(r.left + r.width / 2, r.top + r.height / 2, 18, '#ffcf3b', 280);
-      if (T.frio) this.frio += T.frio; if (T.x) { this.x = Math.max(T.x, this.xs > 0 ? this.x : 0); this.xs = Math.max(this.xs, T.s); } if (T.mas) this.mas = T.mas; if (T.largas) this.largas = T.largas; this.pinta();
+      if (T.frio) { this.frio += T.frio; this.hielo.push([k, T.frio]); } if (T.x) { this.x = Math.max(T.x, this.xs > 0 ? this.x : 0); this.xs = Math.max(this.xs, T.s); } if (T.largas) this.largas = T.largas; this.pinta();
     }
     pinta() {
       this.op.reloj.classList.toggle('helado', this.frio > 0);
-      for (const k in this.B) { const T = TIPO[k]; if (T.solo || !this.B[k].classList.contains('usado')) continue; const [v, tot] = T.x ? [this.xs, T.s] : T.frio ? [this.frio, T.frio] : T.mas ? [this.mas, T.mas] : T.largas ? [this.largas, T.largas] : [this.kv === k ? this.ve : 0, T.ve]; this.marca(k, Math.min(1, v / tot), Math.ceil(v)); }
+      for (const k in this.B) { const T = TIPO[k]; if (!this.B[k].classList.contains('usado') || k === 'manton') continue; const [v, tot] = T.x ? [this.xs, T.s] : T.frio ? [(this.hielo.find(x => x[0] === k) || [0, 0])[1], T.frio] : T.mas ? [this.mas, T.mas] : T.largas ? [this.largas, T.largas] : [this.cola.filter(x => x === k).length, T.ve]; this.marca(k, Math.min(1, v / tot), Math.ceil(v)); }
     }
-    /* Cada cuadro. Devuelve true mientras el reloj está parado. */
-    paso(dt) { if (!this.frio && !this.xs) return false; const quieto = this.frio > 0; this.frio = Math.max(0, this.frio - dt); this.xs = Math.max(0, this.xs - dt); this.pinta(); return quieto; }
+    /* Si se para el reloj con varios, van uno detrás de otro. Cada cuadro. Devuelve true mientras el reloj está parado. */
+    paso(dt) { if (!this.frio && !this.xs) return false; const quieto = this.frio > 0; this.frio = Math.max(0, this.frio - dt); if (this.hielo.length && (this.hielo[0][1] -= dt) <= 0) this.hielo.shift(); this.xs = Math.max(0, this.xs - dt); this.pinta(); return quieto; }
     /* Los puntos de una palabra de n letras. Los multiplicadores no se multiplican entre sí: manda el mayor. */
-    puntos(pts, n) { const x = this.xs > 0 ? this.x : 1; let q = x; if (this.largas && n >= 5 && x < 2) { q = 2; this.largas--; } let m = 0; if (this.mas) { m = 1; this.mas--; } if (q > 1 || m) { this.pinta(); this.extra = q > 1 ? '×' + q : '+1'; } else this.extra = ''; return pts * q + m; }
+    puntos(pts, n) { const x = this.xs > 0 ? this.x : 1; let q = x; if (this.largas && n >= 5 && x < 2) { q = 2; this.largas--; } let m = 0; if (this.mas) { m = 1; this.mas--; } if (q > 1 || m) { this.pinta(); this.extra = [q > 1 && '×' + q, m && '+1'].filter(Boolean).join(' '); } else this.extra = ''; return pts * q + m; }
     /* Se ha formado una palabra: si era la señalada, a por la siguiente. Si era otra, la señal vuelve. */
-    buena(w) { if (!this.ve) return; if (this.pal === w) { this.ve--; this.pal = null; this.pinta(); } if (this.ve) setTimeout(() => { if (this.op.on() && this.ve && !this.enseña()) { this.ve = 0; this.pinta(); } }, 520); }
-    enseña() { const L = this.op.larga(this.pal); if (!L) return false; this.pal = L[0]; this.op.pista(L[1]); return true; }
+    buena(w) { if (!this.cola.length) return; if (this.pal === w) { this.cola.shift(); this.pal = null; this.pinta(); } if (this.cola.length) setTimeout(() => { if (this.op.on() && this.cola.length && !this.enseña()) { this.cola = []; this.pinta(); } }, 520); }
+    enseña() { const L = this.op.larga(this.pal, TIPO[this.cola[0]].max); if (!L) return false; this.pal = L[0]; this.op.pista(L[1]); return true; }
     /* Llega una trampa. */
     para() { const b = this.B.manton; if (!b || b.classList.contains('usado')) return false; this.gasta('manton'); return true; }
-    fin() { this.op.reloj.classList.remove('helado'); this.el.inert = true; }
+    fin() { this.op.reloj.classList.remove('helado'); if (this.el) this.el.inert = true; }
   }
   VB.ayudas = { TIPO, IDS, PINATA, CAL, NIVELES, S, da, abre, mision, nivel, nuevas, pendientes, recoge, hoja, saluda, rompe, entrega, boton, pantalla, mochila, Bolsillo, img };
   /* Quien estrena esto con las misiones de hoy ya hechas también se lleva la suya. */

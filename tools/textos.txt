@@ -4465,14 +4465,6 @@ Booster
 Potenziamenti
 Potenciadores
 
-Llévate hasta dos a cada ronda, en el camino y contra la peña. Los que no uses vuelven contigo.
-Emporta-te'n fins a dos a cada ronda, al camí i contra la colla. Els que no facis servir tornen amb tu.
-Take up to two into each round, on the trail and against the gang. Any you don't use come back with you.
-Emportes-en jusqu'à deux par manche, sur le chemin et contre la bande. Ceux que tu n'utilises pas te restent.
-Nimm bis zu zwei in jede Runde mit, auf dem Weg und gegen die Bande. Was du nicht nutzt, behältst du.
-Portane fino a due in ogni round, nel percorso e contro la banda. Quelli che non usi restano a te.
-Leva até dois para cada ronda, no caminho e contra a malta. Os que não usares voltam contigo.
-
 En la de estrella, el primero siempre es épico o legendario.
 A la d'estrella, el primer sempre és èpic o llegendari.
 In the star piñata, the first one is always epic or legendary.
@@ -4488,22 +4480,6 @@ Après {0} bonus de suite sans épique ni légendaire, le suivant l'est.
 Nach {0} Boostern ohne epischen oder legendären ist der nächste einer.
 Dopo {0} potenziamenti di fila senza epici né leggendari, il successivo lo è.
 Após {0} potenciadores seguidos sem um épico nem um lendário, o seguinte é.
-
-Elige hasta dos. Solo se gastan si los usas.
-Tria'n fins a dos. Només es gasten si els fas servir.
-Pick up to two. They are only spent if you use them.
-Choisis-en jusqu'à deux. Ils ne partent que si tu les utilises.
-Wähle bis zu zwei. Verbraucht werden sie nur, wenn du sie nutzt.
-Scegline fino a due. Si consumano solo se li usi.
-Escolhe até dois. Só se gastam se os usares.
-
-No queda ninguna palabra larga
-No queda cap paraula llarga
-No long words left
-Il ne reste aucun mot long
-Kein langes Wort mehr übrig
-Non restano parole lunghe
-Não resta nenhuma palavra longa
 
 ¡{0}!
 {0}!
@@ -4561,14 +4537,6 @@ Churro
 Churro
 Churro
 
-Tus 3 palabras siguientes dan 1 punto más.
-Les teves 3 paraules següents donen 1 punt més.
-Your next 3 words give 1 extra point.
-Tes 3 prochains mots donnent 1 point de plus.
-Deine nächsten 3 Wörter bringen je 1 Punkt mehr.
-Le tue prossime 3 parole danno 1 punto in più.
-As tuas 3 palavras seguintes dão mais 1 ponto.
-
 Chivato
 Xivato
 Snitch
@@ -4577,14 +4545,6 @@ Petze
 Spifferone
 Bufo
 
-Te enseña una palabra larga.
-T'ensenya una paraula llarga.
-Shows you a long word.
-Te montre un mot long.
-Zeigt dir ein langes Wort.
-Ti mostra una parola lunga.
-Mostra-te uma palavra longa.
-
 Mantón
 Mantó
 Shawl
@@ -4592,14 +4552,6 @@ Châle
 Tuch
 Scialle
 Xaile
-
-Se abre solo y para la primera trampa que te lancen.
-S'obre sol i atura la primera trampa que et llancin.
-Opens by itself and blocks the first trick thrown at you.
-S'ouvre tout seul et arrête le premier piège qu'on te lance.
-Öffnet sich von selbst und hält die erste Falle auf.
-Si apre da solo e ferma la prima trappola che ti lanciano.
-Abre-se sozinho e trava a primeira armadilha que te lançarem.
 
 Botijo
 Càntir
@@ -4736,3 +4688,91 @@ Légendaire
 Legendär
 Leggendario
 Lendário
+
+Durante la partida
+Durant la partida
+During the game
+Pendant la partie
+Während des Spiels
+Durante la partita
+Durante o jogo
+
+Ventajas al empezar
+Avantatges en començar
+Head starts
+Avantages au départ
+Startvorteile
+Vantaggi all'inizio
+Vantagens ao começar
+
+Ventajas
+Avantatges
+Head starts
+Avantages
+Vorteile
+Vantaggi
+Vantagens
+
+Actívalas y empiezas con ellas.
+Activa'ls i comences amb ells.
+Switch them on and start with them.
+Active-les et commence avec.
+Aktiviere sie und starte damit.
+Attivali e inizi con loro.
+Ativa-as e começas com elas.
+
+Abre un modo nuevo: {0}
+Obre un mode nou: {0}
+Unlocks a new mode: {0}
+Ouvre un nouveau mode : {0}
+Schaltet einen neuen Modus frei: {0}
+Sblocca una nuova modalità: {0}
+Abre um modo novo: {0}
+
+Modo nuevo
+Mode nou
+New mode
+Nouveau mode
+Neuer Modus
+Nuova modalità
+Modo novo
+
+Ya puedes jugarlo también contra la peña.
+Ja el pots jugar també contra la colla.
+You can now play it against the gang too.
+Tu peux maintenant y jouer aussi contre la bande.
+Du kannst ihn jetzt auch gegen die Bande spielen.
+Ora puoi giocarla anche contro la banda.
+Já o podes jogar também contra a malta.
+
+Se abre al acabar {0}
+S'obre en acabar {0}
+Unlocks after {0}
+S'ouvre après {0}
+Öffnet sich nach: {0}
+Si sblocca dopo {0}
+Abre ao acabar {0}
+
+Tus 3 primeras palabras dan 1 punto más.
+Les teves 3 primeres paraules donen 1 punt més.
+Your first 3 words give 1 extra point.
+Tes 3 premiers mots donnent 1 point de plus.
+Deine ersten 3 Wörter bringen je 1 Punkt mehr.
+Le tue prime 3 parole danno 1 punto in più.
+As tuas 3 primeiras palavras dão mais 1 ponto.
+
+Para la primera trampa que te lancen.
+Atura la primera trampa que et llancin.
+Blocks the first trick thrown at you.
+Arrête le premier piège qu'on te lance.
+Hält die erste Falle auf.
+Ferma la prima trappola che ti lanciano.
+Trava a primeira armadilha que te lançarem.
+
+Te enseña la palabra más larga nada más empezar.
+T'ensenya la paraula més llarga només començar.
+Shows you the longest word right at the start.
+Te montre le mot le plus long dès le départ.
+Zeigt dir gleich zu Beginn das längste Wort.
+Ti mostra subito la parola più lunga.
+Mostra-te a palavra mais longa logo no início.

@@ -37,7 +37,8 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 - Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`).
 - Pantallas y recuento: `js/screens.js` (el cordel de los banderines, `js/cordel.js`). Ronda: `js/round.js`. Tablero: `js/boardview.js`.
 - Chorizos del camino (mitad de las palabras de un nivel): `prepara` y `juega` en `js/camino.js`; la marca de la barra, en `recount` de `js/screens.js`.
-- Potenciadores, piñatas y regalo diario: `js/ayudas.js` (`TIPO`, qué hace cada uno; `PINATA`, probabilidades; `CAL`, los 28 regalos; `NIVELES`, niveles con piñata). No entran en el reto, las salas ni al pasar el móvil.
+- Potenciadores, piñatas y regalo diario: `js/ayudas.js` (`TIPO`, qué hace cada uno y cuáles son ventajas de antes de empezar, `antes`; `PINATA`, probabilidades; `CAL`, los 28 regalos; `NIVELES`, niveles con piñata). No entran en el reto, las salas ni al pasar el móvil.
+- Modos que se abren en el camino: `m` de cada pueblo en `ZONAS`, en `js/camino.js`. Limitan los niveles y la fiesta contra la peña; en salas y al pasar el móvil están todos.
 - Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música: `js/musica.js`. Sonidos y mezcla: `js/audio.js`. Reloj y consumo: `js/ritmo.js`.
 - Salas entre móviles: `js/sala.js`. Van cifradas por servidores MQTT públicos y gratuitos (lista al principio del fichero). No tienen garantía de servicio: si el juego crece, pon uno propio en esa lista.
 - Textos: el español está en el propio código, dentro de `di('…')`, y hace de clave. Las traducciones, en `tools/textos.txt`; tras tocarlas, `python3 tools/textos.py`. Si cambias una frase en español, cámbiala también ahí.

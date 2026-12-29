@@ -1,5 +1,8 @@
 # Novedades
 
+## 21
+Tus potenciadores salen siempre en la partida, uno de cada por ronda. Churro, mantón, chivato y pitonisa son ahora ventajas: las activas antes de empezar. Los modos de juego se abren al acabar cada pueblo del camino: tómbola, traca, banderines y apagón.
+
 ## 20
 El regalo de cada día sale también si dejaste el juego abierto y vuelves al día siguiente. Potenciadores para el camino y contra la peña, que salen de las piñatas y del regalo diario. Chorizos por la mitad de las palabras, y recuento nuevo con cucaña y cordel.
 

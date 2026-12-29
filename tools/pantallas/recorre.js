@@ -10,7 +10,7 @@ function espia() {
   const Q = (window.__q = { ult: null, clic: null, pasos: [], datos: [], avisos: [] }), ls = Storage.prototype;
   const tit = e => { const t = e && e.querySelector('h1,h2'); return t ? t.textContent.trim().replace(/^(Entrar a la sala) [A-Z]{4}$/, '$1 {0}') : ''; };
   Q.id = () => {
-    const v = [...document.querySelectorAll('#app .veil:not(.bye)')].pop(); if (v) return v.matches('.pinata') ? 'hoja:piñata' : v.matches('.botin') ? 'hoja:botín' : v.matches('.regalo') ? 'regalo' : v.matches('.nivel') ? 'hoja:nivel' : 'hoja:' + tit(v);
+    const v = [...document.querySelectorAll('#app .veil:not(.bye)')].pop(); if (v) return v.matches('.modo') ? 'hoja:Modo nuevo' : v.matches('.pinata') ? 'hoja:piñata' : v.matches('.botin') ? 'hoja:botín' : v.matches('.regalo') ? 'regalo' : v.matches('.nivel') ? 'hoja:nivel' : 'hoja:' + tit(v);
     const s = document.querySelector('#app .screen'); if (!s) return null; const c = [...s.classList].filter(x => !['screen', 'fija', 'ancho', 'nob'].includes(x)); return c[0] === 'menu' || c[0] === 'setup' ? c[0] + ':' + tit(s) : c[0] === 'daily' && c.includes('end') ? 'daily.end' : c[0];
   };
   Q.nombre = b => { const t = b.getAttribute('aria-label') || (b.matches('.ticket') ? b.querySelector('span').firstChild.textContent : (b.querySelector('b') || b).textContent); return t.trim().replace(/\d+/g, '#').replace(/^Ronda #: .*\. Cambiar$/, 'Cambiar ronda').replace(/^# rondas?: .*$/, 'Rondas').slice(0, 48); };
@@ -55,7 +55,7 @@ module.exports = async function recorre(vista, FOTOS) {
   const pausa = async p => { for (let k = 0; k < 40 && await id(p) !== 'hoja:Pausa'; k++) { await pulsa(p, 'Pausa'); await dorm(250); } await hasta(p, 'hoja:Pausa'); };
 
   /* ---------- exploración: pulsa todos los botones de las pantallas fijas ---------- */
-  const HONDAS = new Set(['intro', 'play', 'count', 'rank', 'podium', 'premios', 'hand0', 'lobby', 'fin', 'daily.end', 'regalo', 'hoja:Pausa', 'hoja:Repaso', 'hoja:piñata', 'hoja:botín']);
+  const HONDAS = new Set(['intro', 'play', 'count', 'rank', 'podium', 'premios', 'hand0', 'lobby', 'fin', 'daily.end', 'regalo', 'hoja:Pausa', 'hoja:Repaso', 'hoja:piñata', 'hoja:botín', 'hoja:Modo nuevo']);
   const cola = [{ id: 'home', via: [] }], vistas = new Set(['home']); let ocupados = 0;
   const explora = async () => {
     const c = await ctx(YO), p = await abre(c); await foto(p, 'home');
@@ -96,12 +96,13 @@ module.exports = async function recorre(vista, FOTOS) {
     },
     async 'regalos y potenciadores'() {
       const { ayudas, ...sin } = YO, c = await ctx({ ...sin, camino: { f: [3, 3], v: 0 } }), p = await abre(c); await hasta(p, 'hoja:Regalo de hoy'); await foto(p, 'hoja:Regalo de hoy'); await pulsa(p, 'Recoger'); await hasta(p, 'hoja:botín'); await foto(p, 'hoja:botín', '', 1200); await pulsa(p, 'Seguir'); await hasta(p, 'hoja:piñata'); await foto(p, 'hoja:piñata'); await pulsa(p, 'Dale'); await dorm(400); await foto(p, 'hoja:piñata', 'rota', 1200); await pulsa(p, 'Seguir'); await hasta(p, 'home');
-      await p.evaluate(() => { for (const k of VB.ayudas.IDS) VB.ayudas.S.n[k] = 2; VB.ayudas.S.pin.papel = 1; VB.ayudas.S.lleva = ['abanico', 'chivato']; window.DUR = 14; }); await pulsa(p, 'Regalos'); await hasta(p, 'regalia'); await foto(p, 'regalia', 'con cosas'); await pulsa(p, 'Listo'); await hasta(p, 'home');
-      await pulsa(p, 'El camino'); await hasta(p, 'camino'); await dorm(900); await pulsa(p, 'Jugar nivel'); await hasta(p, 'hoja:nivel'); await foto(p, 'hoja:nivel', 'con potenciadores'); await pulsa(p, 'Jugar'); await hasta(p, 'play'); await dorm(3400); for (const n of ['Abanico', 'Chivato']) { await pulsa(p, n); await dorm(300); } await foto(p, 'play', 'potenciadores', 300);
-      const S = await p.evaluate(() => VB.ayudas.S.n); if (S.abanico !== 1 || S.chivato !== 1) R.fallos.push('regalos y potenciadores: no se han gastado');
+      await p.evaluate(() => { for (const k of VB.ayudas.IDS) VB.ayudas.S.n[k] = 2; VB.ayudas.S.pin.papel = 1; window.DUR = 14; }); await pulsa(p, 'Regalos'); await hasta(p, 'regalia'); await foto(p, 'regalia', 'con cosas'); await pulsa(p, 'Listo'); await hasta(p, 'home');
+      await pulsa(p, 'El camino'); await hasta(p, 'camino'); await dorm(900); await pulsa(p, 'Jugar nivel'); await hasta(p, 'hoja:nivel'); await pulsa(p, 'Chivato'); await pulsa(p, 'Pitonisa'); await foto(p, 'hoja:nivel', 'con ventajas'); await pulsa(p, 'Jugar'); await hasta(p, 'play'); await dorm(3400); for (const n of ['Abanico', 'Ramo']) { await pulsa(p, n); await dorm(300); } await foto(p, 'play', 'potenciadores', 300);
+      const S = await p.evaluate(() => VB.ayudas.S.n); if (S.abanico !== 1 || S.ramo !== 1 || S.chivato !== 1 || S.pitonisa !== 1 || S.botijo !== 2) R.fallos.push('regalos y potenciadores: no se han gastado');
       for (let k = 0; k < 60 && await id(p) === 'play'; k++) { await p.evaluate(k => { const v = window.BV; if (v && v.G && !v.locked) { const w = [...VB.dict.solve(v.letters, v.G.nb, true)].sort((a, b) => b[0].length - a[0].length)[k]; if (w) v.on.word(w[1]); } }, k); await dorm(140); }
       await pasaRecuento(p, 'Seguir').catch(() => pasaRecuento(p, 'Clasificación')); await hasta(p, 'fin'); await hasta(p, 'hoja:piñata', 14000); await pulsa(p, 'Guardar para luego'); await hasta(p, 'fin'); await dorm(400); await pulsa(p, 'Repetir').catch(() => pulsa(p, 'Otra vez')); await hasta(p, 'camino'); await hasta(p, 'hoja:nivel'); await recoge(p); await c.close();
     },
+    async 'modo nuevo'() { const c = await ctx(YO), p = await abre(c); await pulsa(p, 'El camino'); await hasta(p, 'camino'); await dorm(700); await p.evaluate(() => { VB.camino.estrena('tombola'); }); await hasta(p, 'hoja:Modo nuevo'); await foto(p, 'hoja:Modo nuevo', '', 1200); await pulsa(p, 'Seguir'); await hasta(p, 'camino'); await recoge(p); await c.close(); },
     async 'sala de amigos'() {
       const c = await ctx({ ...YO, cfg: { ...YO.cfg, plan: ['plaza'] } }), p = await abre(c), q = await abre(c); await q.evaluate(() => { window.DUR = 3; Object.assign(VB.screens.me, { name: 'Quique', char: 'dina', uid: 'quique' }); }); await p.evaluate(() => { window.DUR = 3; });
       for (const x of [p, q]) { await x.bringToFront(); await pulsa(x, 'En línea'); await hasta(x, 'menu:En línea'); await pulsa(x, 'Sala de amigos'); await hasta(x, 'door'); } await p.bringToFront(); await pulsa(p, 'Abrir una sala'); await hasta(p, 'lobby'); const cod = (await p.locator('.plate b').textContent()).trim(); await q.bringToFront(); await q.fill('#codigo', cod); await pulsa(q, 'Entrar'); await hasta(q, 'lobby'); await dorm(1500); await foto(q, 'lobby', 'quien entra'); await p.bringToFront(); await foto(p, 'lobby');

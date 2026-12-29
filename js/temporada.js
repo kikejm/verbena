@@ -16,8 +16,10 @@
   function hoy(d = new Date()) { const k = Math.floor(((d.getMonth() + 1) % 12) / 2), t = T[k], y = d.getFullYear() - (d.getMonth() === 0 ? 1 : 0), fin = Date.UTC(y, t.m + 2, 1) / 864e5; return { ...t, clave: t.id + '-' + y, quedan: fin - dia(d) }; }
   /* Tres misiones al día, las mismas para todo el mundo. k: qué se cuenta. */
   const MIS = [['words', 30, 'Encuentra {0} palabras'], ['largas', 4, 'Encuentra {0} palabras de cinco letras o más'], ['rounds', 3, 'Juega {0} rondas'], ['uni', 6, 'Encuentra {0} palabras únicas'], ['esp', 2, 'Juega {0} rondas especiales'], ['pts', 60, 'Suma {0} puntos'], ['faros', 2, 'Enciende {0} farolillos del camino'], ['wins', 1, 'Gana una fiesta'], ['retos', 1, 'Haz el reto del día']];
+  /* Las rondas especiales no se piden a quien aún no ha abierto ningún modo en el camino. */
+  const especial = () => ((store.get('camino', {}) || {}).f || [])[9] > 0;
   function lee() {
-    const t = hoy(), s = store.get('temporada', {}); if (s.clave !== t.clave) Object.assign(s, { clave: t.clave, p: 0, dados: 0 }); const d = dia(); if (s.dia !== d) { s.dia = d; s.mis = rng(hash('mision' + d)).shuffle(MIS.map((_, i) => i)).slice(0, 3).map(i => ({ i, n: 0 })); }
+    const t = hoy(), s = store.get('temporada', {}); if (s.clave !== t.clave) Object.assign(s, { clave: t.clave, p: 0, dados: 0 }); const d = dia(); if (s.dia !== d) { s.dia = d; s.mis = rng(hash('mision' + d)).shuffle(MIS.map((_, i) => i)).filter(i => MIS[i][0] !== 'esp' || especial()).slice(0, 3).map(i => ({ i, n: 0 })); }
     return [t, s];
   }
   const escribe = s => store.set('temporada', s);

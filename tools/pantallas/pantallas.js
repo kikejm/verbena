@@ -28,9 +28,11 @@ const PANTALLAS = {
   'hoja:Idioma': P('perfil', 5, 0, 'Idioma', 'Cambia los textos y el diccionario a la vez, y vuelve a la portada.'),
 
   'camino': P('camino', 0, 0, 'Mapa del camino', '70 niveles en 7 zonas, de abajo arriba. Las nubes tapan las zonas cerradas.'),
-  'hoja:nivel': P('camino', 1, 0, 'Ficha del nivel', 'Reto, metas de los tres farolillos, palabras para el chorizo, premio y potenciadores que llevar.'),
+  'hoja:nivel': P('camino', 1, 0, 'Ficha del nivel', 'Reto, metas de los tres farolillos, palabras para el chorizo, premio y ventajas que activar.'),
   'hoja:Faltan farolillos': P('camino', 2, 0, 'Faltan farolillos', 'Sale cuando se acaba una zona sin farolillos suficientes para abrir la siguiente.'),
   'fin': P('camino', 3, 0, 'Resultado del nivel', 'Farolillos ganados, logros que han subido y siguiente nivel.'),
+
+  'hoja:Modo nuevo': P('camino', 4, 0, 'Modo nuevo', 'Al superar el nivel 10 de los cuatro primeros pueblos se abre un modo: tómbola, traca, banderines y apagón.'),
 
   'menu:Sin conexión': P('solo', 0, 0, 'Sin conexión', 'Elige entre la peña, pasar el móvil y el reto del día.'),
   'setup:Contra la peña': P('solo', 1, 0, 'Ajustes de la fiesta', 'Rivales y nivel, más tres ajustes: tamaño, tiempo por tramos y trampas. Las palabras escondidas las sortea una campana de Gauss.'),
@@ -48,7 +50,7 @@ const PANTALLAS = {
   'lobby': P('linea', 3, 0, 'Sala', 'Código y QR a la vista, y enlace para compartir. Quien la lleva pone los ajustes y empieza. Si se va, hereda otra persona.'),
   'hoja:Entrar a la sala {0}': P('linea', 5, 0, 'Entrar con enlace', 'Al abrir el enlace de una sala en Android: seguir en la app o jugar en el navegador.'),
 
-  'intro': P('ronda', 0, 0, 'Cartel de la ronda', 'Tipo de ronda y reglas. Contra la peña, también los potenciadores que llevar. En línea pasa solo a los 6,5 s.'),
+  'intro': P('ronda', 0, 0, 'Cartel de la ronda', 'Tipo de ronda y reglas. Contra la peña, también las ventajas que activar. En línea pasa solo a los 6,5 s.'),
   'play': P('ronda', 1, 0, 'Ronda', 'El tablero. La comparten todos los modos.'),
   'hoja:Pausa': P('ronda', 2, 0, 'Pausa', 'Tapa el tablero y para el reloj. En línea el reloj sigue.'),
   'count': P('ronda', 0, 1, 'Recuento', 'Primero las compartidas y luego las únicas, con una columna por jugador que sube con sus puntos. Si salen todas, jamón para todos. En el camino, de media cucaña cuelga un chorizo: es de quien encuentra la mitad de las palabras.'),

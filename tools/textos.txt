@@ -2681,13 +2681,13 @@ Heutige Aufgaben
 Missioni di oggi
 Missões de hoje
 
-Cada ronda da 2 chispas y cada farolillo nuevo del camino, 1.
-Cada ronda dona 2 espurnes i cada fanalet nou del camí, 1.
-Each round gives 2 sparks, and each new lantern on the trail, 1.
-Chaque manche donne 2 étincelles, et chaque nouveau lampion du chemin, 1.
-Jede Runde bringt 2 Funken, jeder neue Lampion auf dem Weg 1.
-Ogni round dà 2 scintille e ogni nuova lanterna del percorso, 1.
-Cada ronda dá 2 faíscas e cada lampião novo do caminho, 1.
+Cada ronda da 2 chispas; en el camino, cada farolillo nuevo da 1 y cada chorizo, 3.
+Cada ronda dona 2 espurnes; al camí, cada fanalet nou en dona 1 i cada xoriço, 3.
+Each round gives 2 sparks; on the trail, each new lantern gives 1 and each chorizo, 3.
+Chaque manche donne 2 étincelles ; sur le chemin, chaque nouveau lampion en donne 1 et chaque chorizo, 3.
+Jede Runde bringt 2 Funken; auf dem Weg bringt jeder neue Lampion 1 und jede Chorizo 3.
+Ogni round dà 2 scintille; sul percorso, ogni nuova lanterna ne dà 1 e ogni chorizo, 3.
+Cada ronda dá 2 faíscas; no caminho, cada lampião novo dá 1 e cada chouriço, 3.
 
 Senda de premios
 Senda de premis
@@ -4232,3 +4232,91 @@ Pomme d'amour de la fête. Ne sort qu'avec ceux qui ne manquent pas un jour.
 Ein Liebesapfel vom Jahrmarkt. Kommt nur zu denen, die keinen Tag verpassen.
 Mela caramellata della fiera. Esce solo con chi non salta un giorno.
 Maçã caramelizada da feira. Só sai com quem não falha um dia.
+
+¡Te llevas un chorizo!
+T’emportes un xoriço!
+You’ve won a chorizo!
+Tu gagnes un chorizo !
+Du bekommst eine Chorizo!
+Ti porti via un chorizo!
+Ganhaste um chouriço!
+
+¡Chorizo!
+Xoriço!
+Chorizo!
+Chorizo !
+Chorizo!
+Chorizo!
+Chouriço!
+
+Chorizo conseguido
+Xoriço aconseguit
+Chorizo won
+Chorizo gagné
+Chorizo gewonnen
+Chorizo ottenuto
+Chouriço ganho
+
+Encuentra {0} palabras, la mitad, y te llevas un chorizo
+Troba {0} paraules, la meitat, i t’emportes un xoriço
+Find {0} words, half of them all, and win a chorizo
+Trouve {0} mots, la moitié, et gagne un chorizo
+Finde {0} Wörter, also die Hälfte, und gewinne eine Chorizo
+Trova {0} parole, la metà, e ti porti via un chorizo
+Encontra {0} palavras, metade, e ganhas um chouriço
+
+Encuentra {0} palabras y te llevas un chorizo
+Troba {0} paraules i t’emportes un xoriço
+Find {0} words and win a chorizo
+Trouve {0} mots et gagne un chorizo
+Finde {0} Wörter und gewinne eine Chorizo
+Trova {0} parole e ti porti via un chorizo
+Encontra {0} palavras e ganhas um chouriço
+
+Te ha faltado una palabra
+T’ha faltat una paraula
+One word short
+Il t’a manqué un mot
+Ein Wort hat gefehlt
+Ti è mancata una parola
+Faltou-te uma palavra
+
+Te han faltado {0} palabras
+T’han faltat {0} paraules
+{0} words short
+Il t’a manqué {0} mots
+{0} Wörter haben gefehlt
+Ti sono mancate {0} parole
+Faltaram-te {0} palavras
+
+De picoteo
+De pica-pica
+Tapas time
+À l’apéro
+Häppchenweise
+Ora dello spuntino
+Hora do petisco
+
+Chorizos del camino
+Xoriços del camí
+Trail chorizos
+Chorizos du chemin
+Chorizos vom Weg
+Chorizo del percorso
+Chouriços do caminho
+
+Tus chorizos
+Els teus xoriços
+Your chorizos
+Tes chorizos
+Deine Chorizos
+I tuoi chorizo
+Os teus chouriços
+
+Uno por cada nivel del camino en el que encuentras la mitad de las palabras.
+Un per cada nivell del camí on trobes la meitat de les paraules.
+One for each trail level where you find half of the words.
+Un pour chaque niveau du chemin où tu trouves la moitié des mots.
+Eine für jedes Level auf dem Weg, in dem du die Hälfte der Wörter findest.
+Uno per ogni livello del percorso in cui trovi metà delle parole.
+Um por cada nível do caminho em que encontras metade das palavras.

@@ -4,10 +4,12 @@
 set -uo pipefail
 cd "$(dirname "$0")"; W=$1; P=$2; F=$3; mkdir -p "$F"; A=es.verbena.juego; mal=0
 abre() { adb shell am start -W -n $A/.Juego >/dev/null; for i in $(seq 30); do PID=$(adb shell pidof $A | tr -d '\r'); [ -n "$PID" ] && adb shell cat /proc/net/unix 2>/dev/null | grep -q "webview_devtools_remote_$PID" && break; sleep 1; done; adb forward --remove-all; adb forward tcp:9222 "localabstract:webview_devtools_remote_$PID" >/dev/null; }
+# Pantalla pequeña y «menos movimiento»: sin tarjeta gráfica, el decorado a tamaño real tumba el simulador.
+adb shell wm size 540x1200; adb shell wm density 210; sleep 2
 adb logcat -c
 adb install -r "$W" && abre && timeout 200 node movil.js web "$F" || mal=1
-adb shell am force-stop $A
-adb install -r "$P" && abre && timeout 300 node movil.js play "$F" || mal=1
-[ $mal = 0 ] || adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in|chromium|cr_|Consent|UserMessaging|Ads *:|es\.verbena" | cut -c1-260 | tail -70
-adb logcat -d | grep -q "FATAL EXCEPTION" && mal=1
+timeout 20 adb shell am force-stop $A
+timeout 90 adb install -r "$P" && abre && timeout 300 node movil.js play "$F" || mal=1
+[ $mal = 0 ] || timeout 20 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in|chromium|cr_|Consent|UserMessaging|Ads *:|es\.verbena" | cut -c1-260 | tail -70
+timeout 20 adb logcat -d | grep -q "FATAL EXCEPTION" && mal=1
 exit $mal

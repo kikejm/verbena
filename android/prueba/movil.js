@@ -1,6 +1,6 @@
 /* Habla con el juego dentro de la app (WebView con depuración) en un móvil simulado. Lo llama movil.sh. */
 const { execSync } = require('child_process'), fs = require('fs'), WS = require('ws'), [que, F] = process.argv.slice(2), dorm = ms => new Promise(r => setTimeout(r, ms));
-const foto = n => fs.writeFileSync(`${F}/${que}-${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 5e7 }));
+const foto = n => { const b = execSync('adb exec-out screencap -p', { maxBuffer: 5e7, timeout: 15000 }); if (b.length > 1000) fs.writeFileSync(`${F}/${que}-${n}.png`, b); };
 (async () => {
   let u; for (let i = 0; i < 40 && !u; i++) { u = await fetch('http://127.0.0.1:9222/json').then(r => r.json()).then(l => l.find(p => p.url.includes('appassets'))).catch(() => null); if (!u) await dorm(1000); } if (!u) throw Error('la app no enseña el juego');
   console.log('  ', que, u.title, u.url); const w = new WS(u.webSocketDebuggerUrl, { handshakeTimeout: 10000 }), P = {}; let n = 0; await new Promise((ok, no) => { w.onopen = ok; w.onerror = e => no(Error('depuración: ' + e.message)); }); w.onmessage = m => { const o = JSON.parse(m.data); if (P[o.id]) P[o.id](o); };

@@ -162,7 +162,7 @@
   async function recount(M, round, field) {
     const { mode, res, letters } = round, S = VB.rules.script(mode, res, letters), traca = mode === 'traca', md = M.medio, nob = traca && !md, solo = M.players.length === 1; let fast = cfg.vel, skip = false, tarde = false, go; const next = new Promise(r => (go = r));
     /* Dos barras: abajo las palabras que vieron varios, arriba las de uno solo y lo que quedó sin ver. */
-    /* En el camino (M.medio) la barra dice además de quién es cada palabra, y una placa sobre la barra señala la mitad: es la que da el chorizo. La traca no tiene un total:
+    /* En el camino (M.medio) la barra dice además de quién es cada palabra, y un chorizo dentro de la barra señala la mitad: es la que da el chorizo. La traca no tiene un total:
        su barra mide el doble de lo que pide el chorizo, y solo cuenta lo de quien juega. */
     const mini = h('canvas.mini'), J = md && traca ? 0 : S.junt, R = md && traca ? md.n * 2 : S.total - J, bar = (cls, k, tot) => { const i = h('i'); return { i, el: h('div.tramo.' + cls, { style: { '--k': k } }, i), pon: q => i.style.setProperty('--q', Math.min(1, q / Math.max(1, tot))) }; }, kJ = J ? Math.max(md ? 0.02 : 0.1, J / Math.max(1, S.total)) : 0, baja = bar('junt', kJ, J), alta = bar('sola', 1, R), otro = md && !solo && !traca ? h('i.otro', { style: { '--c': M.players[1].color } }) : null; if (otro) alta.el.append(otro);
     const alto = '(100% - 54px)', raya = md ? h('div.medio' + (md.nuevo || !md.ya ? '' : '.ya'), { style: { bottom: md.n <= J ? `calc(${alto}*${kJ * md.n / J})` : `calc(${alto}*${kJ} + ${J ? 7 : 0}px + (${alto}*${1 - kJ} - ${J ? 7 : 0}px)*${(md.n - J) / R})` } }, pic('chorizo')) : null;
@@ -177,6 +177,7 @@
     const nap = async ms => { let a = performance.now(); while (ms > 0 && !skip && el.isConnected) { await wait(Math.min(40, ms / fast)); const b = performance.now(); ms -= (b - a) * fast; a = b; } };
     /* La fila de banderines se queda puesta: cambian las letras, y solo se añade uno cuando las palabras crecen. Una letra por banderín
        (la «qu», dos), para que la fila mida siempre lo que la palabra. */
+    const cuerda = new VB.Cordel(voz, bunt, vale);
     const fila = () => [...bunt.children].filter(s => !s.dataset.fuera);
     const banderas = (n, cls = '') => {
       const ya = fila(), antes = ya.map(s => s.offsetLeft), quieto = VB.calm(); bunt.className = `bunt n${Math.min(9, n)} ${cls}`; bunt.style.setProperty('--n', n); bunt.style.setProperty('--w', VB.tint(n)); bunt.style.setProperty('--wi', n === 6 || n > 7 ? '#fff' : 'var(--ink)');
@@ -187,7 +188,7 @@
       const F = fila(); F.forEach((s, q) => { s.style.setProperty('--i', q); s.firstChild.getAnimations().forEach(a => a.cancel()); s.firstChild.textContent = ''; }); return F;
     };
     const flags = (word, cls = '', paso = 0) => {
-      const F = banderas(word.length, cls); vale.replaceChildren(); bunt.setAttribute('aria-label', word);
+      const F = banderas(word.length, cls); vale.replaceChildren(); cuerda.tira(Math.min(1, (word.length - 3) / 5)); bunt.setAttribute('aria-label', word);
       [...word].forEach((c, q) => { const b = F[q].firstChild; b.textContent = c.toUpperCase(); if (!VB.calm()) b.animate([{ opacity: 0, transform: 'translateY(-40%) scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: q * paso, easing: 'cubic-bezier(.3,1.8,.5,1)', fill: 'backwards' }); });
     };
     /* Los puntos de la palabra: un sello que cuelga de la fila sin moverla. Cuanto más vale, más fuerte entra. */

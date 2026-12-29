@@ -35,7 +35,7 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 ## Dónde tocar
 - Puntos, modos y rivales: `js/rules.js` (n letras valen n − 2; las únicas, por 2).
 - Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`).
-- Pantallas y recuento: `js/screens.js`. Ronda: `js/round.js`. Tablero: `js/boardview.js`.
+- Pantallas y recuento: `js/screens.js` (el cordel de los banderines, `js/cordel.js`). Ronda: `js/round.js`. Tablero: `js/boardview.js`.
 - Chorizos del camino (mitad de las palabras de un nivel): `prepara` y `juega` en `js/camino.js`; la marca de la barra, en `recount` de `js/screens.js`.
 - Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música: `js/musica.js`. Sonidos y mezcla: `js/audio.js`. Reloj y consumo: `js/ritmo.js`.
 - Salas entre móviles: `js/sala.js`. Van cifradas por servidores MQTT públicos y gratuitos (lista al principio del fichero). No tienen garantía de servicio: si el juego crece, pon uno propio en esa lista.

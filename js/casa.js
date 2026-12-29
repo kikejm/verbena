@@ -40,7 +40,7 @@
       no(m) { if (m.q === 'vacia' && dentro && crea) { abro = true; return; } acaba(m.q); },
       estado(m) {
         yo = m.yo; jefe = m.jefe; J = new Map(m.J.map(j => [j.id, j])); if (m.g.ep !== g.ep || !dentro) { nueva(m.g, m.co); n = m.n; } else { g = m.g; co = m.co; } logs = m.logs || null; previas = m.mio || ''; if (des === null) des = m.h - Date.now(); reloj(); abro = false; perdida = 0; clearTimeout(aviso); rotulo(false);
-        H.manda({ t: 'p', p: { aus: null, ...mio } }); cola = cola.filter(x => x.n > m.n && x.ep === g.ep); n = Math.max(n, m.n); cola.forEach(x => H.pide(x)); if (finEp && finEp === g.ep) H.manda({ t: 'fin', ep: finEp }); if (quiero) H.manda(quiero); if (!dentro) { dentro = true; ok(); }
+        H.manda({ t: 'p', p: { aus: null, ...mio } }); if (VB.nube.clave()) H.manda({ t: 'cuenta', c: VB.nube.clave() }); cola = cola.filter(x => x.n > m.n && x.ep === g.ep); n = Math.max(n, m.n); cola.forEach(x => H.pide(x)); if (finEp && finEp === g.ep) H.manda({ t: 'fin', ep: finEp }); if (quiero) H.manda(quiero); if (!dentro) { dentro = true; ok(); }
       },
       j(m) { J.set(m.j.id, m.j); }, x(m) { J.delete(m.id); }, jefe(m) { jefe = m.id; }, g(m) { nueva(m.g, m.co); }, sola() { sola = 1; }, cierra(m) { if (m.ep === g.ep) { logs = m.logs; g = { ...g, fin: 1 }; } },
       w(m) { if (m.id === yo) { cola = cola.filter(x => x.n > m.n); return; } const j = J.get(m.id); if (!j) return; if (j.ep !== m.ep) { j.ep = m.ep; j.np = j.pt = 0; j.log = ''; } j.np++; j.pt += m.k; j.ul = m.l; if (m.x) j.log = (j.log ? j.log + ',' : '') + m.x; },

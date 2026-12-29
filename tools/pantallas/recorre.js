@@ -122,7 +122,7 @@ module.exports = async function recorre(vista, FOTOS) {
     async 'enlace de una sala en Android'() { const c = await ctx(YO), p = await abre(c); await p.evaluate(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Android' }); history.replaceState(null, '', '?mock&sala=OLEE'); VB.screens.invitacion(); }); await hasta(p, 'hoja:Entrar a la sala {0}'); await foto(p, 'hoja:Entrar a la sala {0}'); await recoge(p); await c.close(); },
     async 'cambio de idioma'() { const c = await ctx(YO), p = await abre(c); await pulsa(p, 'Ajustes'); await hasta(p, 'hoja:Ajustes'); await pulsa(p, 'Español'); await hasta(p, 'hoja:Idioma'); await p.evaluate(() => document.querySelector('.lenguas [lang=ca]').click()); await hasta(p, 'home'); await recoge(p); await c.close(); },
   };
-  const tareas = [explora, explora, ...Object.entries(G).map(([n, f]) => () => f().catch(e => R.fallos.push(`${n}: ${e.message.split('\n')[0]}`)))], N = +process.env.HILOS || 3; ocupados = 0;
+  const solo = process.env.SOLO, tareas = [...(solo ? [] : [explora, explora]), ...Object.entries(G).filter(([n]) => !solo || n.includes(solo)).map(([n, f]) => () => f().catch(e => R.fallos.push(`${n}: ${e.message.split('\n')[0]}`)))], N = +process.env.HILOS || 3; ocupados = 0;
   await Promise.all(Array.from({ length: N }, async () => { while (tareas.length) await tareas.shift()(); }));
   await b.close(); srv.close(); return { vista, segundos: Math.round((Date.now() - T0) / 1000), pasos: [...R.pasos.values()], datos: [...R.datos], fotos: R.fotos, botones: R.botones, errores: [...new Set(R.errores)], fallos: R.fallos };
 };

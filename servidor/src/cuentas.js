@@ -8,7 +8,7 @@ async function quien(req, B) { const m = /^Bearer ([a-z0-9]{12})\.([a-z0-9]{40})
 const llave = async (B, jugador) => { const clave = alAzar(40); return [clave, B.prepare('INSERT INTO llaves (huella, jugador, creada) VALUES (?,?,?)').bind(await huella(clave), jugador, Date.now())]; };
 
 export async function cuentas(req, env, ruta) {
-  const B = env.BD, ip = req.headers.get('CF-Connecting-IP') || 'local', t = Date.now(), metodo = req.method, alta = () => env.ALTAS.limit({ key: ip }).then(r => r.success);
+  const B = env.BD, ip = req.headers.get('CF-Connecting-IP') || 'local', t = Date.now(), metodo = req.method, alta = async () => !!env.PRUEBAS || env.ALTAS.limit({ key: ip }).then(r => r.success);
   if (ruta === 'cuenta' && metodo === 'POST') {
     if (!(await alta())) return mal(429, 'despacio'); const q = await req.json().catch(() => ({})), id = alAzar(12), [clave, mete] = await llave(B, id);
     await B.batch([B.prepare('INSERT INTO jugadores (id, creado, visto, idioma) VALUES (?,?,?,?)').bind(id, t, t, LENGUAS.includes(q.l) ? q.l : 'es'), mete]); return ok({ id, clave }, 201);

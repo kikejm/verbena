@@ -1,0 +1,19 @@
+[
+ {"id":"n1","v":"narra","t":"Este trozo de pan ha roto más familias que las herencias.","s":"Este trozo de pan ha roto *más *familias que las *herencias.","en":0.05},
+ {"id":"n2","v":"narra","t":"Todo empezó cuando Churri preguntó:","hueco":0.3},
+ {"id":"h1","v":"churri","t":"¿Quién quiere el pico?","s":"¿Quién quiere el *pico?","hueco":0.1},
+ {"id":"b1","v":"boti","t":"¿El pico? Eso es el cuscurro.","s":"¿El pico? Eso es el *cuscurro.","hueco":0.25},
+ {"id":"c1","v":"casta","t":"¡El currusco!","s":"¡El *currusco!","hueco":0.12},
+ {"id":"b2","v":"boti","t":"¡Cuscurro!","s":"*¡Cuscurro!","hueco":0.06},
+ {"id":"c2","v":"casta","t":"¡Currusco!","s":"*¡Currusco!","hueco":0.03},
+ {"id":"b3","v":"boti","t":"¡Cuscurro!","s":"*¡Cuscurro!","hueco":0.0,"vel":1.2},
+ {"id":"c3","v":"casta","t":"¡Currusco!","s":"*¡Currusco!","hueco":0.0,"vel":1.2},
+ {"id":"p1","v":"pimi","t":"En Galicia, corrosco.","s":"En Galicia, *corrosco.","hueco":0.3},
+ {"id":"e1","v":"bere","t":"Cantero, de toda la vida.","s":"*Cantero, de toda la vida.","hueco":0.15},
+ {"id":"d1","v":"dina","t":"¡Anda ya! ¡La puntica!","s":"¡Anda ya! ¡La *puntica!","hueco":0.12},
+ {"id":"n3","v":"narra","t":"A las tres de la tarde, el pueblo estaba en guerra.","s":"A las tres de la tarde, el pueblo estaba *en *guerra.","hueco":0.3},
+ {"id":"n4","v":"narra","t":"Y mientras tanto, Lola…","hueco":2.6},
+ {"id":"l1","v":"lola","t":"Yo lo llamo mío.","s":"Yo lo llamo *mío.","hueco":1.7},
+ {"id":"n5","v":"narra","t":"¿Cómo se llama en tu casa? Dilo en los comentarios, y di de dónde eres.","s":"¿Cómo se llama *en *tu *casa? Dilo en los comentarios, y di *de *dónde *eres.","hueco":0.9},
+ {"id":"n6","v":"narra","t":"Y si te gustan las palabras, hay un pueblo entero en mi perfil. Gratis.","s":"Y si te gustan las palabras, hay un pueblo entero *en *mi *perfil. *Gratis.","hueco":0.3}
+]

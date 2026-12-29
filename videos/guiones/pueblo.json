@@ -1,0 +1,21 @@
+[
+ {"id":"b1","v":"boti","t":"¡Hola!","en":0.12},
+ {"id":"n1","v":"narra","t":"En este pueblo, cada palabra solo se puede decir una vez.","s":"En este pueblo, *cada *palabra solo se puede decir *una *vez.","hueco":0.02},
+ {"id":"n2","v":"narra","t":"Boti acaba de gastar el hola.","s":"Boti acaba de gastar el *hola.","hueco":0.25},
+ {"id":"n3","v":"narra","t":"Los demás saludan con lo que queda.","hueco":0.12},
+ {"id":"c1","v":"casta","t":"¡Paraguas!","hueco":0.3},
+ {"id":"n4","v":"narra","t":"El panadero gastó la palabra pan el primer día.","s":"El panadero gastó la palabra *pan el primer día.","hueco":0.95},
+ {"id":"k1","v":"croque","t":"¡Ladrillo blandito! ¡Al rico ladrillo!","s":"¡Ladrillo *blandito! ¡Al rico *ladrillo!","hueco":0.18},
+ {"id":"n5","v":"narra","t":"Y te quiero lo gastó un señor en mil novecientos ochenta y siete.","s":"Y *«te *quiero» lo gastó un señor en *1987.=5","hueco":0.5},
+ {"id":"f1","v":"flan","t":"Te quiero.","hueco":0.45},
+ {"id":"n6","v":"narra","t":"Se lo dijo a un jamón.","s":"Se lo dijo a un *jamón.","hueco":0.45},
+ {"id":"n7","v":"narra","t":"Por eso, Churri lleva un año mirando a Lola sin decir nada.","s":"Por eso, Churri lleva *un *año mirando a Lola *sin *decir *nada.","hueco":0.75},
+ {"id":"n8","v":"narra","t":"Hasta que una noche fue al muro, a buscar una palabra que no hubiera encontrado nadie.","s":"Hasta que una noche fue *al *muro, a buscar una palabra que *no *hubiera *encontrado *nadie.","hueco":0.75},
+ {"id":"n9","v":"narra","t":"Luna. Gastada.","s":"Luna… *gastada.","hueco":0.55},
+ {"id":"n10","v":"narra","t":"Beso. Gastadísima.","s":"Beso… *gastadísima.","hueco":0.45},
+ {"id":"h1","v":"churri","t":"Alumbras.","s":"*Alumbras.","vel":0.78,"hueco":5.3},
+ {"id":"n11","v":"narra","t":"Y Lola le contestó con la palabra más bonita que quedaba.","s":"Y Lola le contestó con la palabra *más *bonita que quedaba.","hueco":3.9},
+ {"id":"l1","v":"lola","t":"Croqueta.","s":"*Croqueta.","vel":0.85,"hueco":0.45},
+ {"id":"n12","v":"narra","t":"El muro existe. Está en mi perfil, y se juega gratis.","s":"El muro *existe. Está *en *mi *perfil, y se juega *gratis.","hueco":1.3},
+ {"id":"n13","v":"narra","t":"Y en los comentarios, la misma norma. Una palabra cada uno, y no vale repetir.","s":"Y en los comentarios, *la *misma *norma: una palabra cada uno… y *no *vale *repetir.","hueco":0.3}
+]

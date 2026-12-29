@@ -45,7 +45,7 @@ const PANTALLAS = {
   'intro': P('ronda', 0, 0, 'Cartel de la ronda', 'Tipo de ronda y reglas. En línea pasa solo a los 6,5 s.'),
   'play': P('ronda', 1, 0, 'Ronda', 'El tablero. La comparten todos los modos.'),
   'hoja:Pausa': P('ronda', 2, 0, 'Pausa', 'Tapa el tablero y para el reloj. En línea el reloj sigue.'),
-  'count': P('ronda', 0, 1, 'Recuento', 'Primero las compartidas y luego las únicas, con una columna por jugador que sube con sus puntos. Si salen todas, jamón para todos. En el camino, un chorizo dentro de la barra señala la mitad de las palabras: quien llega se lleva un chorizo.'),
+  'count': P('ronda', 0, 1, 'Recuento', 'Primero las compartidas y luego las únicas, con una columna por jugador que sube con sus puntos. Si salen todas, jamón para todos. En el camino, de media cucaña cuelga un chorizo: es de quien encuentra la mitad de las palabras.'),
   'hoja:Repaso': P('ronda', 1, 1, 'Repaso', 'Palabras de cada cual y las que nadie vio.'),
   'rank': P('ronda', 2, 1, 'Clasificación', 'Cómo va la fiesta entre ronda y ronda. No sale si juega una sola persona.'),
   'podium': P('ronda', 0, 2, 'Podio', 'Final de la fiesta: puntos, palabras y puesto de cada cual, y la corona de quien encadena victorias.'),

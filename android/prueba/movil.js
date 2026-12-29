@@ -11,6 +11,7 @@ const foto = n => { const b = execSync('adb exec-out screencap -p', { maxBuffer:
   const e = JSON.parse(await di('VerbenaApp.estado()')); console.log('  ', JSON.stringify(e)); vale(e.app && e.version, 'arranca'); vale(e.play === false, 'sabe que no viene de Google Play');
   if (que === 'web') { vale(await di('VerbenaApp.anunciosHay()') === false, 'sin anuncios'); vale(await di('VB.anuncios.hay()') === false, 'y sin botones de anuncio'); await di("localStorage.setItem('verbena.marca', '\"sigue\"')"); await dorm(3000); process.exit(0); }
   vale(await di("localStorage.getItem('verbena.marca')") === '"sigue"', 'el progreso del APK sigue al pasar a la versión de Google Play');
+  vale(await di('VB.idioma.cur') === 'en', 'y el idioma del móvil también');
   vale(await di('VB.anuncios.quien') === 'nativa', 'los anuncios van por Android'); await di('VerbenaApp.anunciosPide()');
   await di('window.R = []; { const f = VB.anuncios.fin; VB.anuncios.fin = v => { R.push(v); f(v); }; } 1');
   for (const tipo of ['corte', 'premio']) {

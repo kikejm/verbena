@@ -44,6 +44,7 @@
       el.cierra = () => fin(); document.querySelector('#app').append(el); el.querySelector('button').focus({ preventScroll: true }); A.play('level', 3); setTimeout(() => A.play('lucky'), 260); VB.fx.rain(46); VB.fx.confetti(innerWidth / 2, innerHeight * 0.4, 40, 520); if (t === 'conf') { const antes = yo.conf; VB.fx.usa(k); await wait(300); VB.fx.rain(50); VB.fx.usa(antes); }
       if (v.actor) v.actor.play('dance', 9); await p; el.classList.add('bye'); await wait(190); el.remove();
     }
+    await VB.ayudas.entrega();
   }
   VB.premios = { COSAS, SERIE, lista, tengo, abiertos, nombre, da, origen, pista, vista, cara, viste, aplica, entrega, cola, baul };
 }

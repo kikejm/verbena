@@ -4320,3 +4320,459 @@ Un pour chaque niveau du chemin où tu trouves la moitié des mots.
 Eine für jedes Level auf dem Weg, in dem du die Hälfte der Wörter findest.
 Uno per ogni livello del percorso in cui trovi metà delle parole.
 Um por cada nível do caminho em que encontras metade das palavras.
+
+El siguiente, en {0} h y {1} min.
+El següent, en {0} h i {1} min.
+Next one in {0} h {1} min.
+Le prochain dans {0} h et {1} min.
+Das nächste in {0} Std. und {1} Min.
+Il prossimo tra {0} h e {1} min.
+O próximo, em {0} h e {1} min.
+
+Semana {0} de 4
+Setmana {0} de 4
+Week {0} of 4
+Semaine {0} sur 4
+Woche {0} von 4
+Settimana {0} di 4
+Semana {0} de 4
+
+Día {0}
+Dia {0}
+Day {0}
+Jour {0}
+Tag {0}
+Giorno {0}
+Dia {0}
+
+Regalo de hoy
+Regal d'avui
+Today's gift
+Cadeau du jour
+Geschenk von heute
+Regalo di oggi
+Presente de hoje
+
+Ya habías jugado otro día antes de estrenar los regalos. También cuenta.
+Ja havies jugat un altre dia abans d'estrenar els regals. També compta.
+You had already played another day before gifts arrived. It counts too.
+Tu avais déjà joué un autre jour avant l'arrivée des cadeaux. Il compte aussi.
+Du hast schon an einem Tag gespielt, bevor es Geschenke gab. Auch der zählt.
+Avevi già giocato un altro giorno prima dell'arrivo dei regali. Conta anche quello.
+Já tinhas jogado noutro dia antes de haver presentes. Também conta.
+
+Ya habías jugado {0} días antes de estrenar los regalos. También cuentan.
+Ja havies jugat {0} dies abans d'estrenar els regals. També compten.
+You had already played on {0} days before gifts arrived. They count too.
+Tu avais déjà joué {0} jours avant l'arrivée des cadeaux. Ils comptent aussi.
+Du hast schon an {0} Tagen gespielt, bevor es Geschenke gab. Auch die zählen.
+Avevi già giocato {0} giorni prima dell'arrivo dei regali. Contano anche quelli.
+Já tinhas jogado {0} dias antes de haver presentes. Também contam.
+
+Hay uno cada día desde medianoche. Si faltas, sigues donde lo dejaste.
+N'hi ha un cada dia des de mitjanit. Si faltes, continues on ho vas deixar.
+There is one every day from midnight. If you miss a day, you carry on where you left off.
+Il y en a un chaque jour dès minuit. Si tu manques un jour, tu reprends où tu en étais.
+Jeden Tag ab Mitternacht gibt es eins. Verpasst du einen Tag, geht es dort weiter, wo du warst.
+Ce n'è uno ogni giorno da mezzanotte. Se salti un giorno, riprendi da dove eri.
+Há um por dia a partir da meia-noite. Se faltares, continuas onde ficaste.
+
+Recoger los {0}
+Recull els {0}
+Collect all {0}
+Récupérer les {0}
+Alle {0} abholen
+Ritira tutti e {0}
+Recolher os {0}
+
+Recoger
+Recull
+Collect
+Récupérer
+Abholen
+Ritira
+Recolher
+
+Para ti
+Per a tu
+For you
+Pour toi
+Für dich
+Per te
+Para ti
+
+Dale un golpe
+Dona-li un cop
+Give it a whack
+Donne un coup
+Schlag einmal zu
+Dalle un colpo
+Dá-lhe uma pancada
+
+Dale tres golpes
+Dona-li tres cops
+Whack it three times
+Donne trois coups
+Schlag dreimal zu
+Dalle tre colpi
+Dá-lhe três pancadas
+
+Guardar para luego
+Guarda-la per a després
+Save for later
+Garder pour plus tard
+Für später aufheben
+Tieni per dopo
+Guardar para depois
+
+¡Una más!
+Una més!
+One more!
+Encore un !
+Noch einmal!
+Ancora uno!
+Só mais uma!
+
+¡Otra!
+Una altra!
+Again!
+Encore !
+Und noch mal!
+Di nuovo!
+Outra!
+
+Regalos
+Regals
+Gifts
+Cadeaux
+Geschenke
+Regali
+Presentes
+
+Toca uno para ver qué hace.
+Toca'n un per veure què fa.
+Tap one to see what it does.
+Touches-en un pour voir ce qu'il fait.
+Tippe einen an, um zu sehen, was er macht.
+Toccane uno per vedere cosa fa.
+Toca num para ver o que faz.
+
+Regalo diario
+Regal diari
+Daily gift
+Cadeau quotidien
+Tägliches Geschenk
+Regalo giornaliero
+Presente diário
+
+Si faltas un día, sigues donde lo dejaste.
+Si faltes un dia, continues on ho vas deixar.
+If you miss a day, you carry on where you left off.
+Si tu manques un jour, tu reprends où tu en étais.
+Verpasst du einen Tag, geht es dort weiter, wo du warst.
+Se salti un giorno, riprendi da dove eri.
+Se faltares um dia, continuas onde ficaste.
+
+Piñatas
+Pinyates
+Piñatas
+Piñatas
+Piñatas
+Pignatte
+Pinhatas
+
+Salen del regalo diario, de hacer las tres misiones del día y de los niveles 3, 7 y 10 de cada pueblo.
+Surten del regal diari, de fer les tres missions del dia i dels nivells 3, 7 i 10 de cada poble.
+You get them from the daily gift, from finishing the day's three missions and from levels 3, 7 and 10 of each town.
+Elles viennent du cadeau quotidien, des trois missions du jour et des niveaux 3, 7 et 10 de chaque village.
+Du bekommst sie im täglichen Geschenk, für die drei Aufgaben des Tages und in den Levels 3, 7 und 10 jedes Dorfes.
+Arrivano dal regalo giornaliero, dalle tre missioni del giorno e dai livelli 3, 7 e 10 di ogni paese.
+Vêm do presente diário, das três missões do dia e dos níveis 3, 7 e 10 de cada aldeia.
+
+Qué puede salir
+Què pot sortir
+What's inside
+Ce qu'il peut y avoir
+Was drin sein kann
+Cosa può uscire
+O que pode sair
+
+Potenciadores
+Potenciadors
+Boosters
+Bonus
+Booster
+Potenziamenti
+Potenciadores
+
+Llévate hasta dos a cada ronda, en el camino y contra la peña. Los que no uses vuelven contigo.
+Emporta-te'n fins a dos a cada ronda, al camí i contra la colla. Els que no facis servir tornen amb tu.
+Take up to two into each round, on the trail and against the gang. Any you don't use come back with you.
+Emportes-en jusqu'à deux par manche, sur le chemin et contre la bande. Ceux que tu n'utilises pas te restent.
+Nimm bis zu zwei in jede Runde mit, auf dem Weg und gegen die Bande. Was du nicht nutzt, behältst du.
+Portane fino a due in ogni round, nel percorso e contro la banda. Quelli che non usi restano a te.
+Leva até dois para cada ronda, no caminho e contra a malta. Os que não usares voltam contigo.
+
+En la de estrella, el primero siempre es épico o legendario.
+A la d'estrella, el primer sempre és èpic o llegendari.
+In the star piñata, the first one is always epic or legendary.
+Dans la piñata étoile, le premier est toujours épique ou légendaire.
+In der Stern-Piñata ist der erste immer episch oder legendär.
+Nella pignatta a stella, il primo è sempre epico o leggendario.
+Na de estrela, o primeiro é sempre épico ou lendário.
+
+Tras {0} potenciadores seguidos sin un épico ni un legendario, el siguiente lo es.
+Després de {0} potenciadors seguits sense cap èpic ni llegendari, el següent ho és.
+After {0} boosters in a row with no epic or legendary, the next one is.
+Après {0} bonus de suite sans épique ni légendaire, le suivant l'est.
+Nach {0} Boostern ohne epischen oder legendären ist der nächste einer.
+Dopo {0} potenziamenti di fila senza epici né leggendari, il successivo lo è.
+Após {0} potenciadores seguidos sem um épico nem um lendário, o seguinte é.
+
+Elige hasta dos. Solo se gastan si los usas.
+Tria'n fins a dos. Només es gasten si els fas servir.
+Pick up to two. They are only spent if you use them.
+Choisis-en jusqu'à deux. Ils ne partent que si tu les utilises.
+Wähle bis zu zwei. Verbraucht werden sie nur, wenn du sie nutzt.
+Scegline fino a due. Si consumano solo se li usi.
+Escolhe até dois. Só se gastam se os usares.
+
+No queda ninguna palabra larga
+No queda cap paraula llarga
+No long words left
+Il ne reste aucun mot long
+Kein langes Wort mehr übrig
+Non restano parole lunghe
+Não resta nenhuma palavra longa
+
+¡{0}!
+{0}!
+{0}!
+{0} !
+{0}!
+{0}!
+{0}!
+
+Premio por superarlo: {0}
+Premi per superar-lo: {0}
+Prize for beating it: {0}
+Prix si tu le réussis : {0}
+Preis, wenn du es schaffst: {0}
+Premio se lo superi: {0}
+Prémio por o superares: {0}
+
+Haz las tres y te llevas una piñata de barro.
+Fes les tres i t'emportes una pinyata de fang.
+Do all three and you win a clay piñata.
+Fais les trois et tu gagnes une piñata en terre cuite.
+Schaff alle drei und du bekommst eine Ton-Piñata.
+Completa tutte e tre e vinci una pignatta di terracotta.
+Faz as três e ganhas uma pinhata de barro.
+
+¡El mantón la para!
+El mantó l'atura!
+The shawl blocks it!
+Le châle l'arrête !
+Das Tuch hält sie auf!
+Lo scialle la ferma!
+O xaile trava-a!
+
+Abanico
+Ventall
+Fan
+Éventail
+Fächer
+Ventaglio
+Leque
+
+Para el reloj 8 segundos.
+Atura el rellotge 8 segons.
+Stops the clock for 8 seconds.
+Arrête le chrono 8 secondes.
+Hält die Uhr 8 Sekunden an.
+Ferma il tempo per 8 secondi.
+Para o relógio 8 segundos.
+
+Churro
+Xurro
+Churro
+Churro
+Churro
+Churro
+Churro
+
+Tus 3 palabras siguientes dan 1 punto más.
+Les teves 3 paraules següents donen 1 punt més.
+Your next 3 words give 1 extra point.
+Tes 3 prochains mots donnent 1 point de plus.
+Deine nächsten 3 Wörter bringen je 1 Punkt mehr.
+Le tue prossime 3 parole danno 1 punto in più.
+As tuas 3 palavras seguintes dão mais 1 ponto.
+
+Chivato
+Xivato
+Snitch
+Mouchard
+Petze
+Spifferone
+Bufo
+
+Te enseña una palabra larga.
+T'ensenya una paraula llarga.
+Shows you a long word.
+Te montre un mot long.
+Zeigt dir ein langes Wort.
+Ti mostra una parola lunga.
+Mostra-te uma palavra longa.
+
+Mantón
+Mantó
+Shawl
+Châle
+Tuch
+Scialle
+Xaile
+
+Se abre solo y para la primera trampa que te lancen.
+S'obre sol i atura la primera trampa que et llancin.
+Opens by itself and blocks the first trick thrown at you.
+S'ouvre tout seul et arrête le premier piège qu'on te lance.
+Öffnet sich von selbst und hält die erste Falle auf.
+Si apre da solo e ferma la prima trappola che ti lanciano.
+Abre-se sozinho e trava a primeira armadilha que te lançarem.
+
+Botijo
+Càntir
+Water jug
+Gargoulette
+Wasserkrug
+Brocca
+Moringa
+
+Para el reloj 18 segundos.
+Atura el rellotge 18 segons.
+Stops the clock for 18 seconds.
+Arrête le chrono 18 secondes.
+Hält die Uhr 18 Sekunden an.
+Ferma il tempo per 18 secondi.
+Para o relógio 18 segundos.
+
+Pandereta
+Pandereta
+Tambourine
+Tambourin
+Tamburin
+Tamburello
+Pandeireta
+
+Todo vale el doble durante 15 segundos.
+Tot val el doble durant 15 segons.
+Everything counts double for 15 seconds.
+Tout compte double pendant 15 secondes.
+15 Sekunden lang zählt alles doppelt.
+Tutto vale il doppio per 15 secondi.
+Tudo vale o dobro durante 15 segundos.
+
+Pitonisa
+Pitonissa
+Fortune teller
+Voyante
+Wahrsagerin
+Indovina
+Vidente
+
+Te enseña tres palabras largas, una detrás de otra.
+T'ensenya tres paraules llargues, una darrere l'altra.
+Shows you three long words, one after another.
+Te montre trois mots longs, l'un après l'autre.
+Zeigt dir drei lange Wörter, eins nach dem anderen.
+Ti mostra tre parole lunghe, una dopo l'altra.
+Mostra-te três palavras longas, uma a seguir à outra.
+
+Ramo
+Ram
+Bouquet
+Bouquet
+Blumenstrauß
+Mazzo di fiori
+Ramo
+
+Tus 3 palabras siguientes de cinco letras o más valen el doble.
+Les teves 3 paraules següents de cinc lletres o més valen el doble.
+Your next 3 words of five letters or more count double.
+Tes 3 prochains mots de cinq lettres ou plus comptent double.
+Deine nächsten 3 Wörter ab fünf Buchstaben zählen doppelt.
+Le tue prossime 3 parole di cinque lettere o più valgono il doppio.
+As tuas 3 palavras seguintes de cinco letras ou mais valem o dobro.
+
+Duende
+Follet
+Goblin
+Lutin
+Kobold
+Folletto
+Duende
+
+Para el reloj 15 segundos y, mientras, todo vale el triple.
+Atura el rellotge 15 segons i, mentrestant, tot val el triple.
+Stops the clock for 15 seconds, and everything counts triple meanwhile.
+Arrête le chrono 15 secondes et, pendant ce temps, tout compte triple.
+Hält die Uhr 15 Sekunden an, und solange zählt alles dreifach.
+Ferma il tempo per 15 secondi e intanto tutto vale il triplo.
+Para o relógio 15 segundos e, entretanto, tudo vale o triplo.
+
+Piñata de barro
+Pinyata de fang
+Clay piñata
+Piñata en terre cuite
+Ton-Piñata
+Pignatta di terracotta
+Pinhata de barro
+
+Piñata de papel
+Pinyata de paper
+Paper piñata
+Piñata en papier
+Papier-Piñata
+Pignatta di carta
+Pinhata de papel
+
+Piñata de estrella
+Pinyata d'estrella
+Star piñata
+Piñata étoile
+Stern-Piñata
+Pignatta a stella
+Pinhata de estrela
+
+Común
+Comú
+Common
+Commun
+Gewöhnlich
+Comune
+Comum
+
+Raro
+Rar
+Rare
+Rare
+Selten
+Raro
+Raro
+
+Épico
+Èpic
+Epic
+Épique
+Episch
+Epico
+Épico
+
+Legendario
+Llegendari
+Legendary
+Légendaire
+Legendär
+Leggendario
+Lendário

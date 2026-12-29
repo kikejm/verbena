@@ -1,0 +1,169 @@
+/* Potenciadores, piñatas y regalo diario.
+   Potenciadores: ayudas que se eligen antes de una ronda (dos como mucho) y se gastan al usarlas. Solo en el camino y contra la peña:
+   en el reto del día, en las salas y al pasar el móvil todo el mundo juega con lo mismo.
+   Piñatas: los cofres del juego. Salen del regalo diario, de las misiones y de los niveles 3, 7 y 10 de cada pueblo.
+   Regalo diario: uno por día de calendario del móvil (cambia a medianoche, como el reto y las misiones). Faltar no quita nada: se sigue donde se dejó. */
+{
+  const { h, di, store, wait } = VB, U = VB.ui, A = VB.audio, D = VB.dias, stats = VB.logros.stats, img = (k, cls = '') => h('img' + cls, { src: `img/ayudas/${k}.webp`, alt: '', draggable: 'false' });
+  /* r: rareza. nec: cuándo sirve («pts», solo si cuentan los puntos; «tramp», solo con trampas).
+     Lo que aporta cada uno se midió con partidas simuladas de 90 s: comunes, de un 5 a un 15 % más; raros, un 17; épicos, de un 12 a un 35; el legendario, casi la mitad. */
+  const RAREZA = ['Común', 'Raro', 'Épico', 'Legendario'];
+  const TIPO = {
+    abanico: { r: 0, n: 'Abanico', q: 'Para el reloj 8 segundos.', frio: 8 },
+    churro: { r: 0, n: 'Churro', q: 'Tus 3 palabras siguientes dan 1 punto más.', nec: 'pts', mas: 3 },
+    chivato: { r: 0, n: 'Chivato', q: 'Te enseña una palabra larga.', ve: 1 },
+    manton: { r: 0, n: 'Mantón', q: 'Se abre solo y para la primera trampa que te lancen.', nec: 'tramp', solo: true },
+    botijo: { r: 1, n: 'Botijo', q: 'Para el reloj 18 segundos.', frio: 18 },
+    pandereta: { r: 1, n: 'Pandereta', q: 'Todo vale el doble durante 15 segundos.', nec: 'pts', x: 2, s: 15 },
+    pitonisa: { r: 2, n: 'Pitonisa', q: 'Te enseña tres palabras largas, una detrás de otra.', ve: 3 },
+    ramo: { r: 2, n: 'Ramo', q: 'Tus 3 palabras siguientes de cinco letras o más valen el doble.', nec: 'pts', largas: 3 },
+    duende: { r: 3, n: 'Duende', q: 'Para el reloj 15 segundos y, mientras, todo vale el triple.', frio: 15, x: 3, s: 15 }
+  };
+  const IDS = Object.keys(TIPO), DE = [0, 1, 2, 3].map(r => IDS.filter(k => TIPO[k].r === r)), LLEVA = 2;
+  /* n: cuántos potenciadores trae. p: probabilidad de cada rareza, en %. fija: el primero es épico o mejor. */
+  const PINATA = { barro: { n: 1, p: [74, 22, 4, 0], t: 'Piñata de barro' }, papel: { n: 2, p: [58, 30, 10, 2], t: 'Piñata de papel' }, estrella: { n: 3, p: [42, 36, 17, 5], fija: true, t: 'Piñata de estrella' } }, CLASES = Object.keys(PINATA);
+  /* Tras doce potenciadores seguidos sin un épico, el siguiente lo es. */
+  const SECO = 12, NIVELES = { 2: 'barro', 6: 'papel', 9: 'estrella' };
+  /* Cuatro semanas, cada una mejor que la anterior y con lo mejor en el séptimo día. Después vuelve a empezar. */
+  const CAL = [['abanico', 1], ['chivato', 1], ['p_barro', 1], ['churro', 2], ['pandereta', 1], ['chivato', 2], ['p_papel', 1],
+    ['abanico', 2], ['p_barro', 1], ['botijo', 1], ['chivato', 2], ['p_papel', 1], ['pandereta', 1], ['p_estrella', 1],
+    ['churro', 2], ['p_papel', 1], ['botijo', 1], ['p_papel', 1], ['chivato', 3], ['pandereta', 2], ['p_estrella', 1],
+    ['botijo', 1], ['p_papel', 1], ['pandereta', 2], ['p_papel', 1], ['pitonisa', 1], ['botijo', 2], ['p_estrella', 1, 'duende']];
+
+  /* n: potenciadores. pin: piñatas sin romper. seco: cuántos seguidos sin épico. cal: regalos diarios recogidos. dia: el último. debe: días de antes por recoger. lleva: lo elegido la última vez. */
+  const viejo = store.get('ayudas', null), S = Object.assign({ n: {}, pin: {}, seco: 0, cal: 0, dia: '', debe: 0, lleva: [], mis: 0 }, viejo), guarda = () => store.set('ayudas', S), nuevas = [];
+  const tiene = k => S.n[k] || 0, mete = (k, n = 1) => { S.n[k] = tiene(k) + n; }, pinatas = () => CLASES.reduce((s, k) => s + (S.pin[k] || 0), 0);
+  const clave = ms => { const d = new Date(ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+
+  /* Quien ya jugaba: el juego no guardaba en qué días se entraba, pero dejó rastro. Cuentan los retos hechos en su día, la fecha de cada premio
+     y jamón, y la última vez que se abrió. Lo que salga es un mínimo seguro. */
+  function antes() {
+    const hoy = D.hoy(), T = new Set(), K = new Set(), P = VB.premios.baul.tengo, t = store.get('temporada', {}).dia;
+    for (const k in P) if (P[k] > 1e12) T.add(clave(P[k])); for (const j of stats.jam || []) if (j.d) T.add(clave(j.d)); if (t) T.add(new Date(t * 864e5).toISOString().slice(0, 10)); if (stats.day) T.add(stats.day);
+    try { for (const k of Object.keys(localStorage)) { const m = k.match(/^verbena\.reto\.(\d{4}-\d\d-\d\d)/); if (m) K.add(m[1]); } } catch { /* sin guardado */ }
+    /* Un reto de otro día jugado más tarde también deja su ficha: si hay más fichas que retos en su día, no se sabe cuáles sobran y no se suman. */
+    if (K.size <= (stats.retos || 0)) K.forEach(k => T.add(k));
+    return Math.min(CAL.length - 1, Math.max([...T].filter(k => k < hoy).length, (stats.retos || 0) - (stats.day === hoy ? 1 : 0)));
+  }
+  if (!viejo) {
+    if (stats.rounds || stats.games) S.debe = antes();
+    const f = store.get('camino', {}).f || []; let z = 0; for (let n = 9; n < f.length; n += 10) if (f[n]) z++; if (z) S.pin.estrella = z; S.camino = z; guarda();
+  }
+
+  /* ---------- piñatas ---------- */
+  function da(k) { S.pin[k] = (S.pin[k] || 0) + 1; nuevas.push(k); guarda(); }
+  function sortea(p, min) { const q = p.map((v, i) => (i < min ? 0 : v)); let x = Math.random() * q.reduce((a, b) => a + b); const r = q.findIndex(v => (x -= v) < 0); return r < 0 ? min : r; }
+  /* Lo que trae queda guardado antes de enseñarlo: cerrar el juego a medias ni lo pierde ni lo cambia. */
+  function abre(k) {
+    if (!S.pin[k]) return []; S.pin[k]--; const T = PINATA[k], L = [];
+    for (let i = 0; i < T.n; i++) { const r = sortea(T.p, (T.fija && !i) || S.seco >= SECO ? 2 : 0); S.seco = r > 1 ? 0 : S.seco + 1; const O = DE[r].filter(x => !L.includes(x)), B = O.length ? O : DE[r], id = B[Math.floor(Math.random() * B.length)]; mete(id); L.push(id); }
+    guarda(); return L;
+  }
+  /* Las tres misiones del día, hechas. */
+  function mision(dia) { if (S.mis >= dia) return; S.mis = dia; da('barro'); }
+  const nivel = i => NIVELES[i] && da(NIVELES[i]);
+
+  /* ---------- regalo diario ---------- */
+  const deHoy = () => S.dia < D.hoy(), pendientes = () => S.debe + (deHoy() ? 1 : 0), regalo = i => CAL[i % CAL.length];
+  function recoge() { const L = []; for (let q = pendientes(), i = 0; i < q; i++) { const [k, n, mas] = regalo(S.cal++); L.push([k, n]); if (mas) L.push([mas, 1]); } S.debe = 0; S.dia = D.hoy(); for (const [k, n] of L) k.startsWith('p_') ? (S.pin[k.slice(2)] = (S.pin[k.slice(2)] || 0) + n) : mete(k, n); guarda(); return L; }
+  const nombre = k => di(k.startsWith('p_') ? PINATA[k.slice(2)].t : TIPO[k].n);
+  const falta = () => { const a = new Date(), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1), m = Math.max(1, Math.ceil((b - a) / 6e4)); return di('El siguiente, en {0} h y {1} min.', Math.floor(m / 60), m % 60); };
+  /* Los siete días de la semana en la que se va. */
+  function tira() {
+    const q = pendientes(), base = Math.floor((q ? S.cal + q - 1 : Math.max(0, S.cal - 1)) / 7) * 7;
+    return h('div.sietedias', {}, h('p.small', {}, h('b', {}, di('Semana {0} de 4', Math.floor(base / 7) % 4 + 1))), h('ol', {}, [0, 1, 2, 3, 4, 5, 6].map(j => { const i = base + j, [k, n, mas] = regalo(i), ya = i < S.cal, toca = !ya && i < S.cal + q; return h('li' + (ya ? '.ya' : toca ? '.toca' : '') + (j === 6 ? '.gordo' : ''), { 'aria-label': di('Día {0}', j + 1) + ': ' + nombre(k) + (n > 1 ? ' ×' + n : '') }, h('small', {}, di('Día {0}', j + 1)), h('span', {}, img(k), mas ? img(mas) : null), n > 1 ? h('b', {}, '×' + n) : null); })));
+  }
+  let visto = '';
+  function hoja() {
+    const q = pendientes(), pasado = S.debe; if (!q || document.querySelector('.veil')) return; visto = D.hoy();
+    const s = U.sheet(di('Regalo de hoy'), pasado ? h('p.small', {}, di(pasado === 1 ? 'Ya habías jugado otro día antes de estrenar los regalos. También cuenta.' : 'Ya habías jugado {0} días antes de estrenar los regalos. También cuentan.', pasado)) : null, tira(), h('p.small', {}, di('Hay uno cada día desde medianoche. Si faltas, sigues donde lo dejaste.')),
+      U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), () => { s.end(); entregaDiaria(); }));
+    s.el.classList.add('diaria');
+  }
+  async function entregaDiaria() { const L = recoge(); await botin(di('Para ti'), L); for (const [k, n] of L) if (k.startsWith('p_')) for (let i = 0; i < n; i++) if (!(await rompe(k.slice(2)))) return refresca(); refresca(); }
+  const refresca = () => { const b = document.querySelector('.home>.regalos'); if (b) b.replaceWith(boton()); if (document.querySelector('.screen.regalia')) pantalla(volver0); };
+  /* Al abrir el juego, una vez al día. A quien estrena el juego se le deja jugar antes. */
+  function saluda() { if (!stats.rounds || !pendientes() || visto === D.hoy()) return; setTimeout(() => { if (document.querySelector('.home') && !document.querySelector('.veil')) hoja(); }, 650); }
+
+  /* ---------- enseñar lo ganado ---------- */
+  const carta = (k, n, i = 0) => { const T = TIPO[k]; return h('li.carta' + (T ? '.r' + T.r : '.pi'), { style: { '--i': i } }, img(k), h('b', {}, nombre(k), n > 1 ? h('em', {}, ' ×' + n) : null), T ? h('small', {}, di(RAREZA[T.r])) : null, T ? h('p', {}, di(T.q)) : null); };
+  function velo(cls, titulo, ...kids) { const el = h('div.veil.regalo.' + cls, { role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo }, h('div.rayos', { 'aria-hidden': 'true' }), h('div.caja', {}, h('h2', {}, titulo), kids)); document.querySelector('#app').append(el); return el; }
+  const quita = async el => { el.classList.add('bye'); await wait(190); el.remove(); };
+  async function botin(titulo, L) {
+    const J = {}; for (const [k, n] of L) J[k] = (J[k] || 0) + n; let fin; const p = new Promise(r => (fin = r)), N = Object.entries(J), el = velo('botin', titulo, h('ul.cartas' + (N.length > 3 ? '.muchas' : ''), {}, N.map(([k, n], i) => carta(k, n, i))), U.ticket(di('Seguir'), () => fin())); el.cierra = () => fin(); el.querySelector('button').focus({ preventScroll: true });
+    A.play('level', 3); VB.fx.rain(40); await p; await quita(el);
+  }
+  /* Tres golpes y revienta. Devuelve false si se guarda para luego. */
+  async function rompe(k) {
+    if (!S.pin[k]) return true; let fin, g = 0, rota = false; const p = new Promise(r => (fin = r)), T = PINATA[k], G = VB.calm() ? 1 : 3, dibujo = img('p_' + k), hucha = h('button.colgada', { type: 'button', 'aria-label': di('Dale un golpe') }, dibujo), pie = h('p.lema', { role: 'status' }, di(G > 1 ? 'Dale tres golpes' : 'Dale un golpe')), pies = h('div.pies', {}, U.plain(di('Guardar para luego'), () => fin(false)));
+    const el = velo('pinata', di(T.t), h('div.obj', {}, hucha), pie, pies); el.cierra = () => fin(rota); hucha.focus({ preventScroll: true });
+    hucha.onclick = async () => {
+      if (rota) return; g++; A.boot(); A.buzz(g < G ? 25 : [30, 20, 70]); const b = hucha.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height * 0.58; hucha.classList.remove('golpe'); void hucha.offsetWidth; hucha.classList.add('golpe'); hucha.style.setProperty('--g', g);
+      if (g < G) { A.play('claim'); VB.fx.confetti(x, y, 12 + g * 8, 320); pie.textContent = di(g === G - 1 ? '¡Una más!' : '¡Otra!'); return; }
+      rota = true; const L = abre(k); A.play('boom'); for (const c of ['#ee1f35', '#ffc21f', '#2553dc']) VB.fx.shatter(x, y, b.width * 0.3, c); VB.fx.confetti(x, y, 90, 620); VB.fx.rain(60); hucha.classList.add('rota'); pies.replaceChildren(); pie.textContent = ''; await wait(VB.calm() ? 60 : 420); if (!el.isConnected) return;
+      const mejor = Math.max(...L.map(i => TIPO[i].r)); A.play(mejor > 1 ? 'level' : 'lucky', 3); if (mejor > 1) VB.fx.confetti(innerWidth / 2, innerHeight * 0.35, 60, 560); el.querySelector('.obj').replaceWith(h('ul.cartas', {}, L.map((i, q) => carta(i, 1, q)))); el.classList.add('r' + mejor); U.say(L.map(nombre).join(', ')); const t = U.ticket(di('Seguir'), () => fin(true)); pies.replaceChildren(t); t.focus({ preventScroll: true });
+    };
+    const r = await p; await quita(el); return r;
+  }
+  /* Las que se acaban de ganar, después de los premios. */
+  async function entrega() { while (nuevas.length) if (!(await rompe(nuevas.shift()))) nuevas.length = 0; }
+
+  /* ---------- pantalla de regalos ---------- */
+  function boton() { const n = pinatas() + (pendientes() ? 1 : 0); return h('button.regalos', { type: 'button', 'aria-label': di('Regalos') + (n ? ': ' + n : ''), onclick: U.tap(() => pantalla(VB.screens.home)) }, img('p_estrella'), n ? h('b', {}, n) : null); }
+  let volver0 = null;
+  function pantalla(volver) {
+    volver0 = volver; const { fija, top } = VB.screens.piezas, q = pendientes(), info = h('p.small.info', { role: 'status' }, di('Toca uno para ver qué hace.'));
+    const casilla = k => { const T = TIPO[k], n = tiene(k), b = h('button.pote.r' + T.r + (n ? '' : '.nada'), { type: 'button', 'aria-label': `${di(T.n)}. ${di(RAREZA[T.r])}. ${n}` }, img(k), h('b', {}, n), h('small', {}, di(T.n))); b.onclick = U.tap(() => { info.replaceChildren(h('b', {}, `${di(T.n)} (${di(RAREZA[T.r]).toLowerCase()}). `), di(T.q)); [...b.parentNode.children].forEach(x => x.classList.toggle('sel', x === b)); }); return b; };
+    return U.show(() => fija('regalia', top(di('Regalos'), volver), [
+      h('section', {}, h('h2', {}, di('Regalo diario')), tira(), q ? U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), entregaDiaria) : h('p.small', {}, falta()), h('p.small', {}, di('Si faltas un día, sigues donde lo dejaste.'))),
+      h('section', {}, h('h2', {}, di('Piñatas')), h('div.colgadas', {}, CLASES.map(k => { const n = S.pin[k] || 0; return h('button' + (n ? '' : '.nada'), { type: 'button', disabled: !n, 'aria-label': `${di(PINATA[k].t)}: ${n}`, onclick: U.tap(async () => { await rompe(k); refresca(); }) }, img('p_' + k), h('b', {}, n), h('small', {}, di(PINATA[k].t))); })), h('p.small', {}, di('Salen del regalo diario, de hacer las tres misiones del día y de los niveles 3, 7 y 10 de cada pueblo.')), U.plain(di('Qué puede salir'), odds)),
+      h('section', {}, h('h2', {}, di('Potenciadores')), h('div.potes', {}, IDS.map(casilla)), info, h('p.small', {}, di('Llévate hasta dos a cada ronda, en el camino y contra la peña. Los que no uses vuelven contigo.')))
+    ], U.ticket(di('Listo'), volver)), { scene: 'home', quick: !!document.querySelector('.regalia') });
+  }
+  /* Las probabilidades, a la vista. */
+  function odds() {
+    const s = U.sheet(di('Qué puede salir'), h('div.odds', {}, h('table', {}, h('tr', {}, h('th'), RAREZA.map((r, i) => h('th.r' + i, {}, di(r)))), CLASES.map(k => h('tr', {}, h('th', {}, img('p_' + k), h('small', {}, '×' + PINATA[k].n)), PINATA[k].p.map(p => h('td', {}, p + ' %')))))), h('p.small', {}, di('En la de estrella, el primero siempre es épico o legendario.')), h('p.small', {}, di('Tras {0} potenciadores seguidos sin un épico ni un legendario, el siguiente lo es.', SECO)), U.ticket(di('Listo'), () => s.end()));
+  }
+
+  /* ---------- elegir antes de la ronda ---------- */
+  const sirve = (k, c) => !TIPO[k].nec || !!c[TIPO[k].nec];
+  /* c: { pts, tramp }. Devuelve null si no hay nada que llevar. sel() da lo elegido. */
+  function mochila(c) {
+    const L = IDS.filter(k => tiene(k) && sirve(k, c)); if (!L.length) return null; let sel = S.lleva.filter(k => L.includes(k)).slice(0, LLEVA); L.sort((a, b) => sel.includes(b) - sel.includes(a)); const info = h('p.small', { role: 'status' }), dice = k => { info.textContent = k ? `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` : di('Elige hasta dos. Solo se gastan si los usas.'); };
+    const pon = () => B.forEach(b => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.k)))), B = L.map(k => h('button.pote.r' + TIPO[k].r, { type: 'button', 'data-k': k, 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, onclick: U.tap(() => { sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k].slice(-LLEVA); S.lleva = sel; guarda(); pon(); dice(k); }) }, img(k), h('b', {}, tiene(k)), h('small', {}, di(TIPO[k].n)))); pon(); dice(sel[0]);
+    const el = h('div.mochila', {}, h('h3', {}, di('Potenciadores')), h('div.fila', {}, B), info); el.sel = () => sel.slice(); return el;
+  }
+
+  /* ---------- durante la ronda ---------- */
+  /* op: { on(), larga(previa), pista(camino), texto(t, color), reloj, act }. Quien juega lo toca cuando quiere; se gasta en ese momento. */
+  class Bolsillo {
+    constructor(ids, op) {
+      this.op = op; this.frio = this.xs = this.x = this.mas = this.largas = this.ve = 0; this.pal = null; this.B = {}; this.el = h('div.bolsillo', {}, ids.filter(k => TIPO[k] && tiene(k)).slice(0, LLEVA).map(k => { const b = this.B[k] = h('button.pote.r' + TIPO[k].r, { type: 'button', 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` }, img(k), h('b')); b.onclick = () => this.usa(k); return b; }));
+    }
+    gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); }
+    marca(k, q, n) { const b = this.B[k]; if (!b) return; b.classList.toggle('activo', q > 0); b.classList.toggle('fin', q <= 0); b.style.setProperty('--q', q); b.lastChild.textContent = q > 0 && n ? n : ''; }
+    usa(k) {
+      const T = TIPO[k], b = this.B[k]; if (!this.op.on() || b.classList.contains('usado')) return; A.boot(); if (T.solo) return U.toast(di(T.q));
+      if (T.ve) { if (this.ve) return; if (!this.enseña()) return U.toast(di('No queda ninguna palabra larga')); this.ve = T.ve; this.kv = k; }
+      this.gasta(k); A.play('lucky'); A.buzz([15, 30, 25]); this.op.act.play('ole', 1.2); this.op.texto(di('¡{0}!', di(T.n)), ['#fff8ef', '#8fe0ff', '#e3b0ff', '#ffd95e'][T.r]); U.say(`${di(T.n)}. ${di(T.q)}`); const r = b.getBoundingClientRect(); VB.fx.sparks(r.left + r.width / 2, r.top + r.height / 2, 18, '#ffcf3b', 280);
+      if (T.frio) this.frio += T.frio; if (T.x) { this.x = Math.max(T.x, this.xs > 0 ? this.x : 0); this.xs = Math.max(this.xs, T.s); } if (T.mas) this.mas = T.mas; if (T.largas) this.largas = T.largas; this.pinta();
+    }
+    pinta() {
+      this.op.reloj.classList.toggle('helado', this.frio > 0);
+      for (const k in this.B) { const T = TIPO[k]; if (T.solo || !this.B[k].classList.contains('usado')) continue; const [v, tot] = T.x ? [this.xs, T.s] : T.frio ? [this.frio, T.frio] : T.mas ? [this.mas, T.mas] : T.largas ? [this.largas, T.largas] : [this.kv === k ? this.ve : 0, T.ve]; this.marca(k, Math.min(1, v / tot), Math.ceil(v)); }
+    }
+    /* Cada cuadro. Devuelve true mientras el reloj está parado. */
+    paso(dt) { if (!this.frio && !this.xs) return false; const quieto = this.frio > 0; this.frio = Math.max(0, this.frio - dt); this.xs = Math.max(0, this.xs - dt); this.pinta(); return quieto; }
+    /* Los puntos de una palabra de n letras. Los multiplicadores no se multiplican entre sí: manda el mayor. */
+    puntos(pts, n) { const x = this.xs > 0 ? this.x : 1; let q = x; if (this.largas && n >= 5 && x < 2) { q = 2; this.largas--; } let m = 0; if (this.mas) { m = 1; this.mas--; } if (q > 1 || m) { this.pinta(); this.extra = q > 1 ? '×' + q : '+1'; } else this.extra = ''; return pts * q + m; }
+    /* Se ha formado una palabra: si era la señalada, a por la siguiente. Si era otra, la señal vuelve. */
+    buena(w) { if (!this.ve) return; if (this.pal === w) { this.ve--; this.pal = null; this.pinta(); } if (this.ve) setTimeout(() => { if (this.op.on() && this.ve && !this.enseña()) { this.ve = 0; this.pinta(); } }, 520); }
+    enseña() { const L = this.op.larga(this.pal); if (!L) return false; this.pal = L[0]; this.op.pista(L[1]); return true; }
+    /* Llega una trampa. */
+    para() { const b = this.B.manton; if (!b || b.classList.contains('usado')) return false; this.gasta('manton'); return true; }
+    fin() { this.op.reloj.classList.remove('helado'); this.el.inert = true; }
+  }
+  VB.ayudas = { TIPO, IDS, PINATA, CAL, NIVELES, S, da, abre, mision, nivel, nuevas, pendientes, recoge, hoja, saluda, rompe, entrega, boton, pantalla, mochila, Bolsillo, img };
+  /* Quien estrena esto con las misiones de hoy ya hechas también se lleva la suya. */
+  VB.temporada.repasa();
+}

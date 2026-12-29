@@ -140,20 +140,20 @@
 
   /* ---------- elegir antes de la ronda ---------- */
   const sirve = (k, c) => !TIPO[k].nec || !!c[TIPO[k].nec];
-  /* c: { pts, tramp, gast }. gast: los ya usados en esta partida, que salen en gris; solo vale uno de cada tipo. Devuelve null si no hay nada que llevar. sel() da lo elegido. */
+  /* c: { pts, tramp }. Devuelve null si no hay nada que llevar. sel() da lo elegido. */
   function mochila(c) {
-    const G = c.gast || [], L = IDS.filter(k => (tiene(k) || G.includes(k)) && sirve(k, c)); if (!L.length) return null; let sel = S.lleva.filter(k => L.includes(k) && !G.includes(k)).slice(0, LLEVA); L.sort((a, b) => sel.includes(b) - sel.includes(a) || G.includes(a) - G.includes(b)); const info = h('p.small', { role: 'status' }), dice = k => { info.textContent = k ? `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` : di('Elige hasta dos. Solo se gastan si los usas.'); };
-    const pon = () => B.forEach(b => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.k)))), B = L.map(k => explica(h('button.pote.r' + TIPO[k].r + (G.includes(k) ? '.nada' : ''), { type: 'button', 'data-k': k, 'aria-disabled': G.includes(k) ? 'true' : null, 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, onclick: G.includes(k) ? null : U.tap(() => { sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k].slice(-LLEVA); S.lleva = sel; guarda(); pon(); dice(k); }) }, img(k), h('b', {}, tiene(k)), h('small', {}, di(TIPO[k].n))), k)); pon(); dice(sel[0]);
+    const L = IDS.filter(k => tiene(k) && sirve(k, c)); if (!L.length) return null; let sel = S.lleva.filter(k => L.includes(k)).slice(0, LLEVA); L.sort((a, b) => sel.includes(b) - sel.includes(a)); const info = h('p.small', { role: 'status' }), dice = k => { info.textContent = k ? `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` : di('Elige hasta dos. Solo se gastan si los usas.'); };
+    const pon = () => B.forEach(b => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.k)))), B = L.map(k => explica(h('button.pote.r' + TIPO[k].r, { type: 'button', 'data-k': k, 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, onclick: U.tap(() => { sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k].slice(-LLEVA); S.lleva = sel; guarda(); pon(); dice(k); }) }, img(k), h('b', {}, tiene(k)), h('small', {}, di(TIPO[k].n))), k)); pon(); dice(sel[0]);
     const el = h('div.mochila', {}, h('h3', {}, di('Potenciadores')), h('div.fila', {}, B), info); el.sel = () => sel.slice(); return el;
   }
 
   /* ---------- durante la ronda ---------- */
-  /* op: { on(), larga(previa), pista(camino), texto(t, color), reloj, act, usado(k) }. Quien juega lo toca cuando quiere; se gasta en ese momento. */
+  /* op: { on(), larga(previa), pista(camino), texto(t, color), reloj, act }. Quien juega lo toca cuando quiere; se gasta en ese momento. Uno de cada tipo por ronda: usado, queda en gris hasta la siguiente. */
   class Bolsillo {
     constructor(ids, op) {
       this.op = op; this.frio = this.xs = this.x = this.mas = this.largas = this.ve = 0; this.pal = null; this.B = {}; this.el = h('div.bolsillo', {}, ids.filter(k => TIPO[k] && tiene(k)).slice(0, LLEVA).map(k => { const b = this.B[k] = h('button.pote.r' + TIPO[k].r, { type: 'button', 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` }, img(k), h('b')); b.onclick = () => this.usa(k); return explica(b, k); }));
     }
-    gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); this.B[k].setAttribute('aria-disabled', 'true'); if (this.op.usado) this.op.usado(k); }
+    gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); this.B[k].setAttribute('aria-disabled', 'true'); }
     marca(k, q, n) { const b = this.B[k]; if (!b) return; b.classList.toggle('activo', q > 0); b.style.setProperty('--q', q); b.lastChild.textContent = q > 0 && n ? n : ''; }
     usa(k) {
       const T = TIPO[k], b = this.B[k]; if (!this.op.on() || b.classList.contains('usado')) return; A.boot(); if (T.solo) return U.toast(di(T.q));

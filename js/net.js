@@ -52,8 +52,6 @@
   /* El juego pasa a segundo plano o vuelve: se avisa a las salas abiertas. */
   const vivas = new Set(), fondo = si => vivas.forEach(t => t.set({ aus: si ? 1 : null }));
   document.addEventListener('visibilitychange', () => fondo(document.hidden));
-  /* Palabras de la ronda en una cadena corta: palabra:camino:décimas:puntos */
-  const pack = log => log.slice(-105).map(x => [x.w, x.path.map(i => i.toString(36)).join(''), Math.round(x.t * 10).toString(36), x.pts.toString(36)].join(':')).join(',');
-  function unpack(s) { return s.split(',').filter(Boolean).slice(0, 110).map(e => { const [w, p, t, k] = e.split(':'); return { w: String(w).replace(/[^a-zñäöüç]/g, '').slice(0, 14), path: [...(p || '')].map(c => parseInt(c, 36)).filter(i => i >= 0 && i < 36), t: (parseInt(t, 36) || 0) / 10, pts: Math.min(6000, parseInt(k, 36) || 0) }; }).filter(x => x.w.length > 2 && VB.dict.has(x.w)); }
+  const { pack, unpack } = VB.rules;
   VB.net = { ready, fondo, Table, cola, code, pack, unpack, clean };
 }

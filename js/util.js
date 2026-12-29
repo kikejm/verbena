@@ -1,33 +1,6 @@
-/* Utilidades compartidas: azar con semilla, curvas, muelles, DOM y guardado. */
-window.VB = window.VB || {};
+/* Utilidades compartidas: curvas, muelles, DOM y guardado. El azar con semilla está en js/azar.js. */
 {
-  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-  const lerp = (a, b, t) => a + (b - a) * t;
-
-  /* Azar reproducible: la misma semilla da el mismo tablero en todos los móviles. */
-  function rng(seed) {
-    let a = seed >>> 0;
-    const f = () => {
-      a = (a + 0x6d2b79f5) >>> 0;
-      let t = a;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-    f.int = n => Math.floor(f() * n);
-    f.pick = l => l[Math.floor(f() * l.length)];
-    f.shuffle = l => {
-      const r = l.slice();
-      for (let i = r.length - 1; i > 0; i--) { const j = f.int(i + 1); [r[i], r[j]] = [r[j], r[i]]; }
-      return r;
-    };
-    return f;
-  }
-  function hash(s) {
-    let h = 2166136261;
-    for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  }
+  const { clamp, lerp } = VB;
 
   /* Tamaño de trabajo. En tablet la interfaz se dibuja como en un móvil grande y se amplía z veces, así todo guarda la proporción.
      VB.W y VB.H son el sitio disponible ya descontado ese aumento. */
@@ -104,5 +77,5 @@ window.VB = window.VB || {};
   /* Color por longitud: cuanto más larga la palabra, más fiesta. */
   const tint = n => ({ 3: '#fff8ef', 4: '#8fdcf2', 5: '#7be0a0', 6: '#2f55d4', 7: '#ffcf3b' }[n] || (n > 7 ? '#e0263a' : '#fff8ef'));
 
-  Object.assign(VB, { tint, clamp, lerp, rng, hash, ease, Spring, $, h, store, wait, calm, mix, rgba });
+  Object.assign(VB, { tint, ease, Spring, $, h, store, wait, calm, mix, rgba });
 }

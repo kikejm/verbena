@@ -1,0 +1,22 @@
+{
+  // Servidor de Verbena: web del juego, salas con árbitro, cola de partida rápida y cuentas.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "verbena",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // La web y el juego salen de dist/web (lo prepara ../publicar.sh). Servir ficheros es gratis y sin límite;
+  // el programa solo se despierta para /api y /ws.
+  "assets": { "directory": "../dist/web", "binding": "WEB", "run_worker_first": ["/api/*", "/ws/*"] },
+  "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }, { "name": "COLA", "class_name": "Cola" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala", "Cola"] }],
+  // El identificador de la base lo pone el despliegue la primera vez (ver README).
+  "d1_databases": [{ "binding": "BD", "database_name": "verbena", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "ratelimits": [
+    { "name": "PUERTA", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "ALTAS", "namespace_id": "1002", "simple": { "limit": 6, "period": 60 } }
+  ],
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
+  // Orígenes desde los que se puede jugar, además del propio: la app de Android y la web de GitHub.
+  "vars": { "ORIGENES": "https://appassets.androidplatform.net,https://kikejm.github.io" }
+}

@@ -4896,3 +4896,43 @@ That didn’t work. Check your connection and try again.
 Das hat nicht geklappt. Prüfe die Verbindung und versuch es noch mal.
 Non ha funzionato. Controlla la connessione e riprova.
 Não foi possível. Vê a ligação e tenta outra vez.
+
+Duplicar
+Duplicar
+Double it
+Doubler
+Verdoppeln
+Raddoppia
+Duplicar
+
+Otra piñata
+Una altra pinyata
+Another piñata
+Une autre piñata
+Noch eine Piñata
+Un’altra pignatta
+Outra pinhata
+
+Un farolillo más
+Un fanalet més
+One more lantern
+Un lampion de plus
+Ein Lampion mehr
+Un lampioncino in più
+Mais um lampião
+
+Un potenciador
+Un potenciador
+A booster
+Un bonus
+Ein Booster
+Un potenziamento
+Um potenciador
+
+Ver un anuncio: {0}
+Mirar un anunci: {0}
+Watch an ad: {0}
+Voir une pub : {0}
+Werbung ansehen: {0}
+Guarda un annuncio: {0}
+Ver um anúncio: {0}

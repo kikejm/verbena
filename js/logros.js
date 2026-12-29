@@ -1,7 +1,7 @@
 /* Estadísticas y logros por hitos. Cada logro sube siete niveles; la medalla, el dibujo y la tarjeta son del material del nivel: de bronce a uranio. */
 {
   const { h, di, store, wait } = VB, U = VB.ui, A = VB.audio;
-  const stats = Object.assign({ games: 0, wins: 0, words: 0, long: '', best: 0, streak: 0, day: '', pts: 0, rounds: 0, uni: 0, largas: 0, esp: 0, gente: 0, retos: 0, faros: 0, seg: 0, pseg: 0, ppm: 0, ronda: 0, jamones: 0, jam: [], top: null, len: {}, racha: 0, rachaMax: 0, seguidas: 0 }, store.get('stats', {}));
+  const stats = Object.assign({ games: 0, wins: 0, words: 0, long: '', best: 0, streak: 0, day: '', pts: 0, rounds: 0, uni: 0, largas: 0, esp: 0, gente: 0, retos: 0, faros: 0, seg: 0, pseg: 0, ppm: 0, ronda: 0, jamones: 0, chorizos: 0, jam: [], top: null, len: {}, racha: 0, rachaMax: 0, seguidas: 0 }, store.get('stats', {}));
   /* Quien viene de la versión 3 conserva lo hecho: los retos se cuentan por lo guardado de cada día. */
   if (!stats.v) { try { stats.retos = new Set(Object.keys(localStorage).map(k => (k.match(/^verbena\.reto\.(\d{4}-\d\d-\d\d)/) || [])[1]).filter(Boolean)).size; } catch { /* sin guardado */ } stats.v = 4; }
   const guarda = () => store.set('stats', stats);
@@ -16,7 +16,8 @@
     gente: { t: 'Cuantos más, mejor', d: 'Fiestas con más gente', v: 'gente', h: [1, 3, 10, 25, 60, 150, 400] },
     farolillos: { t: 'Que se haga la luz', d: 'Farolillos del camino', v: 'faros', h: [3, 12, 30, 60, 100, 150, 210] },
     retos: { t: 'Un día tras otro', d: 'Retos del día', v: 'retos', h: [1, 3, 7, 15, 30, 100, 365] },
-    jamones: { t: 'Pata negra', d: 'Jamones ganados', v: 'jamones', h: [1, 3, 5, 10, 20, 35, 50] }
+    jamones: { t: 'Pata negra', d: 'Jamones ganados', v: 'jamones', h: [1, 3, 5, 10, 20, 35, 50] },
+    chorizos: { t: 'De picoteo', d: 'Chorizos del camino', v: 'chorizos', h: [1, 5, 10, 20, 35, 50, 70] }
   };
   const CLASE = ['Por empezar', 'Bronce', 'Plata', 'Oro', 'Diamante', 'Platino', 'Rubí', 'Uranio'], ORDEN = Object.keys(L);
   const nivel = (id, n) => L[id].h.filter(x => n >= x).length, foto = () => Object.fromEntries(Object.keys(L).map(k => [k, stats[L[k].v] || 0]));
@@ -76,6 +77,12 @@
     return h('section.jamonero', {}, h('div.line', {}, h('h2', {}, di('Tus jamones')), h('b.cuantos', {}, F(N))), filas, h('p.small', {}, di(N ? 'Uno por cada tablero descubierto entero.' : 'Descubrid entre todos las palabras de un tablero y os lleváis uno cada uno.')));
   }
 
+  /* Los chorizos del camino: una sarta por pueblo abierto, con el hueco de los que faltan. */
+  function sartas() {
+    const K = VB.camino, c = K.S.c, N = c.filter(Boolean).length;
+    return h('section.sartas', {}, h('div.line', {}, h('h2', {}, di('Tus chorizos')), h('b.cuantos', {}, `${N}/${K.TOT}`)), K.ZONAS.slice(0, K.S.v + 1).map((z, i) => { const L = Array.from({ length: K.POR }, (_, k) => !!c[i * K.POR + k]); return h('div', { role: 'img', 'aria-label': `${di(z.n)}: ${L.filter(Boolean).length}/${K.POR}` }, h('small', {}, di(z.n)), h('div.sarta', {}, L.map((si, k) => h('span' + (si ? '' : '.no'), { style: { '--i': k } }, h('img', { src: 'img/ui/chorizo.webp', alt: '', draggable: 'false' }), h('i', {}, i * K.POR + k + 1))))); }), h('p.small', {}, di('Uno por cada nivel del camino en el que encuentras la mitad de las palabras.')));
+  }
+
   /* ---------- perfil ---------- */
   const LARGO = { 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8+' };
   function perfil(volver) {
@@ -86,6 +93,7 @@
       h('div.yo', {}, h('button.pose', { type: 'button', onclick: abre, 'aria-label': di('Cambiar personaje') }, cara), h('div', {}, h('h2', {}, me.name || di('Tu personaje')), h('p', {}, di('{0} medallas de {1}', hechos, Object.keys(L).length * 7)), U.plain(di('Vestirme'), () => S.piezas.dress(() => perfil(volver))))),
       h('section.record', {}, h('h2', {}, di('Tu palabra más larga')), letras, stats.long ? h('p.small', {}, di('{0} letras', stats.long.length)) : null),
       jamonero(),
+      sartas(),
       h('section.mias', {}, h('h2', {}, di('Reto del día')), h('div.hoyva', {}, VB.dias.llama(VB.dias.racha()), h('p', {}, h('b', {}, VB.dias.racha()), ' ', di(VB.dias.racha() === 1 ? 'día seguido' : 'días seguidos')), h('p.small', {}, di('récord: {0}', F(stats.dmax || 0)))), VB.dias.vitrina()),
       h('section.cetro', {}, h('h2', {}, di('Tu corona')), VB.corona.dibuja(stats.racha), h('p', {}, h('b', {}, F(stats.racha)), ' ', di(stats.racha === 1 ? 'partida ganada seguida' : 'partidas ganadas seguidas')), h('p.small', {}, di('récord: {0}', F(stats.rachaMax)))),
       h('section', {}, h('h2', {}, di('Tus números')), h('div.fichas', {},

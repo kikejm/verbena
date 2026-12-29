@@ -222,7 +222,7 @@ def i14():
 
 
 # ---------------------------------------------------------------- acuñado
-ORDEN = ['palabras', 'largas', 'unicas', 'pelotazo', 'rondas', 'puestos', 'victorias', 'gente', 'farolillos', 'retos', 'jamones']      # el mismo de js/logros.js
+ORDEN = ['palabras', 'largas', 'unicas', 'pelotazo', 'rondas', 'puestos', 'victorias', 'gente', 'farolillos', 'retos', 'jamones', 'chorizos']      # el mismo de js/logros.js
 CUNO = [('#4a1f08', '#d98a4c', '#ffd2a4', .85, .26, 0), ('#3a4660', '#cfd8e8', '#ffffff', .85, .2, 0), ('#7a3800', '#ffbe28', '#fff2b0', .85, .16, 0), ('#1a78d0', '#a9e2ff', '#ffffff', 0, .04, .12), ('#5a6b92', '#e6ecf6', '#ffffff', .6, .12, .06), ('#5a0014', '#f0123e', '#ffb4c2', 0, .04, .14), ('#0c3204', '#6cff22', '#efffc0', 0, .2, 1.5)]
 
 
@@ -250,7 +250,7 @@ if __name__ == '__main__':
         for k in (map(int, sys.argv[4].split(',')) if len(sys.argv) > 4 else range(1, 8)):
             for d in ORDEN:
                 if os.path.exists(f'{out}/ico_{k}_{d}.png'): continue
-                fn, fr, px, pitch = P_['lg_' + d] if d != 'jamones' else (cosas.jamon, (0, -.42, 1.36, 1.36), 1.3, 4); reset(spp); studio(); fn(); acuna(k - 1); ortho(*fr, px, pitch); shoot(f'{out}/ico_{k}_{d}.png')
+                fn, fr, px, pitch = {'jamones': (cosas.jamon, (0, -.42, 1.36, 1.36), 1.3, 4), 'chorizos': (cosas.chorizo, (0, .02, 1.36, 1.36), 1.3, 4)}.get(d) or P_['lg_' + d]; reset(spp); studio(); fn(); acuna(k - 1); ortho(*fr, px, pitch); shoot(f'{out}/ico_{k}_{d}.png')
             print('HECHO dibujos', k, flush=True)
         sys.exit()
     if sys.argv[1] == 'hoja':

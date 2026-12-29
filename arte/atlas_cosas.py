@@ -57,7 +57,7 @@ def pack(keys, W, out, scale=lambda k: 1., q=90):
 
 os.makedirs(pro + '/img/plaza', exist_ok=True)
 M['piezas'] = pack(K('farol_', 'band_', 'nube_', 'aspas', 'toldo'), 1500, 'img/plaza/piezas.webp'); M['tablero'] = pack(K('az_', 'let_', 'pano_', 'marco'), 2048, 'img/tablero.webp')
-for k in K('ico_', 'jamon', 'palo', 'cohete', 'medalla', 'estrella', 'rotulo', 'btn_', 'redondo_', 'panel', 'farol_yema', 'toldo'):
+for k in K('ico_', 'jamon', 'chorizo', 'palo', 'cohete', 'medalla', 'estrella', 'rotulo', 'btn_', 'redondo_', 'panel', 'farol_yema', 'toldo'):
     im = luz(k, Image.open(f'{src}/{k}.png').convert('RGBA')); b = im.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
     if k.startswith('rotulo'): im = resplandor(k, im); b = Image.open(f'{src}/rotulo_a.png').getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
     im = im.crop(b); im = parejo(im) if k.startswith('panel') else im; im.save(f'{pro}/img/ui/{k}.webp', quality=90, method=6); print(k, im.size, end=' ')

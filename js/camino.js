@@ -15,7 +15,7 @@
   ];
   /* Farolillos que hacen falta, además de superar el nivel 10, para abrir cada pueblo. */
   const PUERTA = [0, 12, 26, 42, 58, 75, 93], POR = 10, TOT = ZONAS.length * POR, JEFE = ['faro', 'dina', 'sandi', 'croque', 'casta', 'boti', 'pimi'], ALTO = 1.8;
-  const S = Object.assign({ f: [], v: 0 }, store.get('camino', {})); if (!Array.isArray(S.f)) S.f = []; const guarda = () => store.set('camino', S);
+  const S = Object.assign({ f: [], v: 0, c: [] }, store.get('camino', {})); if (!Array.isArray(S.f)) S.f = []; if (!Array.isArray(S.c)) S.c = []; const guarda = () => store.set('camino', S);
   const suma = () => S.f.reduce((a, b) => a + (b || 0), 0), falta = z => Math.max(0, PUERTA[z] - suma());
   const abierto = n => n === 0 || (n < TOT && S.f[n - 1] > 0 && (n % POR > 0 || !falta(n / POR))), pueblo = () => { let z = 0; while (z + 1 < ZONAS.length && abierto((z + 1) * POR)) z++; return z; };
   /* Nivel por el que va: el primero abierto y sin farolillos. Si no hay (toca juntar farolillos, o todo superado), null. */
@@ -29,17 +29,22 @@
     const z = Math.floor(n / POR), i = n % POR, zona = ZONAS[z], m = zona.g[i].match(/^(pts|pal|lar|riv|jefe|\w+?)(\d?)(?::(\w+))?(\*?)$/), esp = R.MODES[m[1]] ? m[1] : m[3] || 'plaza', tipo = R.MODES[m[1]] ? 'pts' : m[1], duelo = tipo === 'riv' || tipo === 'jefe', d = n / (TOT - 1), Q = rng(hash('nivel' + n));
     const size = z < 2 ? 16 : z < 4 ? (i % 3 === 2 ? 25 : 16) : z < 5 ? (i % 2 ? 25 : 16) : i % 4 === 3 ? 36 : 25, dur = tipo === 'jefe' ? 120 : i === 8 ? 60 : size === 36 ? 120 : 90, bot = z < 1 || (z < 2 && tipo === 'riv') ? 'suave' : z < 4 || (z < 5 && tipo === 'riv') ? 'media' : 'fuego';
     const N = { n, z, i, zona, mode: esp, tipo, duelo, size, dur, bot, min: tipo === 'lar' ? Number(m[2]) : 3, tramp: !!m[4], k: tipo === 'pal' || tipo === 'lar' ? 'num' : 'pts', d };
-    if (duelo) { const yo = VB.screens.me.char, L = P.SERIE.char.filter(c => c !== yo); let c = tipo === 'jefe' ? JEFE[z] : Q.pick(L); if (c === yo) c = L[n % L.length]; N.rival = { id: 'rival', kind: 'bot', name: C.CAST[c].name, char: c, acc: tipo === 'jefe' ? Q.pick(['corona', 'cordobes', 'peineta']) : Q.pick(P.SERIE.acc), marco: tipo === 'jefe' ? 'bombillas' : '', level: bot }; }
+    if (duelo) { const yo = VB.screens.me.char, L = P.SERIE.char.filter(c => c !== yo); let c = tipo === 'jefe' ? JEFE[z] : Q.pick(L); if (c === yo) c = L[n % L.length]; N.rival = { id: 'rival', kind: 'bot', name: C.CAST[c].name, char: c, acc: tipo === 'jefe' ? Q.pick(['corona', 'cordobes', 'peineta']) : Q.pick(P.SERIE.acc), marco: tipo === 'jefe' ? 'bombillas' : '', level: n >= 49 ? R.entre('media', 'fuego', fuerza(n, tipo === 'jefe')) : bot }; }
     return N;
   }
+  /* Desde el nivel 50 los rivales irían «a fuego», que encuentra el doble que «con salsa». Se quedan entre los dos y aprietan poco a poco hasta el final; los jefes, algo más. */
+  const fuerza = (n, jefe) => lerp(0.35, 0.65, (n - 49) / (TOT - 50)) + (jefe ? 0.1 : 0);
   /* Tablero y metas. Las metas salen de lo que da de sí el tablero en ese idioma, así que ninguna es imposible. */
   function prepara(n) {
     const N = nivel(n), opt = { size: N.size, igual: true }; let F, seed; for (let k = 0; k < 10; k++) { seed = hash(`camino${n}:${k}`); F = new R.Field(N.mode, seed, opt); const largas = N.min > 3 ? [...F.words.keys()].filter(w => w.length >= N.min).length : 0; if (N.min > 3 ? largas >= (N.min > 4 ? 5 : 9) : F.total >= 14) break; }
     const W = [...F.words.keys()], tot = W.reduce((s, w) => s + R.base(w.length), 0), t = N.dur, d = N.d; let v, x;
     if (N.k === 'pts') { x = { plaza: 1, tombola: 1.3, traca: 1.45, apagon: 0.75, banderines: 1.25 }[N.mode] * (N.duelo ? 0.9 : 1); const r = lerp(0.07, 0.19, d) * x * t, c = N.mode === 'traca' ? 9 : 1; v = [Math.min(r, tot * 0.18 * c), Math.min(r * 1.7, tot * 0.3 * c), Math.min(r * 2.6, tot * 0.45 * c)]; }
     else { const L = N.min > 3 ? W.filter(w => w.length >= N.min).length : W.length, r = (N.min > 4 ? lerp(0.012, 0.026, d) : N.min > 3 ? lerp(0.022, 0.05, d) : lerp(0.045, 0.11, d)) * t; v = [Math.min(r, L * 0.15), Math.min(r * 1.65, L * 0.27), Math.min(r * 2.4, L * 0.4)]; }
-    v = v.map(Math.round); v[0] = Math.max(N.k === 'pts' ? 3 : N.min > 3 ? 1 : 3, v[0]); v[1] = Math.max(v[0] + 1, v[1]); v[2] = Math.max(v[1] + 1, v[2]); return Object.assign(N, { opt, seed, v, total: F.total });
+    v = v.map(Math.round); v[0] = Math.max(N.k === 'pts' ? 3 : N.min > 3 ? 1 : 3, v[0]); v[1] = Math.max(v[0] + 1, v[1]); v[2] = Math.max(v[1] + 1, v[2]); return Object.assign(N, { opt, seed, v, total: F.total, medio: Math.ceil(F.total / 2) });
   }
+  /* El chorizo: uno por nivel, para quien encuentra la mitad de las palabras del tablero (las corrientes, que son las que se saben antes de jugar), gane o no.
+     En la traca, que cambia de letras, la mitad es la del primer tablero. */
+  const CHISPAS = 3, pideChorizo = N => di(N.mode === 'traca' ? 'Encuentra {0} palabras y te llevas un chorizo' : 'Encuentra {0} palabras, la mitad, y te llevas un chorizo', N.medio);
   const lema = N => (N.duelo ? di('Gana a {0}', N.rival.name) : N.tipo === 'pal' ? di('Encuentra palabras') : N.tipo === 'lar' ? di('Palabras de {0} letras o más', N.min) : di('Suma puntos'));
 
   /* ---------- geometría: la misma curva que arte/mapa.py ---------- */
@@ -142,6 +147,7 @@
     const { dicc, emblem, lamp } = VB.screens.piezas; if (!(await dicc(VB.idioma.cur)) || document.querySelector('.veil.nivel')) return; const N = prepara(n), f = S.f[n] || 0, m = R.MODES[N.mode], id = N.i === 4 ? N.zona.da[0] : N.i === 9 ? N.zona.da[1] : null, [tp, k] = id ? id.split(':') : [], me = VB.screens.me;
     const s = U.sheet(di('Nivel {0}', n + 1), h('div.puesto', {}, N.duelo ? P.cara({ ...N.rival }, 84, 'happy') : emblem(N.mode), h('div', {}, h('h3', {}, lema(N)), h('p', {}, N.mode === 'plaza' ? di('{0} segundos, tablero de {1}', N.dur, Math.sqrt(N.size) + '×' + Math.sqrt(N.size)) : di('{0}: {1}', di(m.name), di('{0} segundos', N.dur))))),
       N.mode === 'plaza' ? null : h('ul.reglas', {}, m.how.map(t => h('li', {}, di(t)))), h('ol.goals', { 'aria-label': di('Metas') }, N.v.map((v, i) => h('li' + (i < f ? '.lit' : ''), {}, lamp(), h('b', {}, v)))), h('p.small', {}, N.duelo ? di('Si ganas, los puntos deciden cuántos farolillos enciendes.') : N.k === 'pts' ? di('Puntos para cada farolillo.') : di('Palabras para cada farolillo.')),
+      h('p.chori' + (S.c[n] ? '.ya' : ''), {}, h('img', { src: 'img/ui/chorizo.webp', alt: '' }), S.c[n] ? di('Chorizo conseguido') : pideChorizo(N)),
       N.tramp ? h('p.aviso2', {}, h('img', { src: 'img/trampas/tr_globos.webp', alt: '' }), di('Con trampas: al rato te toca una para fastidiar.')) : null, id ? h('div.premio', {}, P.vista(tp, k, 58, me), h('span', {}, h('small', {}, di(P.tengo(tp, k) ? 'Premio conseguido' : 'Premio de este nivel')), h('b', {}, P.nombre(tp, k)))) : null, U.ticket(di(f ? 'Jugar otra vez' : 'Jugar'), () => { s.end(); juega(n); }));
     s.el.classList.add('nivel'); s.el.addEventListener('pointerdown', e => { if (e.target === s.el) s.end(); }); s.el.querySelectorAll('.face').forEach(e => e.style.setProperty('--c', C.CAST[(N.rival || me).char].color));
   }
@@ -149,16 +155,17 @@
   /* ---------- jugar y resultado ---------- */
   async function juega(n) {
     const { dicc, paint, recount } = VB.screens.piezas, LG = VB.logros, me = VB.screens.me; if (!(await dicc(VB.idioma.cur))) return mapa(); const N = prepara(n), M = { kind: 'camino', players: paint([{ ...me, id: 'yo', kind: 'me' }, ...(N.duelo ? [N.rival] : [])]), plan: [N.mode], i: 0, esc: [N.zona.k], dur: N.dur }, antes = LG.foto(), chis = VB.temporada.puntos(); let fuera = false;
-    const r = await VB.round.play({ mode: N.mode, seed: N.seed, dur: N.dur, me: M.players[0], others: M.players.slice(1), level: N.bot, opt: N.opt, zona: N.zona.k, tramp: N.tramp, meta: { k: N.k, v: N.v, min: N.min, txt: N.duelo ? lema(N) : N.tipo === 'pal' ? di('Palabras') : N.tipo === 'lar' ? di('De {0} letras o más', N.min) : di('Puntos') }, onQuit: () => { fuera = true; mapa(); } }); if (fuera) return;
-    const res = R.tally(N.mode, M.players, r.logs, r.field), yo = res.find(x => x.id === 'yo'), el = res.find(x => x.id === 'rival'), hecho = N.k === 'pts' ? yo.sum : yo.words.filter(x => x.w.length >= N.min).length, gana = !el || yo.sum > el.sum, faros = gana ? Math.max(el ? 1 : 0, N.v.filter(v => hecho >= v).length) : 0, eran = S.f[n] || 0, mas = Math.max(0, faros - eran);
+    const r = await VB.round.play({ mode: N.mode, seed: N.seed, dur: N.dur, me: M.players[0], others: M.players.slice(1), level: N.bot, opt: N.opt, zona: N.zona.k, tramp: N.tramp, meta: { k: N.k, v: N.v, min: N.min, medio: S.c[n] ? 0 : N.medio, txt: N.duelo ? lema(N) : N.tipo === 'pal' ? di('Palabras') : N.tipo === 'lar' ? di('De {0} letras o más', N.min) : di('Puntos') }, onQuit: () => { fuera = true; mapa(); } }); if (fuera) return;
+    const res = R.tally(N.mode, M.players, r.logs, r.field), yo = res.find(x => x.id === 'yo'), el = res.find(x => x.id === 'rival'), hecho = N.k === 'pts' ? yo.sum : yo.words.filter(x => x.w.length >= N.min).length, gana = !el || yo.sum > el.sum, faros = gana ? Math.max(el ? 1 : 0, N.v.filter(v => hecho >= v).length) : 0, eran = S.f[n] || 0, mas = Math.max(0, faros - eran), medio = yo.words.length >= N.medio, ya = !!S.c[n]; M.medio = { n: N.medio, nuevo: medio && !ya, ya };
     LG.ronda(yo, N.mode, N.dur); if (el) LG.partida({ puntos: yo.sum, gana, rivales: 1 }); if (mas) { S.f[n] = faros; guarda(); LG.apunta({ faros: mas }); VB.temporada.chispas(mas); if (N.i === 4) P.da(N.zona.da[0]); if (N.i === 9) P.da(N.zona.da[1]); }
-    await recount(M, { mode: N.mode, letters: r.letters, res }, r.field); fin(N, { hecho, gana, faros, yo, el, antes, chis });
+    if (M.medio.nuevo) { S.c[n] = 1; guarda(); LG.apunta({ chorizos: 1 }); VB.temporada.chispas(CHISPAS); }
+    await recount(M, { mode: N.mode, letters: r.letters, res }, r.field); fin(N, { faltan: S.c[n] ? 0 : N.medio - yo.words.length, hecho, gana, faros, yo, el, antes, chis });
   }
   async function fin(N, q) {
     const { fija, lamp } = VB.screens.piezas, me = VB.screens.me, w = Math.min(VB.W, 460) * 0.3, n = h('b.sum', { 'data-v': 0 }, '0'), L = N.v.map(v => h('li', {}, lamp(), h('b', {}, v))), logros = h('ul.logros.desfile'), a = C.avatar(me.char, me.acc, w, w * 1.2, q.faros ? 'dance' : 'sad'), sig = q.faros && N.n + 1 < TOT;
     const que = N.duelo ? di('{0}: {1}', N.rival.name, q.el.sum) : N.k === 'pts' ? di('puntos') : N.min > 3 ? di('de {0} letras o más', N.min) : di('palabras');
     const pie = q.faros ? [U.ticket(di(sig ? 'Siguiente nivel' : 'Al mapa'), () => mapa({ de: N.n })), h('div.two', {}, U.plain(di('Repetir'), () => juega(N.n)), U.plain(di('Al mapa'), () => mapa()))] : [U.ticket(di('Otra vez'), () => juega(N.n)), U.plain(di('Al mapa'), () => mapa())]; A.music('fin', 3);
-    const el = await U.show(() => fija('fin', h('h1', {}, q.faros ? di('¡Nivel superado!') : N.duelo && !q.gana ? di('Esta vez gana {0}', N.rival.name) : di('¡Casi, casi!')), [h('div.cartela', {}, a, h('div', {}, n, h('p', {}, que), h('ol.goals', {}, L))), logros], pie), { scene: (N.mode === 'apagon' ? 'apagon' : 'plaza') + (N.zona.k === 'plaza' ? '' : '@' + N.zona.k) });
+    const el = await U.show(() => fija('fin', h('h1', {}, q.faros ? di('¡Nivel superado!') : N.duelo && !q.gana ? di('Esta vez gana {0}', N.rival.name) : di('¡Casi, casi!')), [h('div.cartela', {}, a, h('div', {}, n, h('p', {}, que), h('ol.goals', {}, L), h('p.chori' + (q.faltan ? '' : '.ya'), {}, h('img', { src: 'img/ui/chorizo.webp', alt: '' }), q.faltan ? di(q.faltan === 1 ? 'Te ha faltado una palabra' : 'Te han faltado {0} palabras', q.faltan) : di('Chorizo conseguido')))), logros], pie), { scene: (N.mode === 'apagon' ? 'apagon' : 'plaza') + (N.zona.k === 'plaza' ? '' : '@' + N.zona.k) });
     U.count(n, q.hecho, 900); if (!q.faros) A.play('repe'); for (let i = 0; i < q.faros; i++) { await wait(430); if (!el.isConnected) return; L[i].classList.add('lit'); A.play('level', i + 1); A.buzz([20, 30, 40]); const b = L[i].getBoundingClientRect(); VB.fx.confetti(b.left + b.width / 2, b.top + 12, 18 + i * 12, 380 + i * 60); } if (q.faros === 3) VB.fx.rain(60);
     await wait(500); if (el.isConnected) await VB.logros.desfile(logros, q.antes, { extra: () => VB.temporada.cierre(q.chis) }); if (el.isConnected) await P.entrega();
   }

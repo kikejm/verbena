@@ -1,5 +1,11 @@
 # Novedades
 
+## 18
+Chorizos en el camino: encuentra la mitad de las palabras de un nivel y te llevas uno, juegues solo o contra rival. El recuento marca dónde está la mitad. Hay uno por nivel, dan 3 chispas y se guardan en tu perfil, con logro nuevo.
+
+## 17
+El camino aprieta menos desde el nivel 50. En el recuento, las palabras encontradas salen fijas desde el principio y solo suben los puntos. Con empate, el siguiente puesto va detrás: 1, 1, 2.
+
 ## 16
 Ya valen todas las conjugaciones de todos los verbos, en español y en inglés. Y también «CEO», «SEO» y «lore».
 

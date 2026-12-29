@@ -123,6 +123,21 @@ def jamon():
     return P
 
 
+# La mitad del tablero: un chorizo en herradura, colgado de su cuerda.
+@item('chorizo', (0, .02, 1.12, 1.34), 2.4, 4)
+def chorizo():
+    m = Mat('tripa', rough=.30, coat=.55, coatr=.16, sss=.12, ssss=.03); m.set('Base Color', m.ramp(m.noise(11, 2, .45, dist=.4), [(.30, '#8a1010'), (.50, '#cc2a1c'), (.60, '#dd3f26'), (.66, '#ffcfa8')])); m.bump(m.noise(9, 5, .6), .4, .025)
+    rp = Mat('cuerda', '#f3dcae', .7, sheen=.3); P = []
+    H = [(-.27, 0, .22), (-.335, 0, -.02), (-.30, 0, -.27), (-.13, 0, -.44), (.13, 0, -.44), (.30, 0, -.27), (.335, 0, -.02), (.27, 0, .22)]
+    P.append(tube('tripa', H, .155, m, 20, [.42, .92, 1.04, 1.06, 1.06, 1.04, .92, .42]))
+    for s in (-1, 1):
+        P.append(ball('punta', (s * .262, 0, .255), (.052, .052, .06), m, 4))
+        for i in range(2): z = .20 + i * .034; P.append(tube('nudo', [(s * .268 + math.cos(t) * .062, math.sin(t) * .062, z) for t in np.linspace(0, TAU, 14, endpoint=False)], .021, rp, 5, None, True))
+        P.append(tube('hilo', [(s * .262, 0, .27), (s * .20, -.01, .38), (s * .07, -.01, .48), (0, -.01, .53)], .022, rp, 6))
+    P.append(tube('lazo', [(math.cos(t) * .055, -.01, .575 + math.sin(t) * .06) for t in np.linspace(0, TAU, 14, endpoint=False)], .021, rp, 6, None, True)); P.append(ball('n', (0, -.02, .515), (.045, .045, .04), rp, 4))
+    return P
+
+
 @item('palo', (0, 0, .5, 3.0), 1.6)
 def palo():
     m = Mat('palo', rough=.3, coat=.6, coatr=.15); m.set('Base Color', m.ramp(m.noise(4, 6, .6, stretch=(6, 6, .35)), [(.3, '#c98f55'), (.6, '#efc88f'), (.85, '#ffe6bd')])); return [lathe('p', [(.13, -1.6), (.13, 1.6)], m, 64, 0)]

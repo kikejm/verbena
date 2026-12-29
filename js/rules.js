@@ -88,10 +88,12 @@
     media: { name: 'Con salsa', rank: 5200, gap: [6, 11.5], long: 0.35 },
     fuego: { name: 'A fuego', rank: 13000, gap: [3.4, 7], long: 0.6 }
   };
+  /* Rival a medio camino entre dos niveles: w = 0 es el primero; w = 1, el segundo. */
+  function entre(a, b, w) { const A = LEVELS[a], B = LEVELS[b], l = (x, y) => x + (y - x) * w; return { rank: l(A.rank, B.rank), gap: [l(A.gap[0], B.gap[0]), l(A.gap[1], B.gap[1])], long: l(A.long, B.long) }; }
   class Bot {
     /* quirk: cada personaje juega a su manera (rapidez y gusto por las largas). */
     constructor(player, level, mode, seed, field, opt) {
-      const L = LEVELS[level], q = VB.cast.CAST[player.char].quirk;
+      const L = typeof level === 'object' ? level : LEVELS[level], q = VB.cast.CAST[player.char].quirk;
       this.p = player; this.R = rng(seed ^ VB.hash(player.id + player.char)); this.L = L; this.q = q; this.field = field || new Field(mode, seed, opt);
       this.seen = new Set(); this.c = new Compas(); this.last = 0; this.next = this.gap() * 0.7; this.rank = L.rank * (0.7 + this.R() * 0.6);
     }
@@ -124,6 +126,8 @@
       return { id: p.id, words, tiles, sum: words.reduce((s, x) => s + x.tot, 0) + tiles * TILE };
     });
   }
+  /* Puesto de quien tiene v puntos: los empatados comparten número y el siguiente es el que viene detrás (1, 1, 2). */
+  const puesto = (todos, v) => 1 + new Set(todos.filter(x => x > v)).size;
   /* Guion del recuento: todas las palabras encontradas, primero las compartidas y luego las de uno solo, de cortas a largas. */
   function script(mode, res, letters) {
     const m = new Map(); for (const r of res) for (const x of r.words) { const e = m.get(x.w) || { w: x.w, path: x.path, who: [] }; e.who.push({ id: r.id, tot: x.tot, uni: x.uni }); m.set(x.w, e); }
@@ -136,5 +140,5 @@
     return { list, total, junt: list.filter(e => e.who.length > 1).length, long: long && { ...long, who: m.has(long.w) ? m.get(long.w).who.map(x => x.id) : [] }, missed: [...all].filter(([w]) => !m.has(w)).sort((a, b) => b[0].length - a[0].length || rk(a[0]) - rk(b[0])) };
   }
 
-  VB.rules = { base, MODES, LUCKY, TILE, Compas, lucky, lantern, Field, LEVELS, Bot, tally, script, clamp };
+  VB.rules = { base, MODES, LUCKY, TILE, Compas, lucky, lantern, Field, LEVELS, entre, Bot, tally, puesto, script, clamp };
 }

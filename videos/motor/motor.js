@@ -45,7 +45,7 @@ SUMA(u,l)
 #ifdef DOS
 float bor=0.;if(onda.w>0.){float q=distance(P*vec3(1.,.75,1.),onda.xyz*vec3(1.,.75,1.));m=max(m,1.-smoothstep(onda.w*.72,onda.w,q));bor=exp(-pow((q-onda.w*.9)/(.35+onda.w*.10),2.));}
 for(int i=0;i<16;i++){if(i>=n)break;float d=max(abs(P.x-cen[i].x),abs(P.z-cen[i].z));m=max(m,on[i]*(1.-smoothstep(.485*lado,.515*lado,d)));}
-vec3 c=mix(a.rgb,b.rgb,m);vec3 h=mix(ha,hb,m);c+=ondaC*bor*(.25+c)*a.a;
+vec3 c=mix(a.rgb,b.rgb,m);vec3 h=mix(ha,hb,m);c+=ondaC*bor*(.25+c)*a.a;a.a=mix(a.a,b.a,m); /* lo que falta en la otra foto deja ver el cielo */
 #else
 vec3 c=a.rgb;vec3 h=ha;
 #endif

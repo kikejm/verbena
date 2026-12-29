@@ -70,6 +70,21 @@ def mordisco(e): g = np.random.default_rng(12 + e.get('i', 0)); d = .42; n = int
 def boing(e): d = .5; t = T(d); return seno(220 + 160 * np.sin(TAU * 9 * t) * np.exp(-t / .2) + 180 * t, d) * np.exp(-t / .16) * .8
 def burbuja(e): d = .12; f = 380 + 90 * (e.get('i', 0) % 5); return seno(f * (1 + 1.4 * T(d) / d), d) * env(int(d * SR), .006, .04)
 def campanada(e): return sala(campana(392, 2.6, (1, 2., 2.4, 3., 4.5), (1, .6, .5, .3, .2)) * .5, 1.2, .3)
+def puf(e): d = .5; t = T(d); return fil(ruido(d), 250, 3200) * env(len(t), .002, .07) + seno(520 * np.exp(-t / .12) + 90, d) * env(len(t), .002, .10) * .6 + campana(2100, d) * .12
+def arena(e):
+    d = e.get('dur', 1.5); n = int(d * SR); t = T(d); g = np.random.default_rng(31); x = fil(ruido(d), 1200, 7500) * np.sin(np.pi * np.minimum(1, t / d) ** .55) ** 1.5 * .55 * (1 + .4 * np.sin(TAU * 5 * t))
+    for k in range(46): a = g.uniform(0, d * .7); q = campana(g.uniform(2600, 7200), .16, (1, 1.51), (1, .5)) * g.uniform(.05, .20) * np.exp(-a * 1.4); i = int(a * SR); m = min(n - i, len(q)); x[i:i + m] += q[:m]
+    return x
+def junta(e): return arena(e)[::-1] * .9
+def viento(e): d = e['dur']; t = T(d); g = ruido(d); x = fil(g, 180, 700) * (.55 + .45 * np.sin(TAU * .23 * t + 1)) + fil(g, 700, 1500) * (.25 + .25 * np.sin(TAU * .37 * t)) * .7; k = int(min(.4, d / 3) * SR); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k); return x
+def iman(e): d = e['dur']; t = T(d); g = np.random.default_rng(5); z = np.repeat(g.uniform(0, 1, int(d * 60) + 1), SR // 60)[:len(t)]; return np.tanh(3 * (np.sign(np.sin(TAU * 100 * t)) * .4 + fil(ruido(d), 1500, 8000) * .6) * (z > .55)) * (t / d) ** .8 * .6 + seno(60 + 120 * (t / d) ** 2, d) * (t / d) * .5
+def alarma(e): d = e['dur']; t = T(d); x = np.tanh(2 * seno(np.where((t * 2.4) % 1 < .5, 740., 988.), d)); return fil(x, 300, 4200) * np.minimum(1, t / .02) * np.minimum(1, (d - t) / .05)
+def llama(e): d = .7; t = T(d); return fil(ruido(d), 200, 2600) * np.sin(np.pi * (t / d) ** .35) ** 2 + campana(1320, d) * .12
+def bronce(e): f = 1046 * 2 ** (ESC[e.get('nota', 0) % 11] / 12) / 2; return sala(campana(f, 1.0, (1, 2.71, 5.15, 8.4), (1, .6, .35, .2)) + fil(ruido(1.), 2500, 9000) * env(SR, .0003, .008) * .7, .6, .2)
+def redoble(e):
+    x = np.zeros(int(1.5 * SR)); caja = lambda v: (fil(ruido(.18), 900, 7000) * env(int(.18 * SR), .0004, .035) + seno(190, .18) * env(int(.18 * SR), .0004, .03)) * v
+    for a, q in ((0., caja(.8)), (.16, caja(1.)), (.36, sello({}) * 1.1), (.37, fil(ruido(1.1), 4000, 12000) * env(int(1.1 * SR), .001, .25) * .7)): i = int(a * SR); x[i:i + len(q)] += q[:len(x) - i]
+    return x
 def aplauso(e):
     d = e.get('dur', 2.); n = int(d * SR); g = np.random.default_rng(2); x = np.zeros(n + SR)
     for k in range(int(d * 90)): i = int(g.uniform(0, d) * SR); q = fil(g.standard_normal(int(.03 * SR)), 700, 4000) * env(int(.03 * SR), .0006, .007) * g.uniform(.1, .35); x[i:i + len(q)] += q

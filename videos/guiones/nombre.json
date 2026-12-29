@@ -1,0 +1,21 @@
+[
+ {"id":"n1","v":"narra","t":"En este pueblo, si nadie dice una palabra en todo el día, la cosa desaparece.","s":"En este pueblo, si *nadie *dice una palabra en todo el día, la cosa *desaparece.","en":0.05},
+ {"id":"n2","v":"narra","t":"Un lunes, nadie dijo torre.","s":"Un lunes, nadie dijo *«torre».","hueco":0.6},
+ {"id":"n3","v":"narra","t":"El martes, nadie dijo silla.","s":"El martes, nadie dijo *«silla».","hueco":1.5},
+ {"id":"h1","v":"churri","t":"¡Ay!","hueco":0.55},
+ {"id":"n4","v":"narra","t":"El miércoles, nadie dijo lunes.","s":"El miércoles, nadie dijo *«lunes».","hueco":0.6},
+ {"id":"n5","v":"narra","t":"Y no protestó nadie.","s":"Y *no protestó *nadie.","hueco":0.9},
+ {"id":"n6","v":"narra","t":"Hasta que un día, nadie dijo Boti.","s":"Hasta que un día, nadie dijo *«Boti».","hueco":1.0},
+ {"id":"n7","v":"narra","t":"Vivía solo, y hacía tiempo que no lo llamaba nadie.","s":"Vivía solo, y hacía tiempo que *no *lo *llamaba nadie.","hueco":0.5},
+ {"id":"b1","v":"boti","t":"¿Hola?","hueco":0.6,"vel":0.85},
+ {"id":"n8","v":"narra","t":"Primero se le borraron las manos. Después, la voz.","s":"Primero se le borraron *las *manos. Después, *la *voz.","hueco":0.6},
+ {"id":"n9","v":"narra","t":"Pero esa noche, Dina jugaba en el muro a juntar letras.","s":"Pero esa noche, Dina jugaba *en *el *muro a juntar letras.","hueco":1.5},
+ {"id":"d1","v":"dina","t":"¡Boti!","s":"*¡Boti!","hueco":2.2},
+ {"id":"b2","v":"boti","t":"¿Quién me llama?","hueco":1.6},
+ {"id":"n10","v":"narra","t":"Desde ese día, todas las tardes, el pueblo entero juega a decir palabras.","s":"Desde ese día, *todas *las *tardes, el pueblo entero juega a decir *palabras.","hueco":1.6},
+ {"id":"n11","v":"narra","t":"Volvió la torre. Volvió la silla.","s":"Volvió la *torre. Volvió la *silla.","hueco":0.35},
+ {"id":"n12","v":"narra","t":"Y volvió el lunes.","s":"Y volvió *el *lunes.","hueco":0.4},
+ {"id":"f2","v":"flan","t":"Perdón.","hueco":0.8},
+ {"id":"n13","v":"narra","t":"El muro está en mi perfil. Se juega gratis.","s":"El muro está *en *mi *perfil. Se juega *gratis.","hueco":0.7},
+ {"id":"n14","v":"narra","t":"Y en los comentarios, escribe un nombre que no quieras que desaparezca.","s":"Y en los comentarios, escribe *un *nombre que *no *quieras *que *desaparezca.","hueco":0.35}
+]

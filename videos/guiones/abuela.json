@@ -1,0 +1,19 @@
+[
+ {"id":"n1","v":"narra","t":"Si conoces estas cinco palabras, te ha criado tu abuela.","s":"Si conoces estas *5 palabras, te ha criado *tu *abuela.","en":0.05},
+ {"id":"n2","v":"narra","t":"Levanta la mano, y baja un dedo por cada una que sepas.","s":"Levanta la mano, y *baja *un *dedo por cada una que sepas.","hueco":0.25},
+ {"id":"n3","v":"narra","t":"Primera, botijo.","s":"Primera: *botijo.","hueco":0.35},
+ {"id":"b1","v":"boti","t":"Ese soy yo. De nada.","s":"Ese *soy *yo. De nada.","hueco":0.45},
+ {"id":"n4","v":"narra","t":"Segunda, candil.","s":"Segunda: *candil.","hueco":0.45},
+ {"id":"n5","v":"narra","t":"La linterna del móvil, pero con aceite.","s":"La *linterna del móvil, pero con aceite.","hueco":1.9},
+ {"id":"n6","v":"narra","t":"Tercera, jofaina.","s":"Tercera: *jofaina.","hueco":0.5},
+ {"id":"n7","v":"narra","t":"El lavabo, cuando no había grifo.","s":"El *lavabo, cuando no había grifo.","hueco":1.9},
+ {"id":"n8","v":"narra","t":"Cuarta, almirez.","s":"Cuarta: *almirez.","hueco":0.5},
+ {"id":"n9","v":"narra","t":"Para machacar ajos. Y en Navidad, para tocar villancicos.","s":"Para *machacar *ajos. Y en Navidad, para *tocar *villancicos.","hueco":1.9},
+ {"id":"n10","v":"narra","t":"Y la última, alcuza.","s":"Y la última: *alcuza.","hueco":1.0},
+ {"id":"n11","v":"narra","t":"Donde se guardaba el aceite. Hoy llevaría alarma.","s":"Donde se guardaba *el *aceite. Hoy llevaría *alarma.","hueco":2.1},
+ {"id":"n12","v":"narra","t":"¿No sabías ninguna? No se lo digas a tu abuela.","s":"¿No sabías *ninguna? No se lo digas a tu abuela.","hueco":1.2},
+ {"id":"n13","v":"narra","t":"¿Tres? Tú has pasado veranos en un pueblo.","s":"*¿Tres? Tú has pasado *veranos *en *un *pueblo.","hueco":0.4},
+ {"id":"n14","v":"narra","t":"¿Las cinco? Enhorabuena. La abuela eres tú.","s":"¿Las *cinco? Enhorabuena: *la *abuela *eres *tú.","hueco":0.4},
+ {"id":"n15","v":"narra","t":"Dime cuántas sabías, y qué palabra de la tuya falta aquí.","s":"Dime *cuántas sabías, y *qué *palabra de la tuya falta aquí.","hueco":0.6},
+ {"id":"n16","v":"narra","t":"Y en mi perfil hay un pueblo lleno de palabras. Gratis.","s":"Y *en *mi *perfil hay un pueblo lleno de palabras. *Gratis.","hueco":0.3}
+]

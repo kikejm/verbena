@@ -1,0 +1,18 @@
+[
+ {"id":"n1","v":"narra","t":"Esta palabra la puedes decir, pero no la puedes escribir.","s":"Esta palabra la puedes *decir, pero no la puedes *escribir.","en":0.05},
+ {"id":"n2","v":"narra","t":"Mira. Lola llega al pueblo, y Boti quiere que Churri salga a su encuentro.","s":"Mira: Lola llega al pueblo, y Boti quiere que Churri *salga a su encuentro.","hueco":0.3},
+ {"id":"b1","v":"boti","t":"¡Churri! ¡Sal le al encuentro!","s":"¡Churri! *¡¿=1 *?!=1 al encuentro!","hueco":0.2},
+ {"id":"n3","v":"narra","t":"Lo has entendido, ¿verdad? Sal, y le.","s":"Lo has entendido, ¿verdad? *SAL, y *LE.","hueco":0.35},
+ {"id":"n4","v":"narra","t":"Pues ahora, escríbelo.","s":"Pues ahora, *escríbelo.","hueco":0.25},
+ {"id":"n5","v":"narra","t":"Junto, pone saye.","s":"Junto, pone *SALLE.","hueco":0.45},
+ {"id":"h1","v":"churri","t":"¿Saye? ¿Qué calle?","s":"¿Salle? *¿Qué *calle?","hueco":0.2},
+ {"id":"n6","v":"narra","t":"Con guion, no está permitido.","s":"Con *guion, no está permitido.","hueco":0.4},
+ {"id":"n7","v":"narra","t":"Con un puntito en medio, ya es catalán.","s":"Con un *puntito en medio, ya es *catalán.","hueco":0.45},
+ {"id":"n8","v":"narra","t":"Y separado, tampoco. Ese le va siempre pegado.","s":"Y *separado, tampoco: ese LE va *siempre *pegado.","hueco":0.45},
+ {"id":"n9","v":"narra","t":"Se lo preguntaron a la Real Academia. ¿Y sabes qué contestó? Que no se puede escribir.","s":"Se lo preguntaron a la *Real *Academia. ¿Y sabes qué contestó? Que *no *se *puede escribir.","hueco":0.45},
+ {"id":"n10","v":"narra","t":"Mientras tanto, Lola se cansó de esperar.","hueco":0.5},
+ {"id":"b2","v":"boti","t":"¡Te dije que salieras!","s":"¡Te *dije que salieras!","hueco":0.7},
+ {"id":"h2","v":"churri","t":"¡Pues haberlo escrito!","s":"¡Pues haberlo *escrito!","hueco":0.15},
+ {"id":"n11","v":"narra","t":"¿Tú cómo la escribirías? Inténtalo en los comentarios. Suerte.","s":"¿Tú cómo la escribirías? Inténtalo *en *los *comentarios. *Suerte.","hueco":0.9},
+ {"id":"n12","v":"narra","t":"Y si prefieres palabras que sí se pueden escribir, en mi perfil hay un pueblo lleno. Gratis.","s":"Y si prefieres palabras que *sí se pueden escribir, *en *mi *perfil hay un pueblo lleno. *Gratis.","hueco":0.3}
+]

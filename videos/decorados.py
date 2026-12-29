@@ -129,10 +129,10 @@ def _(t):
 def join_(n, P): o = plaza.join(n, P); o.location.z = -60; return o
 
 
-def muro(t, estado):
+def muro(t, estado, tablero=None):
     plaza.ground(t.md); w = t.house(0, 1.6, 9.0, 5.2, 3, 0, 'azul', 'azul', .9, False, False, 1, 1); 
     [D.objects.remove(o) for o in [q for q in w.children if q.name.split('.')[0] in ('marco', 'vidrio', 'cruz', 'contra', 'lama', 'alfeizar', 'maceta', 'losa', 'barrote', 'pasamanos', 'colgante')]]
-    marco_(1.42, -.02, 2.42, MX); c = losetas(TABLERO, .585, 4, -.04, 2.42, MX, estado); tube('brazo', [(MX, .1, 4.25), (MX, -.35, 4.40), (MX, -.62, 4.22)], .022, t.iron, 4); o = lathe('farol', [(.0, .10), (.16, .04), (.20, -.10), (.0, -.09)], t.iron, 24, 0); o.location = (MX, -.62, 4.18); b = ball('bom', (MX, -.62, 4.05), .07, t.bulb, 3)
+    marco_(1.42, -.02, 2.42, MX); c = losetas(tablero or TABLERO, .585, 4, -.04, 2.42, MX, estado); tube('brazo', [(MX, .1, 4.25), (MX, -.35, 4.40), (MX, -.62, 4.22)], .022, t.iron, 4); o = lathe('farol', [(.0, .10), (.16, .04), (.20, -.10), (.0, -.09)], t.iron, 24, 0); o.location = (MX, -.62, 4.18); b = ball('bom', (MX, -.62, 4.05), .07, t.bulb, 3)
     foco((MX, -.95, 4.05), (MX, -.05, 2.1), .25, 75); foco((-1.6, -3.2, 3.6), (-1.4, -1.2, .6), .8, 34, '#ffc48a'); 
     link(t.pot, (1.95, -.35, 0), (0, 0, 1), 2.4)
     t.bunting((-3.4, -.3, 4.7), (3.4, -.3, 4.5), .5, 18)
@@ -144,6 +144,77 @@ MURO = ((0, -6.9, 1.62), (0, 0, 1.98), 56); MX = .52
 def _(t): return muro(t, 'norm')
 @deco('muro_on', NOCHE, *MURO)
 def _(t): return muro(t, 'sel')
+BOTI = 'CASLMBOAETINSORA'
+@deco('muro_b', NOCHE, *MURO)
+def _(t): return muro(t, 'norm', BOTI)
+@deco('muro_b_on', NOCHE, *MURO)
+def _(t): return muro(t, 'sel', BOTI)
+
+
+# la plaza de día el lunes en que nadie dijo «torre»
+@deco('dia_st', DIA, *PLAZA)
+def _(t): t.tower = lambda *a: None; torre, plaza.Town.tower = plaza.Town.tower, lambda s, *a: None; plaza.plaza(t.md, 1080); plaza.Town.tower = torre
+
+
+@deco('bando', dict(DIA, ramaje=9), (0, -6.9, 1.62), (0, 0, 2.02), 56)
+def _(t):
+    """Fachada con el tablón de anuncios: ahí se intenta escribir la palabra que no se deja."""
+    plaza.ground(t.md); w = t.house(0, 1.6, 9.0, 5.4, 3, 0, 'azul', 'azul', .9, False, False, 1, 1)
+    [D.objects.remove(o) for o in [q for q in w.children if q.name.split('.')[0] in ('marco', 'vidrio', 'cruz', 'contra', 'lama', 'alfeizar', 'maceta', 'losa', 'barrote', 'pasamanos', 'colgante')]]
+    f = Mat('pizarra', '#17456a', .8); f.set('Base Color', f.ramp(f.noise(2.2, 6, .6), [(.3, '#123a5c'), (.6, '#1b4f78'), (.85, '#2a6288')])); f.bump(f.noise(40, 4), .15, .004); Z = 2.86
+    box('fondo', (0, .02, Z), (3.10, .10, 1.36), f, .01); [box('liston', (0, -.05, Z + k * .74), (3.42, .16, .16), t.wood, .03) for k in (-1, 1)]; [box('liston', (k * 1.63, -.05, Z), (.16, .16, 1.62), t.wood, .03) for k in (-1, 1)]; box('repisa', (0, -.16, Z - .70), (3.5, .34, .07), t.wood, .02)
+    [ball('clavo', (sx * 1.63, -.15, Z + sz * .74), .035, cosas.oro('clavo'), 3) for sx in (-1, 1) for sz in (-1, 1)]; n = 10
+    for i in range(n): link(t.tile, (-1.80 + i * .4, -.16, Z + 1.02), (.42, 0, 0), 1.9)
+    box('tejadillo', (0, -.02, Z + .93), (3.9, .30, .06), t.wood, .02); [link(t.vine, (x, -.12, Z + .92), (0, 0, 0), 1.5) for x in (-1.86, 1.86)]
+    [link(t.pot, (x, -.35, 0), (0, 0, x), 2.5) for x in (-1.95, 1.95)]; t.bunting((-3.4, -.4, 5.0), (3.4, -.4, 4.9), .45, 20)
+
+
+@deco('puerta', dict(plaza.MOOD['home'], ramaje=None, colgados=0, expo=.16, mojado=.5, sun=((-7, .8, 2.6), '#ff9a5a', 3.0, .05), sky=('#6a5aa8', '#e09a86', .50), fill=((-5, -13, 7), '#8a78c8', 420), win=(2.4, '#ffb84a'), bulb=22), (0, -7.4, 1.50), (0, 0, 1.78), 54)
+def _(t):
+    """La casa de Boti al caer la tarde: puerta, banco y una calle que se va."""
+    plaza.ground(t.md); t.house(-.75, 1.5, 4.3, 4.3, 3, 0, 'azul', 'azul', .95, True, True, 2, 2, dcol='azul'); t.house(3.6, 6.2, 3.0, 3.8, 3, -.10, 'vino', 'verde', .9, True, True, 2, 2); t.house(1.7, 12.5, 3.2, 3.2, 3, .05, 'ocre', 'rojo', .8, True, False, 2, 1); t.house(5.4, 1.4, 3.2, 4.6, 3, .06, 'ocre', 'verde', .9, True, True, 2, 2); t.tree(2.15, 3.6, 1.35, .5, True, True, 600)
+    x0 = -1.34; [box('tabla', (x0, -.95 + i * .13, .50), (1.55, .11, .05), t.wood, .015) for i in range(4)]; [box('tabla', (x0, -.40, .72 + i * .16), (1.55, .05, .12), t.wood, .015) for i in range(3)]; [box('pata', (x0 + k * .66, -.75, .24), (.07, .50, .48), t.iron, .01) for k in (-1, 1)]; [box('pata', (x0 + k * .66, -.40, .60), (.07, .06, 1.1), t.iron, .01) for k in (-1, 1)]
+    [link(t.pot, (x, y, 0), (0, 0, x), k) for x, y, k in ((1.62, -.35, 2.6), (1.28, -.55, 1.9), (-.28, -.28, 1.9))]; t.bunting((-2.6, -.2, 4.0), (3.2, 3.6, 3.9), .55, 18, True)
+
+
+@deco('desvan', dict(vista='ACES 2.0', sun=((3, -2, 7), '#ffd9a0', .3, .1), fill=((-3, -7, 5), '#8a78d0', 120), sky=('#4a3a6a', '#3a2430', .22), win=(0, '#ffb84a'), bulb=30, expo=.30), (0, -6.6, 1.55), (0, 0, 1.72), 48)
+def _(t):
+    """El desván de la abuela, con el baúl abierto delante."""
+    w = t.wood; v = Mat('tablon', '#7a4a2a', .75); g = v.noise(3.2, 7, .62, stretch=(7, .5, 7)); v.set('Base Color', v.ramp(g, [(.3, '#4a2a1a'), (.6, '#855434'), (.85, '#a87448')])); v.bump(g, .45, .015); v2 = Mat('tablon2', '#6a4630', .8); g = v2.noise(3.2, 7, .62, stretch=(7, 7, .5)); v2.set('Base Color', v2.ramp(g, [(.3, '#3c2420'), (.6, '#6e4836'), (.85, '#8e6448')])); v2.bump(g, .45, .015); r = random.Random(8)
+    for i in range(24): box('suelo', (-3.6 + i * .31, -2.6, -.03 + r.uniform(-.006, .006)), (.30, 9.5, .06), v, .008, 2)
+    for i in range(24): box('fondo', (-3.6 + i * .31, 1.7 + r.uniform(-.01, .01), 2.5), (.30, .06, 5.2), v2, .008, 2)
+    for k in (-1, 1):
+        for i in range(12): a = i * .42; q = box('faldon', (k * (3.05 - a * .62), -1.6, 1.55 + a * .78), (.06, 7, .52), v2, .008, 2); q.rotation_euler.y = -k * .672
+        for y in (1.2, -.9, -3.0): q = box('par', (k * 1.55, y, 3.25), (.15, .17, 5.0), w, .02); q.rotation_euler.y = -k * .672
+        box('muñon', (k * 2.75, 0, .75), (.10, 6, 1.6), v2, .01)
+    for y in (1.2, -.9): box('tirante', (0, y, 3.75), (3.0, .16, .18), w, .025)
+    lz = Mat('claro', '#fff0c8'); lz.set('Emission Color', '#ffe6b0'); lz.set('Emission Strength', 7.); o = lathe('ventano', [(.0, .02), (.44, .02)], lz, 48, 0); o.rotation_euler.x = math.pi / 2; o.location = (0, 1.66, 3.05); o = tube('aro', [(math.sin(a) * .47, 1.62, 3.05 + math.cos(a) * .47) for a in np.linspace(0, TAU, 28, endpoint=False)], .055, w, 6, None, True); box('cruz', (0, 1.61, 3.05), (.05, .05, .9), w, .005); box('cruz', (0, 1.61, 3.05), (.9, .05, .05), w, .005)
+    # trastos
+    for x, y, z, sx, sz in ((-1.95, .9, .32, .95, .64), (-2.05, .95, .87, .75, .46), (2.0, 1.0, .40, .9, .80)): [box('caja', (x, y - .30, z + (j - 1) * sz / 3), (sx, .05, sz / 3 - .02), v, .01) for j in range(3)]; box('caja', (x, y, z), (sx - .04, .56, sz - .02), v2, .01)
+    b = Mat('barril', '#a8612c', .5, coat=.2); b.bump(b.noise(5, 5, stretch=(5, 5, .4)), .3, .01); q = lathe('barril', [(.0, 0), (.33, 0), (.40, .16), (.445, .50), (.40, .84), (.33, 1.0), (.0, 1.0)], b, 40, 60); q.location = (1.75, -.05, 0); q.scale = (.85,) * 3
+    for z in (.12, .33, .68, .88): rr = float(np.interp(z, [0, .16, .5, .84, 1.], [.33, .40, .445, .40, .33])); k = lathe('aro', [(rr + .004, z - .03), (rr + .016, z), (rr + .004, z + .03)], t.iron, 40, 0); k.location = q.location; k.scale = q.scale
+    link(t.pot, (1.75, -.05, .85), (0, 0, 1), 1.9); az = cosas.tile(**cosas.TILE['norm']); [setattr(o, 'location', Vector((0, 0, -60))) for o in az]; [link(o, (2.0, .72, 1.02), (o.rotation_euler.x - .18, 0, .1), .42) for o in az]
+    ld = [Mat('libro%d' % i, c, .6) for i, c in enumerate(('#a8283c', '#1f5fae', '#d89a2a', '#2a8a5a', '#6a3a9a'))]; [box('libro', (-2.0 + r.uniform(-.04, .04), .80, 1.13 + i * .085), (.46 + r.uniform(-.06, .05), .34, .078), ld[i % 5], .012, 2, (0, 0, r.uniform(-.2, .2))) for i in range(5)]
+    aj = Mat('ajo', '#fbeee0', .45, sss=.2, ssss=.03); aj.set('Base Color', aj.ramp(aj.noise(5, 3, .5, stretch=(6, 6, .4)), [(.35, '#e8c8d0'), (.6, '#fff6ea')])); pm = Mat('nora', '#b81a1a', .28, coat=.5)
+    for x, m, n in ((-1.02, aj, 12), (1.05, pm, 14)):
+        tube('soga', [(x, -.98, 3.70), (x, -1.0, 3.30)], .012, Mat('esparto', '#d8b070', .8), 3)
+        for i in range(n): a = i * 2.2; o = ball('bulbo', (x + math.cos(a) * .085, -1.0 + math.sin(a) * .085, 3.28 - i * .062), (.075, .075, .07) if m is aj else (.052, .052, .10), m, 3); o.rotation_euler = (r.uniform(-.4, .4), r.uniform(-.4, .4), 0)
+    # el baúl
+    cu = Mat('cuero', '#7a3a20', .45, coat=.3); cu.set('Base Color', cu.ramp(cu.noise(4, 6, .6), [(.3, '#5a2414'), (.65, '#8e4626'), (.9, '#b06a3c')])); cu.bump(cu.noise(22, 5), .3, .008); go = cosas.oro('laton', '#e8b040', .3); W, Y, P2, HH = 1.70, -1.55, .92, .78
+    for y in (-P2 / 2, P2 / 2): box('panel', (0, Y + y, HH / 2 + .04), (W, .06, HH), cu, .02)
+    for x in (-W / 2, W / 2): box('panel', (x, Y, HH / 2 + .04), (.06, P2, HH), cu, .02)
+    box('base', (0, Y, .07), (W, P2, .06), cu, .01)
+    for x in (-.55, .55): box('fleje', (x, Y - P2 / 2 - .035, HH / 2 + .04), (.10, .02, HH + .02), w, .008)
+    for z in (.10, HH): box('fleje', (0, Y - P2 / 2 - .035, z), (W + .08, .025, .09), go, .008)
+    box('cerradura', (0, Y - P2 / 2 - .05, HH - .10), (.20, .03, .24), go, .015); [ball('remache', (x * .17, Y - P2 / 2 - .052, z), .018, go, 2) for x in range(-5, 6) for z in (.10, HH)]; [box('cantonera', (k * W / 2, Y - P2 / 2 - .02, z), (.15, .07, .15), go, .015) for k in (-1, 1) for z in (.10, HH)]
+    n = 22; V, F = [], []
+    for i in range(n + 1):
+        a = math.pi * i / n
+        for x in (-W / 2, W / 2): V.append((x, -math.cos(a) * P2 / 2, math.sin(a) * .30))
+    for i in range(n): F.append((i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2))
+    F += [tuple(range(0, 2 * n + 2, 2)), tuple(range(1, 2 * n + 3, 2))[::-1]]; o = mesh('tapa', V, F, cu, False); mod(o, 'SOLIDIFY', thickness=.05); fo = Mat('forro', '#b8203c', .8, sheen=.4); T = [o, box('forro', (0, 0, .015), (W - .12, P2 - .12, .02), fo, .005)] + [tube('nervio', [(x, -math.cos(a) * (P2 / 2 + .012), math.sin(a) * .312) for a in np.linspace(0, math.pi, 12)], .032, go, 4) for x in (-.55, .55)]
+    ta = group('tapadera', T); ta.rotation_euler.x = math.pi * .5 + .22 + math.pi; ta.location = (0, Y + P2 / 2 + .22, HH + .56); ta.rotation_euler.x = -(math.pi / 2 + .20)
+    foco((0, Y, .20), (0, Y, 3), .7, 70, '#ffc860'); foco((0, 1.3, 3.2), (0, -1.9, .4), .55, 260, '#ffe0a8'); foco((-1.8, -5.0, 3.0), (0, -1.6, .7), 1.0, 300, '#ffd6a4'); foco((2.3, -4.2, 2.2), (.4, -1.4, .8), .9, 110, '#b8a4ff')
 
 
 def pedestal(t, estado):
@@ -188,6 +259,18 @@ def _(t):
 
 
 # ---------------------------------------------------------------- foto
+INTERIOR = {'desvan'}
+
+
+def sella(b):
+    """En un interior no hay cielo: las rendijas entre tablas por las que se ve el vacío se rellenan con lo de al lado, más oscuro."""
+    from PIL import Image; from scipy.ndimage import distance_transform_edt as edt, binary_dilation as crece
+    J = json.load(open(b + '.json')); im = np.array(Image.open(b + '.png')).astype(np.float32); hueco = im[..., 3] < 252; ancho = crece(hueco, iterations=2); d, (iy, ix) = edt(ancho, return_indices=True)
+    im = im[iy, ix]; im[hueco, :3] *= .72; im[..., 3] = 255; Image.fromarray(im.astype(np.uint8)).save(b + '.png')
+    f = np.fromfile(b + '.prof', '<f2').reshape(J['h'], J['w'])[iy, ix]; f.tofile(b + '.prof')
+    P = np.fromfile(b + '.pos', '<f4').reshape(J['ph'], J['pw'], 3); m = crece(np.isnan(P[..., 0]) | ancho[2::4, 2::4][:J['ph'], :J['pw']]); _, (jy, jx) = edt(m, return_indices=True); P[jy, jx].astype('<f4').tofile(b + '.pos')
+
+
 def haz(nombre, sal, W, spp, solo_fondo=False):
     fn, md, cam, mira, lente, k = S_[nombre]; t0 = time.time(); H = round(W * 16 / 9); S = reset(spp); S.cycles.max_bounces = 5; S.cycles.adaptive_threshold = .03; md = dict(md); plaza.R.seed(11); plaza.sky_and_sun(md); cen = fn(plaza.Town(md)); o = plaza.camera(W, H, mira, cam, lente); c = o.data
     if k.get('dof'): c.dof.use_dof = True; c.dof.focus_distance = abs(k['dof'][0] - cam[1]) if k['dof'][0] is not None else 5; c.dof.aperture_fstop = k['dof'][1]
@@ -199,6 +282,7 @@ def haz(nombre, sal, W, spp, solo_fondo=False):
     lee = revelado.lee; revelado.lee = lambda f: (np.dstack([g('Combined.' + q) for q in 'RGBA']), np.dstack([g('Emission.' + q) for q in 'RGB']), dist); revelado.revela(b, md); revelado.lee = lee
     pos[a < .4] = np.nan; q = pos[2::4, 2::4]; q.astype('<f4').tofile(b + '.pos'); np.where(np.isnan(pos[..., 0]), 90., dist).astype('<f2').tofile(b + '.prof'); os.remove(b + '.exr')
     json.dump(dict(w=W, h=H, pw=q.shape[1], ph=q.shape[0], cam=cam, mira=mira, lente=lente, puntos=cen), open(b + '.json', 'w')); print('HECHO', nombre, 'modelo', round(t1 - t0), 'render', round(time.time() - t1), flush=True)
+    if nombre in INTERIOR: sella(b)
 
 
 if __name__ == '__main__':

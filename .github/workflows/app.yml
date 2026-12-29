@@ -50,7 +50,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: ./android/prueba/movil.sh "$PWD/android/build/outputs/apk/web/debug/android-web-debug.apk" "$PWD/android/build/outputs/apk/play/debug/android-play-debug.apk" "$PWD/fotos"
+          script: ./android/prueba/movil.sh "$PWD/android/build/outputs/apk/web/debug/verbena-web-debug.apk" "$PWD/android/build/outputs/apk/play/debug/verbena-play-debug.apk" "$PWD/fotos"
       - name: Fotos
         if: always()
         run: |
@@ -90,7 +90,7 @@ jobs:
           [ -n "$FIRMA_BASE64" ] || { echo "Falta la firma (secretos FIRMA_BASE64 y FIRMA_CLAVE)."; exit 1; }
           export FIRMA=$RUNNER_TEMP/verbena.jks; echo "$FIRMA_BASE64" | base64 -d > "$FIRMA"
           gradle --no-daemon -q assembleWebRelease bundlePlayRelease; rm -f "$FIRMA"
-          cp build/outputs/apk/web/release/android-web-release.apk "$RUNNER_TEMP/verbena.apk"; cp build/outputs/bundle/playRelease/android-play-release.aab "$RUNNER_TEMP/verbena-play.aab"
+          cp build/outputs/apk/web/release/verbena-web-release.apk "$RUNNER_TEMP/verbena.apk"; cp build/outputs/bundle/playRelease/verbena-play-release.aab "$RUNNER_TEMP/verbena-play.aab"
           # La misma firma que la app ya instalada; con otra, nadie podría actualizar.
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); huella() { "$BT/apksigner" verify --print-certs "$1" | grep -m1 'SHA-256'; }
           [ "$(huella "$RUNNER_TEMP/verbena.apk")" = "$(huella ../publico/verbena.apk)" ] || { echo "La firma no es la de la app publicada."; exit 1; }

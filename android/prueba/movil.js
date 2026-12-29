@@ -1,12 +1,12 @@
 /* Habla con el juego dentro de la app (WebView con depuración) en un móvil simulado. Lo llama movil.sh. */
-const { execSync } = require('child_process'), fs = require('fs'), [que, F] = process.argv.slice(2), dorm = ms => new Promise(r => setTimeout(r, ms));
+const { execSync } = require('child_process'), fs = require('fs'), WS = require('ws'), [que, F] = process.argv.slice(2), dorm = ms => new Promise(r => setTimeout(r, ms));
 const foto = n => fs.writeFileSync(`${F}/${que}-${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 5e7 }));
 (async () => {
   let u; for (let i = 0; i < 40 && !u; i++) { u = await fetch('http://127.0.0.1:9222/json').then(r => r.json()).then(l => l.find(p => p.url.includes('appassets'))).catch(() => null); if (!u) await dorm(1000); } if (!u) throw Error('la app no enseña el juego');
-  const w = new WebSocket(u.webSocketDebuggerUrl), P = {}; let n = 0; await new Promise(r => { w.onopen = r; }); w.onmessage = m => { const o = JSON.parse(m.data); if (P[o.id]) P[o.id](o); };
-  const di = x => new Promise((ok, no) => { const id = ++n, t = setTimeout(() => no(Error('sin respuesta: ' + x)), 20000); P[id] = o => { clearTimeout(t); if (o.result && o.result.exceptionDetails) no(Error(o.result.exceptionDetails.exception.description || x)); else ok(o.result.result.value); }; w.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: x, awaitPromise: true, returnByValue: true } })); });
-  const hasta = async (x, s, q) => { for (let i = 0; i < s; i++) { if (await di(x).catch(() => false)) return; await dorm(1000); } foto('fallo'); throw Error('no llega: ' + q); };
-  const vale = (c, q) => { if (!c) { foto('fallo'); throw Error('falla: ' + q); } console.log('✓', que, q); };
+  console.log('  ', que, u.title, u.url); const w = new WS(u.webSocketDebuggerUrl, { handshakeTimeout: 10000 }), P = {}; let n = 0; await new Promise((ok, no) => { w.onopen = ok; w.onerror = e => no(Error('depuración: ' + e.message)); }); w.onmessage = m => { const o = JSON.parse(m.data); if (P[o.id]) P[o.id](o); };
+  const di = x => new Promise((ok, no) => { const id = ++n, t = setTimeout(() => no(Error('sin respuesta: ' + x)), 8000); P[id] = o => { clearTimeout(t); if (o.result && o.result.exceptionDetails) no(Error(o.result.exceptionDetails.exception.description || x)); else ok(o.result.result.value); }; w.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: x, awaitPromise: true, returnByValue: true } })); });
+  const hasta = async (x, s, q) => { const t = Date.now(); let e = ''; while (Date.now() - t < s * 1000) { if (await di(x).catch(m => { e = m.message; return false; })) return; await dorm(1000); } throw Error(`no llega: ${q} ${e}`); };
+  const vale = (c, q) => { if (!c) throw Error('falla: ' + q); console.log('✓', que, q); };
   await hasta("document.body.classList.contains('ready') && !!document.querySelector('.screen')", 90, 'la portada'); await dorm(2500); foto('portada');
   const e = JSON.parse(await di('VerbenaApp.estado()')); console.log('  ', JSON.stringify(e)); vale(e.app && e.version, 'arranca'); vale(e.play === false, 'sabe que no viene de Google Play');
   if (que === 'web') { vale(await di('VerbenaApp.anunciosHay()') === false, 'sin anuncios'); vale(await di('VB.anuncios.hay()') === false, 'y sin botones de anuncio'); await di("localStorage.setItem('verbena.marca', '\"sigue\"')"); await dorm(3000); process.exit(0); }
@@ -20,4 +20,4 @@ const foto = n => fs.writeFileSync(`${F}/${que}-${n}.png`, execSync('adb exec-ou
     vale(String(await di('R.pop()')) !== 'undefined', `${tipo}: se abre, se cierra y vuelve al juego (en el de premio, ${sale === 'false' ? 'cerrado a medias' : ''})`);
   }
   await dorm(1000); foto('final'); process.exit(0);
-})().catch(e => { console.log('✗', que, e.message); process.exit(1); });
+})().catch(e => { console.log('✗', que, e.message); try { foto('fallo'); } catch { /* sin foto */ } process.exit(1); });

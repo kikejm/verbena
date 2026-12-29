@@ -49,3 +49,5 @@ CREATE TABLE resultados (
   puesto INTEGER NOT NULL,
   PRIMARY KEY (partida, silla)
 ) WITHOUT ROWID;
+-- Para desligar los resultados de una cuenta que se borra sin leer la tabla entera.
+CREATE INDEX resultados_jugador ON resultados (jugador) WHERE jugador IS NOT NULL;

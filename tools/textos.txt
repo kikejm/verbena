@@ -1825,30 +1825,6 @@ Aktualisiert sich selbst
 Si aggiorna da sola
 Atualiza-se sozinha
 
-Versión {0}. Se actualiza sola
-Versió {0}. S'actualitza sola
-Version {0}. Updates itself
-Version {0}. Se met à jour toute seule
-Version {0}. Aktualisiert sich selbst
-Versione {0}. Si aggiorna da sola
-Versão {0}. Atualiza-se sozinha
-
-Jugar en iPhone
-Juga a l'iPhone
-Play on iPhone
-Jouer sur iPhone
-Auf dem iPhone spielen
-Gioca su iPhone
-Jogar no iPhone
-
-O en cualquier navegador
-O en qualsevol navegador
-Or in any browser
-Ou dans n'importe quel navigateur
-Oder in jedem Browser
-O in qualsiasi browser
-Ou em qualquer navegador
-
 Instalar en Android
 Instal·lar a Android
 Install on Android
@@ -1857,14 +1833,6 @@ Auf Android installieren
 Installare su Android
 Instalar no Android
 
-Descarga el archivo y ábrelo.
-Baixa el fitxer i obre'l.
-Download the file and open it.
-Télécharge le fichier et ouvre-le.
-Lade die Datei herunter und öffne sie.
-Scarica il file e aprilo.
-Descarrega o ficheiro e abre-o.
-
 Si el móvil lo pide, permite instalar apps desde tu navegador.
 Si el mòbil t'ho demana, permet instal·lar apps des del navegador.
 If your phone asks, allow your browser to install apps.
@@ -1872,14 +1840,6 @@ Si le téléphone le demande, autorise ton navigateur à installer des applis.
 Wenn das Handy fragt, erlaube deinem Browser, Apps zu installieren.
 Se il telefono lo chiede, consenti al browser di installare app.
 Se o telemóvel pedir, permite instalar apps a partir do navegador.
-
-Pulsa Instalar. Cuando haya novedades, el juego te avisa.
-Prem Instal·lar. Quan hi hagi novetats, el joc t'avisa.
-Tap Install. The game tells you when there's something new.
-Touche Installer. Le jeu te prévient quand il y a du nouveau.
-Tippe auf Installieren. Das Spiel meldet sich, wenn es Neues gibt.
-Premi Installa. Quando ci sono novità, il gioco ti avvisa.
-Toca em Instalar. Quando houver novidades, o jogo avisa-te.
 
 Instalar en iPhone
 Instal·lar a l'iPhone
@@ -4936,3 +4896,75 @@ Voir une pub : {0}
 Werbung ansehen: {0}
 Guarda un annuncio: {0}
 Ver um anúncio: {0}
+
+Aquí mismo, sin instalar nada
+Aquí mateix, sense instal·lar res
+Right here, nothing to install
+Ici même, rien à installer
+Gleich hier, ohne Installation
+Qui e ora, senza installare nulla
+Aqui mesmo, sem instalar nada
+
+En Google Play
+A Google Play
+On Google Play
+Sur Google Play
+Bei Google Play
+Su Google Play
+No Google Play
+
+Privacidad
+Privadesa
+Privacy
+Confidentialité
+Datenschutz
+Privacy
+Privacidade
+
+Abre el archivo descargado.
+Obre el fitxer baixat.
+Open the downloaded file.
+Ouvre le fichier téléchargé.
+Öffne die heruntergeladene Datei.
+Apri il file scaricato.
+Abre o ficheiro descarregado.
+
+Pulsa Instalar.
+Toca Instal·la.
+Tap Install.
+Touche Installer.
+Tippe auf Installieren.
+Tocca Installa.
+Toca em Instalar.
+
+Ábrelo en tu navegador
+Obre-ho al navegador
+Open it in your browser
+Ouvre-le dans ton navigateur
+Öffne es im Browser
+Aprilo nel browser
+Abre no teu navegador
+
+Toca los tres puntos de arriba y elige «Abrir en el navegador».
+Toca els tres punts de dalt i tria «Obre al navegador».
+Tap the three dots at the top and choose “Open in browser”.
+Touche les trois points en haut et choisis « Ouvrir dans le navigateur ».
+Tippe oben auf die drei Punkte und wähle „Im Browser öffnen“.
+Tocca i tre puntini in alto e scegli «Apri nel browser».
+Toca nos três pontos em cima e escolhe «Abrir no navegador».
+
+Verbena ya está en Google Play
+Verbena ja és a Google Play
+Verbena is now on Google Play
+Verbena est sur Google Play
+Verbena gibt es jetzt bei Google Play
+Verbena è ora su Google Play
+A Verbena já está no Google Play
+
+Pasar
+Passa-hi
+Switch
+Y passer
+Wechseln
+Passa
+Mudar

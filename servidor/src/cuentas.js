@@ -7,6 +7,13 @@ const ok = (o, status = 200) => Response.json(o, { status, headers: { 'Cache-Con
 async function quien(req, B) { const m = /^Bearer ([a-z0-9]{12})\.([a-z0-9]{40})$/.exec(req.headers.get('Authorization') || ''); if (!m) return null; const f = await B.prepare('SELECT jugador FROM llaves WHERE huella = ?').bind(await huella(m[2])).first(); return f && f.jugador === m[1] ? f.jugador : null; }
 const llave = async (B, jugador) => { const clave = alAzar(40); return [clave, B.prepare('INSERT INTO llaves (huella, jugador, creada) VALUES (?,?,?)').bind(await huella(clave), jugador, Date.now())]; };
 
+const borra = (B, id) => B.batch([...['llaves', 'progreso', 'traspasos'].map(T => B.prepare(`DELETE FROM ${T} WHERE jugador = ?`).bind(id)), B.prepare('UPDATE resultados SET jugador = NULL WHERE jugador = ?').bind(id), B.prepare('DELETE FROM jugadores WHERE id = ?').bind(id)]);
+/* Cada noche: fuera las cuentas con dos años sin guardar nada (lo dice publico/privacidad.html) y los códigos caducados. */
+export async function limpia(B, t = Date.now()) {
+  const { results } = await B.prepare('SELECT j.id FROM jugadores j LEFT JOIN progreso p ON p.jugador = j.id WHERE j.creado < ?1 AND COALESCE(p.cambiado, 0) < ?1 LIMIT 40').bind(t - 730 * 864e5).all();
+  for (const f of results) await borra(B, f.id); await B.prepare('DELETE FROM traspasos WHERE caduca < ?').bind(t).run(); return results.length;
+}
+
 export async function cuentas(req, env, ruta) {
   const B = env.BD, ip = req.headers.get('CF-Connecting-IP') || 'local', t = Date.now(), metodo = req.method, alta = async () => !!env.PRUEBAS || env.ALTAS.limit({ key: ip }).then(r => r.success);
   if (ruta === 'cuenta' && metodo === 'POST') {
@@ -28,6 +35,6 @@ export async function cuentas(req, env, ruta) {
   }
   if (ruta === 'traspaso' && metodo === 'POST') { const c = alAzar(8, abc); await B.batch([B.prepare('DELETE FROM traspasos WHERE jugador = ?1 OR caduca < ?2').bind(id, t), B.prepare('INSERT INTO traspasos (codigo, jugador, caduca) VALUES (?,?,?)').bind(c, id, t + CADUCA)]); return ok({ codigo: c, minutos: CADUCA / 60e3 }); }
   /* Borrar la cuenta lo quita todo. Los resultados de partidas quedan, pero ya no dicen de quién son. */
-  if (ruta === 'cuenta' && metodo === 'DELETE') { await B.batch([...['llaves', 'progreso', 'traspasos'].map(T => B.prepare(`DELETE FROM ${T} WHERE jugador = ?`).bind(id)), B.prepare('UPDATE resultados SET jugador = NULL WHERE jugador = ?').bind(id), B.prepare('DELETE FROM jugadores WHERE id = ?').bind(id)]); return ok({ borrada: true }); }
+  if (ruta === 'cuenta' && metodo === 'DELETE') { await borra(B, id); return ok({ borrada: true }); }
   return mal(404, 'ruta');
 }

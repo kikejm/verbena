@@ -1,10 +1,11 @@
 /* Puerta del servidor. La web y el juego se sirven solos (assets); aquí llegan /ws (salas y cola) y /api (cuentas). */
-import { cuentas } from './cuentas.js';
+import { cuentas, limpia } from './cuentas.js';
 import { LENGUAS } from './juego.js';
 export { Sala } from './sala.js';
 export { Cola } from './cola.js';
 
 export default {
+  scheduled: (e, env, ctx) => ctx.waitUntil(limpia(env.BD)),
   async fetch(req, env) {
     const u = new URL(req.url), de = req.headers.get('Origin'), vale = !de || de === u.origin || env.ORIGENES.split(',').includes(de), cors = de && vale ? { 'Access-Control-Allow-Origin': de, 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Max-Age': '86400' } : {};
     if (!vale) return new Response('Origen no permitido', { status: 403 });

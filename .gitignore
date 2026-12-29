@@ -5,3 +5,5 @@ __pycache__/
 node_modules/
 android/prueba/salida/
 servidor/.wrangler/
+android/.gradle/
+fotos/

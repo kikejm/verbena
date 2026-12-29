@@ -34,12 +34,15 @@
     /* La app de Google Play: los pone AdMob desde Android y avisa con VB.anuncios.fin(visto). */
     nativa: () => { const abre = (tipo, sitio) => new Promise(r => { avisa = r; N.anuncio(tipo, sitio); }); return { ofrece: (sitio, f) => { if (N.anuncioListo('premio')) f(() => abre('premio', sitio)); }, corte: sitio => (N.anuncioListo('corte') ? abre('corte', sitio) : null) }; }
   };
-  let avisa = () => {}; const quien = local ? 'prueba' : N ? (N.anuncioListo ? 'nativa' : '') : cfg.google && !window.claude ? 'google' : ''; let prov = null; const P = () => prov || (prov = quien ? PROV[quien]() : null);
+  let avisa = () => {}; const quien = local ? 'prueba' : N ? (N.anunciosHay && N.anunciosHay() ? 'nativa' : '') : cfg.google && !window.claude ? 'google' : ''; let prov = null; const P = () => prov || (prov = quien ? PROV[quien]() : null);
 
   /* ---------- lo que usa el juego ---------- */
   /* Entre una partida y la siguiente. Casi siempre no hace nada. */
   async function pausa(sitio) {
-    jugadas++; if (!P() || viendo || (VB.logros.stats.games + VB.logros.stats.rounds) < ESTRENO || jugadas < CADA || Date.now() - ultimo < AIRE) return;
+    jugadas++; if (!P() || viendo || (VB.logros.stats.games + VB.logros.stats.rounds) < ESTRENO) return;
+    /* Ya no es su estreno: en la app, momento de pedir permiso (Android solo lo enseña si hace falta y no se ha dado). */
+    if (quien === 'nativa') N.anunciosPide();
+    if (jugadas < CADA || Date.now() - ultimo < AIRE) return;
     jugadas = 0; ultimo = Date.now(); silencio(true); try { await P().corte(sitio); } catch { /* sin anuncio, se sigue */ } silencio(false); ultimo = Date.now();
   }
   /* Botón de «mira un anuncio y llévate esto». Solo aparece si hay uno listo y queda cupo hoy. da() entrega el premio. */
@@ -47,5 +50,7 @@
     if (!quien || van(sitio) >= TOPE[sitio]) return null; const b = h('button.plain.anu', { type: 'button', hidden: true, 'aria-label': di('Ver un anuncio: {0}', txt) }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>'; b.append(h('span', {}, txt));
     P().ofrece(sitio, ver => { b.hidden = false; b.onclick = VB.ui.tap(async () => { if (viendo) return; b.disabled = true; silencio(true); let ok = false; try { ok = await ver(); } catch { /* no ha podido ser */ } silencio(false); ultimo = Date.now(); jugadas = 0; if (!ok) { b.remove(); return; } apunta(sitio); b.remove(); da(); }); }); return b;
   }
-  VB.anuncios = { pausa, boton, hay: () => !!quien, quien, fin: v => { const f = avisa; avisa = () => {}; f(!!v); } };
+  /* En Europa se puede cambiar de idea sobre el uso de datos. En la web, el aviso de Google trae su propio enlace. */
+  const ajuste = () => (quien === 'nativa' && N.anunciosOpciones() ? h('div.version', {}, h('span', {}, di('Datos y anuncios')), h('button', { type: 'button', onclick: VB.ui.tap(() => N.anunciosAbreOpciones()) }, di('Cambiar'))) : null);
+  VB.anuncios = { pausa, boton, ajuste, hay: () => !!quien, quien, fin: v => { const f = avisa; avisa = () => {}; f(!!v); } };
 }

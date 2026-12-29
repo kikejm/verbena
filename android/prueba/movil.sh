@@ -1,0 +1,13 @@
+#!/bin/bash
+# En un móvil simulado: arranca el APK de la web, deja una marca en el progreso, le instala encima la versión de Google Play y
+# comprueba que la marca sigue y que los anuncios de prueba se abren y se cierran. Uso: movil.sh web.apk play.apk carpeta-de-fotos
+set -uo pipefail
+cd "$(dirname "$0")"; W=$1; P=$2; F=$3; mkdir -p "$F"; A=es.verbena.juego; mal=0
+abre() { adb shell am start -W -n $A/.Juego >/dev/null; for i in $(seq 30); do PID=$(adb shell pidof $A | tr -d '\r'); [ -n "$PID" ] && adb shell cat /proc/net/unix 2>/dev/null | grep -q "webview_devtools_remote_$PID" && break; sleep 1; done; adb forward --remove-all; adb forward tcp:9222 "localabstract:webview_devtools_remote_$PID" >/dev/null; }
+adb logcat -c
+adb install -r "$W" && abre && node movil.js web "$F" || mal=1
+adb shell am force-stop $A
+adb install -r "$P" && abre && node movil.js play "$F" || mal=1
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |Consent|Ads *:" | tail -30
+adb logcat -d | grep -q "FATAL EXCEPTION" && mal=1
+exit $mal

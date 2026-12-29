@@ -39,7 +39,7 @@
   /* La primera vez: elegir personaje y una práctica corta. */
   function first(go) { if (me.ready) return go(); dress(() => { if (!me.ready) return home(); go(); }, true); }
   function settings() {
-    const s = U.sheet(di('Ajustes'), h('button.lengua', { type: 'button', onclick: U.tap(() => lenguas(s)) }, h('span', {}, di('Idioma')), h('b', {}, VB.idioma.IDIOMAS[VB.idioma.cur].n)), VB.nube.fila(), U.toggles(), VB.app.interruptor(), VB.app.ajustes(), U.ticket(di('Listo'), () => s.end()));
+    const s = U.sheet(di('Ajustes'), h('button.lengua', { type: 'button', onclick: U.tap(() => lenguas(s)) }, h('span', {}, di('Idioma')), h('b', {}, VB.idioma.IDIOMAS[VB.idioma.cur].n)), VB.nube.fila(), U.toggles(), VB.app.interruptor(), VB.anuncios.ajuste(), VB.app.ajustes(), U.ticket(di('Listo'), () => s.end()));
   }
   /* Cambia los textos y las palabras del juego. */
   function lenguas(padre) {

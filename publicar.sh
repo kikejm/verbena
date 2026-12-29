@@ -21,7 +21,7 @@ JS
 node - "$V" <<'JS'
 const fs = require('fs'), c = require('crypto'), v = +process.argv[2], W = 'dist/web/', h = f => c.createHash('sha256').update(fs.readFileSync(W + f)).digest('hex');
 const notas = fs.existsSync('NOVEDADES.md') ? (fs.readFileSync('NOVEDADES.md', 'utf8').split(/^## /m)[1] || '').split('\n').slice(1).join(' ').trim().slice(0, 300) : '', o = { juego: { version: v, fichero: `juego-${v}.zip`, sha256: h(`juego-${v}.zip`), minimo: 0, notas } };
-if (fs.existsSync(W + 'verbena.apk')) { const [codigo, nombre] = fs.readFileSync('android/version.txt', 'utf8').trim().split(/\s+/); o.apk = { codigo: +codigo, nombre, fichero: 'verbena.apk', sha256: h('verbena.apk') }; }
+if (fs.existsSync(W + 'verbena.apk')) { const [codigo, nombre] = fs.readFileSync('android/publicado.txt', 'utf8').trim().split(/\s+/); o.apk = { codigo: +codigo, nombre, fichero: 'verbena.apk', sha256: h('verbena.apk') }; }
 fs.writeFileSync(W + 'version.json', JSON.stringify(o, null, 1)); console.log(JSON.stringify(o));
 JS
 touch $W/.nojekyll; du -sh $W | cut -f1

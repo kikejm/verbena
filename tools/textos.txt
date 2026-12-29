@@ -4369,14 +4369,6 @@ Du hast schon an {0} Tagen gespielt, bevor es Geschenke gab. Auch die zählen.
 Avevi già giocato {0} giorni prima dell'arrivo dei regali. Contano anche quelli.
 Já tinhas jogado {0} dias antes de haver presentes. Também contam.
 
-Hay uno cada día desde medianoche. Si faltas, sigues donde lo dejaste.
-N'hi ha un cada dia des de mitjanit. Si faltes, continues on ho vas deixar.
-There is one every day from midnight. If you miss a day, you carry on where you left off.
-Il y en a un chaque jour dès minuit. Si tu manques un jour, tu reprends où tu en étais.
-Jeden Tag ab Mitternacht gibt es eins. Verpasst du einen Tag, geht es dort weiter, wo du warst.
-Ce n'è uno ogni giorno da mezzanotte. Se salti un giorno, riprendi da dove eri.
-Há um por dia a partir da meia-noite. Se faltares, continuas onde ficaste.
-
 Recoger los {0}
 Recull els {0}
 Collect all {0}
@@ -4465,14 +4457,6 @@ Tägliches Geschenk
 Regalo giornaliero
 Presente diário
 
-Si faltas un día, sigues donde lo dejaste.
-Si faltes un dia, continues on ho vas deixar.
-If you miss a day, you carry on where you left off.
-Si tu manques un jour, tu reprends où tu en étais.
-Verpasst du einen Tag, geht es dort weiter, wo du warst.
-Se salti un giorno, riprendi da dove eri.
-Se faltares um dia, continuas onde ficaste.
-
 Piñatas
 Pinyates
 Piñatas
@@ -4480,14 +4464,6 @@ Piñatas
 Piñatas
 Pignatte
 Pinhatas
-
-Salen del regalo diario, de hacer las tres misiones del día y de los niveles 3, 7 y 10 de cada pueblo.
-Surten del regal diari, de fer les tres missions del dia i dels nivells 3, 7 i 10 de cada poble.
-You get them from the daily gift, from finishing the day's three missions and from levels 3, 7 and 10 of each town.
-Elles viennent du cadeau quotidien, des trois missions du jour et des niveaux 3, 7 et 10 de chaque village.
-Du bekommst sie im täglichen Geschenk, für die drei Aufgaben des Tages und in den Levels 3, 7 und 10 jedes Dorfes.
-Arrivano dal regalo giornaliero, dalle tre missioni del giorno e dai livelli 3, 7 e 10 di ogni paese.
-Vêm do presente diário, das três missões do dia e dos níveis 3, 7 e 10 de cada aldeia.
 
 Qué puede salir
 Què pot sortir

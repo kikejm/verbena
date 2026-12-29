@@ -76,7 +76,7 @@
   let visto = '';
   function hoja() {
     const q = pendientes(), pasado = S.debe; if (!q || document.querySelector('.veil')) return; visto = D.hoy();
-    const s = U.sheet(di('Regalo de hoy'), pasado ? h('p.small', {}, di(pasado === 1 ? 'Ya habías jugado otro día antes de estrenar los regalos. También cuenta.' : 'Ya habías jugado {0} días antes de estrenar los regalos. También cuentan.', pasado)) : null, tira(), h('p.small', {}, di('Hay uno cada día desde medianoche. Si faltas, sigues donde lo dejaste.')),
+    const s = U.sheet(di('Regalo de hoy'), pasado ? h('p.small', {}, di(pasado === 1 ? 'Ya habías jugado otro día antes de estrenar los regalos. También cuenta.' : 'Ya habías jugado {0} días antes de estrenar los regalos. También cuentan.', pasado)) : null, tira(),
       U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), () => { s.end(); entregaDiaria(); }));
     s.el.classList.add('diaria');
   }
@@ -115,8 +115,8 @@
     volver0 = volver; const { fija, top } = VB.screens.piezas, q = pendientes(), info = h('p.small.info', { role: 'status' }, di('Toca uno para ver qué hace.'));
     const casilla = k => { const T = TIPO[k], n = tiene(k), b = h('button.pote.r' + T.r + (n ? '' : '.nada'), { type: 'button', 'aria-label': `${di(T.n)}. ${di(RAREZA[T.r])}. ${n}` }, img(k), h('b', {}, n), h('small', {}, di(T.n))); b.onclick = U.tap(() => { info.replaceChildren(h('b', {}, `${di(T.n)} (${di(RAREZA[T.r]).toLowerCase()}). `), di(T.q)); [...b.parentNode.children].forEach(x => x.classList.toggle('sel', x === b)); }); return b; };
     return U.show(() => fija('regalia', top(di('Regalos'), volver), [
-      h('section', {}, h('h2', {}, di('Regalo diario')), tira(), q ? U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), entregaDiaria) : h('p.small', {}, falta()), h('p.small', {}, di('Si faltas un día, sigues donde lo dejaste.'))),
-      h('section', {}, h('h2', {}, di('Piñatas')), h('div.colgadas', {}, CLASES.map(k => { const n = S.pin[k] || 0; return h('button' + (n ? '' : '.nada'), { type: 'button', disabled: !n, 'aria-label': `${di(PINATA[k].t)}: ${n}`, onclick: U.tap(async () => { await rompe(k); refresca(); }) }, img('p_' + k), h('b', {}, n), h('small', {}, di(PINATA[k].t))); })), h('p.small', {}, di('Salen del regalo diario, de hacer las tres misiones del día y de los niveles 3, 7 y 10 de cada pueblo.')), U.plain(di('Qué puede salir'), odds)),
+      h('section', {}, h('h2', {}, di('Regalo diario')), tira(), q ? U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), entregaDiaria) : h('p.small', {}, falta())),
+      h('section', {}, h('h2', {}, di('Piñatas')), h('div.colgadas', {}, CLASES.map(k => { const n = S.pin[k] || 0; return h('button' + (n ? '' : '.nada'), { type: 'button', disabled: !n, 'aria-label': `${di(PINATA[k].t)}: ${n}`, onclick: U.tap(async () => { await rompe(k); refresca(); }) }, img('p_' + k), h('b', {}, n), h('small', {}, di(PINATA[k].t))); })), U.plain(di('Qué puede salir'), odds)),
       h('section', {}, h('h2', {}, di('Potenciadores')), h('div.potes', {}, IDS.map(casilla)), info, h('p.small', {}, di('Llévate hasta dos a cada ronda, en el camino y contra la peña. Los que no uses vuelven contigo.')))
     ], U.ticket(di('Listo'), volver)), { scene: 'home', quick: !!document.querySelector('.regalia') });
   }

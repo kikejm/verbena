@@ -7,6 +7,7 @@
   function busca(yo, plan, dice) {
     let vivo = true, sala = null, mesa = null; const corta = () => { vivo = false; if (sala) sala.leave(); sala = null; if (mesa) mesa.leave(); mesa = null; };
     const ficha = at => ({ n: mote(yo), c: yo.char, a: yo.acc, m: yo.marco || null, at });
+    if (VB.casa.hay()) return conCasa(yo, dice, ficha);
     const p = (async () => {
       const lang = VB.idioma.cur;
       while (vivo) {
@@ -28,6 +29,20 @@
           else if (!mia && hst && hst.g && hst.g.ph === 'round' && hst.g.ep > 0 && Array.isArray(hst.g.ids)) { if (hst.g.ids.includes(L.find(p => p.me).id)) g = hst.g; else break; } if (!g) await wait(160);
         }
         sala.leave(); sala = null; if (g && vivo) { const M = mesa; mesa = null; return { T: M, g }; } if (mesa) mesa.leave(); mesa = null; await wait(300);
+      }
+      return null;
+    })();
+    return { p, corta };
+  }
+  /* Con servidor propio la cola la lleva él: sienta a la gente, reparte la mesa y arranca la partida. */
+  function conCasa(yo, dice, ficha) {
+    let vivo = true, q = null, mesa = null; const corta = () => { vivo = false; if (q) q.corta(); if (mesa) mesa.leave(); mesa = null; }, gente = L => L.map(VB.net.persona);
+    const p = (async () => {
+      while (vivo) {
+        q = VB.casa.cola(VB.idioma.cur, { ...ficha(0), at: undefined }, (n, L) => dice('cola', n, gente(L))); const r = await q.p; q = null; if (!vivo || !r) return null;
+        dice('mesa', r.L.length + 1, gente(r.L)); try { mesa = await VB.net.Table.open(r.c); } catch { mesa = null; await wait(400); continue; } if (!vivo) { corta(); return null; }
+        await mesa.set(ficha(0)); let g = null; const t0 = Date.now(); while (vivo && !g && !mesa.dead && !mesa.arb.sola() && Date.now() - t0 < 20000) { const x = mesa.arb.g(); if (x.ph === 'round') g = x; else await wait(80); }
+        if (g && vivo) { const T = mesa; mesa = null; return { T, g }; } if (mesa) mesa.leave(); mesa = null;
       }
       return null;
     })();

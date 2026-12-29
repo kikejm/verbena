@@ -5,7 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { VB, lengua, limpia, ficha, entero, huella, alAzar, LENGUAS, MODOS, DURACIONES, TABLEROS } from './juego.js';
 
-const TOPE = 8, ENTRADA = 9500, GRACIA = 3500, CAIDO = 20e3, AUSENTE = 300e3, RELEVO = 8e3, SIGUE = 180e3, MESA = 7e3;
+const TOPE = 8, ENTRADA = 9500, GRACIA = 3500, CAIDO = 60e3, AUSENTE = 300e3, RELEVO = 8e3, SIGUE = 180e3, MESA = 7e3;
 const { Field, Compas, pack, unpack, tally, puesto } = VB.rules, igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export class Sala extends DurableObject {
@@ -79,7 +79,7 @@ export class Sala extends DurableObject {
     const g = this.S.g, va = j.ep === g.ep, L = va && j.log ? this.log(j) : []; return { id: j.id, at: j.at, p: { ...j.p, aus: caido || j.p.aus ? 1 : undefined }, ep: j.ep, np: L.length, pt: L.reduce((s, x) => s + x.pts, 0), ul: L.length ? L[L.length - 1].w.length : 0, fin: j.fin, ...(this.comun() && va ? { log: j.log } : {}) };
   }
   comun() { const g = this.S.g; return g.ph === 'round' && !!VB.rules.MODES[g.plan[g.i]].shared; }
-  estado(j) { const S = this.S; return { t: 'estado', yo: j.id, jefe: S.jefe, co: S.co, g: S.g, J: [...[...this.J.values()].map(x => this.pub(x)), ...Object.values(S.caidos).map(c => this.pub(c.a, true))], n: j.ep === S.g.ep ? j.n : 0, ...(S.g.fin ? { logs: S.logs } : {}) }; }
+  estado(j) { const S = this.S; return { t: 'estado', yo: j.id, jefe: S.jefe, h: Date.now(), co: S.co, g: S.g, J: [...[...this.J.values()].map(x => this.pub(x)), ...Object.values(S.caidos).map(c => this.pub(c.a, true))], n: j.ep === S.g.ep ? j.n : 0, mio: j.ep === S.g.ep ? j.log : '', ...(S.g.fin ? { logs: S.logs } : {}) }; }
   di(j, m) { try { j.ws.send(JSON.stringify(m)); } catch { /* se está yendo */ } }
   todos(m, menos) { const s = JSON.stringify(m); for (const j of this.J.values()) if (j.id !== menos) try { j.ws.send(s); } catch { /* se está yendo */ } }
 
@@ -95,7 +95,7 @@ export class Sala extends DurableObject {
     if (m.t === 'fin') { if (m.ep === S.g.ep && j.fin !== m.ep) { j.fin = m.ep; this.pega(j); this.todos({ t: 'j', j: this.pub(j) }, j.id); this.quizaCierra(); this.mira(); } return; }
     if (m.t === 'adios') { j.adios = true; return ws.close(4001, 'adios'); }
     if (m.t === 'cuenta') { const [, clave] = String(m.c || '').split('.'); if (clave) { const f = await this.env.BD.prepare('SELECT jugador FROM llaves WHERE huella = ?').bind(await huella(clave)).first(); if (f) { j.cu = f.jugador; this.pega(j); } } return; }
-    if (m.t === 'lobby') { if (S.g.ph === 'end') { S.g = { ep: S.g.ep, ph: 'lobby', lang: S.l }; this.guarda(); this.todos({ t: 'g', g: S.g }); } return; }
+    if (m.t === 'lobby') { if (S.g.ph === 'end' && !S.r) { S.g = { ep: S.g.ep, ph: 'lobby', lang: S.l }; this.guarda(); this.todos({ t: 'g', g: S.g }); } return; }
     if (m.t === 'empieza' && jefe && !S.r && (S.g.ph === 'lobby' || S.g.ph === 'end') && this.presentes().length > 1) return this.empieza(m);
     if (m.t === 'sigue' && jefe && m.ep === S.g.ep && S.g.ph === 'round' && S.g.fin) return this.sigue();
   }

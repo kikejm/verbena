@@ -18,6 +18,7 @@
     return tried || (tried = (async () => {
       if (/[?&]mock/.test(location.search)) return (room = mock());
       try { const c = window.claude; if (c && c.use) return (room = await c.use('room')); } catch { return null; }
+      if (!window.claude && VB.casa.hay()) return (room = VB.casa);
       return !window.claude && VB.sala.disponible() ? (room = VB.sala) : null;
     })());
   }
@@ -26,13 +27,14 @@
   /* «v»: la versión del juego. «u»: distingue a este móvil dentro de una sala (cambia de una sala a otra), para
      reconocer a quien sale y vuelve. */
   const yo = sala => ({ v: VB.config.version, u: VB.hash(((VB.screens && VB.screens.me.uid) || '') + sala.toUpperCase()).toString(36) });
+  /* Lo que llega de otra persona, saneado: nombre, personaje, complemento y marco. */
+  const persona = q => ({ id: String(q.id || ''), name: clean(q.n) || VB.di('Alguien'), char: VB.cast.CAST[q.c] ? q.c : VB.cast.IDS[0], acc: VB.cast.ACC[q.a] ? q.a : 'nada', marco: VB.premios.COSAS.marco[q.m] ? q.m : '' });
   class Table {
-    static async open(name) { if (!(await ready())) throw Error('sin sala'); const t = new Table(); t.code = name; t.r = await room.join(`mesa${GEN}-${name.toLowerCase()}`); await t.set(yo(name)); t.subs = new Set(); t.off = t.r.onPeers(() => t.subs.forEach(f => f()), () => { t.dead = true; t.subs.forEach(f => f()); }); vivas.add(t); return t; }
+    static async open(name, opt) { if (!(await ready())) throw Error('sin sala'); const t = new Table(); t.code = name; t.r = await room.join(room.arbitro ? name.toLowerCase() : `mesa${GEN}-${name.toLowerCase()}`, room.arbitro ? opt : undefined); t.arb = t.r.arbitro ? t.r : null; await t.set(yo(name)); t.subs = new Set(); t.off = t.r.onPeers(() => t.subs.forEach(f => f()), () => { t.dead = true; t.subs.forEach(f => f()); }); vivas.add(t); return t; }
     set(o) { return this.r.presence(o).catch(() => {}); }
     /* Lista saneada: nada de lo que llega se usa sin pasar por aquí. */
     list(tope = 8) {
-      const { CAST, IDS, ACC } = VB.cast;
-      const todos = this.r.peers().filter(p => p.kind !== 'agent' && p.presence && p.presence.n).map(p => { const q = p.presence; return { id: p.peer, me: !!p.sameTab, name: clean(q.n) || VB.di('Alguien'), char: CAST[q.c] ? q.c : IDS[0], acc: ACC[q.a] ? q.a : 'nada', marco: VB.premios.COSAS.marco[q.m] ? q.m : '', at: Number(q.at) || 0, host: !!q.host, g: q.g && typeof q.g === 'object' ? q.g : null, ep: Number(q.ep) || 0, s: Math.max(0, Math.min(99999, Number(q.s) || 0)), done: Number(q.done) || 0, rd: Number(q.rd) || 0, log: typeof q.log === 'string' ? q.log : '', u: typeof q.u === 'string' ? q.u.slice(0, 16) : '', v: Number(q.v) || 0, en: !!q.en, aus: !!q.aus, pide: !!q.host, ra: Math.max(0, Math.min(3, Number(q.ra) | 0)), va: q.host && q.g ? Number(q.g.ep) || 0 : -1, tr: Array.isArray(q.tr) && typeof q.tr[2] === 'string' && VB.trampas.IDS.includes(q.tr[2]) ? [Number(q.tr[0]) || 0, Number(q.tr[1]) || 0, q.tr[2]] : null }; });
+      const todos = this.r.peers().filter(p => p.kind !== 'agent' && p.presence && p.presence.n).map(p => { const q = p.presence; return { id: p.peer, me: !!p.sameTab, ...persona({ ...q, id: p.peer }), at: Number(q.at) || 0, host: !!q.host, g: q.g && typeof q.g === 'object' ? q.g : null, ep: Number(q.ep) || 0, s: Math.max(0, Math.min(99999, Number(q.s) || 0)), done: Number(q.done) || 0, rd: Number(q.rd) || 0, log: typeof q.log === 'string' ? q.log : '', np: Number(q.np) || 0, pt: Number(q.pt) || 0, ul: Number(q.ul) || 0, u: typeof q.u === 'string' ? q.u.slice(0, 16) : '', v: Number(q.v) || 0, en: !!q.en, aus: !!q.aus, pide: !!q.host, ra: Math.max(0, Math.min(3, Number(q.ra) | 0)), va: q.host && q.g ? Number(q.g.ep) || 0 : -1, tr: Array.isArray(q.tr) && typeof q.tr[2] === 'string' && VB.trampas.IDS.includes(q.tr[2]) ? [Number(q.tr[0]) || 0, Number(q.tr[1]) || 0, q.tr[2]] : null }; });
       /* Un móvil ocupa un solo sitio: si aún queda su rastro de antes, vale la entrada más reciente. */
       const sitio = {}; for (const p of todos) { const a = sitio[p.u]; if (p.u && (!a || p.me || (!a.me && p.at > a.at))) sitio[p.u] = p; }
       const L = todos.filter(p => !p.u || sitio[p.u] === p).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
@@ -53,5 +55,5 @@
   const vivas = new Set(), fondo = si => vivas.forEach(t => t.set({ aus: si ? 1 : null }));
   document.addEventListener('visibilitychange', () => fondo(document.hidden));
   const { pack, unpack } = VB.rules;
-  VB.net = { ready, fondo, Table, cola, code, pack, unpack, clean };
+  VB.net = { ready, fondo, Table, cola, code, pack, unpack, clean, persona };
 }

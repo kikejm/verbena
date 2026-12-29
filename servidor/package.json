@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "prepara": "cd .. && ./publicar.sh",
-    "dev": "wrangler d1 migrations apply verbena --local && wrangler dev --local --port 8787 --var PRUEBAS:1",
+    "dev": "wrangler d1 migrations apply verbena --local && wrangler dev --local --port 8787 --var PRUEBAS:1 --var ORIGENES:http://127.0.0.1:8123,http://127.0.0.1:8124",
     "pruebas": "node pruebas/salas.js"
   },
   "devDependencies": {

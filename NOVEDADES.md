@@ -1,7 +1,10 @@
 # Novedades
 
+## 19
+Potenciadores para el camino y contra la peña: salen de las piñatas y del regalo de cada día. Mantén el dedo encima y verás qué hacen. Chorizos en el camino por la mitad de las palabras. Recuento nuevo, con cucaña y cordel. Y el camino aprieta menos desde el nivel 50.
+
 ## 18
-Chorizos en el camino: encuentra la mitad de las palabras de un nivel y te llevas uno, juegues solo o contra rival. El recuento marca dónde está la mitad. Hay uno por nivel, dan 3 chispas y se guardan en tu perfil, con logro nuevo.
+Chorizos en el camino: encuentra la mitad de las palabras de un nivel y te llevas uno, juegues solo o contra rival. Hay uno por nivel, dan 3 chispas y se guardan en tu perfil, con logro nuevo. En el recuento, los banderines cuelgan de un cordel que cede con su peso.
 
 ## 17
 El camino aprieta menos desde el nivel 50. En el recuento, las palabras encontradas salen fijas desde el principio y solo suben los puntos. Con empate, el siguiente puesto va detrás: 1, 1, 2.

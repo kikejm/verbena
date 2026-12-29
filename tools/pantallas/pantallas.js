@@ -13,6 +13,12 @@ const P = (zona, c, f, n, que, mas = {}) => ({ zona, c, f, n, que, ...mas });
 const PANTALLAS = {
   'home': P('entrada', 0, 0, 'Portada', 'Punto de partida. El botón grande lleva al camino. Si hay una fiesta a medias, ofrece seguirla.'),
 
+  'hoja:Regalo de hoy': P('entrada', 0, 1, 'Regalo de hoy', 'Sale al abrir el juego, una vez al día, si hay regalo por recoger.'),
+  'hoja:botín': P('entrada', 0, 2, 'Lo que te llevas', 'Potenciadores y piñatas del regalo diario.'),
+  'hoja:piñata': P('entrada', 0, 3, 'Piñata', 'Tres golpes y suelta los potenciadores. Se puede guardar para luego.'),
+  'regalia': P('entrada', 0, 4, 'Regalos', 'Calendario de regalos, piñatas sin romper y los nueve potenciadores.'),
+  'hoja:Qué puede salir': P('entrada', 0, 5, 'Qué puede salir', 'Probabilidad de cada rareza en cada piñata.'),
+
   'perfil': P('perfil', 0, 0, 'Tu perfil', 'Récords, estadísticas y medallas de logros.'),
   'dress': P('perfil', 1, 0, 'Vestidor', 'Personaje, complemento, marco, azulejos y confeti. La primera vez sale antes de jugar y sin pestañas.'),
   'learn': P('perfil', 2, 0, 'Cómo se juega', 'Práctica guiada con un tablero preparado para cada idioma.'),
@@ -22,7 +28,7 @@ const PANTALLAS = {
   'hoja:Idioma': P('perfil', 5, 0, 'Idioma', 'Cambia los textos y el diccionario a la vez, y vuelve a la portada.'),
 
   'camino': P('camino', 0, 0, 'Mapa del camino', '70 niveles en 7 zonas, de abajo arriba. Las nubes tapan las zonas cerradas.'),
-  'hoja:nivel': P('camino', 1, 0, 'Ficha del nivel', 'Reto, metas de los tres farolillos, palabras para el chorizo y premio.'),
+  'hoja:nivel': P('camino', 1, 0, 'Ficha del nivel', 'Reto, metas de los tres farolillos, palabras para el chorizo, premio y potenciadores que llevar.'),
   'hoja:Faltan farolillos': P('camino', 2, 0, 'Faltan farolillos', 'Sale cuando se acaba una zona sin farolillos suficientes para abrir la siguiente.'),
   'fin': P('camino', 3, 0, 'Resultado del nivel', 'Farolillos ganados, logros que han subido y siguiente nivel.'),
 
@@ -42,10 +48,10 @@ const PANTALLAS = {
   'lobby': P('linea', 3, 0, 'Sala', 'Código y QR a la vista, y enlace para compartir. Quien la lleva pone los ajustes y empieza. Si se va, hereda otra persona.'),
   'hoja:Entrar a la sala {0}': P('linea', 5, 0, 'Entrar con enlace', 'Al abrir el enlace de una sala en Android: seguir en la app o jugar en el navegador.'),
 
-  'intro': P('ronda', 0, 0, 'Cartel de la ronda', 'Tipo de ronda y reglas. En línea pasa solo a los 6,5 s.'),
+  'intro': P('ronda', 0, 0, 'Cartel de la ronda', 'Tipo de ronda y reglas. Contra la peña, también los potenciadores que llevar. En línea pasa solo a los 6,5 s.'),
   'play': P('ronda', 1, 0, 'Ronda', 'El tablero. La comparten todos los modos.'),
   'hoja:Pausa': P('ronda', 2, 0, 'Pausa', 'Tapa el tablero y para el reloj. En línea el reloj sigue.'),
-  'count': P('ronda', 0, 1, 'Recuento', 'Primero las compartidas y luego las únicas, con una columna por jugador que sube con sus puntos. Si salen todas, jamón para todos. En el camino, una marca señala la mitad de las palabras: quien llega se lleva un chorizo.'),
+  'count': P('ronda', 0, 1, 'Recuento', 'Primero las compartidas y luego las únicas, con una columna por jugador que sube con sus puntos. Si salen todas, jamón para todos. En el camino, de media cucaña cuelga un chorizo: es de quien encuentra la mitad de las palabras.'),
   'hoja:Repaso': P('ronda', 1, 1, 'Repaso', 'Palabras de cada cual y las que nadie vio.'),
   'rank': P('ronda', 2, 1, 'Clasificación', 'Cómo va la fiesta entre ronda y ronda. No sale si juega una sola persona.'),
   'podium': P('ronda', 0, 2, 'Podio', 'Final de la fiesta: puntos, palabras y puesto de cada cual, y la corona de quien encadena victorias.'),

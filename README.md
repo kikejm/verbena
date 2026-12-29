@@ -35,8 +35,9 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 ## Dónde tocar
 - Puntos, modos y rivales: `js/rules.js` (n letras valen n − 2; las únicas, por 2).
 - Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`).
-- Pantallas y recuento: `js/screens.js`. Ronda: `js/round.js`. Tablero: `js/boardview.js`.
+- Pantallas y recuento: `js/screens.js` (el cordel de los banderines, `js/cordel.js`). Ronda: `js/round.js`. Tablero: `js/boardview.js`.
 - Chorizos del camino (mitad de las palabras de un nivel): `prepara` y `juega` en `js/camino.js`; la marca de la barra, en `recount` de `js/screens.js`.
+- Potenciadores, piñatas y regalo diario: `js/ayudas.js` (`TIPO`, qué hace cada uno; `PINATA`, probabilidades; `CAL`, los 28 regalos; `NIVELES`, niveles con piñata). No entran en el reto, las salas ni al pasar el móvil.
 - Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música: `js/musica.js`. Sonidos y mezcla: `js/audio.js`. Reloj y consumo: `js/ritmo.js`.
 - Salas entre móviles: `js/sala.js`. Van cifradas por servidores MQTT públicos y gratuitos (lista al principio del fichero). No tienen garantía de servicio: si el juego crece, pon uno propio en esa lista.
 - Textos: el español está en el propio código, dentro de `di('…')`, y hace de clave. Las traducciones, en `tools/textos.txt`; tras tocarlas, `python3 tools/textos.py`. Si cambias una frase en español, cámbiala también ahí.
@@ -55,6 +56,7 @@ Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow sci
 - `premios.py`, `tarjetas.py`: las medallas, los dibujos y los fondos de los logros, cada nivel de su material (bronce, plata, oro, diamante, platino, rubí y uranio). El fondo del uranio se dibuja en vivo: `js/uranio.js`.
 - `pista.py`: el azulejo de la pista en cada idioma y su pestaña de madera (letra Abril Fatface, licencia OFL).
 - `corona.py`: pantalla final (columnas, números del puesto) y las siete coronas.
+- `ayudas.py`, `todo_ayudas.sh`: potenciadores y piñatas.
 - `iconos.js`: iconos de la app.
 
 ## Música

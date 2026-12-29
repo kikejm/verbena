@@ -138,6 +138,21 @@ def chorizo():
     return P
 
 
+# La cucaña del recuento: el brazo del que cuelga el chorizo y la peana que sujeta el poste.
+def madera(n, a, b, c, st): m = Mat(n, rough=.42, coat=.4, coatr=.2); m.set('Base Color', m.ramp(m.noise(4, 6, .6, stretch=st), [(.3, a), (.6, b), (.85, c)])); return m
+@item('brazo', (.30, 0, 1.2, .5), 2.0, 4)
+def brazo():
+    w = madera('brazo', '#8a5226', '#bf8148', '#e6b47a', (.5, 6, 6)); rp = Mat('cuerda', '#f0d6a2', .7, sheen=.3)
+    P = [tube('b', [(-.04, -.16, .02), (.36, -.16, .02), (.74, -.16, .05)], .056, w, 12, [1., .95, .85]), ball('pomo', (.76, -.16, .05), (.075, .075, .075), w, 4)]
+    for i in range(4): P.append(tube('v', [(math.cos(t) * .175, math.sin(t) * .2 - .02, -.075 + i * .05 + math.cos(t) * .012) for t in np.linspace(0, TAU, 18, endpoint=False)], .027, rp, 5, None, True))
+    for i in range(2): P.append(tube('g', [(.60 + i * .045, -.16 + math.cos(t) * .07, .043 + math.sin(t) * .07) for t in np.linspace(0, TAU, 14, endpoint=False)], .021, rp, 5, None, True))
+    return P
+@item('peana', (0, -.04, 1.20, .72), 2.0, 12)
+def peana():
+    w = madera('tabla', '#7a4520', '#ad6f3a', '#d9a266', (6, 1, 5)); o = Mat('aro', '#4a3040', .3, metal=.8)
+    return [lathe('p', [(.0, -.20), (.50, -.20), (.52, -.17), (.50, -.03), (.47, .0), (.36, .02), (.34, .05), (.32, .14), (.28, .17), (.0, .17)], w, 96, 200), lathe('a', [(.505, -.15), (.53, -.14), (.53, -.09), (.51, -.08)], o, 96, 0), lathe('a2', [(.335, .055), (.36, .065), (.355, .10), (.33, .11)], o, 96, 0)]
+
+
 @item('palo', (0, 0, .5, 3.0), 1.6)
 def palo():
     m = Mat('palo', rough=.3, coat=.6, coatr=.15); m.set('Base Color', m.ramp(m.noise(4, 6, .6, stretch=(6, 6, .35)), [(.3, '#c98f55'), (.6, '#efc88f'), (.85, '#ffe6bd')])); return [lathe('p', [(.13, -1.6), (.13, 1.6)], m, 64, 0)]

@@ -24,8 +24,10 @@
   function chispas(n) { if (!n) return; const [t, s] = lee(); s.p += n; while (s.dados < HITOS.length && s.p >= HITOS[s.dados]) P.da(t.da[s.dados++]); escribe(s); }
   /* Llega todo lo que se apunta en las estadísticas. */
   function suma(e) {
-    const [, s] = lee(); let g = (e.rounds || 0) * 2, algo = false; for (const m of s.mis) { const [k, meta] = MIS[m.i]; if (m.n >= meta || !e[k]) continue; m.n = Math.min(meta, m.n + e[k]); algo = true; if (m.n >= meta) g += MISION; } if (algo) escribe(s); chispas(g);
+    const [, s] = lee(); let g = (e.rounds || 0) * 2, algo = false; for (const m of s.mis) { const [k, meta] = MIS[m.i]; if (m.n >= meta || !e[k]) continue; m.n = Math.min(meta, m.n + e[k]); algo = true; if (m.n >= meta) g += MISION; } if (algo) escribe(s); chispas(g); if (algo) repasa();
   }
+  /* Las tres misiones hechas dan una piñata, una vez al día. */
+  function repasa() { const [, s] = lee(); if (VB.ayudas && s.mis.every(m => m.n >= MIS[m.i][1])) VB.ayudas.mision(s.dia); }
   T.forEach(t => t.da.forEach((id, i) => P.origen(id, () => di('{0}: {1} chispas', di(t.n), HITOS[i]))));
   const puntos = () => lee()[1].p, tramo = p => { const i = HITOS.findIndex(x => p < x); return i < 0 ? null : { i, de: i ? HITOS[i - 1] : 0, a: HITOS[i] }; };
   const textoMis = m => di(MIS[m.i][2], MIS[m.i][1]), queda = t => di(t.quedan === 1 ? 'Último día' : 'Quedan {0} días', t.quedan);
@@ -47,9 +49,9 @@
     const senda = h('ol.senda', {}, t.da.map((id, i) => { const [tp, k] = id.split(':'), ya = P.tengo(tp, k), puesto = () => yo[tp] === k; const li = h('li' + (ya ? '.ya' : ''), {}, h('div.tubo', { 'aria-hidden': 'true' }, h('i', { style: { transform: `scaleY(${lleno(i)})` } })), h('div.obj', {}, P.vista(tp, k, 74, yo)), h('div.que', {}, h('b', {}, P.nombre(tp, k)), ya ? null : h('small', {}, di('{0} chispas', HITOS[i]))), ya ? h('button.pon', { type: 'button', 'aria-pressed': String(puesto()), onclick: U.tap(() => { yo[tp] = puesto() ? P.SERIE[tp][0] : k; VB.screens.guarda(); P.aplica(yo); pantalla(volver); }) }, di(puesto() ? 'Puesto' : 'Poner')) : h('img.cierra', { src: 'img/logros/lg_candado.webp', alt: di('Sin conseguir') })); return li; }));
     U.show(() => fija('temporada', top(di('Temporada'), volver), [
       h('div.cartel', { style: { '--c': t.c, '--c2': t.c2 } }, h('h2', {}, di(t.n)), h('p', {}, queda(t)), h('div.cuenta', {}, h('b', {}, s.p), h('span', {}, s.p >= fin ? di('chispas. Senda completa') : di('chispas de {0}', fin)))),
-      h('section', {}, h('h2', {}, di('Misiones de hoy')), h('ul.mision', {}, s.mis.map(m => { const meta = MIS[m.i][1], ok = m.n >= meta; return h('li' + (ok ? '.ok' : ''), {}, h('span', {}, textoMis(m)), h('b', {}, ok ? '✓' : '+' + MISION), h('div.barra', {}, h('i', { style: { transform: `scaleX(${m.n / meta})` } })), h('small', {}, `${m.n}/${meta}`)); })), h('p.small', {}, di('Cada ronda da 2 chispas; en el camino, cada farolillo nuevo da 1 y cada chorizo, 3.'))),
+      h('section', {}, h('h2', {}, di('Misiones de hoy')), h('ul.mision', {}, s.mis.map(m => { const meta = MIS[m.i][1], ok = m.n >= meta; return h('li' + (ok ? '.ok' : ''), {}, h('span', {}, textoMis(m)), h('b', {}, ok ? '✓' : '+' + MISION), h('div.barra', {}, h('i', { style: { transform: `scaleX(${m.n / meta})` } })), h('small', {}, `${m.n}/${meta}`)); })), h('p.aviso2', {}, VB.ayudas.img('p_barro'), di('Haz las tres y te llevas una piñata de barro.')), h('p.small', {}, di('Cada ronda da 2 chispas; en el camino, cada farolillo nuevo da 1 y cada chorizo, 3.'))),
       h('section', {}, h('h2', {}, di('Senda de premios')), senda)
     ], U.ticket(di('Listo'), volver)), { scene: 'home', quick: !!document.querySelector('.temporada') });
   }
-  VB.temporada = { T, HITOS, hoy, suma, chispas, puntos, franja, cierre, pantalla };
+  VB.temporada = { T, HITOS, hoy, suma, repasa, chispas, puntos, franja, cierre, pantalla };
 }

@@ -15,22 +15,45 @@ export function clave(L, t) { if (t <= L[0][0]) return L[0][1]; for (let i = 1; 
 
 /* ------------------------------------------------------------------ sombreadores */
 const VPLA = `varying vec2 u;varying vec3 P;varying float dd;attribute vec2 uv2;attribute float dis;uniform vec3 pos0;void main(){u=uv2;P=position;dd=dis*distance(position,cameraPosition)/distance(position,pos0);gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
-const FPLA = `precision highp float;varying vec2 u;varying vec3 P;varying float dd;uniform sampler2D A,B,HA,HB;uniform float mezcla,brillo,halo,sat,foco,ap,lado;uniform vec4 onda;uniform vec3 tinte,ondaC;uniform vec3 cen[16];uniform float on[16];uniform int n;uniform vec2 px;
+const FPLA = `precision highp float;varying vec2 u;varying vec3 P;varying float dd;uniform sampler2D A,B,HA,HB;uniform float mezcla,brillo,halo,sat,foco,ap,lado;uniform vec4 onda;uniform vec3 tinte,ondaC;uniform vec3 cen[16];uniform float on[16];uniform int n;uniform vec2 px;float rel=0.;
+#ifdef FONDO
+/* La malla da el rayo; aquí se busca qué punto de la foto cae en él, avanzando de lo cercano a lo lejano. Así los filos salen enteros en vez de estirarse,
+   y lo que la foto no vio (detrás de un filo) se rellena con el fondo de al lado, en espejo. */
+uniform sampler2D Z,MM;uniform mat4 cam0;uniform vec3 pos0;
+vec2 pide(vec3 r,vec3 c,float d){float b=dot(c,r),s=-b+sqrt(max(0.,b*b-dot(c,c)+d*d));vec4 q=cam0*vec4(cameraPosition+r*s,1.);return q.xy/q.w*.5+.5;}
+vec2 busca(vec2 m,vec3 p){vec3 c=cameraPosition-pos0,r=normalize(p-cameraPosition);float d=m.x;vec2 a=u;
+for(int i=0;i<7;i++){a=pide(r,c,d);float z=min(texture2D(Z,a).r,90.);if(z>80.)return pide(r,c,min(m.x,z)); /* cielo: se queda pegado a lo más cercano, con su borde suave */
+bool tras=z<d*.95;if(!tras&&z<=d*1.02&&d>m.x*1.04){vec2 q=px*2.2;tras=min(min(texture2D(Z,a+vec2(q.x,0.)).r,texture2D(Z,a-vec2(q.x,0.)).r),min(texture2D(Z,a+vec2(0.,q.y)).r,texture2D(Z,a-vec2(0.,q.y)).r))<d*.95;}
+if(tras){vec2 e=px*5.,g=vec2(texture2D(Z,a+vec2(e.x,0.)).r-texture2D(Z,a-vec2(e.x,0.)).r,texture2D(Z,a+vec2(0.,e.y)).r-texture2D(Z,a-vec2(0.,e.y)).r);g+=.0001;if(dot(g,g)<1e-4){e=px*14.;g=vec2(texture2D(Z,a+vec2(e.x,0.)).r-texture2D(Z,a-vec2(e.x,0.)).r,texture2D(Z,a+vec2(0.,e.y)).r-texture2D(Z,a-vec2(0.,e.y)).r)+.0001;}g=normalize(g)*px;
+for(int k=1;k<=20;k++){float f=float(k)*2.;if(texture2D(Z,a+g*f).r>=d*.95){rel=1.;return a+g*(f*1.6+5.);}}rel=1.;return u;}
+if(z<=d*1.02)return a;d=z;}return a;}
+#endif
 /* el desenfoque ya viene hecho en los niveles de la textura (ver niveles) */
 vec4 lee(sampler2D S,vec2 q,float l){return textureLod(S,q,max(BAS,l<2.?l*.5:l-1.));}
-void main(){float D=dd,l=clamp(log2(1.+abs(D-foco)/D*ap*14.),0.,4.5);vec4 a=lee(A,u,l);float m=mezcla;
+void main(){float D=dd,l=clamp(log2(1.+abs(D-foco)/D*ap*14.),0.,4.5);float m=mezcla;
+vec4 a=vec4(0.),b=vec4(0.);vec3 ha=vec3(0.),hb=vec3(0.);
+#ifdef DOS
+#define SUMA(U,L) a+=lee(A,U,L);b+=lee(B,U,L);ha+=texture2D(HA,U).rgb;hb+=texture2D(HB,U).rgb;
+#else
+#define SUMA(U,L) a+=lee(A,U,L);ha+=texture2D(HA,U).rgb;
+#endif
+#ifdef FONDO
+vec2 mm=texture2D(MM,u).rg;if(mm.y<mm.x*1.05||l>1.5){SUMA(u,l)}else{vec3 dx=dFdx(P),dy=dFdy(P);for(int i=0;i<4;i++){vec2 o=i==0?vec2(.125,.375):i==1?vec2(-.375,.125):i==2?vec2(.375,-.125):vec2(-.125,-.375);rel=0.;vec2 U=busca(mm,P+dx*o.x+dy*o.y);float L=max(l,rel*2.6);SUMA(U,L)}a*=.25;b*=.25;ha*=.25;hb*=.25;}
+#else
+SUMA(u,l)
+#endif
 #ifdef DOS
 float bor=0.;if(onda.w>0.){float q=distance(P*vec3(1.,.75,1.),onda.xyz*vec3(1.,.75,1.));m=max(m,1.-smoothstep(onda.w*.72,onda.w,q));bor=exp(-pow((q-onda.w*.9)/(.35+onda.w*.10),2.));}
 for(int i=0;i<16;i++){if(i>=n)break;float d=max(abs(P.x-cen[i].x),abs(P.z-cen[i].z));m=max(m,on[i]*(1.-smoothstep(.485*lado,.515*lado,d)));}
-vec4 b=lee(B,u,l);vec3 c=mix(a.rgb,b.rgb,m);vec3 h=mix(texture2D(HA,u).rgb,texture2D(HB,u).rgb,m);c+=ondaC*bor*(.25+c)*a.a;
+vec3 c=mix(a.rgb,b.rgb,m);vec3 h=mix(ha,hb,m);c+=ondaC*bor*(.25+c)*a.a;
 #else
-vec3 c=a.rgb;vec3 h=texture2D(HA,u).rgb;
+vec3 c=a.rgb;vec3 h=ha;
 #endif
 h*=halo;c=1.-(1.-c)*(1.-h*.9);float y=dot(c,vec3(.3,.59,.11));c=mix(vec3(y),c,sat)*brillo*tinte;gl_FragColor=vec4(c,1.-(1.-a.a)*(1.-max(h.r,h.g)*.9));}`; /* color ya multiplicado por su opacidad */
 const VACT = `varying vec2 u;varying vec3 P;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);P=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 /* personaje: lo tapa lo que tenga delante en la foto; luz de ambiente de abajo arriba y un filo de contraluz */
-const FACT = `precision highp float;varying vec2 u;varying vec3 P;uniform sampler2D A,Z;uniform mat4 cam0;uniform vec3 pos0,luz,suelo,filo;uniform vec2 dir,px;uniform float al,tapa,sat,nit;
-void main(){vec4 c=texture2D(A,u);if(c.a<.004)discard;float o=1.;if(tapa>0.){vec4 q=cam0*vec4(P,1.);vec2 s=q.xy/q.w*.5+.5;float d=distance(P,pos0);o=0.;for(int i=0;i<4;i++){vec2 k=s+vec2(i<2?-.0004:.0004,(i==0||i==2)?-.00022:.00022);o+=step(d,texture2D(Z,k).r+tapa)*.25;}if(o<=0.)discard;}
+const FACT = `precision highp float;varying vec2 u;varying vec3 P;uniform sampler2D A,Z;uniform mat4 cam0;uniform vec3 pos0,luz,suelo,filo;uniform vec2 dir,px;uniform float al,tapa,sat,nit,techo;
+void main(){vec4 c=texture2D(A,u);if(c.a<.004)discard;float o=1.;if(tapa>0.&&P.z<techo){vec4 q=cam0*vec4(P,1.);vec2 s=q.xy/q.w*.5+.5;float d=distance(P,pos0);o=0.;for(int i=0;i<4;i++){vec2 k=s+vec2(i<2?-.0004:.0004,(i==0||i==2)?-.00022:.00022);o+=step(d,texture2D(Z,k).r+tapa)*.25;}if(o<=0.)discard;}
 vec3 r=c.rgb/max(c.a,.001);if(nit>0.){vec4 v=texture2D(A,u+vec2(px.x,0.))+texture2D(A,u-vec2(px.x,0.))+texture2D(A,u+vec2(0.,px.y))+texture2D(A,u-vec2(0.,px.y));if(v.a>3.9)r=clamp(r+(r-v.rgb*.25)*nit,0.,1.);}
 float y=dot(r,vec3(.3,.59,.11));r=mix(vec3(y),r,sat);r*=mix(suelo,luz,smoothstep(.0,.62,u.y));float e=c.a*(1.-texture2D(A,u+dir*px*9.).a)*.75+c.a*(1.-texture2D(A,u+dir*px*4.).a)*.5;r=1.-(1.-r)*(1.-filo*clamp(e,0.,1.));gl_FragColor=vec4(r,1.)*c.a*o*al;}`;
 const FSOM = `precision highp float;varying vec2 u;uniform sampler2D A;uniform float al;uniform vec3 col;void main(){float l=1.2+u.y*4.2;float a=(textureLod(A,u,l).a*2.+textureLod(A,u+vec2(.012,.0)*(.5+u.y),l).a+textureLod(A,u-vec2(.012,.0)*(.5+u.y),l).a)*.25;gl_FragColor=vec4(col,1.)*a*al*(1.-u.y*.55);}`;
@@ -42,7 +65,7 @@ class Actor {
   constructor(M, o) {
     Object.assign(this, { esc: 1, acc: 'nada', x: 0, y: -7, z: 0, gesto: [[0, 'idle']], ver: [[0, 1]], voces: [], fase: semilla(o.id + (o.k || '')) % 60 / 10, sombra: 1, tapa: 0, alt: 0, u: CAM.u }, o); this.M = M; this.q = { ...VB.cast.REST }; this.parp = 1 + (this.fase % 2);
     const w = Math.round(330 * this.u), h = Math.round(330 * this.u); this.c = lienzo(w, h); this.g = this.c.getContext('2d'); this.t = new T.CanvasTexture(this.c); this.t.colorSpace = T.NoColorSpace; this.t.generateMipmaps = true; this.t.minFilter = T.LinearMipmapLinearFilter; this.t.premultiplyAlpha = true;
-    this.m = new T.ShaderMaterial({ vertexShader: VACT, fragmentShader: FACT, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { A: { value: this.t }, Z: { value: null }, cam0: { value: new T.Matrix4() }, pos0: { value: V() }, luz: { value: V(1, 1, 1) }, suelo: { value: V(1, 1, 1) }, filo: { value: V(0, 0, 0) }, dir: { value: new T.Vector2(-.6, .8) }, px: { value: new T.Vector2(1 / w, 1 / h) }, al: { value: 1 }, tapa: { value: 0 }, sat: { value: 1 }, nit: { value: .35 } } });
+    this.m = new T.ShaderMaterial({ vertexShader: VACT, fragmentShader: FACT, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { A: { value: this.t }, Z: { value: null }, cam0: { value: new T.Matrix4() }, pos0: { value: V() }, luz: { value: V(1, 1, 1) }, suelo: { value: V(1, 1, 1) }, filo: { value: V(0, 0, 0) }, dir: { value: new T.Vector2(-.6, .8) }, px: { value: new T.Vector2(1 / w, 1 / h) }, al: { value: 1 }, tapa: { value: 0 }, techo: { value: this.techo ?? 1e3 } /* por encima de esta altura ya nada lo tapa: se asoma */, sat: { value: 1 }, nit: { value: .35 } } });
     this.p = new T.Mesh(M.cuadro, this.m); this.ms = new T.ShaderMaterial({ vertexShader: VACT, fragmentShader: FSOM, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { A: { value: this.t }, al: { value: .5 }, col: { value: V(.10, .02, .10) } } });
     this.s = new T.Mesh(M.suelo.clone(), this.ms); this.mm = new T.ShaderMaterial({ vertexShader: VACT, fragmentShader: FMAN, transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { al: { value: .55 }, col: { value: V(.08, .01, .08) } } }); this.n = new T.Mesh(M.charco, this.mm);
   }
@@ -100,13 +123,26 @@ class Foto {
     const lej = new Float32Array(pw * ph), cola = []; for (let k = 0; k < lej.length; k++) if (p[k * 3] === p[k * 3]) { lej[k] = Math.hypot(p[k * 3] - J.cam[0], p[k * 3 + 1] - J.cam[1], p[k * 3 + 2] - J.cam[2]); cola.push(k); }
     for (let a = 0; a < cola.length; a++) { const k = cola[a], i = k % pw; for (const [e, ok] of [[1, i < pw - 1], [-1, i > 0], [pw, k + pw < lej.length], [-pw, k >= pw]]) if (ok && !lej[k + e]) { lej[k + e] = lej[k]; cola.push(k + e); } }
     for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) { const k = j * pw + i, x = (i * 4 + 2.5) / J.w, y = 1 - (j * 4 + 2.5) / J.h; uv[k * 2] = x; uv[k * 2 + 1] = y; if (p[k * 3] !== p[k * 3]) { r.set(x * 2 - 1, y * 2 - 1, .5).unproject(c).sub(this.pos).normalize().multiplyScalar(lej[k] || 60).add(this.pos); p[k * 3] = r.x; p[k * 3 + 1] = r.y; p[k * 3 + 2] = r.z; } this.D[k] = Math.hypot(p[k * 3] - J.cam[0], p[k * 3 + 1] - J.cam[1], p[k * 3 + 2] - J.cam[2]); }
+    /* lo cercano se ensancha una celda para que su filo de verdad caiga siempre dentro de la malla; el sombreador recorta por donde toca */
+    { const D0 = this.D.slice(); for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) { const k = j * pw + i; let m = D0[k]; for (let y = Math.max(0, j - 1); y <= Math.min(ph - 1, j + 1); y++) for (let x = Math.max(0, i - 1); x <= Math.min(pw - 1, i + 1); x++) m = Math.min(m, D0[y * pw + x]); if (m < D0[k] * .94) { const f = m / D0[k]; for (let e = 0; e < 3; e++) p[k * 3 + e] = J.cam[e] + (p[k * 3 + e] - J.cam[e]) * f; } } }
     /* el borde de la rejilla se estira hasta el filo de la foto */
     const ix = new Uint32Array((pw - 1) * (ph - 1) * 6); let q = 0; for (let j = 0; j < ph - 1; j++) for (let i = 0; i < pw - 1; i++) { const a = j * pw + i; ix[q++] = a; ix[q++] = a + pw; ix[q++] = a + 1; ix[q++] = a + 1; ix[q++] = a + pw; ix[q++] = a + pw + 1; }
     const g = this.g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('uv2', new T.BufferAttribute(uv, 2)); 
     /* distancia suavizada, solo para el desenfoque: sin esto los filos salen en escalera */
     let s1 = this.D.map(Math.log); for (let v = 0; v < 2; v++) for (const [e, N, M2] of [[1, pw, ph], [pw, ph, pw]]) { const o = new Float32Array(s1.length), f = e === 1 ? pw : 1; for (let j = 0; j < M2; j++) for (let i = 0; i < N; i++) { let s = 0; for (let k = -3; k <= 3; k++) s += s1[j * f + Math.min(N - 1, Math.max(0, i + k)) * e]; o[j * f + i * e] = s / 7; } s1 = o; }
     g.setAttribute('dis', new T.BufferAttribute(s1.map(Math.exp), 1)); g.setIndex(new T.BufferAttribute(ix, 1)); g.boundingSphere = new T.Sphere(V(), 1e4);
-    try { const b = await fetch(`/deco/${n}.prof`); if (b.ok) { const h = new Uint16Array(await b.arrayBuffer()), f = new Uint16Array(h.length); for (let j = 0; j < J.h; j++) f.set(h.subarray(j * J.w, (j + 1) * J.w), (J.h - 1 - j) * J.w); this.prof = new T.DataTexture(f, J.w, J.h, T.RedFormat, T.HalfFloatType); this.prof.minFilter = this.prof.magFilter = T.LinearFilter; this.prof.needsUpdate = true; } } catch {}
+    try { const b = await fetch(`/deco/${n}.prof`); if (b.ok) { const h = new Uint16Array(await b.arrayBuffer()), f = new Uint16Array(h.length); for (let j = 0; j < J.h; j++) f.set(h.subarray(j * J.w, (j + 1) * J.w), (J.h - 1 - j) * J.w); 
+        const w = J.w, h2 = J.h, hf = v => { const e = v >> 10 & 31, m = v & 1023; return e ? 2 ** (e - 15) * (1 + m / 1024) : m * 2 ** -24; }, tab = new Float32Array(65536).map((_, i) => i < 32768 ? hf(i) : 0); let z = new Float32Array(f.length); for (let k = 0; k < z.length; k++) z[k] = tab[f[k]];
+        /* en los filos la distancia es media de lo de delante y lo de detrás: se le da la de uno de los dos */
+        const o = z.slice(); for (let y = 1; y < h2 - 1; y++) for (let x = 1; x < w - 1; x++) { const k = y * w + x, v = o[k]; let a = 1e3, b = 0; for (let j = -w; j <= w; j += w) for (let i = -1; i <= 1; i++) { const q = o[k + j + i]; if (q < a) a = q; if (q > b) b = q; } if (b > a * 1.04 && v > a * 1.01 && v < b * .99) z[k] = v * v < a * b ? a : b; }
+        /* las rendijas de menos de siete píxeles se dan por pintadas en lo de delante: si no, parpadean */
+        const pasa = (s, mayor) => { for (const [e, N, Q, fi] of [[1, w, h2, w], [w, h2, w, 1]]) { const d = s.slice(); for (let j = 0; j < Q; j++) for (let i = 3; i < N - 3; i++) { const k = j * fi + i * e; let v = s[k]; for (let q = -3; q <= 3; q++) { const c = s[k + q * e]; if (mayor ? c > v : c < v) v = c; } d[k] = v; } s = d; } return s; }; const cie = pasa(pasa(z, false), true); for (let k = 0; k < z.length; k++) if (cie[k] < z[k] * .95) z[k] = cie[k];
+        /* lo más cercano y lo más lejano alrededor de cada celda de 4 píxeles: donde se parecen no hay filo y no se busca nada */
+        const cw = w >> 2, ch = h2 >> 2; let mn = new Float32Array(cw * ch).fill(1e3), mx = new Float32Array(cw * ch);
+        for (let y = 0; y < ch * 4; y++) for (let x = 0; x < cw * 4; x++) { const v = z[y * w + x], k = (y >> 2) * cw + (x >> 2); if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+        for (const [e, N, Q] of [[1, cw, ch], [cw, ch, cw]]) { const a = mn.slice(), b = mx.slice(), fi = e === 1 ? cw : 1; for (let j = 0; j < Q; j++) for (let i = 0; i < N; i++) for (let k = -3; k <= 3; k++) { const o = j * fi + i * e, q = j * fi + Math.min(N - 1, Math.max(0, i + k)) * e; if (a[q] < mn[o]) mn[o] = a[q]; if (b[q] > mx[o]) mx[o] = b[q]; } }
+        this.prof = new T.DataTexture(z, w, h2, T.RedFormat, T.FloatType); this.prof.minFilter = this.prof.magFilter = T.NearestFilter; this.prof.needsUpdate = true;
+        const D = new Float32Array(cw * ch * 2); for (let k = 0; k < mn.length; k++) { D[k * 2] = mn[k]; D[k * 2 + 1] = mx[k]; } this.mm = new T.DataTexture(D, cw, ch, T.RGFormat, T.FloatType); this.mm.minFilter = this.mm.magFilter = T.NearestFilter; this.mm.needsUpdate = true; } } catch (e) { console.log('fondo', n, String(e)); }
     return this;
   }
 }
@@ -128,7 +164,7 @@ export class Motor {
   /* o: { a, b, foto, foto2, cielo(g,t), cam:[[t,{...}]], actores, luz, ... } */
   async plano(o) {
     o = { cam: [[0, {}]], actores: [], ap: 0, foco: 6, ...o }; o.foto = await this.foto(o.foto); if (o.foto2) o.foto2 = await this.foto(o.foto2); const F = o.foto, S = o.esc = new T.Scene(), dos = !!o.foto2;
-    o.mat = new T.ShaderMaterial({ vertexShader: VPLA, fragmentShader: `#define BAS ${Math.max(0, -Math.log2(this.esc) * .6).toFixed(2)}\n` + (dos ? '#define DOS\n' : '') + FPLA, transparent: true, premultipliedAlpha: true, depthWrite: true, uniforms: { pos0: { value: F.pos }, A: { value: F.A }, B: { value: dos ? o.foto2.A : null }, HA: { value: F.H }, HB: { value: dos ? o.foto2.H : null }, mezcla: { value: 0 }, brillo: { value: 1 }, halo: { value: 1 }, sat: { value: 1 }, foco: { value: 6 }, ap: { value: 0 }, lado: { value: .585 }, onda: { value: new T.Vector4() }, tinte: { value: V(1, 1, 1) }, ondaC: { value: V(1, .7, .3) }, cen: { value: Array.from({ length: 16 }, (_, i) => V(...(F.J.puntos && F.J.puntos[i] || [0, 0, -99]))) }, on: { value: Array(16).fill(0) }, n: { value: F.J.puntos ? Math.min(16, F.J.puntos.length) : 0 }, px: { value: new T.Vector2(1 / F.J.w, 1 / F.J.h) } } });
+    o.mat = new T.ShaderMaterial({ vertexShader: VPLA, fragmentShader: `#define BAS ${Math.max(0, -Math.log2(this.esc) * .6).toFixed(2)}\n` + (dos ? '#define DOS\n' : '') + (F.prof && F.mm ? '#define FONDO\n' : '') + FPLA, transparent: true, premultipliedAlpha: true, depthWrite: true, uniforms: { pos0: { value: F.pos }, cam0: { value: F.mat }, Z: { value: F.prof }, MM: { value: F.mm }, A: { value: F.A }, B: { value: dos ? o.foto2.A : null }, HA: { value: F.H }, HB: { value: dos ? o.foto2.H : null }, mezcla: { value: 0 }, brillo: { value: 1 }, halo: { value: 1 }, sat: { value: 1 }, foco: { value: 6 }, ap: { value: 0 }, lado: { value: .585 }, onda: { value: new T.Vector4() }, tinte: { value: V(1, 1, 1) }, ondaC: { value: V(1, .7, .3) }, cen: { value: Array.from({ length: 16 }, (_, i) => V(...(F.J.puntos && F.J.puntos[i] || [0, 0, -99]))) }, on: { value: Array(16).fill(0) }, n: { value: F.J.puntos ? Math.min(16, F.J.puntos.length) : 0 }, px: { value: new T.Vector2(1 / F.J.w, 1 / F.J.h) } } });
     const m = new T.Mesh(F.g, o.mat); m.frustumCulled = false; m.renderOrder = 0; S.add(this.cm.clone(), m); o.actores = o.actores.map(a => a instanceof Actor ? a : new Actor(this, a)); for (const a of o.actores) { a.s.renderOrder = 1; a.n.renderOrder = 2; a.p.renderOrder = 10 - a.val('y', o.a); [a.s, a.n, a.p].forEach(q => { q.frustumCulled = false; S.add(q); }); }
     const L = (typeof o.luz === 'function' ? o.luz(o.a, null) : o.luz) || {}, hs = new T.HemisphereLight(new T.Color(...(L.arriba || [1, 1, 1])), new T.Color(...(L.abajo || [.7, .6, .7])), 2.0), ds = new T.DirectionalLight(new T.Color(...(L.clave || [1, .95, .85])), 1.9); ds.position.set(...(L.de || [-3, -5, 6])); S.add(hs, ds); hs.position.set(0, 0, 1); o.grupo = new T.Group(); S.add(o.grupo); this.planos.push(o); return o;
   }
@@ -151,7 +187,7 @@ export class Motor {
   planoEn(t) { let P = this.planos[0]; for (const p of this.planos) if (t >= p.a - 1e-6) P = p; return P; }
 
   /* avanza los muelles hasta el fotograma n sin pintar; luego pinta */
-  hasta(n) { for (let f = this.ult + 1; f <= n; f++) { const t = f / FPS, P = this.planoEn(t); siembra(f + 1); if (P !== this.ahora) { this.ahora = P; for (const a of P.actores) { for (let i = 0; i < 24; i++) a.anda(t - (24 - i) / FPS < P.a - 1 ? t : t, 1 / FPS); } } for (const a of P.actores) a.anda(t, 1 / FPS); this.ult = f; } }
+  hasta(n) { for (let f = this.ult + 1; f <= n; f++) { const t = f / FPS, P = this.planoEn(t); siembra(f + 1); if (P !== this.ahora) { this.ahora = P; if (!P.sigue) for (const a of P.actores) { for (let i = 0; i < 24; i++) a.anda(t - (24 - i) / FPS < P.a - 1 ? t : t, 1 / FPS); } } for (const a of P.actores) a.anda(t, 1 / FPS); this.ult = f; } }
   pinta(n) {
     this.hasta(n); const t = n / FPS, P = this.ahora, R = this.R, U = P.mat.uniforms; window.RELOJ = t; VB.ritmo.golpe++; this.camara(P, t);
     U.mezcla.value = P.mezcla ? P.mezcla(t) : 0; U.brillo.value = P.brillo ? P.brillo(t) : 1; U.halo.value = P.halo ? P.halo(t) : 1; U.sat.value = P.sat ?? 1; U.foco.value = typeof P.foco === 'function' ? P.foco(t) : P.foco; U.ap.value = typeof P.ap === 'function' ? P.ap(t) : P.ap; if (P.tinte) U.tinte.value.set(...P.tinte(t)); if (P.onda) { const o = P.onda(t); U.onda.value.set(...o); } if (P.on) P.on(t, U.on.value); if (P.lado) U.lado.value = P.lado;
@@ -170,14 +206,18 @@ export class Motor {
 
   /* ---- subtítulos: de una a cuatro palabras, la que suena salta y las importantes van en amarillo ---- */
   bloques() {
-    if (this._b) return this._b; const B = []; for (const f of this.frases) { if (f.mudo) continue; let G = []; const cierra = () => { if (G.length) B.push({ f, w: G, a: G[0].a - .04, b: 0 }); G = []; }; for (const w of f.pal) { const l = G.reduce((s, q) => s + q.p.length + 1, 0) + w.p.length; if (G.length && (G.length >= 4 || l > 19)) cierra(); G.push(w); if (/[.,:…!?]$/.test(w.p) && (G.length > 1 || /[.!?…]$/.test(w.p))) cierra(); } cierra(); }
-    B.forEach((b, i) => { const s = B[i + 1]; b.b = Math.min(b.w[b.w.length - 1].b + .45, s ? s.a : 1e9); b.a = Math.max(0, b.a); }); return (this._b = B);
+    if (this._b) return this._b; const B = [];
+    /* se parte cada frase por donde se respira: mejor renglones de unas 16 letras, sin dejar al final un artículo ni una palabra suelta */
+    const CORTA = /^(a|al|de|del|el|la|los|las|un|una|y|e|o|en|con|se|lo|no|mi|tu|su|que|por|sin|para|es|cada|si|hay|más)$/i, coste = G => { const l = G.reduce((s, w) => s + w.p.length + 1, -1), u = G[G.length - 1].p; return (G.length > 4 ? 60 : 0) + (l > 16 ? (l - 16) * 2.2 : (16 - l) * .35) + (CORTA.test(u.replace(/[«¿¡]/g, '')) ? 9 : 0) + (G.map(w => w.p).join('').replace(/[^«»]/g, '').length % 2 ? 30 : 0) + (G.length === 1 && l < 7 ? 3 : 0) + 2; };
+    for (const f of this.frases) { if (f.mudo) continue; const T = []; let G = []; f.pal.forEach((w, i) => { G.push(w); if (/[.!?…:]$/.test(w.p) || (/,$/.test(w.p) && G.length > 1) || i === f.pal.length - 1) { T.push(G); G = []; } });
+      for (const S of T) { const n = S.length, C = [0], D = [0]; for (let i = 1; i <= n; i++) { C[i] = 1e9; for (let k = Math.max(0, i - 5); k < i; k++) { const c = C[k] + coste(S.slice(k, i)) - (i === n && CORTA.test(S[n - 1].p) ? 9 : 0); if (c < C[i]) { C[i] = c; D[i] = k; } } } const L = []; for (let i = n; i > 0; i = D[i]) L.unshift(S.slice(D[i], i)); for (const w of L) B.push({ f, w, a: w[0].a - .04, b: 0 }); } }
+    B.forEach((b, i) => { const s = B[i + 1]; b.b = Math.min(b.w[b.w.length - 1].b + .45, s ? s.a : 1e9); b.a = b.a < .7 && !i ? 0 : Math.max(0, b.a); }); return (this._b = B);
   }
   subtitulos(g, t) {
     const b = this.bloques().find(b => t >= b.a && t < b.b); if (!b) return; const narra = b.f.v === 'narra', C = narra ? null : VB.cast.CAST[{ lola: 'faro' }[b.f.v] || b.f.v], Y = this.ySub ? this.ySub(t) : 1385, LIM = 860; let S = this.tamSub || 104; const F = s => `900 ${s}px Gabarito`; g.font = F(S);
     /* dos renglones como mucho */
-    const ancho = w => g.measureText(w.p).width; let R; for (;;) { g.font = F(S); const e = S * .30; R = [[]]; let x = 0; for (const w of b.w) { const a = ancho(w); if (x && x + a > LIM) { R.push([]); x = 0; } R[R.length - 1].push([w, a]); x += a + e; } if ((R.length <= 2 && R.every(r => r.reduce((s, q) => s + q[1] + e, -e) <= LIM)) || S < 60) break; S -= 6; }
-    const e = S * .30, al = S * 1.06, en = CURVA.rebote(tramo(b.a, b.a + .13, t)); g.save(); g.translate(W / 2, Y); g.scale(mez(.8, 1, en), mez(.8, 1, en)); g.globalAlpha = tramo(b.a, b.a + .05, t); g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+    const ancho = w => g.measureText(w.p).width; let R; for (;;) { g.font = F(S); const e = S * .40, A = b.w.map(w => [w, ancho(w)]), l = r => r.reduce((s, q) => s + q[1] + e, -e); R = [A]; if (l(A) > LIM) { let m = 1e9; for (let i = 1; i < A.length; i++) { const x = Math.max(l(A.slice(0, i)), l(A.slice(i))) * (1 + (A[i - 1][0].p.length < 3 ? .12 : 0)); if (x < m) { m = x; R = [A.slice(0, i), A.slice(i)]; } } } if (R.every(r => l(r) <= LIM) || S < 60) break; S -= 6; }
+    const e = S * .40, al = S * 1.06, en = b.a ? CURVA.rebote(tramo(b.a, b.a + .13, t)) : 1; g.save(); g.translate(W / 2, Y - (R.length > 1 && this.dosSub ? this.dosSub(t) : 0)); g.scale(mez(.8, 1, en), mez(.8, 1, en)); g.globalAlpha = b.a ? tramo(b.a, b.a + .05, t) : 1; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
     for (const capa of [0, 1]) R.forEach((r, j) => { let x = -r.reduce((s, q) => s + q[1] + e, -e) / 2; for (const [w, a] of r) { const on = t >= w.a - .03, act = on && t < w.b + .05, k = 1 + (act ? .10 * Math.exp(-Math.max(0, t - w.a) * 5) + .02 : 0), y = (j - (R.length - 1) / 2) * al + S * .34; g.save(); g.translate(x + a / 2, y); g.scale(k, k); g.textAlign = 'center'; if (!capa) { g.shadowColor = 'rgba(20,0,16,.55)'; g.shadowBlur = 16 * this.esc; g.shadowOffsetY = 7 * this.esc; g.strokeStyle = '#2b0718'; g.lineWidth = S * .20; g.strokeText(w.p, 0, 0); } else { g.fillStyle = w.f ? '#ffcf2e' : C ? VB.mix(C.color, '#ffffff', .72) : '#ffffff'; g.fillText(w.p, 0, 0); } g.restore(); x += a + e; } });
     g.restore();
   }

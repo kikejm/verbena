@@ -162,6 +162,9 @@ TAZA = ((0, -18.6, 8.1), (0, -6.2, 3.42), 108)
 def _(t): return pedestal(t, 'norm')
 @deco('taza_on', dict(plaza.MOOD['home'], ramaje=None), *TAZA)
 def _(t): return pedestal(t, 'sel')
+# la taza de cerca: misma cámara con más teleobjetivo, para el arranque, el chapuzón y el final
+@deco('taza_c', dict(plaza.MOOD['home'], ramaje=None), (0, -18.6, 8.1), (0, -6.2, 5.32), 172.8)
+def _(t): return pedestal(t, 'norm')
 
 
 @deco('cartel', dict(escenas.LUZ['molinos'], bulb=12), (0.1, -11.6, 1.35), (0, -4, 2.05), 56)
@@ -185,16 +188,19 @@ def _(t):
 
 
 # ---------------------------------------------------------------- foto
-def haz(nombre, sal, W, spp):
+def haz(nombre, sal, W, spp, solo_fondo=False):
     fn, md, cam, mira, lente, k = S_[nombre]; t0 = time.time(); H = round(W * 16 / 9); S = reset(spp); S.cycles.max_bounces = 5; S.cycles.adaptive_threshold = .03; md = dict(md); plaza.R.seed(11); plaza.sky_and_sun(md); cen = fn(plaza.Town(md)); o = plaza.camera(W, H, mira, cam, lente); c = o.data
     if k.get('dof'): c.dof.use_dof = True; c.dof.focus_distance = abs(k['dof'][0] - cam[1]) if k['dof'][0] is not None else 5; c.dof.aperture_fstop = k['dof'][1]
+    if solo_fondo: S.cycles.samples = 4; S.cycles.max_bounces = 0; S.cycles.use_denoising = False
     v = bpy.context.view_layer; v.use_pass_emit = v.use_pass_position = True; i = S.render.image_settings; i.media_type = 'MULTI_LAYER_IMAGE'; i.file_format = 'OPEN_EXR_MULTILAYER'; i.color_depth = '32'; b = f'{sal}/{nombre}'; t1 = time.time(); shoot(b + '.exr')
-    import OpenEXR; ch = {n: np.asarray(q.pixels, np.float32) for p in OpenEXR.File(b + '.exr', separate_channels=True).parts for n, q in p.channels.items()}; g = lambda s: ch['ViewLayer.' + s]; pos = np.dstack([g('Position.' + a) for a in 'XYZ']); a = g('Combined.A')
-    dist = np.where(a > .5, np.linalg.norm(pos - np.array(cam, np.float32), axis=2), 80.); lee = revelado.lee; revelado.lee = lambda f: (np.dstack([g('Combined.' + q) for q in 'RGBA']), np.dstack([g('Emission.' + q) for q in 'RGB']), dist); revelado.revela(b, md); revelado.lee = lee
-    pos[a < .5] = np.nan; q = pos[2::4, 2::4]; q.astype('<f4').tofile(b + '.pos'); np.where(np.isnan(pos[..., 0]), 90., dist).astype('<f2').tofile(b + '.prof'); os.remove(b + '.exr')
+    import OpenEXR; ch = {n: np.asarray(q.pixels, np.float32) for p in OpenEXR.File(b + '.exr', separate_channels=True).parts for n, q in p.channels.items()}; g = lambda s: ch['ViewLayer.' + s]; pos = np.dstack([g('Position.' + a) for a in 'XYZ']); a = g('Combined.A'); pos = pos / np.maximum(a, .02)[..., None]      # el cielo cuenta como cero en la media de cada píxel
+    dist = np.where(a > .4, np.linalg.norm(pos - np.array(cam, np.float32), axis=2), 80.)
+    if solo_fondo: np.where(a > .4, dist, 90.).astype('<f2').tofile(b + '.prof'); os.remove(b + '.exr'); print('FONDO', nombre, round(time.time() - t0), flush=True); return
+    lee = revelado.lee; revelado.lee = lambda f: (np.dstack([g('Combined.' + q) for q in 'RGBA']), np.dstack([g('Emission.' + q) for q in 'RGB']), dist); revelado.revela(b, md); revelado.lee = lee
+    pos[a < .4] = np.nan; q = pos[2::4, 2::4]; q.astype('<f4').tofile(b + '.pos'); np.where(np.isnan(pos[..., 0]), 90., dist).astype('<f2').tofile(b + '.prof'); os.remove(b + '.exr')
     json.dump(dict(w=W, h=H, pw=q.shape[1], ph=q.shape[0], cam=cam, mira=mira, lente=lente, puntos=cen), open(b + '.json', 'w')); print('HECHO', nombre, 'modelo', round(t1 - t0), 'render', round(time.time() - t1), flush=True)
 
 
 if __name__ == '__main__':
-    sal, cu = sys.argv[1], sys.argv[2]; W = int(sys.argv[3]) if len(sys.argv) > 3 else 1188; spp = min(14, int(sys.argv[4])) if len(sys.argv) > 4 else 14; os.makedirs(sal, exist_ok=True)
-    for n in (S_ if cu == 'todo' else cu.split(',')): haz(n, sal, W, spp)
+    sal, cu = sys.argv[1], sys.argv[2]; W = int(sys.argv[3]) if len(sys.argv) > 3 else 1188; spp = int(sys.argv[4]) if len(sys.argv) > 4 else 14; os.makedirs(sal, exist_ok=True)
+    for n in (S_ if cu == 'todo' else cu.split(',')): haz(n, sal, W, spp, 'solo-fondo' in sys.argv)

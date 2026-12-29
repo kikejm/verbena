@@ -32,6 +32,7 @@ const PANTALLAS = {
   'hoja:Faltan farolillos': P('camino', 2, 0, 'Faltan farolillos', 'Sale cuando se acaba una zona sin farolillos suficientes para abrir la siguiente.'),
   'fin': P('camino', 3, 0, 'Resultado del nivel', 'Farolillos ganados, logros que han subido y siguiente nivel.'),
 
+  'hoja:Potenciador nuevo': P('camino', 5, 0, 'Potenciador nuevo', 'Cada potenciador y cada ventaja se abre en un nivel del camino, con unos cuantos de regalo y una clase corta al empezar la partida.'),
   'hoja:Modo nuevo': P('camino', 4, 0, 'Modo nuevo', 'Al superar el nivel 10 de los cuatro primeros pueblos se abre un modo: tómbola, traca, banderines y apagón.'),
 
   'menu:Sin conexión': P('solo', 0, 0, 'Sin conexión', 'Elige entre la peña, pasar el móvil y el reto del día.'),

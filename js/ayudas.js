@@ -50,6 +50,19 @@
     const f = store.get('camino', {}).f || []; let z = 0; for (let n = 9; n < f.length; n += 10) if (f[n]) z++; if (z) S.pin.estrella = z; S.camino = z; guarda();
   }
 
+  /* Con el dedo quieto encima, sale qué hace; al soltar se va, y esa pulsación no cuenta como toque. */
+  function explica(b, k) {
+    let t = 0, g = null, larga = false; const T = TIPO[k], fuera = () => { clearTimeout(t); if (g) g.remove(); g = null; };
+    const sale = () => {
+      larga = true; A.buzz(12); g = h('div.globo.r' + T.r, { role: 'tooltip' }, h('b', {}, di(T.n)), h('small', {}, di(RAREZA[T.r])), h('p', {}, di(T.q))); document.querySelector('#app').append(g); /* En tableta todo va ampliado: se mide en pantalla y se coloca en la escala del juego. */
+      g.style.animation = 'none'; const r = b.getBoundingClientRect(), m = g.getBoundingClientRect(), z = m.width / g.offsetWidth || 1, c = r.left + r.width / 2, x = Math.max(8, Math.min(innerWidth - m.width - 8, c - m.width / 2)), abajo = r.top - m.height - 14 < 8; g.style.animation = '';
+      g.style.left = x / z + 'px'; g.style.top = (abajo ? r.bottom + 12 : r.top - m.height - 12) / z + 'px'; g.style.setProperty('--x', (c - x) / z + 'px'); g.classList.toggle('abajo', abajo); U.say(`${di(T.n)}. ${di(T.q)}`);
+      const mira = () => { if (!g) return; if (!b.isConnected) fuera(); else setTimeout(mira, 200); }; mira();
+    };
+    b.addEventListener('click', e => { if (larga) { larga = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    b.addEventListener('pointerdown', () => { fuera(); larga = false; t = setTimeout(sale, 380); }); for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, fuera); b.addEventListener('contextmenu', e => e.preventDefault()); return b;
+  }
+
   /* ---------- piñatas ---------- */
   function da(k) { S.pin[k] = (S.pin[k] || 0) + 1; nuevas.push(k); guarda(); }
   function sortea(p, min) { const q = p.map((v, i) => (i < min ? 0 : v)); let x = Math.random() * q.reduce((a, b) => a + b); const r = q.findIndex(v => (x -= v) < 0); return r < 0 ? min : r; }
@@ -71,7 +84,7 @@
   /* Los siete días de la semana en la que se va. */
   function tira() {
     const q = pendientes(), base = Math.floor((q ? S.cal + q - 1 : Math.max(0, S.cal - 1)) / 7) * 7;
-    return h('div.sietedias', {}, h('p.small', {}, h('b', {}, di('Semana {0} de 4', Math.floor(base / 7) % 4 + 1))), h('ol', {}, [0, 1, 2, 3, 4, 5, 6].map(j => { const i = base + j, [k, n, mas] = regalo(i), ya = i < S.cal, toca = !ya && i < S.cal + q; return h('li' + (ya ? '.ya' : toca ? '.toca' : '') + (j === 6 ? '.gordo' : ''), { 'aria-label': di('Día {0}', j + 1) + ': ' + nombre(k) + (n > 1 ? ' ×' + n : '') }, h('small', {}, di('Día {0}', j + 1)), h('span', {}, img(k), mas ? img(mas) : null), n > 1 ? h('b', {}, '×' + n) : null); })));
+    return h('div.sietedias', {}, h('p.small', {}, h('b', {}, di('Semana {0} de 4', Math.floor(base / 7) % 4 + 1))), h('ol', {}, [0, 1, 2, 3, 4, 5, 6].map(j => { const i = base + j, [k, n, mas] = regalo(i), ya = i < S.cal, toca = !ya && i < S.cal + q; const li = h('li' + (ya ? '.ya' : toca ? '.toca' : '') + (j === 6 ? '.gordo' : ''), { 'aria-label': di('Día {0}', j + 1) + ': ' + nombre(k) + (n > 1 ? ' ×' + n : '') }, h('small', {}, di('Día {0}', j + 1)), h('span', {}, img(k), mas ? img(mas) : null), n > 1 ? h('b', {}, '×' + n) : null); return TIPO[k] ? explica(li, k) : li; })));
   }
   let visto = '';
   function hoja() {
@@ -113,7 +126,7 @@
   let volver0 = null;
   function pantalla(volver) {
     volver0 = volver; const { fija, top } = VB.screens.piezas, q = pendientes(), info = h('p.small.info', { role: 'status' }, di('Toca uno para ver qué hace.'));
-    const casilla = k => { const T = TIPO[k], n = tiene(k), b = h('button.pote.r' + T.r + (n ? '' : '.nada'), { type: 'button', 'aria-label': `${di(T.n)}. ${di(RAREZA[T.r])}. ${n}` }, img(k), h('b', {}, n), h('small', {}, di(T.n))); b.onclick = U.tap(() => { info.replaceChildren(h('b', {}, `${di(T.n)} (${di(RAREZA[T.r]).toLowerCase()}). `), di(T.q)); [...b.parentNode.children].forEach(x => x.classList.toggle('sel', x === b)); }); return b; };
+    const casilla = k => { const T = TIPO[k], n = tiene(k), b = h('button.pote.r' + T.r + (n ? '' : '.nada'), { type: 'button', 'aria-label': `${di(T.n)}. ${di(RAREZA[T.r])}. ${n}` }, img(k), h('b', {}, n), h('small', {}, di(T.n))); b.onclick = U.tap(() => { info.replaceChildren(h('b', {}, `${di(T.n)} (${di(RAREZA[T.r]).toLowerCase()}). `), di(T.q)); [...b.parentNode.children].forEach(x => x.classList.toggle('sel', x === b)); }); return explica(b, k); };
     return U.show(() => fija('regalia', top(di('Regalos'), volver), [
       h('section', {}, h('h2', {}, di('Regalo diario')), tira(), q ? U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), entregaDiaria) : h('p.small', {}, falta())),
       h('section', {}, h('h2', {}, di('Piñatas')), h('div.colgadas', {}, CLASES.map(k => { const n = S.pin[k] || 0; return h('button' + (n ? '' : '.nada'), { type: 'button', disabled: !n, 'aria-label': `${di(PINATA[k].t)}: ${n}`, onclick: U.tap(async () => { await rompe(k); refresca(); }) }, img('p_' + k), h('b', {}, n), h('small', {}, di(PINATA[k].t))); })), U.plain(di('Qué puede salir'), odds)),
@@ -127,21 +140,21 @@
 
   /* ---------- elegir antes de la ronda ---------- */
   const sirve = (k, c) => !TIPO[k].nec || !!c[TIPO[k].nec];
-  /* c: { pts, tramp }. Devuelve null si no hay nada que llevar. sel() da lo elegido. */
+  /* c: { pts, tramp, gast }. gast: los ya usados en esta partida, que salen en gris; solo vale uno de cada tipo. Devuelve null si no hay nada que llevar. sel() da lo elegido. */
   function mochila(c) {
-    const L = IDS.filter(k => tiene(k) && sirve(k, c)); if (!L.length) return null; let sel = S.lleva.filter(k => L.includes(k)).slice(0, LLEVA); L.sort((a, b) => sel.includes(b) - sel.includes(a)); const info = h('p.small', { role: 'status' }), dice = k => { info.textContent = k ? `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` : di('Elige hasta dos. Solo se gastan si los usas.'); };
-    const pon = () => B.forEach(b => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.k)))), B = L.map(k => h('button.pote.r' + TIPO[k].r, { type: 'button', 'data-k': k, 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, onclick: U.tap(() => { sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k].slice(-LLEVA); S.lleva = sel; guarda(); pon(); dice(k); }) }, img(k), h('b', {}, tiene(k)), h('small', {}, di(TIPO[k].n)))); pon(); dice(sel[0]);
+    const G = c.gast || [], L = IDS.filter(k => (tiene(k) || G.includes(k)) && sirve(k, c)); if (!L.length) return null; let sel = S.lleva.filter(k => L.includes(k) && !G.includes(k)).slice(0, LLEVA); L.sort((a, b) => sel.includes(b) - sel.includes(a) || G.includes(a) - G.includes(b)); const info = h('p.small', { role: 'status' }), dice = k => { info.textContent = k ? `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` : di('Elige hasta dos. Solo se gastan si los usas.'); };
+    const pon = () => B.forEach(b => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.k)))), B = L.map(k => explica(h('button.pote.r' + TIPO[k].r + (G.includes(k) ? '.nada' : ''), { type: 'button', 'data-k': k, 'aria-disabled': G.includes(k) ? 'true' : null, 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, onclick: G.includes(k) ? null : U.tap(() => { sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k].slice(-LLEVA); S.lleva = sel; guarda(); pon(); dice(k); }) }, img(k), h('b', {}, tiene(k)), h('small', {}, di(TIPO[k].n))), k)); pon(); dice(sel[0]);
     const el = h('div.mochila', {}, h('h3', {}, di('Potenciadores')), h('div.fila', {}, B), info); el.sel = () => sel.slice(); return el;
   }
 
   /* ---------- durante la ronda ---------- */
-  /* op: { on(), larga(previa), pista(camino), texto(t, color), reloj, act }. Quien juega lo toca cuando quiere; se gasta en ese momento. */
+  /* op: { on(), larga(previa), pista(camino), texto(t, color), reloj, act, usado(k) }. Quien juega lo toca cuando quiere; se gasta en ese momento. */
   class Bolsillo {
     constructor(ids, op) {
-      this.op = op; this.frio = this.xs = this.x = this.mas = this.largas = this.ve = 0; this.pal = null; this.B = {}; this.el = h('div.bolsillo', {}, ids.filter(k => TIPO[k] && tiene(k)).slice(0, LLEVA).map(k => { const b = this.B[k] = h('button.pote.r' + TIPO[k].r, { type: 'button', 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` }, img(k), h('b')); b.onclick = () => this.usa(k); return b; }));
+      this.op = op; this.frio = this.xs = this.x = this.mas = this.largas = this.ve = 0; this.pal = null; this.B = {}; this.el = h('div.bolsillo', {}, ids.filter(k => TIPO[k] && tiene(k)).slice(0, LLEVA).map(k => { const b = this.B[k] = h('button.pote.r' + TIPO[k].r, { type: 'button', 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}` }, img(k), h('b')); b.onclick = () => this.usa(k); return explica(b, k); }));
     }
-    gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); }
-    marca(k, q, n) { const b = this.B[k]; if (!b) return; b.classList.toggle('activo', q > 0); b.classList.toggle('fin', q <= 0); b.style.setProperty('--q', q); b.lastChild.textContent = q > 0 && n ? n : ''; }
+    gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); this.B[k].setAttribute('aria-disabled', 'true'); if (this.op.usado) this.op.usado(k); }
+    marca(k, q, n) { const b = this.B[k]; if (!b) return; b.classList.toggle('activo', q > 0); b.style.setProperty('--q', q); b.lastChild.textContent = q > 0 && n ? n : ''; }
     usa(k) {
       const T = TIPO[k], b = this.B[k]; if (!this.op.on() || b.classList.contains('usado')) return; A.boot(); if (T.solo) return U.toast(di(T.q));
       if (T.ve) { if (this.ve) return; if (!this.enseña()) return U.toast(di('No queda ninguna palabra larga')); this.ve = T.ve; this.kv = k; }

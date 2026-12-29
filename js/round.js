@@ -9,7 +9,7 @@
     e.pon = v => { const k = meta.v.filter(x => v >= x).length; num.textContent = meta.k === 'pts' ? '' : v; bar.style.transform = `scaleX(${Math.min(1, v / meta.v[2])})`; F.forEach((f, i) => f.classList.toggle('on', i < k)); if (k > n) { n = k; A.play('level', k); const b = F[k - 1].getBoundingClientRect(); VB.fx.sparks(b.left + b.width / 2, b.top + b.height / 2, 14, '#ffcf3b', 260); VB.fx.text(di(['¡Un farolillo!', '¡Dos farolillos!', '¡Los tres!'][k - 1]), innerWidth / 2, b.bottom + 26, { s: 24, life: 1.2 }); } }; return e;
   }
 
-  function play({ mode, seed, dur, me, others, level = 'media', table, ep, onQuit, opt, zona, tramp, meta, ayudas }) {
+  function play({ mode, seed, dur, me, others, level = 'media', table, ep, onQuit, opt, zona, tramp, meta, ayudas, usado }) {
     return new Promise(async done => {
       const field = new Field(mode, seed, opt), G = field.G, hasC = !!MODES[mode].compas, log = [], logs = { [me.id]: log }, compas = new Compas(), all = [me, ...others]; let score = 0, t = 0, state = 'wait', last = 0, luck = -1, sec = 99, sent = 0, lv = 1, par = 0;
       const bots = others.filter(p => p.kind === 'bot').map(p => { logs[p.id] = []; return { ...{ p, score: 0 }, tr: tramp ? new VB.trampas.Reparto(seed ^ VB.hash(p.id)) : null, mal: 0, esp: 0, b: new Bot(p, p.level || level, mode, seed, mode === 'banderines' ? field : null, opt) }; });
@@ -19,7 +19,7 @@
       const chip = p => { const a = C.avatar(p.char, p.acc, 48, 48, 'idle', { bust: true }), n = h('b', { 'data-v': 0 }, '0'); chips[p.id] = { a, n, score: 0, words: 0, el: h('div.chip', { style: { '--c': p.color } }, VB.premios.viste(h('div.face', {}, a), p.marco), n, h('small', {}, p.name)) }; return chips[p.id].el; };
       A.alista(mode, zona); VB.traca.carga(); reloj.pon(dur);
       /* Los potenciadores elegidos, junto al marcador. Con el reloj parado no corre nada: ni rivales, ni trampas, ni compás. */
-      const bol = ayudas && ayudas.length ? new VB.ayudas.Bolsillo(ayudas, { on: () => state === 'on', larga, pista: p => { toca(); view.pista(p); }, texto: (x, c) => VB.fx.text(x, innerWidth / 2, view.bajo(), { s: 32, solo: 1, c, life: 1.2 }), reloj: reloj.el, act: chips[me.id] ? chips[me.id].a.actor : { play: (...a) => chips[me.id].a.actor.play(...a) } }) : null;
+      const bol = ayudas && ayudas.length ? new VB.ayudas.Bolsillo(ayudas, { on: () => state === 'on', usado, larga, pista: p => { toca(); view.pista(p); }, texto: (x, c) => VB.fx.text(x, innerWidth / 2, view.bajo(), { s: 32, solo: 1, c, life: 1.2 }), reloj: reloj.el, act: chips[me.id] ? chips[me.id].a.actor : { play: (...a) => chips[me.id].a.actor.play(...a) } }) : null;
       /* Una palabra larga corriente que falte, con su camino: la de antes si sigue en el tablero; si no, una de cinco letras o más, de las más cortas. */
       function larga(previa) { const mias = new Set(log.map(x => x.w)), L = [...VB.dict.solve(field.letters, G.nb, true)].filter(([w]) => w.length > 3 && !mias.has(w)), ya = L.find(([w]) => w === previa); if (ya) return ya; const m = L.filter(([w]) => w.length > 4), n = m.length ? Math.min(...m.map(([w]) => w.length)) : 4, C = L.filter(([w]) => w.length === n); return C.length ? C[Math.floor(Math.random() * C.length)] : null; }
       /* Hasta cuatro rivales van a los lados del reloj; con más, en su propia fila. */

@@ -1,7 +1,7 @@
 # Novedades
 
 ## 19
-Potenciadores: nueve ayudas, de comunes a legendarias, que eliges antes de jugar en el camino o contra la peña. Salen de las piñatas y del regalo diario, uno cada día desde medianoche y cada semana mejor. Las piñatas se ganan con el regalo, con las tres misiones del día y en los niveles 3, 7 y 10 de cada pueblo. Los días que ya habías jugado también cuentan.
+Potenciadores: nueve ayudas, de comunes a legendarias, que eliges antes de jugar en el camino o contra la peña. Uno de cada tipo por partida; si mantienes el dedo encima, sale qué hace. Salen de las piñatas y del regalo diario, uno cada día desde medianoche y cada semana mejor. Las piñatas se ganan con el regalo, con las tres misiones del día y en los niveles 3, 7 y 10 de cada pueblo. Los días que ya habías jugado también cuentan.
 
 ## 18
 Chorizos en el camino: encuentra la mitad de las palabras de un nivel y te llevas uno, juegues solo o contra rival. El recuento marca dónde está la mitad. Hay uno por nivel, dan 3 chispas y se guardan en tu perfil, con logro nuevo.

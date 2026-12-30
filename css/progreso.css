@@ -157,3 +157,7 @@ h3{margin:0;font:800 20px/1.15 Gabarito,sans-serif}
 .veil.modo .emb{width:min(210px,calc(28*var(--vh)));height:min(210px,calc(28*var(--vh)))}.veil.modo .nom{font:400 32px/1 Shrikhand,serif;color:#fff3d1}.veil.modo .small{color:#fff}
 .regalia h3{font-size:16px;margin-top:4px}
 @media(max-height:700px){.bolsillo{padding:0 0 2px}:is(.bolsillo) .pote,.bolsillo .pote img{width:46px;height:46px}}
+/* potenciadores por abrir y la clase del que se estrena */
+.pote.cerrado .candado{position:absolute;right:0;top:32px;width:27px;height:27px;padding:0;border-radius:0;background:none;box-shadow:none;filter:none}.pote.estrena img{animation:llama 1.1s infinite ease-in-out}.pote.estrena[aria-pressed=true] img{animation:none}@keyframes llama{50%{box-shadow:inset 0 0 0 3px var(--r),0 0 0 7px color-mix(in srgb,var(--r) 45%,transparent);transform:scale(1.06)}}.no{animation:niega .34s!important}@keyframes niega{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.foco{position:absolute;inset:0;z-index:40;overflow:hidden}.foco button{position:absolute;border-radius:50%;background:none;box-shadow:0 0 0 4px #ffd95e,0 0 0 200vmax rgb(30 2 24/.62);animation:foco 1.1s infinite ease-in-out}@keyframes foco{50%{box-shadow:0 0 0 9px #ffd95e,0 0 0 200vmax rgb(30 2 24/.62)}}
+.globo.clase .haz{font-weight:800;color:var(--r);font-size:17px}.veil.estreno .carta{width:190px;padding:18px 14px}.veil.estreno .carta img{width:120px;height:124px}.veil.estreno .carta b{font-size:27px}.veil.estreno .carta p{font-size:16px}

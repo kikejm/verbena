@@ -4625,13 +4625,13 @@ Kobold
 Folletto
 Duende
 
-Te enseña la palabra más larga y, durante 15 segundos, todo vale el triple.
-T'ensenya la paraula més llarga i, durant 15 segons, tot val el triple.
-Shows you the longest word and, for 15 seconds, everything is worth triple.
-Te montre le mot le plus long et, pendant 15 secondes, tout compte triple.
-Zeigt dir das längste Wort, und 15 Sekunden lang zählt alles dreifach.
-Ti mostra la parola più lunga e, per 15 secondi, tutto vale il triplo.
-Mostra-te a palavra mais longa e, durante 15 segundos, tudo vale o triplo.
+Te enseña la palabra más larga y, durante 10 segundos, todo vale el triple.
+T'ensenya la paraula més llarga i, durant 10 segons, tot val el triple.
+Shows you the longest word and, for 10 seconds, everything is worth triple.
+Te montre le mot le plus long et, pendant 10 secondes, tout compte triple.
+Zeigt dir das längste Wort, und 10 Sekunden lang zählt alles dreifach.
+Ti mostra la parola più lunga e, per 10 secondi, tutto vale il triplo.
+Mostra-te a palavra mais longa e, durante 10 segundos, tudo vale o triplo.
 
 Piñata de barro
 Pinyata de fang

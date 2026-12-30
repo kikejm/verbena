@@ -1,7 +1,7 @@
 # Novedades
 
 ## 23
-Pandereta, ramo y duende ahora te chivan palabras durante la partida, más largas cuanto mejor es el potenciador. La del ramo vale el doble y, con el duende, todo vale el triple 15 segundos. Una barra enseña cuánto queda del reloj parado o del triple.
+Pandereta, ramo y duende ahora te chivan palabras durante la partida, más largas cuanto mejor es el potenciador. La del ramo vale el doble y, con el duende, todo vale el triple 10 segundos. Una barra enseña cuánto queda del reloj parado o del triple.
 
 ## 22
 Los potenciadores y las ventajas se abren poco a poco en el camino, del nivel 2 al 36. Al llegar a su nivel te regalan unos cuantos y aprendes a usarlos en la propia partida, con el reloj parado. Los que ya tenías siguen abiertos.

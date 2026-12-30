@@ -17,7 +17,7 @@
     botijo: { r: 1, n: 'Botijo', q: 'Para el reloj 18 segundos.', frio: 18 },
     pandereta: { r: 1, n: 'Pandereta', q: 'Te enseña dos palabras de cinco letras, una detrás de otra.', ve: 2, largo: 5 },
     ramo: { r: 2, n: 'Ramo', q: 'Te enseña una palabra larga, y vale el doble.', ve: 1, largo: 7, doble: true },
-    duende: { r: 3, n: 'Duende', q: 'Te enseña la palabra más larga y, durante 15 segundos, todo vale el triple.', ve: 1, largo: 99, x: 3, s: 15 },
+    duende: { r: 3, n: 'Duende', q: 'Te enseña la palabra más larga y, durante 10 segundos, todo vale el triple.', ve: 1, largo: 99, x: 3, s: 10 },
     churro: { r: 0, antes: true, n: 'Churro', q: 'Tus 3 primeras palabras dan 1 punto más.', nec: 'pts', mas: 3 },
     manton: { r: 0, antes: true, n: 'Mantón', q: 'Para la primera trampa que te lancen.', nec: 'tramp' },
     chivato: { r: 1, antes: true, n: 'Chivato', q: 'Te enseña la palabra más larga nada más empezar.', ve: 1, largo: 99 },

@@ -4843,21 +4843,21 @@ Vamos ao nível!
 
 # Ronda y Sevilla: pueblos, modos, potenciadores y premios
 
-Ronda
-Ronda
-Ronda
-Ronda
-Ronda
-Ronda
-Ronda
+El tajo
+El congost
+The Gorge
+La gorge
+Die Schlucht
+La gola
+O desfiladeiro
 
-Sevilla
-Sevilla
-Seville
-Séville
-Sevilla
-Siviglia
-Sevilha
+La ciudad
+La ciutat
+The City
+La ville
+Die Stadt
+La città
+A cidade
 
 El puente
 El pont
@@ -4995,21 +4995,21 @@ Hält die Uhr 30 Sekunden an.
 Ferma l’orologio per 30 secondi.
 Para o relógio 30 segundos.
 
-Marco de reja rondeña
-Marc de reixa de Ronda
-Ronda wrought-iron frame
-Cadre en fer forgé de Ronda
-Schmiedeeisenrahmen aus Ronda
-Cornice in ferro battuto di Ronda
-Moldura de ferro forjado de Ronda
+Marco de reja
+Marc de reixa
+Wrought-iron frame
+Cadre en fer forgé
+Schmiedeeisenrahmen
+Cornice in ferro battuto
+Moldura de ferro forjado
 
-Marco de cerámica de Triana
-Marc de ceràmica de Triana
-Triana tile frame
-Cadre en céramique de Triana
-Keramikrahmen aus Triana
-Cornice di ceramica di Triana
-Moldura de cerâmica de Triana
+Marco de azulejos
+Marc de rajoles
+Tile frame
+Cadre en azulejos
+Kachelrahmen
+Cornice di piastrelle
+Moldura de azulejos
 
 Confeti de aceitunas
 Confeti d’olives

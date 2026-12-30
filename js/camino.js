@@ -12,8 +12,8 @@
     { k: 'sierra', f: 5, n: 'La sierra', c: '#2f7d5a', t: [0.93, 0.97, 1], da: ['marco:loza', 'char:flan'], g: ['apagon', 'traca', 'riv*', 'lar5', 'tombola', 'pts', 'riv:apagon', 'pal', 'riv:banderines', 'jefe:tombola*'] },
     { k: 'nevada', f: 7, n: 'El pueblo nevado', c: '#5a7fc8', t: [0.96, 0.97, 1.0], da: ['conf:cascabeles', 'azul:pino'], g: ['pts', 'riv*', 'lar5', 'apagon', 'pal', 'riv:traca', 'pts', 'tombola', 'riv:banderines*', 'jefe:apagon'] },
     { k: 'feria', f: 6, n: 'La feria', c: '#7a3aa8', t: [0.80, 0.76, 0.98], da: ['azul:noche', 'acc:corona'], g: ['traca', 'riv:tombola*', 'lar5', 'pal', 'riv:banderines', 'apagon', 'pts', 'riv*', 'traca', 'jefe:tombola*'] },
-    { k: 'ronda', f: 8, n: 'Ronda', c: '#b4642c', t: [1, 0.97, 0.92], da: ['conf:aceitunas', 'marco:forja'], m: 'puente', g: ['puente', 'riv:puente', 'lar5', 'puente', 'traca', 'riv:apagon', 'pal', 'puente', 'riv:puente*', 'jefe:puente*'] },
-    { k: 'sevilla', f: 9, n: 'Sevilla', c: '#d8861c', t: [1, 0.96, 0.9], da: ['conf:azahar', 'marco:triana'], m: 'tranvia', g: ['tranvia', 'riv:tranvia', 'puente', 'tranvia', 'lar5', 'riv:banderines*', 'tranvia', 'riv:puente*', 'tranvia*', 'jefe:tranvia*'] }
+    { k: 'ronda', f: 8, n: 'El tajo', c: '#b4642c', t: [1, 0.97, 0.92], da: ['conf:aceitunas', 'marco:forja'], m: 'puente', g: ['puente', 'riv:puente', 'lar5', 'puente', 'traca', 'riv:apagon', 'pal', 'puente', 'riv:puente*', 'jefe:puente*'] },
+    { k: 'sevilla', f: 9, n: 'La ciudad', c: '#d8861c', t: [1, 0.96, 0.9], da: ['conf:azahar', 'marco:triana'], m: 'tranvia', g: ['tranvia', 'riv:tranvia', 'puente', 'tranvia', 'lar5', 'riv:banderines*', 'tranvia', 'riv:puente*', 'tranvia*', 'jefe:tranvia*'] }
   ];
   /* Farolillos que hacen falta, además de superar el nivel 10, para abrir cada pueblo. */
   const PUERTA = [0, 12, 26, 42, 58, 75, 93, 112, 133], POR = 10, TOT = ZONAS.length * POR, JEFE = ['faro', 'dina', 'sandi', 'croque', 'casta', 'boti', 'pimi', 'churri', 'poma'], ALTO = 1.8;

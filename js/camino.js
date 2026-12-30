@@ -1,4 +1,4 @@
-/* El camino: siete pueblos de diez niveles que se suben de abajo arriba. Cada nivel enciende de uno a tres farolillos.
+/* El camino: nueve pueblos de diez niveles que se suben de abajo arriba. Cada nivel enciende de uno a tres farolillos.
    Los pueblos cerrados están bajo un mar de nubes: se ven los niveles, no el pueblo. Al abrirse uno, las nubes se apartan.
    Los niveles salen de la semilla de su número: son los mismos en todos los móviles y siempre. */
 {
@@ -11,10 +11,12 @@
     { k: 'molinos', f: 4, n: 'Los molinos', c: '#c98a1e', t: [1, 0.95, 0.86], da: ['conf:corazones', 'azul:barro'], m: 'apagon', g: ['riv:banderines', 'lar5', 'riv:tombola*', 'pal', 'traca', 'pts', 'riv:banderines', 'tombola', 'lar4', 'jefe*'] },
     { k: 'sierra', f: 5, n: 'La sierra', c: '#2f7d5a', t: [0.93, 0.97, 1], da: ['marco:loza', 'char:flan'], g: ['apagon', 'traca', 'riv*', 'lar5', 'tombola', 'pts', 'riv:apagon', 'pal', 'riv:banderines', 'jefe:tombola*'] },
     { k: 'nevada', f: 7, n: 'El pueblo nevado', c: '#5a7fc8', t: [0.96, 0.97, 1.0], da: ['conf:cascabeles', 'azul:pino'], g: ['pts', 'riv*', 'lar5', 'apagon', 'pal', 'riv:traca', 'pts', 'tombola', 'riv:banderines*', 'jefe:apagon'] },
-    { k: 'feria', f: 6, n: 'La feria', c: '#7a3aa8', t: [0.80, 0.76, 0.98], da: ['azul:noche', 'acc:corona'], g: ['traca', 'riv:tombola*', 'lar5', 'pal', 'riv:banderines', 'apagon', 'pts', 'riv*', 'traca', 'jefe:tombola*'] }
+    { k: 'feria', f: 6, n: 'La feria', c: '#7a3aa8', t: [0.80, 0.76, 0.98], da: ['azul:noche', 'acc:corona'], g: ['traca', 'riv:tombola*', 'lar5', 'pal', 'riv:banderines', 'apagon', 'pts', 'riv*', 'traca', 'jefe:tombola*'] },
+    { k: 'ronda', f: 8, n: 'El tajo', c: '#b4642c', t: [1, 0.97, 0.92], da: ['conf:aceitunas', 'marco:forja'], m: 'puente', g: ['puente', 'riv:puente', 'lar5', 'puente', 'traca', 'riv:apagon', 'pal', 'puente', 'riv:puente*', 'jefe:puente*'] },
+    { k: 'sevilla', f: 9, n: 'La ciudad', c: '#d8861c', t: [1, 0.96, 0.9], da: ['conf:azahar', 'marco:triana'], m: 'tranvia', g: ['tranvia', 'riv:tranvia', 'puente', 'tranvia', 'lar5', 'riv:banderines*', 'tranvia', 'riv:puente*', 'tranvia*', 'jefe:tranvia*'] }
   ];
   /* Farolillos que hacen falta, además de superar el nivel 10, para abrir cada pueblo. */
-  const PUERTA = [0, 12, 26, 42, 58, 75, 93], POR = 10, TOT = ZONAS.length * POR, JEFE = ['faro', 'dina', 'sandi', 'croque', 'casta', 'boti', 'pimi'], ALTO = 1.8;
+  const PUERTA = [0, 12, 26, 42, 58, 75, 93, 112, 133], POR = 10, TOT = ZONAS.length * POR, JEFE = ['faro', 'dina', 'sandi', 'croque', 'casta', 'boti', 'pimi', 'churri', 'poma'], ALTO = 1.8;
   const S = Object.assign({ f: [], v: 0, c: [] }, store.get('camino', {})); if (!Array.isArray(S.f)) S.f = []; if (!Array.isArray(S.c)) S.c = []; const guarda = () => store.set('camino', S);
   const suma = () => S.f.reduce((a, b) => a + (b || 0), 0), falta = z => Math.max(0, PUERTA[z] - suma());
   const abierto = n => n === 0 || (n < TOT && S.f[n - 1] > 0 && (n % POR > 0 || !falta(n / POR))), pueblo = () => { let z = 0; while (z + 1 < ZONAS.length && abierto((z + 1) * POR)) z++; return z; };
@@ -27,29 +29,30 @@
 
   /* ---------- niveles ---------- */
   function nivel(n) {
-    const z = Math.floor(n / POR), i = n % POR, zona = ZONAS[z], m = zona.g[i].match(/^(pts|pal|lar|riv|jefe|\w+?)(\d?)(?::(\w+))?(\*?)$/), esp = R.MODES[m[1]] ? m[1] : m[3] || 'plaza', tipo = R.MODES[m[1]] ? 'pts' : m[1], duelo = tipo === 'riv' || tipo === 'jefe', d = n / (TOT - 1), Q = rng(hash('nivel' + n));
-    const size = z < 2 ? 16 : z < 4 ? (i % 3 === 2 ? 25 : 16) : z < 5 ? (i % 2 ? 25 : 16) : i % 4 === 3 ? 36 : 25, dur = tipo === 'jefe' ? 120 : i === 8 ? 60 : size === 36 ? 120 : 90, bot = z < 1 || (z < 2 && tipo === 'riv') ? 'suave' : z < 4 || (z < 5 && tipo === 'riv') ? 'media' : 'fuego';
+    const z = Math.floor(n / POR), i = n % POR, zona = ZONAS[z], m = zona.g[i].match(/^(pts|pal|lar|riv|jefe|\w+?)(\d?)(?::(\w+))?(\*?)$/), esp = R.MODES[m[1]] ? m[1] : m[3] || 'plaza', tipo = R.MODES[m[1]] ? 'pts' : m[1], duelo = tipo === 'riv' || tipo === 'jefe', /* La dificultad de los siete primeros no cambia al añadir pueblos; los nuevos aprietan un poco más, sin irse. */
+      d = n < 70 ? n / 69 : 1 + (n - 69) * 0.006, Q = rng(hash('nivel' + n));
+    const size = z < 2 ? 16 : z < 4 ? (i % 3 === 2 ? 25 : 16) : z < 5 ? (i % 2 ? 25 : 16) : i % 4 === 3 ? 36 : 25, dur = tipo === 'jefe' ? 120 : i === 8 && esp !== 'tranvia' ? 60 : size === 36 ? 120 : 90, bot = z < 1 || (z < 2 && tipo === 'riv') ? 'suave' : z < 4 || (z < 5 && tipo === 'riv') ? 'media' : 'fuego';
     const N = { n, z, i, zona, mode: esp, tipo, duelo, size, dur, bot, min: tipo === 'lar' ? Number(m[2]) : 3, tramp: !!m[4], k: tipo === 'pal' || tipo === 'lar' ? 'num' : 'pts', d };
     if (duelo) { const yo = VB.screens.me.char, L = P.SERIE.char.filter(c => c !== yo); let c = tipo === 'jefe' ? JEFE[z] : Q.pick(L); if (c === yo) c = L[n % L.length]; N.rival = { id: 'rival', kind: 'bot', name: C.CAST[c].name, char: c, acc: tipo === 'jefe' ? Q.pick(['corona', 'cordobes', 'peineta']) : Q.pick(P.SERIE.acc), marco: tipo === 'jefe' ? 'bombillas' : '', level: n >= 49 ? R.entre('media', 'fuego', fuerza(n, tipo === 'jefe')) : bot }; }
     return N;
   }
   /* Desde el nivel 50 los rivales irían «a fuego», que encuentra el doble que «con salsa». Se quedan entre los dos y aprietan poco a poco hasta el final; los jefes, algo más. */
-  const fuerza = (n, jefe) => lerp(0.35, 0.65, (n - 49) / (TOT - 50)) + (jefe ? 0.1 : 0);
+  const fuerza = (n, jefe) => lerp(0.35, 0.65, Math.min(1, (n - 49) / 20)) + Math.max(0, n - 69) * 0.004 + (jefe ? 0.1 : 0);
   /* Tablero y metas. Las metas salen de lo que da de sí el tablero en ese idioma, así que ninguna es imposible. */
   function prepara(n) {
     const N = nivel(n), opt = { size: N.size, igual: true }; let F, seed; for (let k = 0; k < 10; k++) { seed = hash(`camino${n}:${k}`); F = new R.Field(N.mode, seed, opt); const largas = N.min > 3 ? [...F.words.keys()].filter(w => w.length >= N.min).length : 0; if (N.min > 3 ? largas >= (N.min > 4 ? 5 : 9) : F.total >= 14) break; }
     const W = [...F.words.keys()], tot = W.reduce((s, w) => s + R.base(w.length), 0), t = N.dur, d = N.d; let v, x;
-    if (N.k === 'pts') { x = { plaza: 1, tombola: 1.3, traca: 1.45, apagon: 0.75, banderines: 1.25 }[N.mode] * (N.duelo ? 0.9 : 1); const r = lerp(0.07, 0.19, d) * x * t, c = N.mode === 'traca' ? 9 : 1; v = [Math.min(r, tot * 0.18 * c), Math.min(r * 1.7, tot * 0.3 * c), Math.min(r * 2.6, tot * 0.45 * c)]; }
+    if (N.k === 'pts') { x = { plaza: 1, tombola: 1.3, traca: 1.45, apagon: 0.75, banderines: 1.25, puente: 1.2, tranvia: 1 }[N.mode] * (N.duelo ? 0.9 : 1); const r = lerp(0.07, 0.19, d) * x * t, c = N.mode === 'traca' ? 9 : 1; v = [Math.min(r, tot * 0.18 * c), Math.min(r * 1.7, tot * 0.3 * c), Math.min(r * 2.6, tot * 0.45 * c)]; }
     else { const L = N.min > 3 ? W.filter(w => w.length >= N.min).length : W.length, r = (N.min > 4 ? lerp(0.012, 0.026, d) : N.min > 3 ? lerp(0.022, 0.05, d) : lerp(0.045, 0.11, d)) * t; v = [Math.min(r, L * 0.15), Math.min(r * 1.65, L * 0.27), Math.min(r * 2.4, L * 0.4)]; }
     v = v.map(Math.round); v[0] = Math.max(N.k === 'pts' ? 3 : N.min > 3 ? 1 : 3, v[0]); v[1] = Math.max(v[0] + 1, v[1]); v[2] = Math.max(v[1] + 1, v[2]); return Object.assign(N, { opt, seed, v, total: F.total, medio: Math.ceil(F.total / 2) });
   }
   /* El chorizo: uno por nivel, para quien encuentra la mitad de las palabras del tablero (las corrientes, que son las que se saben antes de jugar), gane o no.
      En la traca, que cambia de letras, la mitad es la del primer tablero. */
-  const CHISPAS = 3, pideChorizo = N => di(N.mode === 'traca' ? 'Encuentra {0} palabras y te llevas un chorizo' : 'Encuentra al menos la mitad de las palabras y te llevas un chorizo', N.medio);
+  const CHISPAS = 3, pideChorizo = N => di(N.mode === 'traca' || N.mode === 'tranvia' ? 'Encuentra {0} palabras y te llevas un chorizo' : 'Encuentra al menos la mitad de las palabras y te llevas un chorizo', N.medio);
   const lema = N => (N.duelo ? di('Gana a {0}', N.rival.name) : N.tipo === 'pal' ? di('Encuentra palabras') : N.tipo === 'lar' ? di('Palabras de {0} letras o más', N.min) : di('Suma puntos'));
 
   /* ---------- geometría: la misma curva que arte/mapa.py ---------- */
-  const DESV = [[0.10, 0], [0.09, 1.6], [0.11, 3.1], [0.10, 4.4], [0.12, 0.8], [0.08, 2.4], [0.10, 5.2]];
+  const DESV = [[0.10, 0], [0.09, 1.6], [0.11, 3.1], [0.10, 4.4], [0.12, 0.8], [0.08, 2.4], [0.10, 5.2], [0.07, 1.1], [0.09, 3.7]];
   const curva = (f, t) => { const [a, q] = DESV[f - 1]; return 0.5 + 0.255 * Math.sin(4 * Math.PI * t) + a * Math.sin(Math.PI * t) ** 2 * Math.sin(6 * Math.PI * t + q); };
   /* En apaisado el pueblo llega de lado a lado: se le suman unas tiras pintadas aparte (arte/mapa.py, lados). */
   const LADO = 0.28, RIBETE = 0.045;
@@ -99,6 +102,8 @@
       else if (k === 'huerto') { for (let i = 0; i < 14; i++) { const x = (0.08 + az(i) * 0.84) * W + Math.sin(t * 0.8 + i * 2) * W * 0.05, y = y0 + (0.03 + az(i + 40) * 0.94) * Hz + Math.cos(t * 1.1 + i) * W * 0.035; if (!dentro(y)) continue; const f = Math.abs(Math.sin(t * 9 + i * 2)), s = W * 0.014, c = [[1, 0.8, 0.2], [1, 1, 1], [1, 0.5, 0.3], [0.5, 0.75, 1]][i % 4]; for (const q of [-1, 1]) { G.quad(G.dot.di, x, y, s * 1.2 * (0.25 + f * 0.75), s * 1.7, { ox: q < 0 ? s * 1.2 * (0.25 + f * 0.75) : 0, oy: s, rot: q * 0.35 + 0.3, c }); } } pajaro(1, 0.02, W * 0.024, [0.25, 0.16, 0.3], 0.16); }
       else if (k === 'puerto') for (let i = 0; i < 8; i++) pajaro(i, 0.018 + az(i) * 0.012, W * 0.034, [1, 1, 1], 0.24);
       else if (k === 'molinos') { for (let i = 0; i < 34; i++) { const x = fr(az(i) + t * (0.02 + az(i + 5) * 0.03)) * W * 1.1 - W * 0.05, y = y0 + fr(az(i + 60) + Math.sin(t * 0.4 + i) * 0.01) * Hz; if (dentro(y)) G.quad(G.dot, x, y, W * 0.02, W * 0.02, { c: [1, 0.92, 0.6], a: 0.5 + 0.4 * Math.sin(t * 2 + i) }); } for (let i = 0; i < 3; i++) pajaro(i, 0.016, W * 0.03, [0.28, 0.16, 0.22], 0.18); }
+      else if (k === 'ronda') { for (let i = 0; i < 7; i++) pajaro(i, 0.012 + az(i) * 0.008, W * 0.03, [0.3, 0.2, 0.24], 0.18); for (let i = 0; i < 2; i++) vuela('globo', i, 0.006, W * 0.07, true); }
+      else if (k === 'sevilla') { for (let i = 0; i < 6; i++) pajaro(i, 0.02 + az(i) * 0.01, W * 0.028, [1, 1, 1], 0.2); for (let i = 0; i < 40; i++) { const y = y0 + fr(az(i + 80) + t * (0.012 + az(i) * 0.01)) * Hz, x = fr(az(i) + Math.sin(t * 0.5 + i) * 0.03) * W; if (dentro(y)) G.quad(G.dot.di, x, y, W * 0.016, W * 0.011, { c: [1, 1, 0.94], a: 0.9 }); } }
       else if (k === 'sierra') { for (let i = 0; i < 3; i++) vuela('globo', i, 0.007, W * 0.085, true); for (let i = 0; i < 4; i++) pajaro(i, 0.014, W * 0.034, [0.2, 0.16, 0.3], 0.18); }
       else if (k === 'nevada') for (let i = 0; i < 120; i++) { const y = y0 + fr(az(i + 80) + t * (0.018 + az(i) * 0.02)) * Hz; if (!dentro(y)) continue; const s = W * (0.008 + az(i + 7) * 0.016); G.quad(G.dot.di, fr(az(i) + Math.sin(t * 0.5 + i) * 0.03) * (W + this.G.X * 2) - this.G.X, y, s, s, { c: [1, 1, 1], a: 0.92 }); }
       else { for (let i = 0; i < 9; i++) { const q = vuela('fvol_' + i % 4, i, 0.012 + az(i) * 0.01, W * 0.15); if (q) G.glow(q[0], q[1], W * 0.06, [1, 0.62, 0.3], 0.35); } for (let i = 0; i < 26; i++) { const y = y0 + az(i + 50) * Hz, on = Math.max(0, Math.sin(t * (1 + az(i)) + i * 2)); if (dentro(y)) G.glow(az(i) * W, y, W * 0.014, [1, 0.85, 0.6], on * 0.7); } }

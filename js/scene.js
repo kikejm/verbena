@@ -1,4 +1,4 @@
-/* Escenario en WebGL: siete pueblos renderizados en 3D, con cielo vivo, viento, agua, luces y piezas en movimiento.
+/* Escenario en WebGL: nueve pueblos renderizados en 3D, con cielo vivo, viento, agua, luces y piezas en movimiento.
    Un ambiente es «puesto» o «puesto@zona»: el puesto pone la luz y los adornos; la zona, el lugar. */
 {
   const { rng, lerp, clamp } = VB, TAU = Math.PI * 2;
@@ -18,6 +18,8 @@
     molinos: { bruma: [0.45, 0.1], haces: 0.32, nubla: 0.4, sky: ['#e8604a', '#ff9a58', '#ffdc8a'], sun: '#fff2c0', at: [0.24, 0.17, 0.2], haze: '#ffc070', cloud: '#ffd8b8', ink: '#4a1410', aire: 'espigas' },
     sierra: { bruma: [0.6, 0], sky: ['#3f8fe0', '#8cc8f4', '#e4f4f4'], sun: '#ffffff', at: [0.84, 0.1, 0.11], haze: '#d4e8f4', cloud: '#ffffff', ink: '#102a4a', aire: 'globos' },
     nevada: { brillo: 0.55, bruma: [0.6, 0.16], nubla: 0.3, sky: ['#7a8ce0', '#c4b4ec', '#ffdcd4'], sun: '#fff0dc', at: [0.2, 0.15, 0.12], haze: '#ffe0dc', cloud: '#fdf4ff', ink: '#2a2460', aire: 'nieve' },
+    ronda: { bruma: [0.4, 0], haces: 0.14, sky: ['#3f96e0', '#94cdf4', '#fdf0d8'], sun: '#fffbe8', at: [0.15, 0.1, 0.11], haze: '#f4e4cc', cloud: '#ffffff', ink: '#3a1e14', aire: 'gaviotas' },
+    sevilla: { bruma: [0.22, 0], haces: 0.26, sky: ['#3f88e0', '#a8cbee', '#ffdcae'], sun: '#fff4d0', at: [0.84, 0.1, 0.12], haze: '#ffd8a8', cloud: '#fff4e8', ink: '#3b1220', aire: 'petalos' },
     feria: { bruma: [0.22, 0.12], brillo: 0.42, sky: ['#150a40', '#3a1a78', '#8a3a96'], sun: '#fbecc8', at: [0.8, 0.12, 0.05], haze: '#7a3a90', cloud: '#5a3a90', ink: '#ffeed0', aire: 'feria', dark: true, stars: 1, luna: 1 }
   };
   const HECHO = {};
@@ -55,7 +57,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
 
   /* Capas de cada ambiente: fondo lejano y primer plano, cada una con su máscara de vida. */
   const img = n => 'img/plaza/' + n + '.webp', capas = k => { const p = amb(k); return p.tent ? ['carpa'] : ['lomas-' + p.foto, 'plaza-' + p.foto]; }, masc = k => { const p = amb(k); return p.tent ? [] : ['vida-lomas-' + (p.zona || 'plaza'), 'vida-plaza-' + (p.zona || 'plaza')]; };
-  const need = n => G.need(img(n)), trim = () => G.trim(new Set([cur, prev].filter(Boolean).flatMap(k => [...capas(k), ...masc(k), ...capas(k).map(c => 'halo-' + c + (amb(k).noche === 1 ? '-n' : ''))]).concat('piezas').map(img).concat(amb(cur).zona ? 'img/vivas.webp' : [])));
+  const need = n => G.need(img(n)), trim = () => G.trim(new Set([cur, prev].filter(Boolean).flatMap(k => [...capas(k), ...masc(k), ...capas(k).map(c => 'halo-' + c + (amb(k).noche === 1 ? '-n' : ''))]).concat('piezas', amb(cur).zona === 'sevilla' ? 'tranvia' : []).map(img).concat(amb(cur).zona ? 'img/vivas.webp' : [])));
   function aire(m, x, y, w, h, c, k, t, o = [0, 0]) {
     if (k <= 0 || VB.nivel > 1) return; G.flush(); gl.useProgram(N.p); gl.bindBuffer(gl.ARRAY_BUFFER, G.uno); const a = N.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(N.u.q, x, y, w, h); gl.uniform2f(N.u.r, W, H); gl.uniform3fv(N.u.c, hex(c)); gl.uniform2f(N.u.o, ...o); gl.uniform1f(N.u.T, t % 3600); gl.uniform1f(N.u.k, k); gl.uniform1f(N.u.m, m); gl.uniform1i(N.u.rz, 2);
     m ? gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR) : gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); G.suelta();
@@ -67,6 +69,13 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   /* Encuadre: en la portada se ve el pueblo entero; jugando, la cámara se acerca y el tablero descansa sobre el empedrado. */
   function rig(m) { const home = m === 'home', z = home ? Math.max(1.04, H / W * 0.5) : Math.max(1.36, H / W * 0.72), k = W > H ? 0.8 : 1; return { z: home ? Math.min(z, 1.1) || z : Math.max(1, z * k), gy: home ? H * 0.655 : H * 0.36 }; }
   const HOR = 0.62;
+
+  /* El tranvía de Sevilla circula por su vía: se renderizó suelto (arte/andalucia.py) y aquí se acerca desde el fondo, creciendo hacia el punto de fuga de la plaza. */
+  const TRANVIA = { b: [0.7225, 0.61667, 0.87333, 0.81167] };
+  function tranvia(x, y, zw, t, n) {
+    const T = need('tranvia'); if (!T.ok) return; const [x0, y0, x1, y1] = TRANVIA.b, u = VB.calm() ? 0.34 : (t * 0.07) % 1, s = VB.calm() ? 1 : lerp(0.64, 2.5, u * u), vx = x + zw / 2, vy = y + HOR * zw, px = vx + (x + x0 * zw - vx) * s, py = vy + (y + y0 * zw - vy) * s, w = (x1 - x0) * zw * s, h = (y1 - y0) * zw * s, a = Math.min(1, u * 9), tiembla = VB.calm() ? 0 : Math.abs(Math.sin(t * 11)) * h * 0.004;
+    quad(G.dot, px - w * 0.12, py + h * 0.86, w * 1.24, h * 0.2, { c: [0.25, 0.08, 0.1], a: 0.4 * a }); quad(T, px, py - tiembla, w, h, { c: n ? [1 - 0.55 * n, 1 - 0.58 * n, 1 - 0.34 * n] : null, a });
+  }
 
   function world(key, t) {
     const p = amb(key), m = p.modo, { z, gy } = rig(m), sway = VB.calm() ? 0 : Math.sin(t * 0.13) * 5, zw = W * z, n = p.noche || 0, vv = VB.ARTE.vivas || {}, so = p.dark || n || p.nubla === 0 ? 0 : p.nubla || 0.62;
@@ -84,6 +93,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
     const T = need(p.tent ? 'carpa' : 'plaza-' + p.foto); if (T.ok) {
       const h = zw * T.h / T.w, x = W / 2 - zw / 2 + sway, y = gy - HOR * zw, low = y + h, o = { T: t, g: gust, n, hz: HOR, so: p.tent ? 0 : so }, M = p.tent ? null : need('vida-plaza-' + (p.zona || 'plaza')); if (p.zona) G.vivas(vv['plaza-' + p.zona], 0, x, y, zw, t, { n, v: viento, clave: 'plaza-' + p.zona });
       G.fondo(T, M, x, y, zw, h, o); if (low < H) G.fondo(T, null, x, low - 1, zw, H - low + 2, { ...o, uv: [0, 0.985, 1, 1] }); if (p.zona) G.vivas(vv['plaza-' + p.zona], 1, x, y, zw, t, { n, v: viento, clave: 'plaza-' + p.zona });
+      if (p.zona === 'sevilla' && !p.tent) tranvia(x, y, zw, t, n);
       if (!p.tent) halo('plaza', p, x, y, zw, h, t);
       if (m === 'traca' || p.aire === 'feria') for (const r of rays) espejo(r, t, gy);
     }

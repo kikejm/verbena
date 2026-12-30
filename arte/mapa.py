@@ -1,11 +1,11 @@
-"""Mapa del camino: siete pueblos en miniatura vistos desde arriba, que encajan uno encima de otro.
-Uso: mapa.py zona(1-7) salida.png ancho muestras.   La curva del camino es la misma que en js/camino.js (función curva)."""
+"""Mapa del camino: nueve pueblos en miniatura vistos desde arriba, que encajan uno encima de otro.
+Uso: mapa.py zona(1-9) salida.png ancho muestras.   La curva del camino es la misma que en js/camino.js (función curva)."""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 import plaza, json
 from plaza import *
 from vida import movil, todo
 ALTO = 1.8; W_ = 10.; S_ = W_ * ALTO; PIT = math.radians(52); SP, CP = math.sin(PIT), math.cos(PIT)
-DESV = [(.10, 0.), (.09, 1.6), (.11, 3.1), (.10, 4.4), (.12, .8), (.08, 2.4), (.10, 5.2)]
+DESV = [(.10, 0.), (.09, 1.6), (.11, 3.1), (.10, 4.4), (.12, .8), (.08, 2.4), (.10, 5.2), (.07, 1.1), (.09, 3.7)]
 
 
 def curva(z, t): a, f = DESV[z - 1]; return .5 + .255 * math.sin(4 * math.pi * t) + a * math.sin(math.pi * t) ** 2 * math.sin(6 * math.pi * t + f)
@@ -21,6 +21,8 @@ ZON = {      # escala: el pueblo va a un tercio de su tamaño; con ella se ajust
     5: dict(musgo='#5f7f58', escala=.4, sun=((-6, -5, 8), '#fff2e0', 4.2, .04), fill=((8, -12, 9), '#c4dcff', 500), sky=('#c8e0ff', '#e4f0f4', .85), win=(.4, '#ffb84a'), bulb=6, expo=-.05, g=('#3f8a62', '#6cb27a', '#2b6a55'), p=('#a8a4a8', '#d8d4d0', '#6f6a74')),
     6: dict(vista='ACES 2.0', mojado=.5, escala=.4, sun=((-5, 3, 8), '#9a8cff', 1.0, .05), fill=((-7, -12, 9), '#7a4ac8', 330), sky=('#3a2078', '#6a3a98', .5), win=(5., '#ffb347'), bulb=45, expo=.25, g=('#4a3a86', '#6a56ac', '#33246a'), p=('#c08a86', '#eac0a4', '#6f4468')),
     7: dict(escala=.4, sun=((-6, -5, 8), '#ffe8dc', 3.3, .05), fill=((8, -12, 9), '#c0d0ff', 420), sky=('#c0d0ff', '#ffe4e4', .7), win=(3., '#ffb347'), bulb=30, expo=-.05, g=('#eaf0fb', '#ffffff', '#cddaf2'), p=('#a8b0c8', '#d4daea', '#7f88a8')),
+    8: dict(musgo='#7a8a48', escala=.4, sun=((-7, -5, 8), '#ffe2b8', 4.5, .04), fill=((8, -12, 9), '#ffd4c0', 480), sky=('#ffe4c8', '#d8e8f4', .8), win=(.1, '#ffb84a'), bulb=3, expo=-.05, g=('#b8a850', '#dcc878', '#7f8c3c'), p=('#d8b088', '#f4dcb8', '#946a48')),
+    9: dict(escala=.4, sun=((-6, -5, 8), '#ffe0a8', 4.6, .04), fill=((8, -12, 9), '#ffc8b8', 480), sky=('#ffd8b0', '#f8e4d8', .8), win=(.6, '#ffb84a'), bulb=6, expo=-.08, g=('#d09858', '#e8bc7c', '#ac7438'), p=('#d0a090', '#f2d8c4', '#8c6058')),
 }
 
 
@@ -44,7 +46,7 @@ def senda(z):
         for j in range(n + 1): u = j / n * 2 - 1; V.append((p.x + q.x * u * k, p.y + q.y * u * k, .085 * (1 - abs(u) ** 5) - .01))
     for i in range(len(T) - 1):
         for j in range(n): a = i * (n + 1) + j; F.append((a + 1, a, a + n + 1, a + n + 2))
-    mesh('senda', V, F, m); s = Mat('bordillo', c[1], .8); s.set('Base Color', rnd_ramp(s, [(.0, c[0]), (.6, c[1]), (1., '#fff4e0' if z < 6 else '#d8b8c8')])); s.bump(s.noise(8, 5), .3, .02); r = proto(rock('piedra', .1, s, 2)); r.location.z = -60; rn = random.Random(z)
+    mesh('senda', V, F, m); s = Mat('bordillo', c[1], .8); s.set('Base Color', rnd_ramp(s, [(.0, c[0]), (.6, c[1]), (1., '#fff4e0' if z < 6 or z > 7 else '#d8b8c8')])); s.bump(s.noise(8, 5), .3, .02); r = proto(rock('piedra', .1, s, 2)); r.location.z = -60; rn = random.Random(z)
     for i in range(330):
         t = -.05 + 1.1 * i / 330; a, b = Vector(camino(z, t - .002)), Vector(camino(z, t + .002)); d = (b - a).normalized(); q = Vector((-d.y, d.x)); p = Vector(camino(z, t))
         for sg in (-1, 1): k = rn.uniform(.8, 1.25); link(r, (p.x + q.x * sg * (w + .03), p.y + q.y * sg * (w + .03), .03), (rn.uniform(0, 6),) * 3, k)
@@ -243,6 +245,100 @@ def z7(M):          # El pueblo nevado
     M.reparte(80, .22, lambda x, y: link(p, (x, y, 0), (0, 0, M.rn.uniform(0, 6)), M.rn.uniform(.42, .66)), .60); guirnalda(M, (.50, .20), (.70, .215), tipo='band', n=5); guirnalda(M, (.07, .40), (.46, .385), tipo='luz'); guirnalda(M, (.52, .69), (.94, .685), tipo='band'); guirnalda(M, (.06, .965), (.46, .97), tipo='luz'); M.rocas(16, ('#c8d0e4', '#ffffff')); n = Mat('nieveb', '#ffffff', .7, sss=.3, ssss=.05); b = proto(ball('bola', (0, 0, -60), 1, n, 2)); M.reparte(420, .05, lambda x, y: link(b, (x, y, .0), (0, 0, 0), (lambda k: (k, k, k * .6))(M.rn.uniform(.05, .16))), .58, False)
 
 
+# ---------------------------------------------------------------- Ronda y Sevilla: sus monumentos están en andalucia.py
+def rio(M, tc, ancho, prof, clara, seed):
+    """Un río que cruza todo el mapa a la altura tc (también los lados de las pantallas anchas). Devuelve las dos orillas."""
+    m = Mat('rio%d' % seed, prof, .06, coat=1.); m.set('Base Color', m.ramp(m.noise(1.1, 5, .6, stretch=(.5, 2, 1)), [(.35, prof), (.6, clara), (.82, '#c8f4f0')])); m.bump(m.noise(3.4, 6, .6, stretch=(1, 2.6, 1)), .35, .05)
+    yc = tc * S_ / SP; X = np.linspace(-9, 9, 140)
+    borde = lambda x, q: yc + q * ancho / 2 + .22 * noise.noise(Vector((x * .5, q * 3., seed))) + .25 * math.sin(x * .45 + seed)
+    V = [(x, borde(x, q), .045) for q in (-1, 1) for x in X]; n = len(X)
+    mesh('rio', V, [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], m, False)
+    for x in X[::3]:
+        for q in (-.3, .3): M.oc.append((x, yc + q * ancho + .25 * math.sin(x * .45 + seed), ancho * .42))
+    return borde
+
+
+def pasarela(M, t0, t1, piedra, pretil, faroles=True):
+    """El tramo del camino que pasa por encima del río: tablero, pretiles y bolas en los extremos."""
+    T = np.linspace(t0, t1, 40); w = .56; lados_ = {-1: [], 1: []}
+    for t in T:
+        a, b = Vector(camino(M.z, t - .002)), Vector(camino(M.z, t + .002)); d = (b - a).normalized(); q = Vector((-d.y, d.x)); p = Vector(camino(M.z, t))
+        for sg in (-1, 1): lados_[sg].append((p.x + q.x * sg * w, p.y + q.y * sg * w))
+    V = [(*p, .12) for sg in (-1, 1) for p in lados_[sg]]; n = len(T); mesh('tablero', V, [(i + 1, i, n + i, n + i + 1) for i in range(n - 1)], piedra, False)
+    for sg in (-1, 1):
+        tube('faja', [(*p, .06) for p in lados_[sg]], .09, pretil, 4); tube('pretil', [(*p, .34) for p in lados_[sg]], .055, pretil, 4)
+        for i, p in enumerate(lados_[sg][::4]):
+            tube('pilarete', [(*p, .05), (*p, .36)], .05, pretil, 4)
+        for p in (lados_[sg][0], lados_[sg][-1]): box('machon', (*p, .28), (.22, .22, .5), pretil, .04); ball('copete', (*p, .60), .11, M.t.bulb if faroles else pretil, 3)
+
+
+def orillas(M, borde, mata, n, tam, seed, z=.04):
+    rn = random.Random(seed)
+    for i in range(n):
+        x = -8.8 + 17.6 * i / n + rn.uniform(-.1, .1); q = -1 if i % 2 else 1; y = borde(x, q) + q * rn.uniform(-.05, .14)
+        if M.dist(x, y) > .72: k = rn.uniform(*tam); link(mata[i % len(mata)], (x, y, z), (rn.uniform(0, .5), rn.uniform(0, .5), rn.uniform(0, 6)), k)
+
+
+def aparte(fn, *a):
+    """Recoge en un grupo todo lo que construye fn."""
+    antes = set(bpy.context.scene.collection.objects); fn(*a); return group('pieza', [o for o in bpy.context.scene.collection.objects if o not in antes and not o.parent])
+
+
+def cal_(M, x, t, k=.36, **o):
+    a = dict(base='blanco', sh=None, dcol='verde'); a.update(o); return M.casa(x, t, k, **a)
+
+
+def z8(M):          # Ronda: el Tajo, el Puente Nuevo, la plaza de toros, la Puerta de Almocábar y el pueblo blanco
+    import andalucia as A, escenas; A.rapido(); t = M.t; rn = M.rn; R_ = 0
+    borde = rio(M, .52, 1.9, '#0e6a80', '#2fb4b8', 8)
+    pasarela(M, .455, .585, A.sillar('tab_r', ('#d0a470', '#e0b884', '#ecc894'), '#8c6440', .34, .2), A.sillar('pre_r', ('#dcb888', '#ecd0a0', '#f4dcb4'), '#9a7450', .3, .16))
+    roca = A.roca_tajo('tajo_m'); peñas = [proto(rock('pena%d' % i, 1, roca, i, 3)) for i in range(3)]
+    for q in peñas: q.location.z = -60
+    orillas(M, borde, peñas, 170, (.24, .50), 81, .02); orillas(M, borde, peñas, 90, (.14, .26), 82, .2)
+    g = A.puente_nuevo(t, 7.6, 6.2, 1.0); g.location = (*pt(.17, .535), 0); g.scale = (.40,) * 3; M.oc.append((*pt(.17, .535), 1.6))
+    A.cascada(pt(.17, .535)[0], pt(.17, .535)[1] - .34, .85, .12, .34)
+    M.pon(A.plaza_toros(t, 2.6, 2.0), .19, .15, .42, 1.35, .15)
+    M.pon(A.almocabar(t), .80, .87, .50, 1.05)
+    ig = aparte(lambda: (A.blanca(t, 0, 0, 0, 1.2, 3.2, 1.0, 0, floors=3, cols=1), A.blanca(t, 1.5, .1, 0, 1.9, 1.7, 1.0, 0, cols=3), lathe('chapitel', [(.95, 3.2), (.0, 4.4)], t.teja, 4, 0, smooth=False))); M.pon(ig, .14, .66, .44, .9)
+    for x, u, k, h in ((.84, .24, .36, 2.8), (.90, .31, .32, 2.1), (.13, .30, .34, 2.2), (.86, .42, .38, 2.6), (.63, .455, .30, 2.0), (.84, .60, .36, 2.2), (.92, .66, .34, 2.8), (.62, .59, .30, 2.0), (.14, .74, .36, 2.4), (.13, .93, .38, 2.8), (.62, .96, .32, 2.0), (.86, .08, .34, 2.2), (.40, .655, .32, 2.2)):
+        if M.libre(*pt(x, u), .25): cal_(M, x, u, k, h=h, floors=1 if h < 2.4 else 2)
+    for cx, cu in ((.82, .745), (.30, .885), (.84, .155)):              # olivares
+        for i in range(3):
+            for j in range(4):
+                x, y = pt(cx + (j - 1.5) * .065, cu + (i - 1) * .022)
+                if M.libre(x, y, .24): A.olivo(t, x, y, 0, .46, i * 4 + j); M.oc.append((x, y, .26))
+    M.mas = lambda x, y: A.olivo(t, x, y, 0, rn.uniform(.40, .52), int(abs(x * 31 + y * 7)) % 9)
+    M.reparte(16, .28, M.mas); guirnalda(M, (.50, .20), (.93, .195)); guirnalda(M, (.52, .70), (.30, .705), tipo='luz', n=7); guirnalda(M, (.50, .93), (.86, .935)); M.rocas(14, ('#b8905c', '#e4c48c')); M.matas(1100, ('#7a8a34', '#a4b04a', '#c8c86a'), ('#ffffff', '#ffd23f', '#f0405a'))
+
+
+def z9(M):          # Sevilla: el Guadalquivir y Triana, la Torre del Oro, la Giralda, las Setas, la Plaza de España, el tranvía y la feria
+    import andalucia as A; A.rapido(); t = M.t; rn = M.rn
+    borde = rio(M, .27, 2.1, '#147a7c', '#46b8a4', 9)
+    pasarela(M, .205, .335, A.sillar('tab_s', ('#c8a884', '#d8bc98', '#e6ceac'), '#8c6c4c', .3, .2), Mat('hierro_m', '#2f6a5a', .4, metal=.4, coat=.4))
+    piedra = A.sillar('muelle_m', ('#c8a078', '#d8b490', '#e4c6a4'), '#8a6648', .4, .2); X = np.linspace(-9, 9, 150)
+    for q in (-1, 1): tube('muelle', [(x, borde(x, q), .05) for x in X if M.dist(x, borde(x, q)) > .6 and x < curva(M.z, .27) * W_ - W_ / 2], .13, piedra, 4); tube('muelle', [(x, borde(x, q), .05) for x in X if M.dist(x, borde(x, q)) > .6 and x > curva(M.z, .27) * W_ - W_ / 2], .13, piedra, 4)
+    g = A.puente_triana(t, .42); g.location = (*pt(.875, .272), -.1); g.rotation_euler.z = -math.pi / 2 + .95; M.oc.append((*pt(.875, .272), 1.2))
+    M.pon(A.torre_oro(t, 1.0), .85, .395, .54, .7)
+    M.pon(A.giralda(t, 9.0), .15, .575, .44, .9); M.pon(A.catedral(t, 1.0), .34, .655, .34, .95) if M.libre(*pt(.34, .655), .4) else 0
+    M.pon(A.setas(t, 1.0), .82, .49, .34, 1.1)
+    lad = A.sillar('ladrillo_m', ('#c86a48', '#d47854', '#e08a64'), '#9a4a30', .24, .075, .9, .3); pi = A.pared('piedra_pm', '#f6e4c4', '#c8a880')
+    pe = aparte(lambda: (A.arcada(t, -2.6, 2.6, 0, 8, lad, pi), A.torre_espana(t, -3.3, -.2, lad, pi), A.torre_espana(t, 3.3, -.2, lad, pi))); M.pon(pe, .73, .805, .42, 1.8)
+    for x, u in ((.66, .755), (.82, .755)):
+        if M.libre(*pt(x, u), .2): M.pon(t.tree(0, 0, 1.2, .55, True, False, 420), x, u, .30, .25)
+    # la vía y el tranvía
+    ri = Mat('rail', '#8a8690', .25, metal=1.)
+    for dx in (-.14, .14): tube('rail', [(*((pt(x, u)[0], pt(x, u)[1] + dx)), .06) for x, u in zip(np.linspace(-.3, .40, 30), .085 + .018 * np.sin(np.linspace(0, 3, 30)))], .022, ri, 3)
+    g = A.tranvia(t, 0, 0, 0, .62); g.location = (*pt(.19, .099), 0); g.rotation_euler.z = math.pi / 2 + .08; movil('corte', g, (0, 0, .8), m='tren', a=.13); M.oc += [(*pt(x, .095), .55) for x in (.02, .12, .22, .32)]
+    for x, u, c in ((.85, .10, 'rojo'), (.84, .165, 'verde'), (.15, .415, 'rojo'), (.86, .655, 'verde'), (.13, .895, 'rojo')): M.pon(t.stall(0, 0, 0, c), x, u, .40, .65) if M.libre(*pt(x, u), .3) else 0
+    for x, u, k, c in ((.16, .175, .38, 'ocre'), (.13, .365, .36, 'blanco'), (.14, .485, .36, 'vino'), (.86, .60, .36, 'rojo'), (.13, .745, .38, 'ocre'), (.16, .82, .34, 'azul'), (.60, .655, .30, 'blanco'), (.15, .94, .36, 'rojo'), (.88, .03, .34, 'ocre'), (.62, .165, .30, 'blanco')):
+        if M.libre(*pt(x, u), .25): M.casa(x, u, k, base=c, sh='verde', dcol='verde', floors=1 if k < .35 else 2, h=2.2 if k < .35 else 3.2)
+    for x, u in ((.40, .42), (.72, .42), (.36, .725), (.44, .14), (.45, .885), (.40, .80)):
+        x_, y_ = pt(x, u)
+        if M.libre(x_, y_, .2): A.farola_fernandina(t, x_, y_, .55); M.oc.append((x_, y_, .25))
+    M.mas = lambda x, y: M.arbol(x, y, rn.uniform(.40, .50), n=340)
+    M.reparte(34, .34, M.mas); guirnalda(M, (.50, .075), (.95, .07), tipo='luz'); guirnalda(M, (.08, .53), (.50, .535), tipo='farol'); guirnalda(M, (.62, .70), (.95, .71), tipo='farol'); M.matas(700, ('#6a8a30', '#90aa44', '#c0cc70'), ('#ffffff', '#ff7a1a', '#f0405a')); confetti(240, ((-5, 5), (0, S_ / SP)))
+
+
 # ---------------------------------------------------------------- lo que hay a los lados, para pantallas apaisadas
 LADO, SOLAPE = .28, .04          # cuánto se ve de más por cada lado y cuánto se funde con el centro, en anchos de mapa (igual que en js/pincel.js)
 def lados(M):
@@ -255,12 +351,15 @@ def lados(M):
         elif z == 3 and i in (0, 3, 4, 7): continue          # ahí llega el mar
         elif z == 5 and i in (2, 5): x_, y_ = pt(x, u); M.pena(x_, y_); M.oc.append((x_, y_, .7))
         elif i in (4, 7) and z in (1, 2, 7): M.pon(t.stall(0, 0, 0, sh[i % 3]), x, u, .44, .7)
+        elif z == 8 and abs(u - .52) < .12: continue          # ahí va el Tajo
+        elif z == 9 and abs(u - .27) < .12: continue          # ahí va el río
+        elif z == 8: M.casa(x, u, .38, base='blanco', sh=None, dcol='verde', **({} if i % 3 else dict(floors=1, h=2.2)))
         else: casa()
-    arb = getattr(M, 'mas', None) or (lambda x, y: M.arbol(x, y, rn.uniform(.38, .5), n=340, pot=z == 1, fruit=z != 6)); n = {1: 7, 2: 13, 3: 9, 4: 14, 5: 26, 6: 6, 7: 26}[z]; mt = {1: (170, ('#7a8a34', '#a4b04a', '#c8c86a')), 2: (420,), 3: (80, ('#8a9a4a', '#b8b860', '#d8cc80')), 4: (290, ('#b8822c', '#e0b048', '#ffe08a'), ('#f0243c', '#ff5a3a', '#ffffff')), 5: (310, ('#2f7a4a', '#58a058', '#94c870')), 6: (150, ('#3a3a80', '#5a5aa8', '#8a78c8'), ('#ff7ab0', '#ffd23f', '#9af0ff')), 7: None}[z]
+    arb = getattr(M, 'mas', None) or (lambda x, y: M.arbol(x, y, rn.uniform(.38, .5), n=340, pot=z == 1, fruit=z != 6)); n = {1: 7, 2: 13, 3: 9, 4: 14, 5: 26, 6: 6, 7: 26, 8: 18, 9: 16}[z]; mt = {1: (170, ('#7a8a34', '#a4b04a', '#c8c86a')), 2: (420,), 3: (80, ('#8a9a4a', '#b8b860', '#d8cc80')), 4: (290, ('#b8822c', '#e0b048', '#ffe08a'), ('#f0243c', '#ff5a3a', '#ffffff')), 5: (310, ('#2f7a4a', '#58a058', '#94c870')), 6: (150, ('#3a3a80', '#5a5aa8', '#8a78c8'), ('#ff7ab0', '#ffd23f', '#9af0ff')), 7: None, 8: (330, ('#7a8a34', '#a4b04a', '#c8c86a'), ('#ffffff', '#ffd23f', '#f0405a')), 9: (200, ('#6a8a30', '#90aa44', '#c0cc70'), ('#ffffff', '#ff7a1a', '#f0405a'))}[z]
     for a, b in ((-8.6, -6.0), (5.75, 8.6)):
         M.xs = (a, b); M.reparte(n, .26 if z != 2 else .36, arb); M.rocas(5, ('#c8d0e4', '#ffffff') if z == 7 else ('#a89a8a', '#d8ccb8')); M.xs = (a, b + .35) if a < 0 else (a - .15, b)
         if mt: M.matas(*mt)
-        if z in (1, 6): confetti(80 if z == 1 else 200, ((a, b + .9) if a < 0 else (a - .7, b), (0, S_ / SP)))
+        if z in (1, 6, 9): confetti(80 if z != 6 else 200, ((a, b + .9) if a < 0 else (a - .7, b), (0, S_ / SP)))
         if z == 3:
             for _ in range(3): M.reparte(1, .42, lambda x, y: (lambda g: (setattr(g, 'location', Vector((x, y, 0))), setattr(g, 'scale', (.42,) * 3)))(sombrilla(t, rn.choice(['rojo', 'azul', 'ocre']))))
     if z == 6:

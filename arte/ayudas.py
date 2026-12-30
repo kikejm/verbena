@@ -63,6 +63,36 @@ def b3():
     return giro(P, 0, 0, 0, (-.08, 0, -.06))
 
 
+@pieza('catalejo', (0, 0, 1.6, 1.6))
+def b4():
+    o = metal('oro', '#ffb428', .16); c = laca('cuero', '#8a3a1e', .35); v = Mat('lente', '#9fe4ff', .03, coat=1.); v.set('Emission Color', '#4ab8ff'); v.set('Emission Strength', .3); P = []
+    def tramo(x0, x1, r, m): q = lathe('tramo', [(.0, x0), (r, x0), (r, x1), (.0, x1)], m, 64, 40); P.append(q)
+    def aro_(z, r, g=.035): P.append(tube('aro', [(math.cos(t) * r, math.sin(t) * r, z) for t in np.linspace(0, TAU, 40, endpoint=False)], g, o, 6, None, True))
+    tramo(-.66, -.36, .10, c); tramo(-.36, .06, .145, o); tramo(.06, .55, .20, c)
+    for z, r in ((-.66, .11), (-.36, .15), (.06, .20), (.14, .205), (.48, .205), (.57, .21)): aro_(z, r)
+    P.append(lathe('lente', [(.0, .60), (.10, .59), (.175, .55), (.0, .54)], v, 48, 30))
+    Q = giro(P, .86, .28, at=(0, 0, 0))
+    for x, z, r in ((.56, -.20, .07), (.40, -.42, .045)): Q.append(plate('brillo', [(x + math.sin(i * math.pi / 4) * (r if i % 2 == 0 else r * .3), z + math.cos(i * math.pi / 4) * (r if i % 2 == 0 else r * .3)) for i in range(8)], .03, laca('destello', '#ffc21f'), .005, 2, -.2))
+    return Q
+
+
+@pieza('sombrilla', (0, 0, 1.6, 1.6))
+def b5():
+    r, w, o = laca('rojo', '#ee1f35', .35), laca('tela', '#fff3df', .4), metal('oro', '#ffbe28', .14); P = []; n = 10
+    for i in range(n):
+        V, F = [], []; q = 8
+        for j in range(q + 1):
+            u = j / q; rr = .015 + .60 * u ** .8; z = .36 - .34 * u ** 1.8
+            for f in np.linspace(0, 1, 5): a = (i + f) * TAU / n; k = 1 - .05 * math.sin(f * math.pi) * u; V.append((math.sin(a) * rr * k, -math.cos(a) * rr * k, z - (.09 * math.sin(f * math.pi) * -1 if j == q else 0)))
+        for j in range(q):
+            for f in range(4): a = j * 5 + f; F.append((a, a + 1, a + 6, a + 5))
+        g = mesh('gajo', V, F, r if i % 2 else w); mod(g, 'SOLIDIFY', thickness=.022); P.append(g)
+    P += [ball('pomo', (0, 0, .42), .06, o, 4), tube('palo', [(0, 0, .36), (0, 0, -.62)], .035, o, 8)]
+    Q = giro(P, .28, -.30, at=(0, 0, .06))
+    Q.append(tube('arena', [(x, -.1, -.58 + .03 * math.sin(x * 9)) for x in np.linspace(-.36, .28, 20)], .05, laca('arena', '#f2c46a', .5), 6))
+    return Q
+
+
 @pieza('pandereta')
 def b2():
     r, o, p = laca('rojo', '#ee1f35'), metal('oro', '#ffbe28', .14), Mat('piel', '#fff0d4', .5, sss=.1, ssss=.03); aro = cara(lathe('aro', [(.46, -.10), (.52, -.10), (.53, -.08), (.53, .08), (.52, .10), (.46, .10), (.45, .08), (.45, -.08), (.46, -.10)], r, 120, 0)); piel = cara(lathe('piel', [(.0, .085), (.44, .085), (.47, .10), (.47, .07), (.0, .07)], p, 90, 0)); P = [aro, piel]

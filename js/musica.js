@@ -1,4 +1,4 @@
-/* La música: un tema propio y siete piezas, una por pueblo del camino, cada una en un aire popular distinto.
+/* La música: un tema propio y nueve piezas, una por pueblo del camino, cada una en un aire popular distinto.
    Las partituras van escritas en notación ABC y las toca una orquestina sintetizada al arrancar: ni un archivo de audio.
    Pensada para acompañar a un juego de pensar: tempo medio, frases de ocho compases que se cantan, descansos sin melodía,
    el instrumento solista cambia en cada vuelta y las capas entran y salen según lo bien que se juega. */
@@ -65,7 +65,21 @@
       i: { ac: 'Am G F E7' },
       d: { ac: 'Am G F E7 Am G F E7', m: 'z8 z2 d2 B2 G2 z8 z2 B2 ^G2 E2 z8 z2 g2 d2 B2 z8 z8' },
       A: { ac: 'Am G F E7 Am G F E7', m: 'e3 d3 c2 d3 c3 B2 c3 B3 A2 B6 z2 a3 g3 e2 g3 f3 d2 f3 e3 c2 e2 f e d2 ^G2' },
-      B: { ac: 'C G Am Em F C Dm E7', m: 'g3 e3 c2 d3 B3 G2 c3 e3 a2 g4 e2 z2 f3 a3 g2 e3 g3 e2 d3 f3 e2 e4 ^g2 b2' } }
+      B: { ac: 'C G Am Em F C Dm E7', m: 'g3 e3 c2 d3 B3 G2 c3 e3 a2 g4 e2 z2 f3 a3 g2 e3 g3 e2 d3 f3 e2 e4 ^g2 b2' } },
+    /* Ronda: fandango serrano, tres por cuatro, que cae siempre en mi como los de la sierra malagueña. */
+    ronda: { bpm: 112, u: 2, c: 6, arm: 0, forma: 'iABAdBA', solo: ['guitarra', 'flauta', 'bandurria', 'clarinete'], dos: 'guitarra',
+      toca: ['guitarra', '0...r...r.r.', 0.12], bajo: '1...........', cama: 0.07, per: { 1: { palma: '....x...x...' }, 2: { castanuela: '....xxx.x.x.', cajon: 'b.......s...' }, 3: { pandereta: 'x...x.x.x...', cencerro: 'x...........' } },
+      i: { ac: 'Am G F E' },
+      d: { ac: 'Am G F E Am G F E', m: 'z6 z2 d2 B2 z6 z2 B2 ^G2 z6 z2 g2 d2 z6 z6' },
+      A: { ac: 'Am G F E Am G F E C G7 C F Dm Am F E', m: 'e2 e f e d d4 B2 c2 c d c B B4 z2 c2 e2 a2 g f g2 d2 f2 e d c d e4 z2 g2 g2 e2 f2 d2 g2 e3 d c2 a4 f2 d2 f2 a2 e3 d c2 d c B2 A2 ^G2 B2 e2' },
+      B: { ac: 'C F C G7 C F G7 E', m: "c3 d e2 f3 e f2 g4 e2 d4 z2 e2 g2 c'2 a3 g f2 g f e2 d2 e4 z2" } },
+    /* Sevilla: sevillanas, con sus palmas y sus castañuelas. */
+    sevilla: { bpm: 140, u: 2, c: 6, arm: 0, forma: 'iAABAdBAA', solo: ['bandurria', 'flauta', 'acordeon', 'clarinete'], dos: 'guitarra',
+      toca: ['guitarra', '0...r.r.r...', 0.11], bajo: '1.......5...', per: { 1: { palma: '....x...x...' }, 2: { palma: '..x.x.x.x.x.', cajon: 'b.......b...' }, 3: { castanuela: 'x..xx.x.xxx.', pandereta: 'x...x...x...' } },
+      i: { ac: 'Am E7 Am E7' },
+      d: { ac: 'Dm Am E7 Am Dm Am E7 Am', m: 'z6 z2 c2 e2 z6 z2 e2 c2 z6 z2 c2 A2 z6 z6' },
+      A: { ac: 'Am E7 E7 Am Am E7 E7 Am Dm Am E7 Am Dm Am E7 Am', m: 'E2 A2 c2 B3 c B2 E2 ^G2 B2 A4 z2 A2 c2 e2 d3 e d2 ^G2 B2 d2 c4 z2 f2 f e d2 e3 d c2 d c B2 ^G2 A2 c2 e2 a3 g f2 e2 c2 A2 B2 d c B ^G A4 z2' },
+      B: { arm: 3, ac: 'A E7 E7 A D A E7 A', m: 'c2 e2 a2 g3 f e2 d2 g2 b2 a4 e2 f2 a2 f2 e3 d c2 B2 d2 G2 A4 z2' } }
   };
   /* Qué suena en cada sitio y modo. prisa: tempo relativo. noche: sin percusión y con la cajita. */
   const DONDE = { home: ['verbena'], plaza: ['plaza'], traca: ['verbena', { prisa: 1.12 }], banderines: ['huerto'], tombola: ['feria'], apagon: ['verbena', { prisa: 0.84, noche: 1 }], fin: ['verbena', { prisa: 1.08 }] };

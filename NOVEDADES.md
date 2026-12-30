@@ -1,5 +1,8 @@
 # Novedades
 
+## 24
+El camino llega a 90 niveles con dos sitios nuevos: Ronda, con su Puente Nuevo, y Sevilla, con su Giralda. Cada uno trae su música, su jefe y sus premios. Se abren dos modos de juego, el puente y el tranvía, y dos potenciadores, el catalejo y la sombrilla.
+
 ## 23
 Pandereta, ramo y duende ahora chivan palabras en la partida, y una barra enseña lo que dura cada efecto. Llega el candil, una ventaja que enseña una palabra al empezar; los mantones que tenías se cambian por candiles. La pitonisa pasa a legendaria y el chivato, a épico.
 

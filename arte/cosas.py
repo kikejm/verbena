@@ -244,6 +244,36 @@ def ico_apa():
     P = [lathe('b', [(.0, .47), (.14, .45), (.28, .35), (.335, .18), (.30, .0), (.20, -.14), (.15, -.24), (.145, -.28)], gl, 96, 120), lathe('c', [(.155, -.25), (.16, -.27), (.16, -.46), (.12, -.50), (.0, -.50)], s, 96, 60, lambda t, v, r, z: (r + .010 * math.sin(z * 120 + t) * (r > .14), z)), lathe('p', [(.09, -.49), (.05, -.54), (.0, -.545)], k, 40, 20), tube('f', [(-.10, -.34, .02), (-.12, -.36, .20), (-.04, -.37, .13), (.0, -.375, .24), (.04, -.37, .13), (.12, -.36, .20), (.10, -.34, .02)], .016, f, 5)]; g = group('g', P); g.rotation_euler.y = -.18; return [g]
 
 
+@item('ico_puente', (0, 0, 1.2, 1.2), 1.8, 8)
+def ico_puente():
+    st = Mat('sillar', '#eec488', .7); st.set('Base Color', st.ramp(st.noise(7, 5, .65), [(.3, '#d09c62'), (.6, '#eec488'), (.85, '#ffe2b0')])); st.bump(st.noise(16, 5), .3, .02); cl = Mat('dovela', '#fff0d0', .6); os_ = Mat('vano', '#4a2a34', .9); w = Mat('agua', '#2ab8d8', .08, coat=1.); w.set('Emission Color', '#2ab8d8'); w.set('Emission Strength', .18)
+    arco = lambda x, z0, zs, r: [(x - r, z0), (x + r, z0)] + [(x + math.cos(a) * r, zs + math.sin(a) * r) for a in np.linspace(0, math.pi, 16)]
+    P = [plate('puente', [(-.52, -.36), (.52, -.36), (.52, .28), (-.52, .28)], .30, st, .03, 3, 0, [arco(0, -.33, -.05, .22), arco(-.385, -.02, .09, .075), arco(.385, -.02, .09, .075)])]
+    P += [box('fondo', (0, .10, -.12), (.46, .04, .40), os_, .0), box('cornisa', (0, -.02, .31), (1.12, .38, .08), cl, .025), box('pretil', (0, -.14, .40), (1.06, .07, .12), st, .02)]
+    P.append(tube('dovelas', [(math.cos(a) * .255, -.16, -.05 + math.sin(a) * .255) for a in np.linspace(0, math.pi, 20)], .036, cl, 6))
+    for x in (-.46, 0, .46): P.append(ball('bola', (x, -.14, .51), .058, oro('farol_p'), 3))
+    for i, z in enumerate((-.40, -.50)): P.append(tube('ola', [(x, -.20 - .04 * i, z + .035 * math.sin(x * 14 + i * 2)) for x in np.linspace(-.55 + .06 * i, .55 - .06 * i, 30)], .05 - .012 * i, w, 6))
+    return [group('g', P)]
+
+
+@item('ico_tranvia', (0, 0, 1.2, 1.2), 1.8, 8)
+def ico_tranvia():
+    bl = Mat('caja', '#fbfbfd', .2, coat=1.); ro = Mat('rojo_t', '#e0242c', .2, coat=1.); gl = Mat('luna', '#2a4a78', .05, coat=1.); gl.set('Emission Color', '#7ab8ff'); gl.set('Emission Strength', .12); ne = Mat('bajos', '#33283a', .5); lz = Mat('faro', '#fff4c0', .2); lz.set('Emission Color', '#ffd040'); lz.set('Emission Strength', 3.)
+    P = [box('caja', (0, 0, -.03), (.78, .52, .76), bl, .14, 8), box('faja', (0, 0, -.27), (.80, .54, .24), ro, .09, 6), box('techo', (0, 0, .37), (.62, .44, .10), ro, .04), box('luna', (0, -.27, .07), (.60, .03, .30), gl, .07, 4), box('raya', (0, -.285, .07), (.03, .02, .30), bl, .005), box('rotulo', (0, -.27, .28), (.34, .03, .07), ne, .01)]
+    for s_ in (-1, 1): P += [ball('f', (s_ * .24, -.28, -.27), (.07, .04, .07), lz, 3), box('rueda', (s_ * .24, -.05, -.47), (.17, .30, .14), ne, .05)]
+    P += [tube('panto', [(-.16, 0, .42), (.06, 0, .52), (-.10, 0, .62)], .026, ne, 5), tube('patin', [(-.34, 0, .62), (.14, 0, .62)], .032, ne, 5), tube('via', [(-.55, -.18, -.56), (.55, -.18, -.56)], .026, Mat('rail', '#b8b4c0', .25, metal=1.), 5)]
+    g = group('g', P); g.rotation_euler.z = -.22; return [g]
+
+
+@item('tranvia_lado', (0, .02, 3.7, 2.35), 1.6, 4)
+def tranvia_lado():                                   # de perfil, mirando a la derecha: cruza el tablero en el modo tranvía
+    import andalucia as A, plaza; A.rapido(); t = plaza.Town(A.mapa.ZON[9]); g = A.tranvia(t, 0, 0, math.pi / 2, 1.); g.location.z = -1.05
+    gl = Mat('luna_l', '#8fd0f4', .04, coat=1.); gl.set('Base Color', gl.ramp(gl.noise(.8, 3, .5, stretch=(.6, .6, 2)), [(.35, '#4a86c8'), (.55, '#9fd8f8'), (.75, '#f4fcff')])); gl.set('Emission Color', '#ffd890'); gl.set('Emission Strength', .12)
+    for o in g.children_recursive:
+        if o.name.startswith(('vent', 'luna')): o.data.materials[0] = gl.m
+    return [g]
+
+
 @item('estrella', (0, 0, 1.1, 1.1), 1.4, 6)
 def estrella():
     m = Mat('oro', '#ffcf3a', .16, metal=.55, coat=1.); m.set('Emission Color', '#ffb81e'); m.set('Emission Strength', .12); q = [(math.sin(i * math.pi / 5) * (.49 if i % 2 == 0 else .235), math.cos(i * math.pi / 5) * (.49 if i % 2 == 0 else .235) - .03) for i in range(10)]

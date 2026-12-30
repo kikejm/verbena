@@ -14,8 +14,16 @@
     tombola: { name: 'La tómbola', sub: 'El azulejo premiado', unique: true, compas: true,
       how: ['Hay un azulejo premiado que cambia de sitio cada doce segundos.', 'Si tu palabra pasa por él, vale el triple.', 'Las palabras que solo ves tú valen el doble.'] },
     apagon: { name: 'El apagón', sub: 'Se ha ido la luz', unique: true, compas: true,
-      how: ['Memoriza el tablero antes de que se apague.', 'Un farolillo se pasea y alumbra unas pocas letras.', 'Cada palabra deja encendidos sus azulejos.'] }
+      how: ['Memoriza el tablero antes de que se apague.', 'Un farolillo se pasea y alumbra unas pocas letras.', 'Cada palabra deja encendidos sus azulejos.'] },
+    puente: { name: 'El puente', sub: 'De orilla a orilla', unique: true, compas: true,
+      how: ['Cada palabra deja piedra en sus azulejos.', 'Une las piedras de la orilla izquierda con la derecha y cruzas el puente: puntos extra.', 'El puente se vacía y a construir otro.'] },
+    tranvia: { name: 'El tranvía', sub: 'Las filas no paran quietas', unique: true, compas: true,
+      how: ['Cada pocos segundos pasa el tranvía y mueve una fila un sitio.', 'La letra que sale por un lado entra por el otro.', 'La primera palabra después de cada tranvía vale el doble.'] }
   };
+  /* El tranvía: cada cuántos segundos pasa. La fila y el sentido salen de la semilla, así coinciden en todos los móviles. */
+  const VIA = 10;
+  function via(seed, k, filas) { const R = rng(seed + 6151 * k); return { fila: R.int(filas), dir: R() < 0.5 ? -1 : 1 }; }
+  function corre(letters, k, v) { const L = letters.slice(); for (let c = 0; c < k; c++) L[v.fila * k + (c + v.dir + k) % k] = letters[v.fila * k + c]; return L; }
   const LUCKY = 12, TILE = 2;
 
   /* Compás (solo en los puestos especiales): cada palabra lo sube, el tiempo lo baja. Suma 0, 1 o 2 puntos por palabra. */
@@ -36,9 +44,20 @@
     constructor(mode, seed, opt = {}) {
       const b = VB.board.make(seed, { size: opt.size, igual: opt.igual }), n = b.letters.length;
       this.mode = mode; this.seed = seed; this.letters = b.letters; this.words = b.words; this.star = b.star; this.G = VB.board.layout(n); this.first = b.letters.slice(); this.total = b.words.size;
-      this.n = 0; this.by = {}; this.owner = Array(n).fill(null); this.lit = new Set(); this.bombs = new Set(); if (mode === 'traca') this.arm(rng(seed + 5));
+      this.n = 0; this.by = {}; this.owner = Array(n).fill(null); this.lit = new Set(); this.piedras = {}; this.viaje = 0; this.cobrado = {}; this.bombs = new Set(); if (mode === 'traca') this.arm(rng(seed + 5));
     }
     arm(R) { while (this.bombs.size < 2) this.bombs.add(R.int(this.G.n)); }
+    /* El tranvía: pone el tablero como toca en el segundo t. Devuelve las filas que se han movido desde la última vez. */
+    mueve(t) {
+      const L = [], k = this.G.k; if (this.mode !== 'tranvia') return L; while (this.viaje < Math.floor(t / VIA)) { const v = via(this.seed, ++this.viaje, k); this.letters = corre(this.letters, k, v); L.push(v); }
+      if (L.length) this.words = VB.dict.solve(this.letters, this.G.nb, true); return L;
+    }
+    /* El puente: las piedras de cada cual. Devuelve las que cierran el paso de la orilla izquierda a la derecha, o null. */
+    piedra(path, who) {
+      const S = this.piedras[who] || (this.piedras[who] = new Set()), { k, nb, cells } = this.G; path.forEach(i => S.add(i));
+      const van = [...S].filter(i => !cells[i].c), visto = new Set(van); for (let q = 0; q < van.length; q++) for (const j of nb[van[q]]) if (S.has(j) && !visto.has(j)) { visto.add(j); van.push(j); }
+      if (!van.some(i => cells[i].c === k - 1)) return null; const L = [...S]; S.clear(); return L;
+    }
     read(path) { return path.map(i => this.letters[i]).join(''); }
     used(who) { return this.by[who] || (this.by[who] = new Set()); }
 
@@ -51,11 +70,14 @@
       let mult = 1, extra = ''; const bonus = MODES[this.mode].compas ? level - 1 : 0;
       if (this.mode === 'tombola' && path.includes(lucky(this.seed, t, this.G.n))) { mult = 3; extra = 'premio'; }
       if (this.mode === 'traca' && path.some(i => this.bombs.has(i))) { mult = 2; extra = 'petardo'; }
+      if (this.mode === 'tranvia') { const k = Math.floor(t / VIA); if (k > 0 && this.cobrado[who] !== k) { mult = 2; extra = 'via'; } }
       return { ok: true, word, n, extra, bonus, pts: base(n) * mult + bonus };
     }
     /* Aplica la palabra. Devuelve lo que cambia para poder animarlo. */
-    apply(path, word, who) {
+    apply(path, word, who, t = 0) {
       this.used(who).add(word); const out = { holes: [], won: [] };
+      if (this.mode === 'tranvia') this.cobrado[who] = Math.floor(t / VIA);
+      if (this.mode === 'puente') { out.cruce = this.piedra(path, who); if (out.cruce) out.peaje = this.G.k; }
       if (this.mode === 'traca') {
         const holes = new Set(path);
         for (const i of path) if (this.bombs.has(i)) { this.bombs.delete(i); this.G.side[i].forEach(j => holes.add(j)); }
@@ -99,7 +121,7 @@
     }
     gap() { const [a, b] = this.L.gap; return (a + this.R() * (b - a)) * this.q.pace; }
     step(t, left) {
-      if (t < this.next || left < 1.2) return null;
+      this.field.mueve(t); if (t < this.next || left < 1.2) return null;
       this.c.tick(t - this.last); this.last = t; this.next = t + this.gap();
       const F = this.field, pool = [], L = lucky(F.seed, t, F.G.n);
       for (const [w, path] of F.words) {
@@ -108,12 +130,13 @@
         if (F.mode === 'banderines') s *= 0.2 + path.filter(i => { const o = F.owner[i]; return !o || (o.who !== this.p.id && o.n <= w.length); }).length;
         if (F.mode === 'tombola' && path.includes(L)) s *= 1 + this.L.long * 5;
         if (F.mode === 'traca' && path.some(i => F.bombs.has(i))) s *= 1.5;
+        if (F.mode === 'puente') s *= 1 + path.filter(i => !(F.piedras[this.p.id] && F.piedras[this.p.id].has(i))).length * 0.3;
         pool.push([w, path, s]);
       }
       if (!pool.length) return null;
       let k = this.R() * pool.reduce((s, x) => s + x[2], 0), pick = pool[0]; for (const x of pool) if ((k -= x[2]) <= 0) { pick = x; break; }
       const [w, path] = pick; this.seen.add(w); const j = F.judge(path, t, this.c.level, this.p.id); if (!j.ok) return null;
-      this.c.add(w.length); return { w, path, pts: j.pts, t, ...F.apply(path, w, this.p.id) };
+      this.c.add(w.length); const a = F.apply(path, w, this.p.id, t); return { w, path, pts: j.pts + (a.peaje || 0), t, ...a };
     }
   }
 
@@ -133,12 +156,12 @@
     const m = new Map(); for (const r of res) for (const x of r.words) { const e = m.get(x.w) || { w: x.w, path: x.path, who: [] }; e.who.push({ id: r.id, tot: x.tot, uni: x.uni }); m.set(x.w, e); }
     const rk = w => { const r = VB.dict.rank(w); return r === undefined ? 1e6 : r; };
     const list = [...m.values()].sort((a, b) => (b.who.length > 1) - (a.who.length > 1) || a.w.length - b.w.length || b.who.length - a.who.length || rk(a.w) - rk(b.w));
-    const all = mode === 'traca' ? new Map() : VB.dict.solve(letters, VB.board.layout(letters.length).nb, true);
+    const all = mode === 'traca' || mode === 'tranvia' ? new Map() : VB.dict.solve(letters, VB.board.layout(letters.length).nb, true);
     let long = null; for (const [w, path] of all) if (!long || w.length > long.w.length || (w.length === long.w.length && !m.has(long.w) && (m.has(w) || rk(w) < rk(long.w)))) long = { w, path };
     for (const e of list) if (!long || e.w.length > long.w.length) long = { w: e.w, path: e.path };
     const total = new Set([...all.keys(), ...m.keys()]).size;
     return { list, total, junt: list.filter(e => e.who.length > 1).length, long: long && { ...long, who: m.has(long.w) ? m.get(long.w).who.map(x => x.id) : [] }, missed: [...all].filter(([w]) => !m.has(w)).sort((a, b) => b[0].length - a[0].length || rk(a[0]) - rk(b[0])) };
   }
 
-  VB.rules = { base, MODES, LUCKY, TILE, Compas, lucky, lantern, Field, LEVELS, entre, Bot, tally, puesto, script, clamp };
+  VB.rules = { base, MODES, VIA, via, corre, LUCKY, TILE, Compas, lucky, lantern, Field, LEVELS, entre, Bot, tally, puesto, script, clamp };
 }

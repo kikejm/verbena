@@ -4976,3 +4976,75 @@ Données et publicités
 Daten und Werbung
 Dati e annunci
 Dados e anúncios
+
+Se abre en el nivel {0} del camino.
+S'obre al nivell {0} del camí.
+Unlocks at level {0} of the trail.
+S'ouvre au niveau {0} du chemin.
+Öffnet sich in Level {0} des Weges.
+Si sblocca al livello {0} del percorso.
+Abre no nível {0} do caminho.
+
+Solo salen los que ya has abierto en el camino.
+Només surten els que ja has obert al camí.
+Only the ones you've unlocked on the trail can come out.
+Seuls ceux déjà ouverts sur le chemin peuvent sortir.
+Es kommen nur die, die du auf dem Weg schon freigeschaltet hast.
+Escono solo quelli già sbloccati nel percorso.
+Só saem os que já abriste no caminho.
+
+Tócala y empiezas con ella.
+Toca'l i comences amb ell.
+Tap it to start with it.
+Touche-le pour commencer avec.
+Tippe ihn an und du startest damit.
+Toccalo e inizi con quello.
+Toca nela e começas com ela.
+
+Ventaja nueva
+Avantatge nou
+New head start
+Nouvel avantage
+Neuer Vorteil
+Nuovo vantaggio
+Vantagem nova
+
+Potenciador nuevo
+Potenciador nou
+New booster
+Nouveau bonus
+Neuer Booster
+Nuovo potenziamento
+Potenciador novo
+
+Toca aquí
+Toca aquí
+Tap here
+Touche ici
+Hier tippen
+Tocca qui
+Toca aqui
+
+Traza {0}
+Traça {0}
+Trace {0}
+Trace {0}
+Zieh {0}
+Traccia {0}
+Traça {0}
+
+El reloj está parado. ¡Aprovecha!
+El rellotge està parat. Aprofita-ho!
+The clock has stopped. Make the most of it!
+Le chrono est arrêté. Profites-en !
+Die Uhr steht. Nutze es!
+L'orologio è fermo. Approfittane!
+O relógio está parado. Aproveita!
+
+¡A por el nivel!
+A pel nivell!
+Now for the level!
+En avant pour le niveau !
+Auf geht's!
+E ora il livello!
+Vamos ao nível!

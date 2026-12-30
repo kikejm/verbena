@@ -3,4 +3,4 @@
    «tienda»: la ficha de Google Play. Al rellenarla, la web manda allí en vez de dar el APK y las apps instaladas con el APK ofrecen pasarse.
    «titular»: { nombre, correo } de quien responde del juego, para la página de privacidad.
    «anuncios»: { google: 'ca-pub-…' } enciende los de la web (js/anuncios.js). Vacío, no hay anuncios ni botones que los ofrezcan. */
-VB.config = { version: 22, origen: 'https://kikejm.github.io/verbena/', servidor: '', tienda: '', titular: {}, anuncios: {} };
+VB.config = { version: 23, origen: 'https://kikejm.github.io/verbena/', servidor: '', tienda: '', titular: {}, anuncios: {} };

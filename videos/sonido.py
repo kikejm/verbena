@@ -98,7 +98,7 @@ def musica(e):
     if not os.path.exists(f): subprocess.run(['node', AQUI + '/musica.js', f, json.dumps(k)], check=True)
     x = sf.read(f, dtype='float64', always_2d=True)[0].T; x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * .105
     if e.get('vieja'): x = np.array([fil(c, 420, 2600) * 1.5 for c in x])
-    n = int(e['dur'] * SR); x = x[:, :n]; a, b = int(e.get('entra', .02) * SR), int(e.get('sale', .12) * SR); x[:, :a] *= np.linspace(0, 1, a); x[:, -b:] *= np.linspace(1, 0, b); return x
+    n = int(e['dur'] * SR); x = x[:, :n]; a, b = (min(x.shape[1], int(e.get(k, d) * SR)) for k, d in (('entra', .02), ('sale', .12))); x[:, :a] *= np.linspace(0, 1, a); x[:, -b:] *= np.linspace(1, 0, b); return x
 
 
 if __name__ == '__main__':

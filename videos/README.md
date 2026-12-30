@@ -39,7 +39,8 @@ El narrador dice «enlace en mi perfil» y `flecha()` (en `pueblo.js`) señala e
 
 ## De dónde sale cada cosa
 
-- **Voz**: Supertonic 3 (código MIT, pesos OpenRAIL-M, uso comercial permitido) con `sherpa-onnx`. Los pesos están en npm: `@3sln/donki-lle-voice-multi`, `-2` y `-3`. Es una voz sintética. La del narrador está pendiente de cambiar.
+- **Narrador**: voz «Fenrir» de Gemini (`narrador.py`), con la clave del usuario; el plan gratis da 3 peticiones por minuto y 10 al día, así que va una por vídeo.
+- **Personajes**: Supertonic 3 (código MIT, pesos OpenRAIL-M, uso comercial permitido) con `sherpa-onnx`. Los pesos están en npm: `@3sln/donki-lle-voice-multi`, `-2` y `-3`. Es una voz sintética.
 - En los azulejos no hay letras con tilde: una palabra dicha en azulejos se escribe sin ella.
 - **Oído** (tiempos de cada palabra): `faster-whisper` small; en npm, `@skillninja/shortmovie-telop-model-p0` a `p3`.
 - **Música**: la orquestina del juego (`js/musica.js`), sin nada de terceros. **Efectos**: hechos en `sonido.py`.

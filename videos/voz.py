@@ -1,11 +1,12 @@
 """Voces y tiempos. Uso: PY=python con sherpa-onnx y faster-whisper   $PY voz.py guion carpeta [id,id...]
-Graba cada frase de guiones/<guion>.json varias veces, se queda con la toma que mejor se entiende y deja carpeta/<id>.wav y
+El narrador es de Gemini (narrador.py). Cada frase de los personajes se graba varias veces y se queda la toma que mejor se entiende. Deja carpeta/<id>.wav y
 carpeta/tiempos.json: cuándo empieza cada frase y cada palabra, y cuánto se abre la boca en cada fotograma."""
 import sys, os, json, re, unicodedata, difflib, numpy as np, soundfile as sf, librosa
+import narrador
 VOZ = os.environ.get('VOZ', '/tmp/voz'); sys.path.insert(0, VOZ); import di, oye
 AQUI = os.path.dirname(os.path.abspath(__file__)); SR = 48000; FPS = 30
 # voz del modelo, tono (se graba más lento y se acelera, así cambia también el timbre), velocidad y volumen
-QUIEN = dict(narra=(6, 1.0, 1.10, 1.), boti=(5, .93, 1.05, 1.), churri=(5, 1.30, 1.10, 1.), casta=(0, 1.26, 1.08, .95), lola=(1, 1.10, .98, 1.), croque=(9, 1.22, 1.05, 1.), flan=(7, 1.12, .95, 1.), pimi=(8, 1.38, 1.05, 1.), bere=(1, 1.30, 1.05, 1.), dina=(4, 1.22, 1.05, .95))
+QUIEN = dict(narra=(narrador.VOZ_G, 1.0, 1.0, 1.), boti=(5, .93, 1.05, 1.), churri=(5, 1.30, 1.10, 1.), casta=(0, 1.26, 1.08, .95), lola=(1, 1.10, .98, 1.), croque=(9, 1.22, 1.05, 1.), flan=(7, 1.12, .95, 1.), pimi=(8, 1.38, 1.05, 1.), bere=(1, 1.30, 1.05, 1.), dina=(4, 1.22, 1.05, .95))
 liso = lambda s: re.sub(r'[^a-z0-9 ]', '', unicodedata.normalize('NFD', s.lower().replace('ñ', 'n')).encode('ascii', 'ignore').decode()).split()
 
 
@@ -19,6 +20,25 @@ def toma(t, l):
         x, sr = di.di(t, l['t'], sid, vel / tono, 20)
         if len(x) > 2000 and np.isfinite(x).all() and np.abs(x).max() > .05: break
     x = recorta(np.nan_to_num(x), sr); x = librosa.resample(x, orig_sr=int(sr * tono), target_sr=SR, res_type='soxr_hq'); r = np.sqrt(np.mean(x[np.abs(x) > .02] ** 2)); return x * (.13 / r) * vol
+
+
+def igualado(x, vol=1.):
+    x = recorta(x, SR); r = np.sqrt(np.mean(x[np.abs(x) > .02] ** 2)); return x * (.13 / r) * vol
+
+
+def narra(lineas):
+    """Las tomas del narrador de un vídeo: {id: (nota, audio, tiempos, oído)}. Una sola petición; solo se pide suelta la frase que
+    se entienda muy mal, porque el plan gratis da diez peticiones al día."""
+    textos = [l['t'] for l in lineas]; T = {}
+    for l, y in zip(lineas, narrador.corta(narrador.pide(' <long pause> '.join(textos)), textos, oye.oye, liso)):
+        x = igualado(y); R, q, oido = palabras(x, l['t'])
+        if q <= .6:
+            try:
+                z = igualado(narrador.pide(l['t'])); Rz, qz, oz = palabras(z, l['t'])
+                if qz > q: x, R, q, oido = z, Rz, qz, oz
+            except SystemExit as e: print(e)
+        T[l['id']] = (q, x, R, oido)
+    return T
 
 
 def palabras(x, texto):
@@ -41,9 +61,13 @@ def boca(x):
 
 if __name__ == '__main__':
     g, sal = sys.argv[1:3]; solo = sys.argv[3].split(',') if len(sys.argv) > 3 else None; L = json.load(open(f'{AQUI}/guiones/{g}.json')); os.makedirs(sal, exist_ok=True); t = di.motor(2); fin = 0.; T = {}; viejo = json.load(open(sal + '/tiempos.json')) if os.path.exists(sal + '/tiempos.json') else dict(frases=[]); V = {f['id']: f for f in viejo['frases']}
+    vale = lambda l: (v := V.get(l['id'])) and os.path.exists(f"{sal}/{l['id']}.wav") and v['t'] == l['t'] and not (solo and l['id'] in solo) and v.get('ajuste') == [*QUIEN[l['v']], l.get('vel', 1.)]
+    N = [l for l in L if l['v'] == 'narra']; N = narra(N) if not all(map(vale, N)) else {}
     for l in L:
         f = f"{sal}/{l['id']}.wav"; v = V.get(l['id'])
-        if v and os.path.exists(f) and v['t'] == l['t'] and not (solo and l['id'] in solo) and v.get('ajuste') == [*QUIEN[l['v']], l.get('vel', 1.)]: x = sf.read(f, dtype='float32')[0]; R = [tuple(p) for p in v['cruda']]; b = v['boca']; nota = v['nota']
+        if l['id'] not in N and vale(l): x = sf.read(f, dtype='float32')[0]; R = [tuple(p) for p in v['cruda']]; b = v['boca']; nota = v['nota']
+        elif l['id'] in N:
+            q, x, R, oido = N[l['id']]; sf.write(f, x, SR); b = boca(x); nota = round(q, 2); print(l['id'], l['v'], round(len(x) / SR, 2), 's', nota, '|', oido, flush=True)
         else:
             C = []
             for k in range(5):

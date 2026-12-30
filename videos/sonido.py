@@ -9,11 +9,6 @@ ruido = lambda d: R.standard_normal(int(d * SR))
 def fil(x, a, b=None, o=2):
     s = butter(o, b if a is None else a if b is None else [a, b], 'low' if a is None else 'high' if b is None else 'band', fs=SR, output='sos'); return sosfilt(s, x)
 FUERTE = 1.35      # cuánto más fuerte van las voces
-AGUDO = 4      # semitonos que sube el narrador; no cambia la duración ni el timbre, así los tiempos de palabra siguen valiendo
-def agudo(x):
-    orden = ['ffmpeg', '-loglevel', 'error', '-f', 'f64le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'rubberband=pitch={2 ** (AGUDO / 12):.5f}:formant=preserved:pitchq=quality', '-f', 'f64le', '-']
-    y = np.frombuffer(subprocess.run(orden, input=np.asarray(x, 'float64').tobytes(), capture_output=True, check=True).stdout, 'float64')
-    return np.pad(y, (0, max(0, len(x) - len(y))))[:len(x)]
 def env(n, at=.002, de=.2): t = np.arange(n) / SR; return np.minimum(1, t / at) * np.exp(-t / de)
 def seno(f, d, fase=0.): f = np.broadcast_to(f, int(d * SR)); return np.sin(TAU * np.cumsum(f) / SR + fase)
 def cuerda(m, d=1.6, br=.5, am=.996):
@@ -115,7 +110,6 @@ if __name__ == '__main__':
         if m > 0: p = np.clip(pan, -1, 1) * .6; bus[:, i:i + m] += x[:, a:a + m] * vol * np.array([[np.sqrt((1 - p) / 2) * 1.414], [np.sqrt((1 + p) / 2) * 1.414]])
     for f in V['frases']:
         x = sf.read(f"{VOCES}/{g}/{f['id']}.wav", dtype='float64')[0]
-        if f['v'] == 'narra': x = agudo(x)
         x = fil(x, 85); x = x + .22 * fil(x, 2600, 6500); e = np.sqrt(fil(x ** 2, None, 18, 1).clip(1e-9)); x = x * (np.maximum(e, .05) / .13) ** -.38
         if f['v'] != 'narra': x = sala(x, .28, .10)
         pon(voz, x, f['a'], FUERTE * 1.12 * ({'h1': 1.25, 'l1': 1.15}.get(f['id'], 1.) if f['v'] != 'narra' else 1.))

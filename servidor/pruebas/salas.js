@@ -30,6 +30,19 @@ const P = {
     while (a.ahora() < 13000) { const ya = F.used('x'), W = [...F.words].find(([w]) => !ya.has(w)); if (!W) break; const s = Math.round(a.ahora()), t = s / 1000; K.tick(t - ult); ult = t; const j = F.judge(W[1], t, K.level, 'x'); assert.ok(j.ok); K.add(j.n); a.palabra(W[1], s); F.apply(W[1], j.word, 'x'); n++; pts += j.pts; await espera(140 + Math.random() * 500); }
     await b.hasta(m => m.logs, 30000, 'el cierre'); const L = VB.rules.unpack(b.logs[a.yo]); assert.equal(L.length, n, 'el árbitro da por buenas las mismas'); assert.equal(L.reduce((s, x) => s + x.pts, 0), pts, 'y con los mismos puntos'); a.sale(); b.sale();
   },
+  async 'puente y tranvía: piedras, peajes y filas que se mueven'() {
+    await Promise.all(['puente', 'tranvia'].map(async mode => {
+      const [a, b] = await mesa(2); a.di({ ...conf, dur: 16, plan: [mode] }); await b.hasta(m => m.g.ph === 'round'); await pasa(a.g); const F = new VB.rules.Field(mode, a.g.seed, { tab: a.g.tab }), K = new VB.rules.Compas(); let n = 0, pts = 0, ult = 0, cruces = 0, dobles = 0, corte = false;
+      while (a.ahora() < 15000) {
+        const s = Math.floor(a.ahora()), t = s / 1000; F.mueve(t); const ya = F.used('x'), S = F.piedras.x || new Set(), nuevas = w => w[1].filter(i => !S.has(i)).length, L = [...F.words].filter(([w]) => !ya.has(w)), W = mode === 'puente' ? L.sort((x, y) => nuevas(y) - nuevas(x))[0] : L[n % Math.max(1, L.length)]; if (!W) { await espera(200); continue; }
+        K.tick(t - ult); ult = t; const j = F.judge(W[1], t, K.level, 'x'); assert.ok(j.ok); K.add(j.n); a.palabra(W[1], s); const r = F.apply(W[1], j.word, 'x', t); n++; pts += j.pts + (r.peaje || 0); if (r.cruce) cruces++; if (j.extra === 'via') dobles++;
+        /* A media ronda se corta la red: al volver, el árbitro sigue por donde iba. */
+        if (!corte && t > 11.5) { corte = true; await espera(200); a.corta(); await espera(300); await a.entra(a.sala); await a.hasta(m => m.M.filter(x => x.t === 'estado').length > 1, 5000, 'volver'); a.n = n; }
+        await espera(150 + Math.random() * 500);
+      }
+      await b.hasta(m => m.logs, 30000, 'el cierre'); const L = VB.rules.unpack(b.logs[a.yo], 300); assert.equal(L.length, n, mode + ': las mismas palabras'); assert.equal(L.reduce((s, x) => s + x.pts, 0), pts, mode + ': los mismos puntos'); assert.ok(mode === 'puente' ? cruces : dobles, mode + ': sin premio que comprobar'); a.sale(); b.sale();
+    }));
+  },
   async 'banderines: el reparto del tablero llega igual a todos'() {
     const [a, b] = await mesa(2); a.di({ ...conf, plan: ['banderines'] }); await b.hasta(m => m.g.ph === 'round'); await pasa(a.g); const W = palabras(a.g).sort((x, y) => x[0].length - y[0].length); for (let i = 0; i < 12; i++) { (i % 2 ? a : b).palabra(W[i][1]); await espera(160); } assert.ok(a.M.some(m => m.t === 'w' && m.id === b.yo && m.x)); await b.hasta(m => m.logs, 30000, 'el cierre'); const L = Object.fromEntries(Object.entries(b.logs).map(([k, v]) => [k, VB.rules.unpack(v)])), F = new VB.rules.Field('banderines', a.g.seed, { tab: a.g.tab }); F.replay(L); const T = VB.rules.tally('banderines', [{ id: a.yo }, { id: b.yo }], L, F); a.di({ t: 'sigue', ep: a.g.ep }); await b.hasta(m => m.g.ph === 'end'); for (const r of T) assert.equal(b.g.tot[r.id], r.sum); a.sale(); b.sale();
   },

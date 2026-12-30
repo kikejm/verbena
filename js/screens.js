@@ -91,7 +91,7 @@
   }
 
   /* ---------- programa de fiestas ---------- */
-  const EMB = { plaza: '#ff7d5c', traca: '#0c6670', banderines: '#1c8f9a', tombola: '#e0263a', apagon: '#7a3aa8' };
+  const EMB = { plaza: '#ff7d5c', traca: '#0c6670', banderines: '#1c8f9a', tombola: '#e0263a', apagon: '#7a3aa8', puente: '#b4642c', tranvia: '#d8861c' };
   const pic = (k, cls = '') => h('img' + cls, { src: `img/ui/${k}.webp`, alt: '', draggable: 'false' }), emblem = m => h('span.emb', {}, pic('ico_' + m));
   function program(list, only, libre) {
     const box = h('div.program', {}), draw = () => { const L = list(); box.replaceChildren(h('div.line', {}, h('p', {}, di('Cuántas rondas')), h('div.step', {}, U.icon('minus', di('Quitar una ronda'), () => { if (L.length > 1) L.pop(); save(); draw(); }), h('b', { 'aria-label': di('Rondas') }, L.length), U.icon('plus', di('Añadir una ronda'), () => { if (L.length < 5) L.push('plaza'); save(); draw(); }))), h('ol', {}, L.map((m, i) => h('li', {}, h('button', { type: 'button', onclick: U.tap(() => choose(m, k => { L[i] = k; save(); draw(); }, only, libre)), 'aria-label': di('Ronda {0}: {1}. Cambiar', i + 1, di(MODES[m].name)) }, emblem(m), h('span', {}, h('b', {}, di(MODES[m].name)), h('small', {}, di(MODES[m].sub))), h('em', {}, di('Cambiar'))))))); };
@@ -163,7 +163,7 @@
 
   /* ---------- recuento: de la palabra más corta a la más larga ---------- */
   async function recount(M, round, field) {
-    const { mode, res, letters } = round, S = VB.rules.script(mode, res, letters), traca = mode === 'traca', md = M.medio, nob = traca && !md, solo = M.players.length === 1; let fast = cfg.vel, skip = false, tarde = false, go; const next = new Promise(r => (go = r));
+    const { mode, res, letters } = round, S = VB.rules.script(mode, res, letters), traca = mode === 'traca' || mode === 'tranvia', md = M.medio, nob = traca && !md, solo = M.players.length === 1; let fast = cfg.vel, skip = false, tarde = false, go; const next = new Promise(r => (go = r));
     /* La cucaña: un poste con el jamón arriba, que se forra de cinta con las palabras. Abajo las palabras que vieron varios, arriba las de uno solo y lo que quedó sin ver. */
     /* En el camino (M.medio) la barra dice además de quién es cada palabra, y de un brazo a media altura cuelga el chorizo. La traca no tiene un total:
        su barra mide el doble de lo que pide el chorizo, y solo cuenta lo de quien juega. */
@@ -256,7 +256,7 @@
   }
   /* Repaso libre: las palabras de cada cual y las que nadie vio, con su camino. */
   function review(M, round, S) {
-    const { mode, res, letters } = round, mini = h('canvas.mini'), head = h('p.head'), list = h('div.words'), tabs = h('div.tabs', { role: 'tablist' }), traca = mode === 'traca'; let mv; const see = p => mv && mv.show(p);
+    const { mode, res, letters } = round, mini = h('canvas.mini'), head = h('p.head'), list = h('div.words'), tabs = h('div.tabs', { role: 'tablist' }), traca = mode === 'traca' || mode === 'tranvia'; let mv; const see = p => mv && mv.show(p);
     const chip = (w, path, pts, uni) => h('button.w' + (uni ? '.uni' : ''), { type: 'button', style: { '--w': VB.tint(w.length), '--wi': w.length === 6 || w.length > 7 ? '#fff' : 'var(--ink)' }, onclick: U.tap(() => see(path)) }, w, h('small', {}, pts), uni ? h('i', {}, '×2') : null);
     const fill = id => { [...tabs.children].forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id))); if (id === 'miss') { head.textContent = di('{0} sin encontrar', S.missed.length); list.replaceChildren(...S.missed.slice(0, 40).map(([w, p]) => chip(w, p, VB.rules.base(w.length)))); if (S.missed[0]) see(S.missed[0][1]); return; } const r = res.find(x => x.id === id), ws = r.words.slice().sort((a, b) => b.w.length - a.w.length); head.textContent = di(ws.length === 1 ? '{0}: {1} palabra, {2} puntos' : '{0}: {1} palabras, {2} puntos', M.players.find(p => p.id === id).name, ws.length, r.sum); list.replaceChildren(...ws.map(x => chip(x.w, x.path, x.tot, x.uni))); see(ws[0] ? ws[0].path : []); };
     M.players.forEach(q => tabs.append(h('button', { type: 'button', role: 'tab', 'data-id': q.id, 'aria-label': q.name, style: { '--c': q.color }, onclick: U.tap(() => fill(q.id)) }, C.avatar(q.char, q.acc, 42, 42, 'idle', { bust: true })))); if (!traca) tabs.append(h('button.txt', { type: 'button', role: 'tab', 'data-id': 'miss', onclick: U.tap(() => fill('miss')) }, di('Sin ver')));

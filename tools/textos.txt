@@ -5040,3 +5040,189 @@ En avant pour le niveau !
 Auf geht's!
 E ora il livello!
 Vamos ao nível!
+
+# Ronda y Sevilla: pueblos, modos, potenciadores y premios
+
+El tajo
+El congost
+The Gorge
+La gorge
+Die Schlucht
+La gola
+O desfiladeiro
+
+La ciudad
+La ciutat
+The City
+La ville
+Die Stadt
+La città
+A cidade
+
+El puente
+El pont
+The Bridge
+Le pont
+Die Brücke
+Il ponte
+A ponte
+
+De orilla a orilla
+De riba a riba
+From bank to bank
+D’une rive à l’autre
+Von Ufer zu Ufer
+Da riva a riva
+De margem a margem
+
+Cada palabra deja piedra en sus azulejos.
+Cada paraula deixa pedra a les seves rajoles.
+Every word leaves stone on its tiles.
+Chaque mot laisse une pierre sur ses carreaux.
+Jedes Wort hinterlässt Stein auf seinen Kacheln.
+Ogni parola lascia pietra sulle sue piastrelle.
+Cada palavra deixa pedra nos seus azulejos.
+
+Une las piedras de la orilla izquierda con la derecha y cruzas el puente: puntos extra.
+Uneix les pedres de la riba esquerra amb la dreta i creues el pont: punts extra.
+Join the stones from the left bank to the right and you cross the bridge: bonus points.
+Relie les pierres de la rive gauche à la droite et tu traverses le pont : points bonus.
+Verbinde die Steine vom linken zum rechten Ufer und du gehst über die Brücke: Extrapunkte.
+Unisci le pietre dalla riva sinistra alla destra e attraversi il ponte: punti extra.
+Une as pedras da margem esquerda à direita e atravessas a ponte: pontos extra.
+
+El puente se vacía y a construir otro.
+El pont es buida i a construir-ne un altre.
+The bridge clears and you build another one.
+Le pont se vide et tu en construis un autre.
+Die Brücke wird geräumt und du baust die nächste.
+Il ponte si svuota e se ne costruisce un altro.
+A ponte esvazia-se e constróis outra.
+
+El tranvía
+El tramvia
+The Tram
+Le tramway
+Die Straßenbahn
+Il tram
+O elétrico
+
+Las filas no paran quietas
+Les files no paren quietes
+The rows won’t sit still
+Les rangées ne tiennent pas en place
+Die Reihen halten nicht still
+Le righe non stanno ferme
+As filas não param quietas
+
+Cada pocos segundos pasa el tranvía y mueve una fila un sitio.
+Cada pocs segons passa el tramvia i mou una fila un lloc.
+Every few seconds the tram goes by and shifts a row one step.
+Toutes les quelques secondes, le tramway passe et décale une rangée d’une case.
+Alle paar Sekunden fährt die Bahn vorbei und schiebt eine Reihe um ein Feld.
+Ogni pochi secondi passa il tram e sposta una riga di un posto.
+De poucos em poucos segundos passa o elétrico e move uma fila um lugar.
+
+La letra que sale por un lado entra por el otro.
+La lletra que surt per un costat entra per l’altre.
+The letter that leaves one side comes back in on the other.
+La lettre qui sort d’un côté rentre par l’autre.
+Der Buchstabe, der auf einer Seite hinausfährt, kommt auf der anderen wieder herein.
+La lettera che esce da un lato rientra dall’altro.
+A letra que sai por um lado entra pelo outro.
+
+La primera palabra después de cada tranvía vale el doble.
+La primera paraula després de cada tramvia val el doble.
+The first word after each tram counts double.
+Le premier mot après chaque tramway compte double.
+Das erste Wort nach jeder Bahn zählt doppelt.
+La prima parola dopo ogni tram vale il doppio.
+A primeira palavra depois de cada elétrico vale o dobro.
+
+¡Puente! +{0}
+Pont! +{0}
+Bridge! +{0}
+Pont ! +{0}
+Brücke! +{0}
+Ponte! +{0}
+Ponte! +{0}
+
+¡A tiempo! ×2
+A temps! ×2
+Just in time! ×2
+Juste à temps ! ×2
+Gerade rechtzeitig! ×2
+Appena in tempo! ×2
+Mesmo a tempo! ×2
+
+¡El tranvía!
+El tramvia!
+The tram!
+Le tramway !
+Die Bahn!
+Il tram!
+O elétrico!
+
+Catalejo
+Ullera de llarga vista
+Spyglass
+Longue-vue
+Fernrohr
+Cannocchiale
+Luneta
+
+Te enseña tres palabras de cuatro letras, una detrás de otra.
+T’ensenya tres paraules de quatre lletres, una darrere l’altra.
+Shows you three four-letter words, one after another.
+Te montre trois mots de quatre lettres, l’un après l’autre.
+Zeigt dir drei Wörter mit vier Buchstaben, eins nach dem anderen.
+Ti mostra tre parole di quattro lettere, una dopo l’altra.
+Mostra-te três palavras de quatro letras, uma a seguir à outra.
+
+Sombrilla
+Para-sol
+Parasol
+Parasol
+Sonnenschirm
+Ombrellone
+Guarda-sol
+
+Para el reloj 30 segundos.
+Atura el rellotge 30 segons.
+Stops the clock for 30 seconds.
+Arrête le chrono 30 secondes.
+Hält die Uhr 30 Sekunden an.
+Ferma l’orologio per 30 secondi.
+Para o relógio 30 segundos.
+
+Marco de reja
+Marc de reixa
+Wrought-iron frame
+Cadre en fer forgé
+Schmiedeeisenrahmen
+Cornice in ferro battuto
+Moldura de ferro forjado
+
+Marco de azulejos
+Marc de rajoles
+Tile frame
+Cadre en azulejos
+Kachelrahmen
+Cornice di piastrelle
+Moldura de azulejos
+
+Confeti de aceitunas
+Confeti d’olives
+Olive confetti
+Confettis d’olives
+Olivenkonfetti
+Coriandoli di olive
+Confetes de azeitonas
+
+Confeti de azahar
+Confeti de flor de taronger
+Orange blossom confetti
+Confettis de fleur d’oranger
+Orangenblütenkonfetti
+Coriandoli di zagara
+Confetes de flor de laranjeira

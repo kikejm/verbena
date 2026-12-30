@@ -1,7 +1,10 @@
 # Novedades
 
-## 24
+## 25
 Página de entrada nueva, con el juego a un toque. En Ajustes, qué datos guarda el juego. Todo preparado para las partidas en línea con servidor propio. Y si tu móvil está en otro idioma, el juego ya no se pasa al español la segunda vez que lo abres.
+
+## 24
+El camino llega a 90 niveles con dos sitios nuevos: El tajo, con su gran puente sobre el barranco, y La ciudad, con su torre y su río. Cada uno trae su música, su jefe y sus premios. Se abren dos modos de juego, el puente y el tranvía, y dos potenciadores, el catalejo y la sombrilla.
 
 ## 23
 Pandereta, ramo y duende ahora chivan palabras en la partida, y una barra enseña lo que dura cada efecto. Llega el candil, una ventaja que enseña una palabra al empezar; los mantones que tenías se cambian por candiles. La pitonisa pasa a legendaria y el chivato, a épico.

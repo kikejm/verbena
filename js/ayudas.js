@@ -15,7 +15,9 @@
   const TIPO = {
     abanico: { r: 0, n: 'Abanico', q: 'Para el reloj 8 segundos.', frio: 8 },
     botijo: { r: 1, n: 'Botijo', q: 'Para el reloj 18 segundos.', frio: 18 },
+    catalejo: { r: 1, n: 'Catalejo', q: 'Te enseña tres palabras de cuatro letras, una detrás de otra.', ve: 3, largo: 4 },
     pandereta: { r: 1, n: 'Pandereta', q: 'Te enseña dos palabras de cinco letras, una detrás de otra.', ve: 2, largo: 5 },
+    sombrilla: { r: 2, n: 'Sombrilla', q: 'Para el reloj 30 segundos.', frio: 30 },
     ramo: { r: 2, n: 'Ramo', q: 'Te enseña una palabra larga, y vale el doble.', ve: 1, largo: 7, doble: true },
     duende: { r: 3, n: 'Duende', q: 'Te enseña la palabra más larga y, durante 10 segundos, todo vale el triple.', ve: 1, largo: 99, x: 3, s: 10 },
     churro: { r: 0, antes: true, n: 'Churro', q: 'Tus 3 primeras palabras dan 1 punto más.', nec: 'pts', mas: 3 },
@@ -25,7 +27,7 @@
   };
   /* Nivel del camino en el que se abre cada uno (contando desde 1) y cuántos se regalan entonces, según la rareza. Ninguno cae en un nivel con otro premio.
      El nivel tiene que servir para usarlo: con puntos, el churro. */
-  const EN = { abanico: 2, churro: 6, candil: 8, pandereta: 12, botijo: 14, chivato: 22, ramo: 28, duende: 36, pitonisa: 44 }, REGALA = [3, 2, 2, 2];
+  const EN = { abanico: 2, churro: 6, candil: 8, pandereta: 12, botijo: 14, chivato: 22, ramo: 28, duende: 36, pitonisa: 44, catalejo: 72, sombrilla: 82 }, REGALA = [3, 2, 2, 2];
   const IDS = Object.keys(TIPO), DE = [0, 1, 2, 3].map(r => IDS.filter(k => TIPO[k].r === r));
   /* n: cuántos potenciadores trae. p: probabilidad de cada rareza, en %. fija: el primero es épico o mejor. */
   const PINATA = { barro: { n: 1, p: [74, 22, 4, 0], t: 'Piñata de barro' }, papel: { n: 2, p: [58, 30, 10, 2], t: 'Piñata de papel' }, estrella: { n: 3, p: [42, 36, 17, 5], fija: true, t: 'Piñata de estrella' } }, CLASES = Object.keys(PINATA);

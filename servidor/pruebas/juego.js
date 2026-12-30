@@ -35,6 +35,11 @@ class Persona {
   sale() { return this.c.close(); }
 }
 const todos = (L, f) => Promise.all(L.map(f));
+/* Dos rondas de tres personas: todas las palabras valen y la clasificación es la misma en los tres móviles. */
+async function iguales(plan) {
+  const [a, c, d] = await todos([['Uno', 'churri', { plan }], ['Dos', 'dina'], ['Tres', 'boti']], x => Persona.abre(...x)); const cod = await a.abreSala(); await a.p.evaluate(() => { window.DUR = 14; }); for (const x of [c, d]) { await x.entra(cod); await x.en('lobby'); } await a.p.waitForFunction(() => document.querySelectorAll('.guests > div').length === 3); await a.pulsa('Empezar la fiesta');
+  for (let r = 0; r < 2; r++) { await todos([a, c, d], x => x.en('play')); const N = await todos([a, c, d], (x, i) => x.juega(450, i * 4)); const pub = await todos([a, c, d], x => x.vars(async () => { while (!SALA.g().fin) await new Promise(r => setTimeout(r, 30)); return 1; })); const L0 = await a.vars(async () => { const l = await SALA.cierre(SALA.g().ep); return Object.values(l).map(s => s.split(',').filter(Boolean).length); }); assert.deepEqual(L0.sort(), N.sort(), 'todas las palabras dadas por buenas'); await todos([a, c, d], x => x.recuento()); await dorm(1700); const L = await todos([a, c, d], x => x.puntos()); assert.equal(L[0], L[1]); assert.equal(L[1], L[2]); if (!r) await a.pulsa('Siguiente'); } await todos([a, c, d], x => x.sale());
+}
 const P = {
   async 'sala de amigos: dos rondas, podio y otra partida'() {
     const [a, c] = await todos([['Nora', 'churri', { plan: ['plaza', 'tombola'], tramp: true }], ['Quique', 'dina']], x => Persona.abre(...x)); const cod = await a.abreSala(); await a.p.evaluate(() => { window.DUR = 12; }); await c.entra(cod); await c.en('lobby'); await c.foto('1-sala'); await a.pulsa('Empezar la fiesta'); await todos([a, c], x => x.en('intro')); const t0 = await a.vars(() => SALA.g().t0), t1 = await c.vars(() => SALA.g().t0); assert.equal(t0, t1);
@@ -48,10 +53,8 @@ const P = {
     /* Se recarga la página entera: al volver a entrar con el código recupera lo que llevaba. */
     await c.p.close(); await c.carga(); await c.entra(cod); await c.en('play'); await c.p.waitForFunction(n => +document.querySelector('.pts').textContent === n, n, { timeout: 8000 }); await c.foto('6-vuelve'); await ja; await todos([a, c], x => x.recuento()); await dorm(1500); const L = await todos([a, c], x => x.puntos()); assert.equal(L[0], L[1]); assert.match(L[0], /Beto:[1-9]/); await todos([a, c], x => x.sale());
   },
-  async 'traca y banderines: el árbitro y los móviles ven lo mismo'() {
-    const [a, c, d] = await todos([['Uno', 'churri', { plan: ['traca', 'banderines'] }], ['Dos', 'dina'], ['Tres', 'boti']], x => Persona.abre(...x)); const cod = await a.abreSala(); await a.p.evaluate(() => { window.DUR = 14; }); for (const x of [c, d]) { await x.entra(cod); await x.en('lobby'); } await a.p.waitForFunction(() => document.querySelectorAll('.guests > div').length === 3); await a.pulsa('Empezar la fiesta');
-    for (let r = 0; r < 2; r++) { await todos([a, c, d], x => x.en('play')); const N = await todos([a, c, d], (x, i) => x.juega(450, i * 4)); const pub = await todos([a, c, d], x => x.vars(async () => { while (!SALA.g().fin) await new Promise(r => setTimeout(r, 30)); return 1; })); const L0 = await a.vars(async () => { const l = await SALA.cierre(SALA.g().ep); return Object.values(l).map(s => s.split(',').filter(Boolean).length); }); assert.deepEqual(L0.sort(), N.sort(), 'todas las palabras dadas por buenas'); await todos([a, c, d], x => x.recuento()); await dorm(1700); const L = await todos([a, c, d], x => x.puntos()); assert.equal(L[0], L[1]); assert.equal(L[1], L[2]); if (!r) await a.pulsa('Siguiente'); } await todos([a, c, d], x => x.sale());
-  },
+  async 'traca y banderines: el árbitro y los móviles ven lo mismo'() { await iguales(['traca', 'banderines']); },
+  async 'puente y tranvía: el árbitro y los móviles ven lo mismo'() { await iguales(['puente', 'tranvia']); },
   async 'partida rápida y código equivocado'() {
     const [a, c] = await todos([['Eva', 'churri'], ['Leo', 'dina']], x => Persona.abre(...x)); await a.entra('ZZZZ'); await a.p.waitForFunction(() => /No se ve a nadie/.test(document.querySelector('.door').innerText)); await a.foto('7-codigo'); await a.pulsa('Volver'); await a.en('menu'); await a.pulsa('Partida rápida'); await a.en('rapida'); await c.pulsa('En línea'); await c.pulsa('Partida rápida'); await a.p.waitForSelector('.silla.llena:nth-child(2)'); await a.foto('8-rapida'); await todos([a, c], x => x.en('intro', 25000)); await todos([a, c], x => x.en('play'));
     /* Quien lleva la mesa se va: la hereda la otra persona y la partida sigue. */

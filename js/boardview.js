@@ -64,10 +64,12 @@
     set(letters, drop = true) { if (letters.length !== this.G.n) { this.G = layout(letters.length); this.T = this.mk(); this.size(); } this.letters = letters.slice(); if (drop) this.T.forEach((t, i) => { t.fall = { t: -0.05 - this.G.cells[i].r * 0.055 - Math.random() * 0.12, h: 1 }; }); }
     mark(path, st, secs) { path.forEach((i, k) => { const t = this.T[i]; t.st = st; t.until = this.t + secs + k * 0.03; if (st === 'good') setTimeout(() => { t.y.kick(-this.R * 9); t.s.kick(4); }, k * 38); else t.x.kick(st === 'bad' ? this.R * 24 * (k % 2 ? 1 : -1) : this.R * 9); }); }
     blast(holes, letters, bombed) { const col = '#fdfbff'; holes.forEach((i, k) => { const [x, y] = this.abs(i); setTimeout(() => { VB.fx.shatter(x, y, this.R, bombed ? '#ff8a4a' : col); if (k % 2 === 0) VB.audio.play('pop', k); }, k * 34); this.T[i].fall = { t: -0.3 - k * 0.03, h: 1, gone: true }; }); this.G.nb.forEach((nb, i) => { if (!holes.includes(i) && nb.some(j => holes.includes(j))) this.T[i].x.kick((Math.random() - 0.5) * this.R * 14); }); this.letters = letters.slice(); }
+    /* El tranvía: la fila corre un sitio y los azulejos llegan rodando desde donde estaban. */
+    corre(letters, v) { const k = this.G.k, paso = (this.G.cells[1].x - this.G.cells[0].x) * this.R; this.drop(); this.live = false; this.sinPista(); this.letters = letters.slice(); for (let c = 0; c < k; c++) { const t = this.T[v.fila * k + c]; t.x.v = -v.dir * paso; t.x.d = 0; } }
     flip(won) { won.forEach((i, k) => { this.T[i].flip = -k * 0.05; }); }
 
     face(i) {
-      const t = this.T[i]; if (t.until && this.t > t.until) { t.until = 0; if (t.st !== 'sel') t.st = 'norm'; } if (t.st !== 'norm') return FACE[t.st]; if (this.lucky === i) return FACE.gold; if (this.bombs && this.bombs.has(i)) return FACE.bomb;
+      const t = this.T[i]; if (t.until && this.t > t.until) { t.until = 0; if (t.st !== 'sel') t.st = 'norm'; } if (t.st !== 'norm') return FACE[t.st]; if (this.lucky === i) return FACE.gold; if (this.piedras && this.piedras.has(i)) return FACE.warm; if (this.bombs && this.bombs.has(i)) return FACE.bomb;
       if (this.owner && this.owner[i]) { const c = this.colorOf(this.owner[i].who); if (!c) return ART.norma; const k = 'own' + c; return FACE[k] || (FACE[k] = [VB.ARTE.tablero['az_own' + c.slice(1)] ? 'own' + c.slice(1) : 'good', 'blanco']); } return ART.norma;
     }
     /* ¿Hay algo que se mueva? 2: sí, y rápido. 1: solo luces y mechas, que van a la mitad de cuadros. 0: nada, y entonces no se
@@ -75,7 +77,7 @@
     vivo() {
       if (this.live || this.path.length || this.tramp || this.msg) return 2;
       const q = s => Math.abs(s.v - s.to) > 0.002 || Math.abs(s.d) > 0.02; if (Math.abs(this.sagK.v) > 0.02 || Math.abs(this.sagK.d) > 0.1 || this.pen.length) return 2;
-      let f = this.G.n + VB.ritmo.vuelta * 13 + (VB.scene.amb.dark ? 7 : 0) + (ART.norma[0] === 'norm' ? 0 : 3); for (let i = 0; i < this.T.length; i++) { const t = this.T[i]; if (t.fall || t.until || t.flip < 1 || t.ola > 0.001 || t.luz > 0.003 || q(t.y) || q(t.s) || q(t.x)) return 2; const o = this.owner && this.owner[i], l = this.letters[i]; f = (f * 31 + l.charCodeAt(0) + (o ? o.n * 7 + VB.hash(String(o.who)) % 9973 : 0) + t.st.charCodeAt(0)) | 0; }
+      let f = this.G.n + VB.ritmo.vuelta * 13 + (VB.scene.amb.dark ? 7 : 0) + (ART.norma[0] === 'norm' ? 0 : 3) + (this.piedras ? this.piedras.size * 101 : 0); for (let i = 0; i < this.T.length; i++) { const t = this.T[i]; if (t.fall || t.until || t.flip < 1 || t.ola > 0.001 || t.luz > 0.003 || q(t.y) || q(t.s) || q(t.x)) return 2; const o = this.owner && this.owner[i], l = this.letters[i]; f = (f * 31 + l.charCodeAt(0) + (o ? o.n * 7 + VB.hash(String(o.who)) % 9973 : 0) + t.st.charCodeAt(0)) | 0; }
       if (f !== this.firma) { this.firma = f; return 2; } return this.guia || this.mode === 'apagon' || (this.bombs && this.bombs.size) || this.lucky >= 0 ? 1 : 0;
     }
     frame(now) {

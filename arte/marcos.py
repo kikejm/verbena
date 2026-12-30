@@ -99,6 +99,24 @@ def f10():
     return P
 
 
+@item('forja')
+def f11():
+    h = Mat('forja', '#241c28', .35, metal=.7, coat=.4); g = metal('oro', '#ffbe28', .14); P = [aro(R0 - .05, .045, h), aro(R0 + .16, .04, h)]
+    for i in range(16):                                   # volutas de reja entre los dos aros
+        a = i * TAU / 16; c = Vector(en(a, R0 + .055, -.02)); r = Vector((math.sin(a), 0, math.cos(a))); t = Vector((math.cos(a), 0, -math.sin(a)))
+        for s_ in (-1, 1): P.append(tube('voluta', [c + t * s_ * (.012 + .085 * (1 - u) * abs(math.cos(u * 4.2))) + r * (-.10 + .2 * u + .03 * math.sin(u * 7)) for u in np.linspace(0, 1, 16)], .020, h, 5))
+        P.append(ball('clavo', en(a + TAU / 32, R0 + .16, -.04), .036, g, 3))
+    for a in (0, math.pi / 2, math.pi, 3 * math.pi / 2): P.append(ball('roseton', en(a, R0 + .05, -.08), .07, g, 3))
+    return P
+@item('triana')
+def f12():
+    w = Mat('loza_t', '#fffaf0', .08, coat=1., coatr=.02); az = Mat('azul_t', '#1f52c0', .08, coat=1.); am = Mat('amar_t', '#f4b820', .1, coat=1.); ve = Mat('verde_t', '#1f9a68', .1, coat=1.); P = [aro(R0 + .03, .13, w), aro(R0 - .10, .030, az, -.05), aro(R0 + .17, .034, az, -.04)]
+    for i in range(12):                                   # azulejos en rombo y flores entre ellos
+        a = i * TAU / 12; c = Vector(en(a, R0 + .03, -.13)); o = box('rombo', tuple(c), (.14, .03, .14), (am, ve)[i % 2], .012, 2); o.rotation_euler.y = a + math.pi / 4; P.append(o); P.append(ball('boton', tuple(c + Vector((0, -.03, 0))), .032, w, 3))
+        b = a + TAU / 24; c = Vector(en(b, R0 + .03, -.13)); P += [ball('petalo', tuple(c + Vector((math.sin(b + u) * .046, 0, math.cos(b + u) * .046))), (.032, .012, .032), az, 3) for u in np.linspace(0, TAU, 4, endpoint=False)] + [ball('centro', tuple(c), .022, am, 2)]
+    return P
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'hoja':
         src, pro = sys.argv[2:4]; os.makedirs(pro + '/img/marcos', exist_ok=True); tot = 0

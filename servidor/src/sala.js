@@ -130,7 +130,7 @@ export class Sala extends DurableObject {
   log(j) { if (!j.L || j.Lep !== j.ep) { VB.dict.pon(this.S.l); j.L = j.log ? unpack(j.log, 300) : []; j.Lep = j.ep; } return j.L; }
   campo(j) {
     const g = this.S.g; if (j.F && j.F.ep === g.ep) return j.F; const F = j.F = new Field(g.plan[g.i], g.seed, { tab: g.tab, ciego: true }); F.ep = g.ep; j.K = new Compas(); j.kt = 0;
-    for (const x of this.log(j)) { F.apply(x.path, x.w, j.id); j.K.tick(x.t - j.kt); j.K.add(x.w.length); j.kt = x.t; } return F;
+    for (const x of this.log(j)) { F.apply(x.path, x.w, j.id, x.t); j.K.tick(x.t - j.kt); j.K.add(x.w.length); j.kt = x.t; } return F;
   }
   palabra(j, m) {
     const S = this.S, g = S.g; if (g.ph !== 'round' || m.ep !== g.ep || !g.ids.includes(j.id)) return; if (j.ep !== g.ep) { j.ep = g.ep; j.n = j.s = 0; j.log = ''; j.L = []; j.Lep = g.ep; }
@@ -139,10 +139,10 @@ export class Sala extends DurableObject {
     const s = Math.round(Number(m.s)), van = Date.now() - g.t0; if (g.fin) return mal('tarde'); if (!(s >= 0) || s > van + 1500 || s > g.dur * 1000 + 300) return mal('hora'); if (this.log(j).length && s < j.s + 120) return mal('hora');
     const F = (VB.dict.pon(S.l), this.campo(j)), G = F.G, path = typeof m.c === 'string' ? [...m.c].map(x => parseInt(x, 36)) : [];
     if (path.length < 2 || path.length > 16 || path.some((i, k) => !(i >= 0 && i < G.n) || path.indexOf(i) !== k || (k && !G.nb[path[k - 1]].includes(i)))) return mal('camino');
-    const t = s / 1000, K = j.K; K.tick(t - j.kt); j.kt = t; const r = F.judge(path, t, K.level, j.id); if (!r.ok) return mal(r.why); if (j.L.length >= 300) return mal('tope');
-    K.add(r.n); F.apply(path, r.word, j.id); const x = { w: r.word, path, t: +t.toFixed(1), pts: r.pts }; j.L.push(x); j.s = s; j.log = pack(j.L, 300); this.pega(j);
+    const t = s / 1000, K = j.K; K.tick(t - j.kt); j.kt = t; F.mueve(t); const r = F.judge(path, t, K.level, j.id); if (!r.ok) return mal(r.why); if (j.L.length >= 300) return mal('tope');
+    K.add(r.n); const pts = r.pts + (F.apply(path, r.word, j.id, t).peaje || 0), x = { w: r.word, path, t: Math.floor(s / 100) / 10, pts }; j.L.push(x); j.s = s; j.log = pack(j.L, 300); this.pega(j);
     /* A los demás les llega que hay una palabra más, no cuál: esa se enseña en el recuento. En el tablero compartido sí hace falta el camino. */
-    this.di(j, { t: 'w', id: j.id, n, k: r.pts }); this.todos({ t: 'w', id: j.id, ep: g.ep, l: r.n, k: r.pts, ...(this.comun() ? { x: pack([x]) } : {}) }, j.id);
+    this.di(j, { t: 'w', id: j.id, n, k: pts }); this.todos({ t: 'w', id: j.id, ep: g.ep, l: r.n, k: pts, ...(this.comun() ? { x: pack([x]) } : {}) }, j.id);
   }
   quizaCierra() { const g = this.S.g; if (g.ph !== 'round' || g.fin || Date.now() < g.t0 + g.dur * 1000 - 1500) return; if (g.ids.every(id => { const j = this.J.get(id), c = this.S.caidos[id]; return j ? j.fin === g.ep || j.p.aus : !c || c.a.p.aus; })) this.cierra(); }
   /* Fin de la ronda: cuenta con las palabras que ha dado por buenas y se las enseña a todo el mundo. */

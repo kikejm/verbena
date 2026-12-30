@@ -7,19 +7,21 @@
    Regalo diario: uno por día de calendario del móvil (cambia a medianoche, como el reto y las misiones). Faltar no quita nada: se sigue donde se dejó. */
 {
   const { h, di, store, wait } = VB, U = VB.ui, A = VB.audio, D = VB.dias, stats = VB.logros.stats, img = (k, cls = '') => h('img' + cls, { src: `img/ayudas/${k}.webp`, alt: '', draggable: 'false' });
-  /* r: rareza. antes: es una ventaja. nec: cuándo sirve («pts», solo si cuentan los puntos; «tramp», solo con trampas).
-     Lo que aporta cada uno se midió con partidas simuladas de 90 s: comunes, de un 5 a un 15 % más; raros, sobre un 17 (el chivato, de un 8 a un 25); épicos, de un 12 a un 35; el legendario, casi la mitad. */
+  /* En la partida hay dos clases: los que paran el reloj y los que chivan palabras, más largas cuanto mejor es el potenciador.
+     frio: segundos con el reloj parado. ve: cuántas palabras enseña, y largo: de cuántas letras (99, la más larga del tablero). doble: esa palabra vale el doble. x, s: todo vale x veces durante s segundos.
+     r: rareza. antes: es una ventaja. nec: cuándo sirve («pts», solo si cuentan los puntos; «tramp», solo con trampas).
+     Lo que aporta cada uno, medido con partidas simuladas de 90 s de un jugador medio en tablero de 4×4, si no hubiera visto esas palabras: pandereta y chivato, un 30 % más de puntos; pitonisa, un 45; ramo, un 55; duende, algo más del doble. */
   const RAREZA = ['Común', 'Raro', 'Épico', 'Legendario'];
   const TIPO = {
     abanico: { r: 0, n: 'Abanico', q: 'Para el reloj 8 segundos.', frio: 8 },
     botijo: { r: 1, n: 'Botijo', q: 'Para el reloj 18 segundos.', frio: 18 },
-    pandereta: { r: 1, n: 'Pandereta', q: 'Todo vale el doble durante 15 segundos.', nec: 'pts', x: 2, s: 15 },
-    ramo: { r: 2, n: 'Ramo', q: 'Tus 3 palabras siguientes de cinco letras o más valen el doble.', nec: 'pts', largas: 3 },
-    duende: { r: 3, n: 'Duende', q: 'Para el reloj 15 segundos y, mientras, todo vale el triple.', frio: 15, x: 3, s: 15 },
+    pandereta: { r: 1, n: 'Pandereta', q: 'Te enseña dos palabras de cinco letras, una detrás de otra.', ve: 2, largo: 5 },
+    ramo: { r: 2, n: 'Ramo', q: 'Te enseña una palabra larga, y vale el doble.', ve: 1, largo: 7, doble: true },
+    duende: { r: 3, n: 'Duende', q: 'Te enseña la palabra más larga y, durante 15 segundos, todo vale el triple.', ve: 1, largo: 99, x: 3, s: 15 },
     churro: { r: 0, antes: true, n: 'Churro', q: 'Tus 3 primeras palabras dan 1 punto más.', nec: 'pts', mas: 3 },
     manton: { r: 0, antes: true, n: 'Mantón', q: 'Para la primera trampa que te lancen.', nec: 'tramp' },
-    chivato: { r: 1, antes: true, n: 'Chivato', q: 'Te enseña la palabra más larga nada más empezar.', ve: 1, max: true },
-    pitonisa: { r: 2, antes: true, n: 'Pitonisa', q: 'Te enseña tres palabras largas, una detrás de otra.', ve: 3 }
+    chivato: { r: 1, antes: true, n: 'Chivato', q: 'Te enseña la palabra más larga nada más empezar.', ve: 1, largo: 99 },
+    pitonisa: { r: 2, antes: true, n: 'Pitonisa', q: 'Te enseña tres palabras largas, una detrás de otra.', ve: 3, largo: 5 }
   };
   /* Nivel del camino en el que se abre cada uno (contando desde 1) y cuántos se regalan entonces, según la rareza. Ninguno cae en un nivel con otro premio.
      El nivel tiene que servir para usarlo: con puntos los de puntos, con trampas el mantón. */
@@ -172,14 +174,15 @@
   }
 
   /* ---------- durante la ronda ---------- */
-  /* c: { antes: ventajas elegidas, pts, tramp }. op: { on(), larga(previa, max), pista(camino), texto(t, color), reloj, act }.
+  /* c: { antes: ventajas elegidas, pts, tramp }. op: { on(), larga(previa, letras), pista(camino), texto(t, color), reloj, act }.
      Los potenciadores que se tengan salen todos y se gastan al tocarlos; uno de cada por ronda: usado, queda en gris hasta la siguiente.
+     Lo que dura un rato lleva debajo una barra que se gasta.
      Las ventajas arrancan en empieza(), y ahí se gastan; el mantón, cuando para una trampa. */
   class Bolsillo {
     constructor(c, op) {
-      this.op = op; this.hielo = []; this.frio = this.xs = this.x = this.mas = this.largas = 0; this.cola = []; this.pal = null; this.B = {};
+      this.op = op; this.hielo = []; this.frio = this.frio0 = this.xs = this.x = this.mas = 0; this.cola = []; this.pal = null; this.B = {};
       const L = IDS.filter(k => !TIPO[k].antes && tiene(k) && sirve(k, c)), V = (c.antes || []).filter(k => TIPO[k] && TIPO[k].antes && tiene(k) && sirve(k, c)), pon = (k, tag, mas) => explica((this.B[k] = h(`${tag}.pote.r${TIPO[k].r}`, { 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, ...mas }, img(k), h('b'))), k, true);
-      this.el = L.length ? h('div.bolsillo', {}, L.map(k => pon(k, 'button', { type: 'button', onclick: () => this.usa(k) }))) : null; this.vent = V.length ? h('div.ventajas', {}, V.map(k => pon(k, 'span', { role: 'img' }))) : null; this.V = V;
+      this.barras = h('div.gastos', { 'aria-hidden': 'true' }); this.el = L.length ? h('div.bolsillo', {}, L.map(k => pon(k, 'button', { type: 'button', onclick: () => this.usa(k) })), this.barras) : null; this.vent = V.length ? h('div.ventajas', {}, V.map(k => pon(k, 'span', { role: 'img' }))) : null; this.V = V;
     }
     gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); if (!TIPO[k].antes) this.B[k].setAttribute('aria-disabled', 'true'); }
     marca(k, q, n) { const b = this.B[k]; if (!b) return; b.classList.toggle('activo', q > 0); b.style.setProperty('--q', q); b.lastChild.textContent = q > 0 && n ? n : ''; }
@@ -192,23 +195,32 @@
     }
     usa(k) {
       const T = TIPO[k], b = this.B[k]; if (!this.op.on() || b.classList.contains('usado')) return; A.boot();
+      /* La palabra que chiva pasa delante de las que hubiera pendientes. Si no queda ninguna, no se gasta. */
+      if (T.ve) { const pal = this.pal; this.cola.unshift(...Array(T.ve).fill(k)); this.pal = null; if (!this.enseña()) { this.cola.splice(0, T.ve); this.pal = pal; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); A.play('repe'); return; } }
       this.gasta(k); A.play('lucky'); A.buzz([15, 30, 25]); this.op.act.play('ole', 1.2); this.op.texto(di('¡{0}!', di(T.n)), ['#fff8ef', '#8fe0ff', '#e3b0ff', '#ffd95e'][T.r]); U.say(`${di(T.n)}. ${di(T.q)}`); const r = b.getBoundingClientRect(); VB.fx.sparks(r.left + r.width / 2, r.top + r.height / 2, 18, '#ffcf3b', 280);
-      if (T.frio) { this.frio += T.frio; this.hielo.push([k, T.frio]); } if (T.x) { this.x = Math.max(T.x, this.xs > 0 ? this.x : 0); this.xs = Math.max(this.xs, T.s); } if (T.largas) this.largas = T.largas; this.pinta();
+      if (T.frio) { this.frio0 = this.frio += T.frio; this.hielo.push([k, T.frio]); } if (T.x) { this.x = T.x; this.xs = T.s; } this.pinta();
     }
     pinta() {
       this.op.reloj.classList.toggle('helado', this.frio > 0);
-      for (const k in this.B) { const T = TIPO[k]; if (!this.B[k].classList.contains('usado') || k === 'manton') continue; const [v, tot] = T.x ? [this.xs, T.s] : T.frio ? [(this.hielo.find(x => x[0] === k) || [0, 0])[1], T.frio] : T.mas ? [this.mas, T.mas] : T.largas ? [this.largas, T.largas] : [this.cola.filter(x => x === k).length, T.ve]; this.marca(k, Math.min(1, v / tot), Math.ceil(v)); }
+      this.barra('frio', this.frio, this.frio0, this.hielo.length ? this.hielo[0][0] : 'abanico', ''); this.barra('x', this.xs, TIPO.duende.s, 'duende', '×' + this.x);
+      for (const k in this.B) { const T = TIPO[k]; if (!this.B[k].classList.contains('usado') || !(T.mas || T.ve)) continue; const [v, tot] = T.mas ? [this.mas, T.mas] : [this.cola.filter(x => x === k).length, T.ve]; this.marca(k, v / tot, v); }
+    }
+    /* La barra de lo que dura un efecto: se va gastando y, al llegar al final, se quita. */
+    barra(id, v, tot, k, txt) {
+      let b = this.barras.querySelector('.' + id); if (v <= 0) { if (b) b.remove(); return; }
+      if (!b) { b = h('div.gasto.' + id, {}, img(k), h('div', {}, h('i')), h('b')); this.barras.append(b); }
+      if (b.dataset.k !== k) { b.dataset.k = k; b.firstChild.src = `img/ayudas/${k}.webp`; } b.children[1].firstChild.style.transform = `scaleX(${Math.min(1, v / tot)})`; b.classList.toggle('acaba', v < 3); const n = (txt ? txt + ' · ' : '') + Math.ceil(v) + ' s'; if (b.lastChild.textContent !== n) b.lastChild.textContent = n;
     }
     /* Si se para el reloj con varios, van uno detrás de otro. Cada cuadro. Devuelve true mientras el reloj está parado. */
-    paso(dt) { if (!this.frio && !this.xs) return false; const quieto = this.frio > 0; this.frio = Math.max(0, this.frio - dt); if (this.hielo.length && (this.hielo[0][1] -= dt) <= 0) this.hielo.shift(); this.xs = Math.max(0, this.xs - dt); this.pinta(); return quieto; }
-    /* Los puntos de una palabra de n letras. Los multiplicadores no se multiplican entre sí: manda el mayor. */
-    puntos(pts, n) { const x = this.xs > 0 ? this.x : 1; let q = x; if (this.largas && n >= 5 && x < 2) { q = 2; this.largas--; } let m = 0; if (this.mas) { m = 1; this.mas--; } if (q > 1 || m) { this.pinta(); this.extra = [q > 1 && '×' + q, m && '+1'].filter(Boolean).join(' '); } else this.extra = ''; return pts * q + m; }
+    paso(dt) { if (!this.frio && !this.xs) return false; const quieto = this.frio > 0; this.frio = Math.max(0, this.frio - dt); if (this.hielo.length && (this.hielo[0][1] -= dt) <= 0) this.hielo.shift(); if (quieto && !this.frio) A.play('start'); this.xs = Math.max(0, this.xs - dt); this.pinta(); return quieto; }
+    /* Los puntos de la palabra w. Los multiplicadores no se multiplican entre sí: manda el mayor. */
+    puntos(pts, w) { const x = this.xs > 0 ? this.x : 1, q = Math.max(x, this.cola.length && w === this.pal && TIPO[this.cola[0]].doble ? 2 : 1); let m = 0; if (this.mas) { m = 1; this.mas--; } if (q > 1 || m) { this.pinta(); this.extra = [q > 1 && '×' + q, m && '+1'].filter(Boolean).join(' '); } else this.extra = ''; return pts * q + m; }
     /* Se ha formado una palabra: si era la señalada, a por la siguiente. Si era otra, la señal vuelve. */
     buena(w) { if (!this.cola.length) return; if (this.pal === w) { this.cola.shift(); this.pal = null; this.pinta(); } if (this.cola.length) setTimeout(() => { if (this.op.on() && this.cola.length && !this.enseña()) { this.cola = []; this.pinta(); } }, 520); }
-    enseña() { const L = this.op.larga(this.pal, TIPO[this.cola[0]].max); if (!L) return false; this.pal = L[0]; this.op.pista(L[1]); return true; }
+    enseña() { const L = this.op.larga(this.pal, TIPO[this.cola[0]].largo); if (!L) return false; this.pal = L[0]; this.op.pista(L[1]); return true; }
     /* Llega una trampa. */
     para() { const b = this.B.manton; if (!b || b.classList.contains('usado')) return false; this.gasta('manton'); return true; }
-    fin() { this.op.reloj.classList.remove('helado'); if (this.el) this.el.inert = true; }
+    fin() { this.op.reloj.classList.remove('helado'); this.barras.replaceChildren(); if (this.el) this.el.inert = true; }
   }
 
   /* ---------- se abre uno: el regalo y la clase ---------- */
@@ -233,11 +245,11 @@
     if (k === 'manton') { dice(b); await wait(2400); if (!viva()) return; calla(); await op.trampa(); if (!viva()) return; await wait(1300); }
     else if (!T.frio) {
       /* Una palabra marcada en el tablero, y solo vale esa: así se ve el efecto. */
-      if (!T.ve) { const L = op.larga(null, false); if (L) { bol.guia = L[0]; op.pista(L[1]); } } const w = T.ve ? bol.pal : bol.guia;
+      if (!T.ve) { const L = op.larga(null, 5); if (L) { bol.guia = L[0]; op.pista(L[1]); } } const w = T.ve ? bol.pal : bol.guia;
       if (w) { dice(b, di('Traza {0}', w.toUpperCase()), null); await op.palabra(w, () => { if (g) { g.classList.remove('no'); void g.offsetWidth; g.classList.add('no'); } }); calla(); await wait(900); }
     }
     if (!viva()) return; calla(); S.tu[k] = 2; guarda(); op.para(false); op.sigue();
-    if (T.frio) { dice(op.reloj, null, di('El reloj está parado. ¡Aprovecha!')); await wait(2600); calla(); }
+    if (T.frio) { dice(op.reloj, null, di('El reloj está parado hasta que se gaste la barra.')); await wait(2600); calla(); }
     removeEventListener('resize', situa);
   }
   VB.ayudas = { EN, abierto, estreno, presenta, clase, probs, TIPO, IDS, PINATA, CAL, NIVELES, S, da, abre, mision, nivel, nuevas, pendientes, recoge, hoja, saluda, rompe, entrega, boton, pantalla, mochila, Bolsillo, img };

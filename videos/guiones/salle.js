@@ -1,7 +1,7 @@
 /* «Se puede decir, pero no escribir»: sal + le. Boti la grita, nadie consigue ponerla en el tablón y Lola se cansa de esperar. */
 import { V, W, H, TAU, cl, mez, paso, tramo, CURVA, azar, clave } from '/videos/motor/motor.js';
 import { letra, desvanece, chispas, confeti, CIELO, luz, brillo, polvo, sello } from '/videos/motor/fx.js';
-import { DIA, rotulo } from './pueblo.js';
+import { DIA, flecha } from './pueblo.js';
 import { chapa } from './pan.js';
 const SOL = { arriba: [1.06, .98, .92], abajo: [.94, .80, .76], filo: [.60, .42, .26], dir: [-.55, .85], sombra: [.42, .5, .38] };
 const OCASO = { arriba: [.98, .80, .86], abajo: [.66, .52, .66], filo: [.85, .50, .34], dir: [-.7, .6], sombra: [.5, .3, .34] };
@@ -75,9 +75,9 @@ export default async function (M) {
   await M.plano({ ...base, a: c8, b: c9, actores: [M.actor({ id: 'boti', k: 'c', x: -.92, y: -1.5, esc: .88, gesto: [[c8, 'think'], [w('n11', 7).a - .05, { gx: 0, gy: 0, brow: .5, eye: .5, smile: 1, aL: .6, aR: 2.4 }]] }), M.actor({ id: 'churri', k: 'c', x: .92, y: -1.5, esc: .86, gesto: [[c8, { gx: -.3, gy: -.8, brow: .7, smile: .2, aL: 1.4, aR: 1.4, bL: -.5, bR: -.5 }], [w('n11', 7).a - .05, 'wave']] })], cam: [[c8, { x: -.2, mx: 0, mz: -.16, zoom: 1.04 }], [c9, { x: .1, mx: 0, mz: -.22, zoom: 1.12 }, 'l']] });
   M.efecto(c8, c9, (g, u, t) => { INT.forEach(([p, x, y, r], i) => { const q = t - tI(i), s = 62; if (q < 0) return; chapa(g, p, x, y, s, q, r); const k = cl((q - .26) / .12); if (k > 0) { g.save(); g.translate(x, y); g.rotate(r - .10); g.strokeStyle = '#e0142c'; g.lineWidth = 15; g.lineCap = 'round'; g.beginPath(); g.moveTo(-165, 0); g.lineTo(-165 + 330 * k, 0); g.stroke(); g.restore(); } }); }, 2); INT.forEach((q, i) => { S('pop', tI(i), .4, 0, { nota: i }); S('latigazo', tI(i) + .24, .25); }); M.efecto(tY, c9, (g, u, t) => chapa(g, '¿Y TÚ?', W / 2, 800, 104, u, Math.sin(t * 4) * .03, '#d3122c'), 2); S('pop', tY, .6, 0, { nota: 7 });
   /* 10 · las que sí ------------------------------------------------------------------------------------------------------------ */
-  M.dur = v.n12.b + .66; const c10 = M.dur - .38, tR = w('n12', 10).a, baile = (id, x, y, m, m2) => M.actor({ id, k: 'z', x, y, esc: .88, gesto: [[c9, m], [tR, m2]] });
+  M.dur = v.n12.b + 1.15; const c10 = M.dur - .38, tR = v.n12.pal.find(p => /enlace/i.test(p.p)).a, baile = (id, x, y, m, m2) => M.actor({ id, k: 'z', x, y, esc: .88, gesto: [[c9, m], [tR, m2]] });
   const PZ = await M.plano({ a: c9, b: c10, foto: 'cartel', cielo: CIELO.tarde, luz: TARDE, foco: 6.0, ap: .10, actores: [baile('casta', -1.12, -5.9, 'dance', 'clap'), baile('faro', .56, -6.4, 'dance', 'happy'), baile('churri', -.02, -6.5, 'dance', 'happy'), baile('boti', -.58, -6.4, 'clap', 'dance'), baile('croque', 1.14, -5.9, 'happy', 'wave')], cam: [[c9, { x: .3, mx: 0, mz: -.57, zoom: .99 }], [c10, { x: -.25, mx: 0, mz: -.57, zoom: 1.12 }, 'l']] });
-  M.efecto(tR - .1, c10, (g, u) => rotulo(g, u), 2); M.dosSub = t => t > tR - .2 && t < c10 ? 60 : 0; M.efecto(c9, c10, (g, u) => confeti(g, u + 1.4, 12, { n: 80, dur: 7 }));
+  M.efecto(v.n12.pal.find(p => /enlace/i.test(p.p)).a - .1, 99, (g, u) => flecha(g, u), 2); M.efecto(c9, c10, (g, u) => confeti(g, u + 1.4, 12, { n: 80, dur: 7 }));
   await hook(c10, 99, 'f', M.dur, [[c10, { ...CAM1, zoom: 1.06 }], [M.dur, CAM1, 'l']]);
   for (const [t, d] of [[c1, -1], [c4, 1], [c5, -1], [c9, 1]]) M.latigazo(t, d); S('latigazo', c8 - .12, .35);
   S('musica', c1, .55, 0, { pieza: 'huerto', dur: G - c1, sale: .05 }); S('musica', c4 + .1, .55, 0, { pieza: 'feria', prisa: 1.08, dur: c5 - c4 - .1 }); S('musica', c5 + .1, .30, 0, { pieza: 'sierra', nivel: 1, dur: tNo - c5 - .15, sale: .05 }); S('viento', c6, .5, 0, { dur: c7 - c6 }); S('musica', c8, .55, 0, { pieza: 'feria', prisa: 1.08, dur: c9 - c8 }); S('musica', c9, .85, 0, { pieza: 'verbena', prisa: 1.15, dur: c10 - c9 });

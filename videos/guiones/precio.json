@@ -1,0 +1,17 @@
+[
+ {"id":"b1","v":"boti","t":"¡Ey!","s":"¡Ey!","en":0.1},
+ {"id":"n1","v":"narra","t":"En este pueblo, cada letra cuesta un euro.","s":"En este pueblo, *cada *letra cuesta *un *euro.","hueco":0.1},
+ {"id":"n2","v":"narra","t":"Por eso nadie dice buenos días. Son once euros.","s":"Por eso nadie dice buenos días. Son *once *euros.","hueco":0.35},
+ {"id":"n3","v":"narra","t":"El panadero se arruinó anunciando el pan.","s":"El panadero se *arruinó anunciando el pan.","hueco":0.35},
+ {"id":"k1","v":"croque","t":"¡Pan recién hecho!","s":"¡Pan recién hecho!","hueco":0.15},
+ {"id":"n4","v":"narra","t":"Y Churri quiere decirle te quiero a Lola.","s":"Y Churri quiere decirle *«te *quiero» a Lola.","hueco":1.0},
+ {"id":"n5","v":"narra","t":"Son ocho euros. Tiene tres.","s":"Son *ocho euros. Tiene *tres.","hueco":0.5},
+ {"id":"n6","v":"narra","t":"Así que fue al muro, donde cada palabra que encuentras te la pagan.","s":"Así que fue al muro, donde cada palabra que encuentras *te *la *pagan.","hueco":0.7},
+ {"id":"n7","v":"narra","t":"Beso, cuatro euros.","s":"*Beso: cuatro euros.","hueco":0.5},
+ {"id":"n8","v":"narra","t":"Sol, otros tres.","s":"*Sol: otros tres.","hueco":0.55},
+ {"id":"h1","v":"churri","t":"Te quiero.","s":"*Te *quiero.","vel":0.82,"hueco":1.5},
+ {"id":"n9","v":"narra","t":"Le sobraron dos euros. Justo lo que cuesta la mejor respuesta que hay.","s":"Le sobraron *dos euros. Justo lo que cuesta la *mejor respuesta que hay.","hueco":1.0},
+ {"id":"l1","v":"lola","t":"Sí.","s":"*Sí.","vel":0.8,"hueco":0.5},
+ {"id":"n10","v":"narra","t":"El muro existe. Enlace en mi perfil.","s":"El muro *existe. *Enlace *en *mi *perfil.","hueco":1.3},
+ {"id":"n11","v":"narra","t":"Y tú, ¿qué dirías con diez euros? Escríbelo en los comentarios.","s":"Y tú, ¿qué dirías con *diez *euros? Escríbelo en los *comentarios.","hueco":0.35}
+]

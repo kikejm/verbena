@@ -1,0 +1,16 @@
+[
+ {"id":"n1","v":"narra","t":"En este pueblo han prohibido la letra A.","s":"En este pueblo han *prohibido la letra *A.","en":0.08},
+ {"id":"n2","v":"narra","t":"Desde el lunes no hay pan, ni cama, ni mamá.","s":"Desde el lunes no hay *pan, ni *cama, ni *mamá.","hueco":0.3},
+ {"id":"n3","v":"narra","t":"El panadero ya no sabe cómo anunciarse.","s":"El panadero ya no sabe *cómo *anunciarse.","hueco":0.5},
+ {"id":"k1","v":"croque","t":"¡Al rico... esto! ¡Calentito!","s":"¡Al rico… *esto! ¡Calentito!","hueco":0.15},
+ {"id":"n4","v":"narra","t":"Lola se ha quedado en Lol. Y le hace muchísima gracia.","s":"Lola se ha quedado en *Lol. Y le hace muchísima gracia.","hueco":0.5},
+ {"id":"l1","v":"lola","t":"Lol.","s":"*Lol.","hueco":0.2},
+ {"id":"n5","v":"narra","t":"Y Churri no tiene ni una A. Churri es intocable.","s":"Y Churri no tiene ni una A. Churri es *intocable.","hueco":0.6},
+ {"id":"n6","v":"narra","t":"Hasta que quiso decirle a Lola que la amaba.","s":"Hasta que quiso decirle a Lola que la *amaba.","hueco":0.8},
+ {"id":"n7","v":"narra","t":"Amar tiene dos.","s":"*Amar tiene *dos.","hueco":0.7},
+ {"id":"h1","v":"churri","t":"Te quiero.","s":"*Te *quiero.","vel":0.82,"hueco":1.6},
+ {"id":"n8","v":"narra","t":"Ni una sola A. Para lo importante no hacía falta.","s":"Ni una sola A. Para lo *importante no hacía falta.","hueco":1.0},
+ {"id":"l2","v":"lola","t":"Y yo.","s":"*Y *yo.","vel":0.85,"hueco":0.6},
+ {"id":"n9","v":"narra","t":"El muro existe. Enlace en mi perfil.","s":"El muro *existe. *Enlace *en *mi *perfil.","hueco":1.4},
+ {"id":"n10","v":"narra","t":"Escribe tu nombre sin la A en los comentarios.","s":"Escribe tu nombre *sin *la *A en los *comentarios.","hueco":0.35}
+]

@@ -14,5 +14,5 @@
  {"id":"b2","v":"boti","t":"¡Te dije que salieras!","s":"¡Te *dije que salieras!","hueco":0.7},
  {"id":"h2","v":"churri","t":"¡Pues haberlo escrito!","s":"¡Pues haberlo *escrito!","hueco":0.15},
  {"id":"n11","v":"narra","t":"¿Tú cómo la escribirías? Inténtalo en los comentarios. Suerte.","s":"¿Tú cómo la escribirías? Inténtalo *en *los *comentarios. *Suerte.","hueco":0.9},
- {"id":"n12","v":"narra","t":"Y si prefieres palabras que sí se pueden escribir, en mi perfil hay un pueblo lleno. Gratis.","s":"Y si prefieres palabras que *sí se pueden escribir, *en *mi *perfil hay un pueblo lleno. *Gratis.","hueco":0.3}
+ {"id":"n12","v":"narra","t":"Y si prefieres palabras que sí se pueden escribir, hay un pueblo lleno. Enlace en mi perfil.","s":"Y si prefieres palabras que *sí se pueden escribir, hay un pueblo lleno. *Enlace *en *mi *perfil.","hueco":0.3}
 ]

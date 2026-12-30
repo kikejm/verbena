@@ -10,6 +10,9 @@ Vídeos verticales (1080 × 1920, 30 fps) hechos enteros con código: guion, voz
 | `salle` | curiosidad: el imperativo de *salirle* se dice, pero no se escribe | si la gente lo intenta y lo manda a otros |
 | `nombre` | historia: lo que nadie nombra en todo el día desaparece | si la emoción aguanta hasta el final |
 | `abuela` | prueba con los dedos de la mano: cinco palabras de abuela | si la gente cuenta su resultado y añade palabras |
+| `flan`, `croque`, `pimi` | la serie de `salva` con otro personaje y otro rescate (globos, paraguas, colchón) | si la serie de retos engancha |
+| `precio` | «En este pueblo, cada letra cuesta un euro» | si la gente comenta qué diría con diez euros |
+| `sina` | «En este pueblo han prohibido la letra A» | si la gente escribe su nombre sin la A |
 
 ## Cómo se hace uno
 
@@ -26,13 +29,18 @@ Los decorados, objetos y voces ya hechos están en los archivos del proyecto, en
 
 Las carpetas se pasan por variables: `DECO`, `ATREZO`, `VOCES`, `REPARTO`, `TRES` (paquete `three` de npm), `VOZ` (modelo de voz), `MUSICA`.
 
-## Lo que cambia con facilidad
+## Un reto nuevo
 
-`guiones/textos.js`: la llamada que sale escrita («gratis · enlace en el perfil»). La dirección no aparece en ningún vídeo ni se dice: va en el perfil, así que puede cambiar sin rehacerlos.
+`guiones/reto.js` es la puesta en escena común: cada episodio son tres líneas (`flan.js`) que dicen personaje, rescate y tablero, y su `.json` de frases. El tablero no se renderiza: `tablero.py <nombre> <16 letras>` cambia las letras de las fotos de la taza. Las dos palabras tienen que ser caminos de letras vecinas (comprobarlo con el diccionario del juego). Objetos del rescate en `atrezo.py`.
+
+## El final
+
+El narrador dice «enlace en mi perfil» y `flecha()` (en `pueblo.js`) señala el icono del perfil de TikTok. Sin etiqueta escrita y sin decir «gratis». La dirección no aparece en ningún vídeo: va en el perfil, así que puede cambiar sin rehacerlos.
 
 ## De dónde sale cada cosa
 
-- **Voz**: Supertonic 3 (código MIT, pesos OpenRAIL-M, uso comercial permitido) con `sherpa-onnx`. Los pesos están en npm: `@3sln/donki-lle-voice-multi`, `-2` y `-3`. Es una voz sintética.
+- **Voz**: Supertonic 3 (código MIT, pesos OpenRAIL-M, uso comercial permitido) con `sherpa-onnx`. Los pesos están en npm: `@3sln/donki-lle-voice-multi`, `-2` y `-3`. Es una voz sintética. La del narrador está pendiente de cambiar.
+- En los azulejos no hay letras con tilde: una palabra dicha en azulejos se escribe sin ella.
 - **Oído** (tiempos de cada palabra): `faster-whisper` small; en npm, `@skillninja/shortmovie-telop-model-p0` a `p3`.
 - **Música**: la orquestina del juego (`js/musica.js`), sin nada de terceros. **Efectos**: hechos en `sonido.py`.
 - **Personajes, azulejos y letras**: los del juego.

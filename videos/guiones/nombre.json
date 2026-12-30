@@ -16,6 +16,6 @@
  {"id":"n11","v":"narra","t":"Volvió la torre. Volvió la silla.","s":"Volvió la *torre. Volvió la *silla.","hueco":0.35},
  {"id":"n12","v":"narra","t":"Y volvió el lunes.","s":"Y volvió *el *lunes.","hueco":0.4},
  {"id":"f2","v":"flan","t":"Perdón.","hueco":0.8},
- {"id":"n13","v":"narra","t":"El muro está en mi perfil. Se juega gratis.","s":"El muro está *en *mi *perfil. Se juega *gratis.","hueco":0.7},
+ {"id":"n13","v":"narra","t":"El muro existe. Enlace en mi perfil.","s":"El muro *existe. *Enlace *en *mi *perfil.","hueco":0.7},
  {"id":"n14","v":"narra","t":"Y en los comentarios, escribe un nombre que no quieras que desaparezca.","s":"Y en los comentarios, escribe *un *nombre que *no *quieras *que *desaparezca.","hueco":0.35}
 ]

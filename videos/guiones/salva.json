@@ -7,5 +7,5 @@
  {"id":"n3","v":"narra","t":"¡Flotador!","s":"*¡FLOTADOR!","vel":0.88,"tras":["n2",10.45]},
  {"id":"h4","v":"churri","t":"Pues aquí se está de lujo.","s":"Pues aquí se está *de *lujo.","hueco":2.5},
  {"id":"n4","v":"narra","t":"Y en ese tablero hay otra de diez letras. ¿La ves?","s":"Y en ese tablero hay otra de *10 *letras. *¿La *ves?","hueco":0.4},
- {"id":"n5","v":"narra","t":"Tienes más en mi perfil. Gratis, y sin churros en peligro.","s":"Tienes más *en *mi *perfil. *Gratis, y sin churros en peligro.","hueco":0.35}
+ {"id":"n5","v":"narra","t":"Tienes más, y sin churros en peligro. Enlace en mi perfil.","s":"Tienes más, y sin churros en peligro. *Enlace *en *mi *perfil.","hueco":0.35}
 ]

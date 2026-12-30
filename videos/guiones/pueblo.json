@@ -16,6 +16,6 @@
  {"id":"h1","v":"churri","t":"Alumbras.","s":"*Alumbras.","vel":0.78,"hueco":5.3},
  {"id":"n11","v":"narra","t":"Y Lola le contestó con la palabra más bonita que quedaba.","s":"Y Lola le contestó con la palabra *más *bonita que quedaba.","hueco":3.9},
  {"id":"l1","v":"lola","t":"Croqueta.","s":"*Croqueta.","vel":0.85,"hueco":0.45},
- {"id":"n12","v":"narra","t":"El muro existe. Está en mi perfil, y se juega gratis.","s":"El muro *existe. Está *en *mi *perfil, y se juega *gratis.","hueco":1.3},
+ {"id":"n12","v":"narra","t":"El muro existe. Tienes el enlace en mi perfil.","s":"El muro *existe. Tienes el *enlace *en *mi *perfil.","hueco":1.3},
  {"id":"n13","v":"narra","t":"Y en los comentarios, la misma norma. Una palabra cada uno, y no vale repetir.","s":"Y en los comentarios, *la *misma *norma: una palabra cada uno… y *no *vale *repetir.","hueco":0.3}
 ]

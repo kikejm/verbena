@@ -1,12 +1,12 @@
 /* «Salva a Churri»: cuelga sobre una taza de chocolate y solo lo salva la palabra que está en el tablero. Diez segundos de verdad para buscarla. */
 import { T, V, W, H, TAU, cl, mez, paso, tramo, CURVA, azar, clave, lienzo } from '/videos/motor/motor.js';
-import { chispas, CIELO, luz, cordon, brillo, confeti } from '/videos/motor/fx.js';
-import { rotulo } from './pueblo.js';
+import { chispas, CIELO, luz, brillo, confeti } from '/videos/motor/fx.js';
+import { flecha } from './pueblo.js';
 const LUZ = { arriba: [1.05, .97, .92], abajo: [.98, .82, .78], filo: [.75, .5, .28], dir: [-.6, .7], sombra: [0, 0, 0] };
 const TINTA = '#2b0718';
 export default async function (M) {
   const v = M.voz, S = (...a) => M.son(...a), T0 = v.n2.b, FIN = T0 + 10, RUTA = [8, 4, 1, 0, 5, 6, 2, 7], CY = -5.32, ZL = 4.80;      /* ZL: superficie del chocolate */
-  const e = .64, alto = 9.6, ROTA = FIN, TRAZO = v.n3.a, PASO = .085, MOJA = TRAZO + .98, sube = v.n5.b - 1.15; M.dur = v.n5.b + .32;
+  const e = .64, alto = 9.6, ROTA = FIN, TRAZO = v.n3.a, PASO = .085, MOJA = TRAZO + .98, sube = v.n5.b - 1.15; M.dur = v.n5.b + 1.15;
   /* péndulo: se balancea cada vez más según se deshilacha la cuerda */
   const amp = t => .05 + .05 * tramo(T0, FIN, t) + .10 * Math.exp(-Math.max(0, t - 0) * 1.2), ang = t => amp(t) * Math.sin(t * 2.3 + .6), LARGO = alto - (ZL + .62) - 1.30, baja = t => [T0 + 3.3, T0 + 6.7].reduce((s, a) => s + (t > a ? .13 * (1 - Math.exp(-(t - a) * 14) * Math.cos((t - a) * 26)) : 0), 0) + .10 * tramo(T0, FIN, t);
   const caida = t => { /* se parte, cae, se congela a mitad mientras se encienden las letras, y acaba en la taza */ if (t < ROTA) return 0; const a = t - ROTA; if (t < TRAZO) return Math.min(.34, 4 * a * a * .5); const b = cl((t - TRAZO - .72) / .26); return .34 + b * b * .82; };
@@ -31,7 +31,7 @@ export default async function (M) {
     antes: t => { cuerda.anima(t, M.ahora); },
     encima: (g, t) => {
       vapor(M, g, t, CY, ZL); const pt = i => { const c = P.foto.J.puntos[i]; return V(c[0], c[1] - .06, c[2]); };
-      if (t >= TRAZO && t < MOJA + .34) { g.save(); g.globalAlpha = apaga(t); cordon(M, g, RUTA.map(pt), (t - TRAZO) / (PASO * 7), 20); g.restore(); RUTA.forEach((i, k) => { const q = t - TRAZO - k * PASO; if (q >= 0 && q < .6) { const [x, y, p] = M.punto(pt(i)); luz(g, x, y, p * (.5 + q), '#ffc640', .9 * (1 - q / .6)); } }); }
+      if (t >= TRAZO && t < MOJA + .34) { g.save(); g.globalAlpha = apaga(t); g.restore(); RUTA.forEach((i, k) => { const q = t - TRAZO - k * PASO; if (q >= 0 && q < .6) { const [x, y, p] = M.punto(pt(i)); luz(g, x, y, p * (.5 + q), '#ffc640', .9 * (1 - q / .6)); } }); }
       if (t >= ROTA && t < ROTA + .7) chispas(M, g, t - ROTA, [0, CY - .1, 6.75], 5, { n: 18, v: 1.6, dur: .6, c: ['#f0c98a', '#c98f4a', '#fff0d0'], g: 2, w: 5 });
       if (t >= MOJA && t < MOJA + 1.5) salpica(M, g, t - MOJA, CY, ZL);
     } };
@@ -45,9 +45,9 @@ export default async function (M) {
   M.efecto(T0 - .15, TRAZO, (g, u, t) => reloj(g, FIN - t, t), 2);
   M.efecto(FIN - 3, TRAZO, (g, u, t) => { const k = Math.exp(-((t - FIN + 3) % 1) * 4) * .8 + .2, q = g.createRadialGradient(W / 2, H * .45, 520, W / 2, H * .45, 1150); q.addColorStop(0, 'rgba(210,10,30,0)'); q.addColorStop(1, `rgba(210,10,30,${.62 * k * cl(1 - (t - FIN) * 3)})`); g.fillStyle = q; g.fillRect(0, 0, W, H); }, 2);
   /* diez huecos para la palabra de diez */
-  M.efecto(DIEZ, v.n5.a + .25, (g, u, t) => huecos(g, u, v.n5.a + .25 - t), 2); M.efecto(v.n5.a + .72, sube + .1, (g, u) => rotulo(g, u, 240), 2);
+  M.efecto(DIEZ, v.n5.a + .25, (g, u, t) => huecos(g, u, v.n5.a + .25 - t), 2); M.efecto(v.n5.pal.find(p => /enlace/i.test(p.p)).a - .1, 99, (g, u) => flecha(g, u), 2);
   /* subtítulos: de cerca, abajo; con el tablero a la vista, sobre el plato, donde no tapan ninguna letra */
-  M.ySub = t => t < v.n2.pal[3].a - .05 ? 1385 : t < v.h4.a - .3 ? 912 : t < v.n4.a - .05 ? 1385 : t < v.n5.pal[1].a - .05 ? 470 : 912; M.tamSub = 98;
+  M.ySub = t => t < v.n2.pal[3].a - .05 ? 1385 : t < v.h4.a - .3 ? 912 : t < v.n4.a - .05 ? 1385 : 470; M.tamSub = 98;
   for (let k = 0; k < 10; k++) { S('tictac', T0 + k, k > 6 ? .9 : .6, 0, { gr: k }); if (k > 6) S('tictac', T0 + k + .5, .7, 0, { gr: k + 1 }); }
   S('cruje', .35, .5); S('cruje', 1.7, .4, 0, { i: 2 }); for (const [a, i] of [[T0 + 3.3, 3], [T0 + 6.7, 4]]) { S('parte', a, .6); S('cruje', a - .5, .7, 0, { i }); M.golpe(a, .45); } S('cruje', FIN - .9, .8, 0, { i: 5 }); S('parte', ROTA, 1); S('cae', ROTA + .04, .5, 0, { dur: TRAZO - ROTA }); RUTA.forEach((_, k) => S('nota', TRAZO + k * PASO, .6, .1, { gr: k, larga: 1 })); S('cae', TRAZO + .72, .4, 0, { dur: .26 }); S('chof', MOJA, 1); M.golpe(MOJA, .8); S('boing', MOJA + .08, .5); S('brillo', MOJA + .5, .5); for (let i = 0; i < 6; i++) S('burbuja', MOJA + 1.2 + i * .55, .25, .1, { i }); for (let i = 0; i < 10; i++) S('pop', DIEZ + i * .05, .3, -.4 + i * .08, { nota: i }); S('latigazo', v.n2.a + .2, .35); S('latigazo', v.n4.a + .1, .35); S('burbuja', sube, .5, 0, { i: 3 }); S('latigazo', sube + .15, .5);
   S('musica', 0, .5, 0, { pieza: 'feria', prisa: 1.12, dur: T0 }); S('musica', T0, .62, 0, { pieza: 'feria', prisa: 1.42, dur: 10, sec: 1, sale: .05 }); S('musica', MOJA + .3, .8, 0, { pieza: 'plaza', prisa: 1.12, dur: M.dur - MOJA - .3, sale: .3 });

@@ -8,6 +8,12 @@ T = lambda d: np.arange(int(d * SR)) / SR
 ruido = lambda d: R.standard_normal(int(d * SR))
 def fil(x, a, b=None, o=2):
     s = butter(o, b if a is None else a if b is None else [a, b], 'low' if a is None else 'high' if b is None else 'band', fs=SR, output='sos'); return sosfilt(s, x)
+FUERTE = 1.35      # cuánto más fuerte van las voces
+AGUDO = 4      # semitonos que sube el narrador; no cambia la duración ni el timbre, así los tiempos de palabra siguen valiendo
+def agudo(x):
+    orden = ['ffmpeg', '-loglevel', 'error', '-f', 'f64le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'rubberband=pitch={2 ** (AGUDO / 12):.5f}:formant=preserved:pitchq=quality', '-f', 'f64le', '-']
+    y = np.frombuffer(subprocess.run(orden, input=np.asarray(x, 'float64').tobytes(), capture_output=True, check=True).stdout, 'float64')
+    return np.pad(y, (0, max(0, len(x) - len(y))))[:len(x)]
 def env(n, at=.002, de=.2): t = np.arange(n) / SR; return np.minimum(1, t / at) * np.exp(-t / de)
 def seno(f, d, fase=0.): f = np.broadcast_to(f, int(d * SR)); return np.sin(TAU * np.cumsum(f) / SR + fase)
 def cuerda(m, d=1.6, br=.5, am=.996):
@@ -28,6 +34,8 @@ def loza(e):
     return x * .8
 def nota(e): x = cuerda(64 + ESC[e.get('gr', 0) % 11] + (0 if not e.get('larga') else 0), 1.8 if e.get('larga') else .9, .8); y = campana(440 * 2 ** ((76 + ESC[e.get('gr', 0) % 11] - 69) / 12), .9) * .22; m = max(len(x), len(y)); return sala(np.pad(x, (0, m - len(x))) + np.pad(y, (0, m - len(y))), .8, .35)
 def sello(e): d = .5; t = T(d); return np.tanh(1.8 * (seno(62 + 90 * np.exp(-t / .02), d) * env(len(t), .001, .09) + .6 * fil(ruido(d), 300, 2400) * env(len(t), .0008, .022)))
+def moneda(e):
+    a = campana(1975.5, .22, (1, 2.4, 4.1), (1, .5, .2)); b = campana(2637, .7, (1, 2.4, 4.1), (1, .45, .18)); x = np.zeros(int(.07 * SR) + len(b)); x[:len(a)] += a * .5; x[int(.07 * SR):] += b * .5; return x * .5
 def tic(e): d = .05; return fil(ruido(d), 2200, 7000) * env(int(d * SR), .0004, .007)
 def latigazo(e): d = .36; t = T(d); f = np.sin(np.pi * t / d) ** 2; x = ruido(d); return (fil(x, 300, 1400) * f * .7 + fil(x, 1400, 6500) * f ** 2 * .8) * .8
 def grillo1(d=.5, f=4300): t = T(d); return np.sin(TAU * f * t) * (np.sin(TAU * 32 * t) > .1) * np.exp(-((t - d * .4) / (d * .28)) ** 2)
@@ -106,9 +114,11 @@ if __name__ == '__main__':
         m = min(N - i, x.shape[1] - a)
         if m > 0: p = np.clip(pan, -1, 1) * .6; bus[:, i:i + m] += x[:, a:a + m] * vol * np.array([[np.sqrt((1 - p) / 2) * 1.414], [np.sqrt((1 + p) / 2) * 1.414]])
     for f in V['frases']:
-        x = sf.read(f"{VOCES}/{g}/{f['id']}.wav", dtype='float64')[0]; x = fil(x, 85); x = x + .22 * fil(x, 2600, 6500); e = np.sqrt(fil(x ** 2, None, 18, 1).clip(1e-9)); x = x * (np.maximum(e, .05) / .13) ** -.38
+        x = sf.read(f"{VOCES}/{g}/{f['id']}.wav", dtype='float64')[0]
+        if f['v'] == 'narra': x = agudo(x)
+        x = fil(x, 85); x = x + .22 * fil(x, 2600, 6500); e = np.sqrt(fil(x ** 2, None, 18, 1).clip(1e-9)); x = x * (np.maximum(e, .05) / .13) ** -.38
         if f['v'] != 'narra': x = sala(x, .28, .10)
-        pon(voz, x, f['a'], 1.12 * {'h1': 1.25, 'l1': 1.15}.get(f['id'], 1.) if f['v'] != 'narra' else 1.12)
+        pon(voz, x, f['a'], FUERTE * 1.12 * ({'h1': 1.25, 'l1': 1.15}.get(f['id'], 1.) if f['v'] != 'narra' else 1.))
     falta = set()
     for e in J['son']:
         if e['n'] == 'musica': pon(mus, musica(e), e['t'], e['vol'] * 1.55, 0); continue
@@ -118,7 +128,7 @@ if __name__ == '__main__':
     if falta: print('FALTAN', falta)
     s = np.abs(voz).max(0); w = int(.05 * SR); s = np.convolve(s, np.ones(w) / w, 'same'); on = (s > .012).astype(float); a, b = np.exp(-1 / (SR * .05)), np.exp(-1 / (SR * .28)); on = np.convolve(on, np.ones(int(.12 * SR)), 'same') > 0; y = np.zeros(N); v = 0.
     for i in range(0, N, 32): t = float(on[i]); k = (a if t > v else b) ** 32; v = t + (v - t) * k; y[i:i + 32] = v
-    x = voz + fx * (1 - .30 * y) + mus * (1 - .62 * y); x = x[:, :int(J['dur'] * SR)]; k = int(.02 * SR); x[:, -k:] *= np.linspace(1, 0, k); sf.write(sal + '.bruto.wav', (x * .6).T, SR, subtype='FLOAT')
+    x = voz + fx * (1 - .42 * y) + mus * (1 - .74 * y); x = x[:, :int(J['dur'] * SR)]; k = int(.02 * SR); x[:, -k:] *= np.linspace(1, 0, k); sf.write(sal + '.bruto.wav', (x * .6).T, SR, subtype='FLOAT')
     m = subprocess.run(['ffmpeg', '-hide_banner', '-i', sal + '.bruto.wav', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; q = json.loads(m[m.rindex('{'):])
-    gan = -13.6 - float(q['input_i']); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sal + '.bruto.wav', '-af', f'volume={gan}dB,alimiter=limit=0.86:attack=3:release=80:level=false', '-ar', '48000', '-c:a', 'pcm_s16le', sal], check=True); os.remove(sal + '.bruto.wav')
+    gan = -13.0 - float(q['input_i']); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sal + '.bruto.wav', '-af', f'volume={gan}dB,alimiter=limit=0.86:attack=3:release=80:level=false', '-ar', '48000', '-c:a', 'pcm_s16le', sal], check=True); os.remove(sal + '.bruto.wav')
     m = subprocess.run(['ffmpeg', '-hide_banner', '-i', sal, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; print('MEZCLA', sal, [l.strip() for l in m.splitlines()[-14:] if 'I:' in l or 'Peak:' in l or 'LRA:' in l])

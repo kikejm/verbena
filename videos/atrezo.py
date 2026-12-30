@@ -61,5 +61,34 @@ def _():
     c = Mat('cuero', '#a8582a', .45, coat=.3); c.set('Base Color', c.ramp(c.noise(5, 6, .6), [(.3, '#8a4420'), (.65, '#b8682f'), (.9, '#d08a4c')])); c.bump(c.noise(26, 5), .25, .006); d = Mat('correa', '#5a2614', .5, coat=.2); go = cosas.oro('hebilla', '#f0b840', .25); box('cuerpo', (0, 0, .30), (.88, .30, .58), c, .07, 6); box('junta', (0, 0, .30), (.893, .02, .593), d, .06, 4)
     for x in (-.26, .26): box('correa', (x, 0, .30), (.075, .325, .605), d, .02); box('hebilla', (x, -.17, .36), (.11, .02, .09), go, .012)
     tube('asa', [(-.13, 0, .59), (-.11, 0, .665), (.11, 0, .665), (.13, 0, .59)], .022, d, 8); [box('esquina', (sx * .40, -.10, .30 + sz * .245), (.10, .12, .10), d, .03) for sx in (-1, 1) for sz in (-1, 1)]; e = lathe('pegatina', [(.0, .0), (.085, .0)], Mat('pega', '#ffcf2e', .6), 40, 0); e.rotation_euler.x = math.pi / 2; e.location = (.02, -.153, .24)
+# para los retos: globos, paraguas y colchón
+def globo(c):
+    m = Mat('latex', c, .09, coat=1., coatr=.02, sss=.35, ssss=.25); o = ball('globo', (0, 0, .62), .40, m, 6); o.scale = (.40, .40, .47)
+    for v in o.data.vertices: k = 1 + .16 * min(0, v.co.z); v.co.x *= k; v.co.y *= k
+    lathe('nudo', [(.0, .10), (.055, .105), (.03, .14), (.022, .17), (.0, .175)], m, 48, 0)
+@pieza('globo_r', (0, .60, .92, 1.16), 5.2, 4.)
+def _(): globo('#e3142c')
+@pieza('globo_a', (0, .60, .92, 1.16), 5.2, 4.)
+def _(): globo('#ffb81e')
+@pieza('globo_v', (0, .60, .92, 1.16), 5.2, 4.)
+def _(): globo('#1fa06a')
+@pieza('globo_z', (0, .60, .92, 1.16), 5.2, 4.)
+def _(): globo('#2a5be0')
+@pieza('paraguas', (0, .80, 2.0, 1.66), 4.6, 14.)
+def _():
+    R, H, Z, n, k = .95, .50, 1.02, 8, 20; T1, T2 = Mat('tela', '#e3142c', .45, sheen=.3, coat=.2), Mat('tela2', '#fff4e0', .45, sheen=.3, coat=.2); gd = cosas.oro('punta'); pa = cosas.madera('mango', '#8a4a1e', '#a8622c', '#c07a3c', (4, 4, 1))
+    def punto(a, r):      # cúpula con el borde en ondas entre varillas
+        f = (a / (TAU / n)) % 1; onda = math.sin(math.pi * f); rr = R * r * (1 - .045 * onda * r ** 3); return (math.cos(a) * rr, math.sin(a) * rr, Z + H * math.cos(r * math.pi / 2 * .92) + .10 * onda * r ** 4)
+    for s in range(n):
+        V = [punto(TAU / n * (s + i / k), j / k) for i in range(k + 1) for j in range(k + 1)]; F = [((i) * (k + 1) + j, (i + 1) * (k + 1) + j, (i + 1) * (k + 1) + j + 1, i * (k + 1) + j + 1) for i in range(k) for j in range(k)]
+        mesh('gajo', V, F, T1 if s % 2 == 0 else T2); tube('varilla', [punto(TAU / n * s, j / k) for j in range(k + 1)], .009, gd, 6); ball('cabo', punto(TAU / n * s, 1.), .024, gd, 3)
+    tube('cana', [(0, 0, .18), (0, 0, Z + H + .10)], .026, pa, 10); tube('puno', [(0, 0, .20), (0, 0, .09), (.04, 0, .025), (.11, 0, .02), (.155, 0, .07), (.155, 0, .12)], .040, pa, 12); ball('pica', (0, 0, Z + H + .12), .04, gd, 3)
+@pieza('colchon', (0, .24, 2.0, .72), 4.6, 24.)
+def _():
+    t = Mat('dril', '#fff4e6', .85, sheen=.4); w = t.node('TexWave', wave_type='BANDS', bands_direction='X'); t.l.new(t.coord('Object'), w.inputs['Vector']); w.inputs['Scale'].default_value = 3.2; t.set('Base Color', t.mix(t.ramp(w.outputs[1], [(.45, 0.), (.55, 1.)]), '#fff4e6', '#c4263e')); t.bump(t.noise(60, 3), .25, .004)
+    box('colchon', (0, 0, .20), (1.62, .86, .34), t, .15, 8); ri = Mat('ribete', '#8a0e24', .5, sheen=.3)
+    for z in (.315, .085): tube('ribete', [(math.copysign(abs(math.cos(a)) ** .25, math.cos(a)) * .80, math.copysign(abs(math.sin(a)) ** .25, math.sin(a)) * .42, z) for a in np.linspace(0, TAU, 120, endpoint=False)], .017, ri, 6, None, True)
+    for x in (-.45, 0, .45):
+        for y in (-.18, .18): ball('boton', (x, y, .372), .034, ri, 3)
 sal = sys.argv[1]; fil = sys.argv[2].split(',') if len(sys.argv) > 2 and sys.argv[2] != 'todo' else [*T]; spp = int(sys.argv[3]) if len(sys.argv) > 3 else 40; os.makedirs(sal, exist_ok=True)
 for n in fil: f, fr, px, pi = T[n]; S = reset(spp); studio(1.08, 1.9, 1.5, .34); f(); ortho(*fr, px, pi); shoot(f'{sal}/{n}.png'); print('HECHO', n, flush=True)

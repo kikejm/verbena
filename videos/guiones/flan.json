@@ -1,0 +1,11 @@
+[
+ {"id":"n1","v":"narra","t":"Este flan cae al chocolate en diez segundos.","s":"Este flan cae al chocolate en *10 *segundos.","en":0.05},
+ {"id":"h1","v":"flan","t":"¡Que me desmorono!","s":"¡Que me *desmorono!","hueco":0.1},
+ {"id":"n2","v":"narra","t":"Solo lo salva una palabra de seis letras. ¡Búscala!","s":"Solo lo salva una palabra de *6 *letras. *¡Búscala!","hueco":0.12},
+ {"id":"h2","v":"flan","t":"¡Con calma, eh! ¡Que ya tiemblo solo!","s":"¡Con calma, eh! ¡Que ya tiemblo solo!","tras":["n2",1.7]},
+ {"id":"h3","v":"flan","t":"¡Algo que me levante! ¡Pide algo que me levante!","s":"¡Algo que me *levante! ¡Pide algo que me *levante!","tras":["n2",5.3]},
+ {"id":"n3","v":"narra","t":"¡Globos!","s":"*¡GLOBOS!","vel":0.88,"tras":["n2",10.45]},
+ {"id":"h4","v":"flan","t":"Desde aquí se ve todo el pueblo.","s":"Desde aquí se ve *todo *el *pueblo.","hueco":2.5},
+ {"id":"n4","v":"narra","t":"Y en ese tablero hay otra de diez letras. ¿La ves?","s":"Y en ese tablero hay otra de *10 *letras. *¿La *ves?","hueco":0.4},
+ {"id":"n5","v":"narra","t":"Hay más retos. Enlace en mi perfil.","s":"Hay más retos. *Enlace *en *mi *perfil.","hueco":0.35}
+]

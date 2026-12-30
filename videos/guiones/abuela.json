@@ -15,5 +15,5 @@
  {"id":"n13","v":"narra","t":"¿Tres? Tú has pasado veranos en un pueblo.","s":"*¿Tres? Tú has pasado *veranos *en *un *pueblo.","hueco":0.4},
  {"id":"n14","v":"narra","t":"¿Las cinco? Enhorabuena. La abuela eres tú.","s":"¿Las *cinco? Enhorabuena: *la *abuela *eres *tú.","hueco":0.4},
  {"id":"n15","v":"narra","t":"Dime cuántas sabías, y qué palabra de la tuya falta aquí.","s":"Dime *cuántas sabías, y *qué *palabra de la tuya falta aquí.","hueco":0.6},
- {"id":"n16","v":"narra","t":"Y en mi perfil hay un pueblo lleno de palabras. Gratis.","s":"Y *en *mi *perfil hay un pueblo lleno de palabras. *Gratis.","hueco":0.3}
+ {"id":"n16","v":"narra","t":"Y hay un pueblo lleno de palabras. Enlace en mi perfil.","s":"Y hay un pueblo lleno de palabras. *Enlace *en *mi *perfil.","hueco":0.3}
 ]

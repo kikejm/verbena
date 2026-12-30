@@ -15,5 +15,5 @@
  {"id":"n4","v":"narra","t":"Y mientras tanto, Lola…","hueco":2.6},
  {"id":"l1","v":"lola","t":"Yo lo llamo mío.","s":"Yo lo llamo *mío.","hueco":1.7},
  {"id":"n5","v":"narra","t":"¿Cómo se llama en tu casa? Dilo en los comentarios, y di de dónde eres.","s":"¿Cómo se llama *en *tu *casa? Dilo en los comentarios, y di *de *dónde *eres.","hueco":0.9},
- {"id":"n6","v":"narra","t":"Y si te gustan las palabras, hay un pueblo entero en mi perfil. Gratis.","s":"Y si te gustan las palabras, hay un pueblo entero *en *mi *perfil. *Gratis.","hueco":0.3}
+ {"id":"n6","v":"narra","t":"Y si te gustan las palabras, hay un pueblo entero esperando. Enlace en mi perfil.","s":"Y si te gustan las palabras, hay un pueblo entero esperando. *Enlace *en *mi *perfil.","hueco":0.3}
 ]

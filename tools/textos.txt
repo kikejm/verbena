@@ -4505,14 +4505,6 @@ Schaff alle drei und du bekommst eine Ton-Piñata.
 Completa tutte e tre e vinci una pignatta di terracotta.
 Faz as três e ganhas uma pinhata de barro.
 
-¡El mantón la para!
-El mantó l'atura!
-The shawl blocks it!
-Le châle l'arrête !
-Das Tuch hält sie auf!
-Lo scialle la ferma!
-O xaile trava-a!
-
 Abanico
 Ventall
 Fan
@@ -4545,13 +4537,13 @@ Petze
 Spifferone
 Bufo
 
-Mantón
-Mantó
-Shawl
-Châle
-Tuch
-Scialle
-Xaile
+Candil
+Llumener
+Candle
+Bougie
+Kerze
+Candela
+Candeia
 
 Botijo
 Càntir
@@ -4593,13 +4585,13 @@ Wahrsagerin
 Indovina
 Vidente
 
-Te enseña tres palabras largas, una detrás de otra.
-T'ensenya tres paraules llargues, una darrere l'altra.
-Shows you three long words, one after another.
-Te montre trois mots longs, l'un après l'autre.
-Zeigt dir drei lange Wörter, eins nach dem anderen.
-Ti mostra tre parole lunghe, una dopo l'altra.
-Mostra-te três palavras longas, uma a seguir à outra.
+Te enseña las tres palabras más largas, una detrás de otra.
+T'ensenya les tres paraules més llargues, una darrere l'altra.
+Shows you the three longest words, one after the other.
+Te montre les trois mots les plus longs, l'un après l'autre.
+Zeigt dir die drei längsten Wörter, eins nach dem anderen.
+Ti mostra le tre parole più lunghe, una dopo l'altra.
+Mostra-te as três palavras mais longas, uma a seguir à outra.
 
 Ramo
 Ram
@@ -4761,13 +4753,13 @@ Deine ersten 3 Wörter bringen je 1 Punkt mehr.
 Le tue prime 3 parole danno 1 punto in più.
 As tuas 3 primeiras palavras dão mais 1 ponto.
 
-Para la primera trampa que te lancen.
-Atura la primera trampa que et llancin.
-Blocks the first trick thrown at you.
-Arrête le premier piège qu'on te lance.
-Hält die erste Falle auf.
-Ferma la prima trappola che ti lanciano.
-Trava a primeira armadilha que te lançarem.
+Te enseña una palabra de seis letras nada más empezar.
+T'ensenya una paraula de sis lletres només començar.
+Shows you a six-letter word right at the start.
+Te montre un mot de six lettres dès le début.
+Zeigt dir gleich zu Beginn ein Wort mit sechs Buchstaben.
+Ti mostra subito una parola di sei lettere.
+Mostra-te uma palavra de seis letras logo ao começar.
 
 Te enseña la palabra más larga nada más empezar.
 T'ensenya la paraula més llarga només començar.

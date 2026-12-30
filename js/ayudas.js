@@ -9,8 +9,8 @@
   const { h, di, store, wait } = VB, U = VB.ui, A = VB.audio, D = VB.dias, stats = VB.logros.stats, img = (k, cls = '') => h('img' + cls, { src: `img/ayudas/${k}.webp`, alt: '', draggable: 'false' });
   /* En la partida hay dos clases: los que paran el reloj y los que chivan palabras, más largas cuanto mejor es el potenciador.
      frio: segundos con el reloj parado. ve: cuántas palabras enseña, y largo: de cuántas letras (99, la más larga del tablero). doble: esa palabra vale el doble. x, s: todo vale x veces durante s segundos.
-     r: rareza. antes: es una ventaja. nec: cuándo sirve («pts», solo si cuentan los puntos; «tramp», solo con trampas).
-     Lo que aporta cada uno, medido con partidas simuladas de 90 s de un jugador medio en tablero de 4×4, si no hubiera visto esas palabras: pandereta y chivato, un 30 % más de puntos; pitonisa, un 45; ramo, un 55; duende, algo más del doble. */
+     r: rareza. antes: es una ventaja. nec: cuándo sirve («pts», solo si cuentan los puntos).
+     Lo que aporta cada uno, medido con partidas simuladas de 90 s de un jugador medio en tablero de 4×4, si no hubiera visto esas palabras: candil, un 20 % más de puntos; pandereta y chivato, un 30; ramo, un 55; pitonisa, casi el doble; duende, algo más del doble. */
   const RAREZA = ['Común', 'Raro', 'Épico', 'Legendario'];
   const TIPO = {
     abanico: { r: 0, n: 'Abanico', q: 'Para el reloj 8 segundos.', frio: 8 },
@@ -19,23 +19,23 @@
     ramo: { r: 2, n: 'Ramo', q: 'Te enseña una palabra larga, y vale el doble.', ve: 1, largo: 7, doble: true },
     duende: { r: 3, n: 'Duende', q: 'Te enseña la palabra más larga y, durante 10 segundos, todo vale el triple.', ve: 1, largo: 99, x: 3, s: 10 },
     churro: { r: 0, antes: true, n: 'Churro', q: 'Tus 3 primeras palabras dan 1 punto más.', nec: 'pts', mas: 3 },
-    manton: { r: 0, antes: true, n: 'Mantón', q: 'Para la primera trampa que te lancen.', nec: 'tramp' },
-    chivato: { r: 1, antes: true, n: 'Chivato', q: 'Te enseña la palabra más larga nada más empezar.', ve: 1, largo: 99 },
-    pitonisa: { r: 2, antes: true, n: 'Pitonisa', q: 'Te enseña tres palabras largas, una detrás de otra.', ve: 3, largo: 5 }
+    candil: { r: 1, antes: true, n: 'Candil', q: 'Te enseña una palabra de seis letras nada más empezar.', ve: 1, largo: 6 },
+    chivato: { r: 2, antes: true, n: 'Chivato', q: 'Te enseña la palabra más larga nada más empezar.', ve: 1, largo: 99 },
+    pitonisa: { r: 3, antes: true, n: 'Pitonisa', q: 'Te enseña las tres palabras más largas, una detrás de otra.', ve: 3, largo: 99 }
   };
   /* Nivel del camino en el que se abre cada uno (contando desde 1) y cuántos se regalan entonces, según la rareza. Ninguno cae en un nivel con otro premio.
-     El nivel tiene que servir para usarlo: con puntos los de puntos, con trampas el mantón. */
-  const EN = { abanico: 2, churro: 6, chivato: 8, pandereta: 12, botijo: 14, pitonisa: 19, manton: 22, ramo: 28, duende: 36 }, REGALA = [3, 2, 2, 2];
+     El nivel tiene que servir para usarlo: con puntos, el churro. */
+  const EN = { abanico: 2, churro: 6, candil: 8, pandereta: 12, botijo: 14, chivato: 22, ramo: 28, duende: 36, pitonisa: 44 }, REGALA = [3, 2, 2, 2];
   const IDS = Object.keys(TIPO), DE = [0, 1, 2, 3].map(r => IDS.filter(k => TIPO[k].r === r));
   /* n: cuántos potenciadores trae. p: probabilidad de cada rareza, en %. fija: el primero es épico o mejor. */
   const PINATA = { barro: { n: 1, p: [74, 22, 4, 0], t: 'Piñata de barro' }, papel: { n: 2, p: [58, 30, 10, 2], t: 'Piñata de papel' }, estrella: { n: 3, p: [42, 36, 17, 5], fija: true, t: 'Piñata de estrella' } }, CLASES = Object.keys(PINATA);
   /* Tras doce potenciadores seguidos sin un épico, el siguiente lo es. */
   const SECO = 12, NIVELES = { 2: 'barro', 6: 'papel', 9: 'estrella' };
   /* Cuatro semanas, cada una mejor que la anterior y con lo mejor en el séptimo día. Después vuelve a empezar. */
-  const CAL = [['abanico', 1], ['churro', 1], ['p_barro', 1], ['churro', 2], ['pandereta', 1], ['chivato', 1], ['p_papel', 1],
-    ['abanico', 2], ['p_barro', 1], ['botijo', 1], ['chivato', 1], ['p_papel', 1], ['pandereta', 1], ['p_estrella', 1],
-    ['churro', 2], ['p_papel', 1], ['botijo', 1], ['p_papel', 1], ['chivato', 2], ['pandereta', 2], ['p_estrella', 1],
-    ['botijo', 1], ['p_papel', 1], ['pandereta', 2], ['p_papel', 1], ['pitonisa', 1], ['botijo', 2], ['p_estrella', 1, 'duende']];
+  const CAL = [['abanico', 1], ['churro', 1], ['p_barro', 1], ['churro', 2], ['pandereta', 1], ['candil', 1], ['p_papel', 1],
+    ['abanico', 2], ['p_barro', 1], ['botijo', 1], ['candil', 1], ['p_papel', 1], ['pandereta', 1], ['p_estrella', 1],
+    ['churro', 2], ['p_papel', 1], ['botijo', 1], ['p_papel', 1], ['candil', 2], ['pandereta', 2], ['p_estrella', 1],
+    ['botijo', 1], ['p_papel', 1], ['pandereta', 2], ['p_papel', 1], ['chivato', 1], ['botijo', 2], ['p_estrella', 1, 'duende']];
 
   /* n: potenciadores. pin: piñatas sin romper. seco: cuántos seguidos sin épico. cal: regalos diarios recogidos. dia: el último. debe: días de antes por recoger.
      ab: los abiertos sin haber superado su nivel. tu: por dónde va su clase (1, regalo dado; 2, clase hecha). */
@@ -44,6 +44,9 @@
   const pasado = n => ((VB.camino ? VB.camino.S : store.get('camino', {})).f || [])[n - 1] > 0, abierto = k => !!S.ab[k] || pasado(EN[k]);
   /* Quien ya los tenía antes de que se abrieran por niveles los conserva abiertos. */
   if (!S.ab) { S.ab = {}; for (const k of IDS) if (tiene(k)) S.ab[k] = 1; if (viejo) guarda(); }
+  /* Cambio de ventajas (v23). El mantón ya no existe: cada uno guardado pasa a ser un candil. Chivato y pitonisa se abren más tarde que antes, pero quien ya los tenía abiertos los conserva. */
+  if (S.n.manton) { mete('candil', S.n.manton); S.ab.candil = 1; } if ('manton' in S.n) { delete S.n.manton; guarda(); }
+  if (!S.v23) { S.v23 = 1; if (viejo) { for (const [k, n] of [['chivato', 8], ['pitonisa', 19]]) if (pasado(n) || S.tu[k]) S.ab[k] = 1; } guarda(); }
   /* Los que pueden salir de cada rareza. Antes de abrir ninguno, el abanico, que es el primero. */
   const hay = r => { const L = DE[r].filter(abierto); return L.length || r ? L : ['abanico']; };
   /* Lo que toca, o si aún no está abierto, otro de su rareza o de la más cercana por debajo. */
@@ -163,7 +166,7 @@
 
   /* ---------- ventajas: se eligen antes de la ronda ---------- */
   const sirve = (k, c) => abierto(k) && (!TIPO[k].nec || !!c[TIPO[k].nec]);
-  /* c: { pts, tramp }. Devuelve null si no hay ninguna que sirva. sel() da las elegidas. Nada viene marcado: se gastan al empezar.
+  /* c: { pts }. Devuelve null si no hay ninguna que sirva. sel() da las elegidas. Nada viene marcado: se gastan al empezar.
      estrena: la ventaja que se abre en este nivel; hay que activarla, y falta() avisa si no lo está. */
   function mochila(c, estrena) {
     const L = IDS.filter(k => TIPO[k].antes && tiene(k) && sirve(k, c)); if (!L.length) return null; let sel = []; const info = h('p.small', { role: 'status' }, di(L.includes(estrena) ? 'Tócala y empiezas con ella.' : 'Actívalas y empiezas con ellas.'));
@@ -174,10 +177,10 @@
   }
 
   /* ---------- durante la ronda ---------- */
-  /* c: { antes: ventajas elegidas, pts, tramp }. op: { on(), larga(previa, letras), pista(camino), texto(t, color), reloj, act }.
+  /* c: { antes: ventajas elegidas, pts }. op: { on(), larga(previa, letras), pista(camino), texto(t, color), reloj, act }.
      Los potenciadores que se tengan salen todos y se gastan al tocarlos; uno de cada por ronda: usado, queda en gris hasta la siguiente.
      Lo que dura un rato lleva debajo una barra que se gasta.
-     Las ventajas arrancan en empieza(), y ahí se gastan; el mantón, cuando para una trampa. */
+     Las ventajas arrancan en empieza(), y ahí se gastan. */
   class Bolsillo {
     constructor(c, op) {
       this.op = op; this.hielo = []; this.frio = this.frio0 = this.xs = this.x = this.mas = 0; this.cola = []; this.pal = null; this.B = {};
@@ -188,8 +191,8 @@
     marca(k, q, n) { const b = this.B[k]; if (!b) return; b.classList.toggle('activo', q > 0); b.style.setProperty('--q', q); b.lastChild.textContent = q > 0 && n ? n : ''; }
     empieza() {
       for (const k of this.V) { const T = TIPO[k]; if (T.mas) { this.gasta(k); this.mas = T.mas; } }
-      /* Primero la más larga y luego las de la pitonisa. */
-      for (const k of ['chivato', 'pitonisa']) if (this.V.includes(k)) this.cola.push(...Array(TIPO[k].ve).fill(k));
+      /* De la más larga a la más corta. */
+      for (const k of ['chivato', 'pitonisa', 'candil']) if (this.V.includes(k)) this.cola.push(...Array(TIPO[k].ve).fill(k));
       if (this.cola.length) { const van = new Set(this.cola); if (this.enseña()) van.forEach(k => this.gasta(k)); else this.cola = []; }
       if (this.V.length) { A.play('lucky'); this.pinta(); }
     }
@@ -218,8 +221,6 @@
     /* Se ha formado una palabra: si era la señalada, a por la siguiente. Si era otra, la señal vuelve. */
     buena(w) { if (!this.cola.length) return; if (this.pal === w) { this.cola.shift(); this.pal = null; this.pinta(); } if (this.cola.length) setTimeout(() => { if (this.op.on() && this.cola.length && !this.enseña()) { this.cola = []; this.pinta(); } }, 520); }
     enseña() { const L = this.op.larga(this.pal, TIPO[this.cola[0]].largo); if (!L) return false; this.pal = L[0]; this.op.pista(L[1]); return true; }
-    /* Llega una trampa. */
-    para() { const b = this.B.manton; if (!b || b.classList.contains('usado')) return false; this.gasta('manton'); return true; }
     fin() { this.op.reloj.classList.remove('helado'); this.barras.replaceChildren(); if (this.el) this.el.inert = true; }
   }
 
@@ -233,7 +234,7 @@
     A.play('level', 3); VB.fx.rain(50); VB.fx.confetti(innerWidth / 2, innerHeight * 0.4, 60, 560); await p; await quita(el);
   }
   /* La clase, ya en la partida y con el reloj parado: hay que usarlo y ver qué hace. Después sigue el nivel.
-     op: { el, para(sí), palabra(w) promesa, larga, pista(camino), trampa(), act }. */
+     op: { el, para(sí), palabra(w) promesa, larga, pista(camino) }. */
   async function clase(k, bol, op) {
     const T = TIPO[k], b = bol.B[k], viva = () => op.el.isConnected; if (!b) return; op.para(true); let g = null, foco = null, ancla = b;
     const situa = () => { if (!viva()) return removeEventListener('resize', situa); if (foco) { const a = op.el.getBoundingClientRect(), r = b.getBoundingClientRect(), z = VB.z || 1; Object.assign(foco.firstChild.style, { left: (r.left - a.left) / z - 7 + 'px', top: (r.top - a.top) / z - 7 + 'px', width: r.width / z + 14 + 'px', height: r.height / z + 14 + 'px' }); } if (g) cuelga(g, ancla, true); };
@@ -242,8 +243,7 @@
     if (!T.antes) {
       await new Promise(r => { foco = h('div.foco', {}, h('button', { type: 'button', 'aria-label': `${di('Toca aquí')}: ${di(T.n)}`, onclick: () => { bol.usa(k); if (b.classList.contains('usado')) r(); } })); op.el.append(foco); dice(b, di('Toca aquí')); foco.firstChild.focus({ preventScroll: true }); }); foco.remove(); foco = null; calla(); await wait(500); if (!viva()) return;
     }
-    if (k === 'manton') { dice(b); await wait(2400); if (!viva()) return; calla(); await op.trampa(); if (!viva()) return; await wait(1300); }
-    else if (!T.frio) {
+    if (!T.frio) {
       /* Una palabra marcada en el tablero, y solo vale esa: así se ve el efecto. */
       if (!T.ve) { const L = op.larga(null, 5); if (L) { bol.guia = L[0]; op.pista(L[1]); } } const w = T.ve ? bol.pal : bol.guia;
       if (w) { dice(b, di('Traza {0}', w.toUpperCase()), null); await op.palabra(w, () => { if (g) { g.classList.remove('no'); void g.offsetWidth; g.classList.add('no'); } }); calla(); await wait(900); }

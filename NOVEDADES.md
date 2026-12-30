@@ -1,7 +1,10 @@
 # Novedades
 
-## 23
+## 24
 Página de entrada nueva, con el juego a un toque. En Ajustes, qué datos guarda el juego. Todo preparado para las partidas en línea con servidor propio. Y si tu móvil está en otro idioma, el juego ya no se pasa al español la segunda vez que lo abres.
+
+## 23
+Pandereta, ramo y duende ahora chivan palabras en la partida, y una barra enseña lo que dura cada efecto. Llega el candil, una ventaja que enseña una palabra al empezar; los mantones que tenías se cambian por candiles. La pitonisa pasa a legendaria y el chivato, a épico.
 
 ## 22
 Los potenciadores y las ventajas se abren poco a poco en el camino, del nivel 2 al 36. Al llegar a su nivel te regalan unos cuantos y aprendes a usarlos en la propia partida, con el reloj parado. Los que ya tenías siguen abiertos.

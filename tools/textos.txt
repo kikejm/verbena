@@ -4465,14 +4465,6 @@ Schaff alle drei und du bekommst eine Ton-Piñata.
 Completa tutte e tre e vinci una pignatta di terracotta.
 Faz as três e ganhas uma pinhata de barro.
 
-¡El mantón la para!
-El mantó l'atura!
-The shawl blocks it!
-Le châle l'arrête !
-Das Tuch hält sie auf!
-Lo scialle la ferma!
-O xaile trava-a!
-
 Abanico
 Ventall
 Fan
@@ -4505,13 +4497,13 @@ Petze
 Spifferone
 Bufo
 
-Mantón
-Mantó
-Shawl
-Châle
-Tuch
-Scialle
-Xaile
+Candil
+Llumener
+Candle
+Bougie
+Kerze
+Candela
+Candeia
 
 Botijo
 Càntir
@@ -4537,13 +4529,13 @@ Tamburin
 Tamburello
 Pandeireta
 
-Todo vale el doble durante 15 segundos.
-Tot val el doble durant 15 segons.
-Everything counts double for 15 seconds.
-Tout compte double pendant 15 secondes.
-15 Sekunden lang zählt alles doppelt.
-Tutto vale il doppio per 15 secondi.
-Tudo vale o dobro durante 15 segundos.
+Te enseña dos palabras de cinco letras, una detrás de otra.
+T'ensenya dues paraules de cinc lletres, una darrere l'altra.
+Shows you two five-letter words, one after the other.
+Te montre deux mots de cinq lettres, l'un après l'autre.
+Zeigt dir zwei Wörter mit fünf Buchstaben, eins nach dem anderen.
+Ti mostra due parole di cinque lettere, una dopo l'altra.
+Mostra-te duas palavras de cinco letras, uma a seguir à outra.
 
 Pitonisa
 Pitonissa
@@ -4553,13 +4545,13 @@ Wahrsagerin
 Indovina
 Vidente
 
-Te enseña tres palabras largas, una detrás de otra.
-T'ensenya tres paraules llargues, una darrere l'altra.
-Shows you three long words, one after another.
-Te montre trois mots longs, l'un après l'autre.
-Zeigt dir drei lange Wörter, eins nach dem anderen.
-Ti mostra tre parole lunghe, una dopo l'altra.
-Mostra-te três palavras longas, uma a seguir à outra.
+Te enseña las tres palabras más largas, una detrás de otra.
+T'ensenya les tres paraules més llargues, una darrere l'altra.
+Shows you the three longest words, one after the other.
+Te montre les trois mots les plus longs, l'un après l'autre.
+Zeigt dir die drei längsten Wörter, eins nach dem anderen.
+Ti mostra le tre parole più lunghe, una dopo l'altra.
+Mostra-te as três palavras mais longas, uma a seguir à outra.
 
 Ramo
 Ram
@@ -4569,13 +4561,13 @@ Blumenstrauß
 Mazzo di fiori
 Ramo
 
-Tus 3 palabras siguientes de cinco letras o más valen el doble.
-Les teves 3 paraules següents de cinc lletres o més valen el doble.
-Your next 3 words of five letters or more count double.
-Tes 3 prochains mots de cinq lettres ou plus comptent double.
-Deine nächsten 3 Wörter ab fünf Buchstaben zählen doppelt.
-Le tue prossime 3 parole di cinque lettere o più valgono il doppio.
-As tuas 3 palavras seguintes de cinco letras ou mais valem o dobro.
+Te enseña una palabra larga, y vale el doble.
+T'ensenya una paraula llarga, i val el doble.
+Shows you a long word, and it's worth double.
+Te montre un mot long, et il compte double.
+Zeigt dir ein langes Wort, und es zählt doppelt.
+Ti mostra una parola lunga, e vale il doppio.
+Mostra-te uma palavra longa, e vale o dobro.
 
 Duende
 Follet
@@ -4585,13 +4577,13 @@ Kobold
 Folletto
 Duende
 
-Para el reloj 15 segundos y, mientras, todo vale el triple.
-Atura el rellotge 15 segons i, mentrestant, tot val el triple.
-Stops the clock for 15 seconds, and everything counts triple meanwhile.
-Arrête le chrono 15 secondes et, pendant ce temps, tout compte triple.
-Hält die Uhr 15 Sekunden an, und solange zählt alles dreifach.
-Ferma il tempo per 15 secondi e intanto tutto vale il triplo.
-Para o relógio 15 segundos e, entretanto, tudo vale o triplo.
+Te enseña la palabra más larga y, durante 10 segundos, todo vale el triple.
+T'ensenya la paraula més llarga i, durant 10 segons, tot val el triple.
+Shows you the longest word and, for 10 seconds, everything is worth triple.
+Te montre le mot le plus long et, pendant 10 secondes, tout compte triple.
+Zeigt dir das längste Wort, und 10 Sekunden lang zählt alles dreifach.
+Ti mostra la parola più lunga e, per 10 secondi, tutto vale il triplo.
+Mostra-te a palavra mais longa e, durante 10 segundos, tudo vale o triplo.
 
 Piñata de barro
 Pinyata de fang
@@ -4721,13 +4713,13 @@ Deine ersten 3 Wörter bringen je 1 Punkt mehr.
 Le tue prime 3 parole danno 1 punto in più.
 As tuas 3 primeiras palavras dão mais 1 ponto.
 
-Para la primera trampa que te lancen.
-Atura la primera trampa que et llancin.
-Blocks the first trick thrown at you.
-Arrête le premier piège qu'on te lance.
-Hält die erste Falle auf.
-Ferma la prima trappola che ti lanciano.
-Trava a primeira armadilha que te lançarem.
+Te enseña una palabra de seis letras nada más empezar.
+T'ensenya una paraula de sis lletres només començar.
+Shows you a six-letter word right at the start.
+Te montre un mot de six lettres dès le début.
+Zeigt dir gleich zu Beginn ein Wort mit sechs Buchstaben.
+Ti mostra subito una parola di sei lettere.
+Mostra-te uma palavra de seis letras logo ao começar.
 
 Te enseña la palabra más larga nada más empezar.
 T'ensenya la paraula més llarga només començar.
@@ -5033,13 +5025,13 @@ Zieh {0}
 Traccia {0}
 Traça {0}
 
-El reloj está parado. ¡Aprovecha!
-El rellotge està parat. Aprofita-ho!
-The clock has stopped. Make the most of it!
-Le chrono est arrêté. Profites-en !
-Die Uhr steht. Nutze es!
-L'orologio è fermo. Approfittane!
-O relógio está parado. Aproveita!
+El reloj está parado hasta que se gaste la barra.
+El rellotge està parat fins que es gasti la barra.
+The clock is stopped until the bar runs out.
+Le chrono est arrêté jusqu'à ce que la barre se vide.
+Die Uhr steht, bis der Balken leer ist.
+L'orologio è fermo finché la barra non si svuota.
+O relógio está parado até a barra se esgotar.
 
 ¡A por el nivel!
 A pel nivell!

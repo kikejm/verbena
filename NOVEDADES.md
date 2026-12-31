@@ -1,7 +1,10 @@
 # Novedades
 
-## 33
+## 34
 Página de entrada nueva, con el juego a un toque. En Ajustes, qué datos guarda el juego. Todo preparado para las partidas en línea con servidor propio. Y si tu móvil está en otro idioma, el juego ya no se pasa al español la segunda vez que lo abres.
+
+## 33
+La ficha de cada nivel enseña los sellos del chorizo y el jamón que ya has ganado. En la partida, el número de cada potenciador queda fuera del círculo, abajo a la derecha.
 
 ## 32
 La lección de El puente explica mejor lo que hay que hacer: unir los dos lados del tablero con las piedras.

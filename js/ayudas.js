@@ -74,7 +74,7 @@
   /* Cuelga un globo de algo: encima, o debajo si no cabe o se pide. En tableta todo va ampliado: se mide en pantalla y se coloca en la escala del juego. */
   function cuelga(g, b, abajo0) {
     if (!g.isConnected) document.querySelector('#app').append(g); g.style.animation = 'none'; const r = b.getBoundingClientRect(), m = g.getBoundingClientRect(), z = m.width / g.offsetWidth || 1, c = r.left + r.width / 2, x = Math.max(8, Math.min(innerWidth - m.width - 8, c - m.width / 2)), abajo = abajo0 || r.top - m.height - 14 < 8; g.style.animation = '';
-    g.style.left = x / z + 'px'; g.style.top = (abajo ? r.bottom + 12 : r.top - m.height - 12) / z + 'px'; g.style.setProperty('--x', (c - x) / z + 'px'); g.classList.toggle('abajo', abajo); return g;
+    g.style.left = x / z + 'px'; g.style.top = (abajo ? r.bottom + (b.closest('.bolsillo') ? 25 : 12) : r.top - m.height - 12) / z + 'px'; g.style.setProperty('--x', (c - x) / z + 'px'); g.classList.toggle('abajo', abajo); return g;
   }
   function explica(b, k, abajo0) {
     let t = 0, g = null, larga = false; const T = TIPO[k], fuera = () => { clearTimeout(t); if (g) g.remove(); g = null; };

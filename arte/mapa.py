@@ -383,14 +383,14 @@ def z11(M):         # Las hogueras: las Torres, dos fallas, el cauce con su puen
     for q in (-1, 1):
         for lo in (0, 1): tube('muelle', [(x, borde(x, q), .05) for x in X if M.dist(x, borde(x, q)) > .6 and (x > curva(M.z, .545) * W_ - W_ / 2) == bool(lo)], .13, bl, 4)
     g = F.hemisferic(t); g.location = (*pt(.155, .545), .06); g.scale = (.33,) * 3; M.oc.append((*pt(.155, .545), 1.3)); g = F.palau_arts(t); M.pon(g, .84, .635, .34, 1.35, -.1); g = F.museo(t, 8); M.pon(g, .10, .635, .30, .95, .05)
-    M.pon(F.torres_serranos(t), .17, .155, .40, 1.35, .06); M.pon(F.falla(t), .82, .325, .40, 1.05); M.pon(F.falla(t), .16, .84, .34, .95)
-    for tp, x, u, k in (('naranja', .84, .125, .52), ('petardo', .16, .345, .50), ('gato', .84, .785, .54)): M.pon(F.ninot(t, tp), x, u, k, .5)
+    M.pon(F.torres_serranos(t), .17, .155, .40, 1.35, .06); M.pon(F.falla(t, .55), .82, .325, .40, 1.05); M.pon(F.falla(t, .55), .16, .855, .34, .95)
+    for tp, x, u, k in (('naranja', .84, .095, .50), ('petardo', .16, .345, .50), ('gato', .84, .785, .54)): M.pon(F.ninot(t, tp), x, u, k, .5)
     def barraca():                                               # la casa de la huerta: blanca, con el tejado de paja muy empinado
         pa = Mat('paja', '#c89a4a', .9); pa.bump(pa.noise(14, 5, .7, stretch=(6, 1, 1)), .8, .05); w, d, h, c = 1.1, 1.5, 1.2, 3.1
         P = [box('muros', (0, 0, h / 2), (w * 2, d * 2, h), t.cal, .03), mesh('paja', [(-w - .16, -d - .12, h - .15), (w + .16, -d - .12, h - .15), (w + .16, d + .12, h - .15), (-w - .16, d + .12, h - .15), (0, -d - .12, c), (0, d + .12, c)], [(0, 4, 5, 3), (1, 2, 5, 4), (0, 1, 4), (2, 3, 5)], pa, False), plate('frente_b', [(-w + .1, h - .1), (w - .1, h - .1), (0, c - .35)], .06, t.cal, .01, 2, -d - .13), box('puerta_b', (0, -d - .02, .48), (.6, .08, .95), t.paint['azul'], .02), tube('cruz_b', [(0, -d - .1, c), (0, -d - .1, c + .5)], .035, t.wood, 3), tube('cruz_b', [(-.16, -d - .1, c + .33), (.16, -d - .1, c + .33)], .035, t.wood, 3)]; return group('barraca', P)
-    for x, u, a in ((.85, .925, .2), (.38, .925, -.2), (.86, .22, .15)): M.pon(barraca(), x, u, .36, .75, a)
+    for x, u, a in ((.85, .925, .2), (.38, .925, -.2), (.86, .165, .15)): M.pon(barraca(), x, u, .36, .75, a)
     cv = [('#ffd890', '#c08a40'), ('#ff9a8a', '#c85a50'), ('#ffb08a', '#c06a4a'), ('#fff0dc', '#c8a888'), ('#ffc8b8', '#c88070')]
-    for i, (x, u, w, h) in enumerate(((.14, .045, 2.6, 4.2), (.36, .03, 2.2, 3.4), (.85, .045, 2.6, 3.8), (.14, .265, 2.4, 4.2), (.37, .255, 2.2, 3.4), (.83, .43, 2.4, 3.8), (.60, .435, 2.2, 3.4), (.14, .43, 2.4, 3.8), (.86, .715, 2.4, 4.0), (.15, .73, 2.4, 3.8), (.14, .955, 2.4, 3.8))):
+    for i, (x, u, w, h) in enumerate(((.14, .012, 2.6, 4.2), (.36, .008, 2.2, 3.4), (.85, .012, 2.6, 3.8), (.14, .275, 2.4, 4.2), (.60, .425, 2.2, 3.4), (.14, .42, 2.4, 3.8), (.86, .715, 2.4, 4.0), (.13, .965, 2.4, 3.6))):
         if M.libre(*pt(x, u), .3): M.pon(F.casa_marina(t, 0, 0, w, 2.0, h, 0, *cv[i % 5], 2, 2, False, True, i), x, u, .36, .85, rn.uniform(-.2, .2))
     for cx, cu in ((.62, .855), (.64, .175)):                     # naranjal en hileras
         for i in range(3):
@@ -399,7 +399,7 @@ def z11(M):         # Las hogueras: las Torres, dos fallas, el cauce con su puen
                 if M.libre(x, y, .24): M.arbol(x, y, .40, n=300); M.oc.append((x, y, .28))
     M.mas = lambda x, y: M.arbol(x, y, rn.uniform(.40, .50), n=340)
     M.reparte(20, .34, M.mas); guirnalda(M, (.50, .09), (.95, .085), tipo='luz', n=14); guirnalda(M, (.07, .30), (.49, .305), tipo='farol'); guirnalda(M, (.52, .385), (.95, .38), tipo='luz', n=14); guirnalda(M, (.06, .69), (.47, .69), tipo='luz', n=14); guirnalda(M, (.52, .755), (.95, .75), tipo='farol'); M.rocas(8); M.matas(620, ('#4a7a3a', '#7aa04a', '#a8c060'), ('#ffffff', '#ff7a1a', '#ff5a8a')); luces_senda(M); confetti(420, ((-5, 5), (0, S_ / SP)))
-    for x, u, w in ((.17, .115, 60), (.82, .285, 60), (.16, .80, 50), (.84, .60, 60), (.155, .50, 40)): p = pt(x, u); area((*p, 2.6), (p[0], p[1] + 1.4, .6), 1., w, '#ffc890')
+    for x, u, w in ((.17, .115, 60), (.82, .285, 60), (.16, .80, 50), (.84, .60, 60), (.155, .50, 40)): p = pt(x, u); area((*p, 2.6), (p[0], p[1] + 1.4, .6), 1., w, '#ffc890').visible_glossy = False
 
 
 def z12(M):         # El palacio: el patio de la fuente de leones, el estanque largo, las torres rojas con su muralla, los jardines de surtidores y los cipreses
@@ -457,6 +457,7 @@ def lados(M):
         elif z == 8 and abs(u - .52) < .12: continue          # ahí va el Tajo
         elif z == 9 and abs(u - .27) < .12: continue          # ahí va el río
         elif z == 11 and abs(u - .545) < .12 or z == 12 and abs(u - .485) < .10: continue
+        elif z == 10 and i in (1, 2, 7): x_, y_ = pt(x + (.05 if i == 2 else -.07), u + .035); g = movil('corte', barca(t, ('rojo', 'verde', 'azul')[i % 3]), (0, 0, .3), m='barca'); g.rotation_euler.z = rn.uniform(-.8, .8); g.location = (x_, y_, .02); g.scale = (.46,) * 3          # ahí hay agua: barcas, no casas
         elif z in (10, 11):
             import fiestas as F; q = [('#ffe08a', '#c89a40'), ('#ff9a8a', '#c85a50'), ('#9ad4f0', '#4a8ab0') if z == 10 else ('#ffb08a', '#c06a4a'), ('#fff6e6', '#d0b890'), ('#ffb8cc', '#c87a90')][i % 5]; M.pon(F.casa_marina(t, 0, 0, 2.4, 2., 3.4 + .4 * (i % 3), 0, *q, 2, 2, z == 10 and i % 3 == 0, True, i), x, u, .36, .85)
         elif z == 12:
@@ -472,7 +473,7 @@ def lados(M):
             for _ in range(3): M.reparte(1, .42, lambda x, y: (lambda g: (setattr(g, 'location', Vector((x, y, 0))), setattr(g, 'scale', (.42,) * 3)))(sombrilla(t, rn.choice(['rojo', 'azul', 'ocre']))))
     if z in (6, 11, 12):
         for x in (-6.8, 6.8):
-            for i in range(5): area((x, S_ / SP * (i + .5) / 5, 3.2), (x, S_ / SP * (i + .5) / 5, 0), 1.6, 22, '#ffb45a')
+            for i in range(5): area((x, S_ / SP * (i + .5) / 5, 3.2), (x, S_ / SP * (i + .5) / 5, 0), 1.6, 22, '#ffb45a').visible_glossy = False          # que no se vea el foco en el agua
 
 
 def pinta_lados(M, out, W, H, md):
@@ -480,7 +481,9 @@ def pinta_lados(M, out, W, H, md):
     from PIL import Image
     import vida, revelado; antes = len(vida.MOV); lados(M); nuevas = vida.MOV[antes:]; b = out[:-4]; S = bpy.context.scene; q = S.render; an = round(W * (LADO + SOLAPE)); T = W + 2 * round(W * LADO); q.resolution_x, q.resolution_y = T, H; bpy.context.view_layer.update(); vida.esconde(); q.use_border = q.use_crop_to_border = True; q.border_min_y, q.border_max_y = 0, 1; o = Image.new('RGB', (an * 2, H))
     for i, (x0, x1) in enumerate(((0, an / T), (1 - an / T, 1))): q.border_min_x, q.border_max_x = x0, x1; crudo(f'{b}-t{i}.exr'); revelado.revela(f'{b}-t{i}', md); o.paste(Image.open(f'{b}-t{i}.png').convert('RGB').resize((an, H)), (i * an, 0)); os.remove(f'{b}-t{i}.png')
-    o.save(out); q.use_border = False; vida.esconde(False); q.resolution_x, q.resolution_y = W, H; todas = vida.MOV; vida.MOV = nuevas; Q = vida.datos(W, H); vida.MOV = todas; json.dump(Q, open(b + '.json', 'w')); k = .36; w, h = round(T * k), round(H * k); q.resolution_x, q.resolution_y = w, h; vida.esconde(); vida.mascara(b + '-v', w, h); m = Image.open(b + '-v.png'); a = round(an * k); n = Image.new('RGB', (a * 2, h)); n.paste(m.crop((0, 0, a, h)), (0, 0)); n.paste(m.crop((w - a, 0, w, h)), (a, 0)); n.save(b + '-v.png'); print('HECHO', b, len(Q), flush=True)
+    o.save(out); q.use_border = False; vida.esconde(False); q.resolution_x, q.resolution_y = W, H; todas = vida.MOV; vida.MOV = nuevas; Q = vida.datos(W, H); q.resolution_x = T; L_ = vida.cortes(b, W, H, md); q.resolution_x = W; vida.MOV = todas; d = round(W * LADO) / W
+    for c in L_: g = T / W; c['b'] = [round(v - d * (j % 2 == 0), 5) for j, v in enumerate(c['b'])]; c['c'][0] = round(c['c'][0] * g - d, 5)
+    json.dump(Q + L_, open(b + '.json', 'w')); k = .36; w, h = round(T * k), round(H * k); q.resolution_x, q.resolution_y = w, h; vida.esconde(); vida.mascara(b + '-v', w, h); m = Image.open(b + '-v.png'); a = round(an * k); n = Image.new('RGB', (a * 2, h)); n.paste(m.crop((0, 0, a, h)), (0, 0)); n.paste(m.crop((w - a, 0, w, h)), (a, 0)); n.save(b + '-v.png'); print('HECHO', b, len(Q), flush=True)
 
 
 if __name__ == '__main__':
@@ -489,5 +492,8 @@ if __name__ == '__main__':
     S.render.use_persistent_data = S.render.use_persistent_data and z < 10; M = Mapa(z); globals()['z%d' % z](M)
     if z > 9 and sys.argv[5:] == ['lados']: lados_ = lados; lados = lambda M: (lados_(M), __import__('fiestas').cierra())
     elif z > 9: __import__('fiestas').cierra()
+    if z == 11:                      # los focos de adorno no se reflejan en el agua
+        for o in S.objects:
+            if o.type == 'LIGHT' and o.data.type == 'AREA' and o.data.size < 4: o.visible_glossy = False
     ca = D.cameras.new('cam'); ca.type = 'ORTHO'; ca.sensor_fit = 'VERTICAL'; ca.ortho_scale = S_; ca.clip_end = 200; o = D.objects.new('cam', ca); S.collection.objects.link(o); S.camera = o; cy = S_ / 2 / SP; o.rotation_euler = (math.pi / 2 - PIT, 0, 0); o.location = (0, cy - CP * 60, SP * 60)
     S.render.film_transparent = False; pinta_lados(M, out, W, round(W * ALTO), md) if sys.argv[5:] == ['lados'] else todo(out, W, round(W * ALTO), 360, md)

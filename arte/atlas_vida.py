@@ -21,11 +21,11 @@ for f in sorted(glob.glob(f'{R}/*.png')):
     if k.endswith('-v'):
         if k.startswith(('plaza-', 'lomas-')): noche(k[:-2], Image.open(f).convert('RGB'))
         k = k[:-2]; im = Image.open(f).convert('RGB'); guarda(im, f'img/mapa/v{k[1:]}.webp' if k[0] == 'z' else f'img/mapa/w{k[1:]}.webp' if k[0] == 'l' and k[1:].isdigit() else f'img/plaza/vida-{k}.webp', quality=70)
-    elif re.search(r'-c\d+$', k): it.append((re.sub(r'-c(\d+)$', r'-\1', k), Image.open(f).convert('RGBA'), 0, 0, 1))
+    elif re.search(r'-c\d+$', k): it.append((re.sub(r'^l(\d+)-c(\d+)$', lambda m: f'z{m[1]}-{100 + int(m[2])}', re.sub(r'-c(\d+)$', r'-\1', k) if k[1:2].isalpha() or k[0] != 'l' else k), Image.open(f).convert('RGBA'), 0, 0, 1))
     elif k[0] in 'zl' and k[1:].isdigit(): guarda(Image.open(f).convert('RGB').filter(afila), f'img/mapa/{k}.webp', quality=84)
     elif k.startswith(('plaza-', 'lomas-')) and not k.endswith('-plaza'): guarda(Image.open(f).convert('RGBA').filter(afila), f'img/plaza/{k}.webp', quality=85, alpha_quality=90)
     elif k.startswith('nube_'): im = Image.open(f).convert('RGBA'); it.append((k, im.resize((520, round(520 * im.height / im.width)), Image.LANCZOS), -260, -160, 100))
-    if os.path.exists(f[:-4] + '.json') and not k.endswith('-v'): q = json.load(open(f[:-4] + '.json')); k = 'z' + k[1:] if k[0] == 'l' and k[1:].isdigit() else k; V.update({k: V.get(k, []) + q} if q else {})
+    if os.path.exists(f[:-4] + '.json') and not k.endswith('-v'): q = json.load(open(f[:-4] + '.json')); [c.update(i=100 + c['i']) for c in q if k[0] == 'l' and k[1:].isdigit() and c['k'] == 'corte']; k = 'z' + k[1:] if k[0] == 'l' and k[1:].isdigit() else k; V.update({k: V.get(k, []) + q} if q else {})
 if SUMA:                  # las piezas de antes salen del atlas, tal cual
     viejo = Image.open(f'{P}/img/vivas.webp').convert('RGBA'); A = json.loads(open(f'{P}/js/arte-vida.js').read().split('=', 1)[1].strip().rstrip(';')); nuevas = {k for k, *_ in it}
     for k, q in A.items():

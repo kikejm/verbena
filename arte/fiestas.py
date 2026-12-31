@@ -17,7 +17,10 @@ def junta(P): return fundir(group('molde', P))
 def cierra():
     """Pasa a malla todas las curvas a la vista. Con tantas piezas, Blender 5.3 se cae a veces al renderizar si quedan curvas sueltas."""
     s = bpy.context.scene; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); N = [(o, D.meshes.new_from_object(o.evaluated_get(dg)), o.matrix_world.copy()) for o in s.objects if o.type == 'CURVE' and not o.hide_render]
-    for o, me, W in N: n = D.objects.new(o.name + '_m', me); s.collection.objects.link(n); n.matrix_world = W; o.hide_render = True
+    for o, me, W in N: n = D.objects.new(o.name + '_m', me); s.collection.objects.link(n); n.parent = o.parent; n.matrix_world = W          # hija del mismo grupo: así se mueve y se esconde con su pieza
+    for o, *_ in N:
+        if o.children: o.hide_render = True
+        else: D.objects.remove(o)
     bpy.context.view_layer.update()
 
 
@@ -452,13 +455,13 @@ def torres_serranos(t):
     return group('serranos', P)
 
 
-def fallera(t):
-    """La reina de la falla: moño y rodetes con peinetas doradas, manteleta de encaje y falda de seda floreada."""
+def fallera(t, alza=0.):
+    """La reina de la falla: moño y rodetes con peinetas doradas, manteleta de encaje y falda de seda floreada. alza: cuánto levanta la cara, para verla desde arriba."""
     pi = cer('carne_f', '#ffc8a4'); pe = cer('pelo_f', '#4a2418'); oro = Mat('oro_k', '#ffc43a', .22, metal=1.); bl = cer('blanco_k', '#ffffff'); ne = cer('negro_k', '#241a30'); ro = cer('rojo_k', '#ee2038'); se = Mat('seda', '#1fb0b8', .22, coat=.8, coatr=.06)
     v = se.node('TexVoronoi'); v.inputs['Scale'].default_value = 3.1; se.l.new(se.coord('Object'), v.inputs['Vector']); fl = se.ramp(v.outputs['Distance'], [(.20, 1.), (.25, 0.)]); co = se.ramp(v.outputs['Distance'], [(.07, '#ffd23f'), (.10, '#ff4a7a'), (.19, '#ffb0c4')]); se.set('Base Color', se.mix(fl, se.mix(se.ramp(se.noise(5, 5), [(.45, 0.), (.55, .5)]), '#12909c', '#3ccac0'), co))
     P = [lathe('falda_f', [(.0, 0), (1.12, 0), (1.18, .06), (1.10, .35), (.92, .78), (.62, 1.18), (.34, 1.42), (.24, 1.50)], se, 48, 60, lambda a, v, r, z: (r * (1 + .035 * math.sin(a * 14) * max(0, 1 - z / 1.4)), z)), tube('orla_f', [(math.cos(a) * (1.17 + .035 * math.sin(a * 14)), math.sin(a) * (1.17 + .035 * math.sin(a * 14)), .10) for a in np.linspace(0, TAU, 90, endpoint=False)], .045, oro, 4, None, True), plate('delantal', [tuple(q) for q in smooth_path([(-.16, 1.44), (.16, 1.44), (.42, .9), (.52, .42), (.28, .28), (0, .24), (-.28, .28), (-.52, .42), (-.42, .9), (-.16, 1.44)], 50)[:-1]], .05, bl, .012, 2)]
     P[-1].rotation_euler.x = math.pi / 2 - .62; P[-1].location = (0, -1.16, .02); P[-1].hide_render = True
-    P += [lathe('torso', [(.0, 1.44), (.235, 1.46), (.25, 1.62), (.33, 1.86), (.31, 2.02), (.15, 2.12), (.10, 2.20), (.0, 2.2)], se, 32, 0), lathe('manteleta', [(.35, 1.80), (.37, 1.84), (.34, 2.02), (.17, 2.13), (.15, 2.12)], bl, 32, 0), tube('encaje', [(math.cos(a) * .36, math.sin(a) * .34, 1.82 + .02 * math.cos(a * 20)) for a in np.linspace(0, TAU, 60, endpoint=False)], .025, oro, 3, None, True), lathe('cuello', [(.10, 2.08), (.095, 2.3), (.0, 2.3)], pi, 20, 0)]
+    P += [lathe('torso', [(.0, 1.44), (.235, 1.46), (.25, 1.62), (.33, 1.86), (.31, 2.02), (.15, 2.12), (.10, 2.20), (.0, 2.2)], se, 32, 0), lathe('manteleta', [(.35, 1.80), (.37, 1.84), (.34, 2.02), (.17, 2.13), (.15, 2.12)], cer('manton_f', '#ff6a9a') if alza else bl, 32, 0), tube('encaje', [(math.cos(a) * .36, math.sin(a) * .34, 1.82 + .02 * math.cos(a * 20)) for a in np.linspace(0, TAU, 60, endpoint=False)], .025, oro, 3, None, True), lathe('cuello', [(.10, 2.08), (.095, 2.3), (.0, 2.3)], pi, 20, 0)]
     P += [ball('cabeza', (0, 0, 2.62), (.40, .37, .42), pi, 5), ball('melena', (0, .07, 2.72), (.425, .37, .41), pe, 5), ball('mono', (0, .36, 2.86), .24, pe, 4), ball('nariz_f', (0, -.385, 2.58), (.045, .05, .045), pi, 3), tube('boca_f', [(-.11, -.345, 2.45), (0, -.375, 2.41), (.11, -.345, 2.45)], .028, ro, 4, [.4, 1.3, .4])]
     for q in (-1, 1):
         P += [ball('ojo_f', (q * .15, -.335, 2.66), (.075, .04, .095), bl, 3), ball('iris', (q * .145, -.365, 2.65), (.045, .025, .06), ne, 3), ball('brillo', (q * .125, -.388, 2.68), .014, bl, 2), tube('ceja_f', [(q * .07, -.355, 2.80), (q * .16, -.345, 2.835), (q * .25, -.29, 2.79)], .016, pe, 3), ball('mof_f', (q * .25, -.285, 2.52), (.075, .03, .06), cer('rosa_f', '#ff8a8a'), 3)]
@@ -466,7 +469,11 @@ def fallera(t):
     R_ = [(-.30, 0), (.30, 0), (.40, .28), (.24, .42), (0, .50), (-.24, .42), (-.40, .28)]; o = plate('peineta', [tuple(q) for q in smooth_path(R_ + [R_[0]], 40)[:-1]], .05, oro, .015, 3, .20, [[(x + math.cos(a) * .045, .24 + .06 * (abs(x) < .1) + math.sin(a) * .07) for a in np.linspace(0, TAU, 12, endpoint=False)] for x in (-.22, -.08, .08, .22)]); o.location.z = 2.98; P.append(o)
     for i in range(9):                                                                       # abanico
         a = math.radians(20 + i * 17.5); P.append(plate('varilla_a', [(0, 0), (math.cos(a - .15) * .52, math.sin(a - .15) * .52), (math.cos(a) * .55, math.sin(a) * .55), (math.cos(a + .15) * .52, math.sin(a + .15) * .52)], .02, (ro, cer('cinta_k', '#ffd23f'))[i % 2], .004, 1, -.50 - .006 * i)); P[-1].location.z = 1.60; P[-1].location.x = .30
-    P.append(tube('banda', [(-.27, -.16, 2.02), (-.06, -.33, 1.80), (.20, -.27, 1.55)], .055, ro, 4, [1, 1.1, 1])); return group('fallera', P)
+    P.append(tube('banda', [(-.27, -.16, 2.02), (-.06, -.33, 1.80), (.20, -.27, 1.55)], .055, ro, 4, [1, 1.1, 1]))
+    if alza:
+        ca = [o for o in P if o.name.split('.')[0] in ('cabeza', 'melena', 'mono', 'nariz_f', 'boca_f', 'ojo_f', 'iris', 'brillo', 'ceja_f', 'mof_f', 'rodete', 'peineta_l', 'pendiente', 'perla', 'peineta')]
+        g = group('testa', ca); g.rotation_euler.x = -alza; g.location = (0, -.10 - 2.3 * math.sin(alza), 2.36 - 2.3 * math.cos(alza)); P = [o for o in P if o not in ca] + [g]
+    return group('fallera', P)
 
 
 def llama_f(c, h, seed, r=.3):
@@ -493,13 +500,13 @@ def ninot(t, tipo):
     return group('ninot', P)
 
 
-def falla(t):
+def falla(t, alza=0.):
     """El monumento de cartón piedra: basa de escenas, llamas rizadas, la fallera arriba y los ninots alrededor."""
     cs = [cer('fa%d' % i, c) for i, c in enumerate(('#ff5a2a', '#ffb020', '#ff3a7a', '#8a4ae0', '#1fa8d8', '#ffe08a'))]; bl = cer('blanco_k', '#ffffff'); oro = Mat('oro_k', '#ffc43a', .22, metal=1.); P = [lathe('zoc_f', [(.0, 0), (1.75, 0), (1.75, .14), (1.62, .20), (.0, .20)], cs[4], 40, 0), lathe('zoc_f2', [(.0, .18), (1.45, .18), (1.45, .34), (1.35, .40), (.0, .40)], bl, 40, 0), lathe('copa_f', [(.95, .38), (1.05, .50), (.72, .85), (.62, 1.15), (.80, 1.5), (1.22, 1.82), (1.30, 1.95), (1.18, 2.05), (.0, 2.05)], cs[3], 48, 50, lambda a, v, r, z: (r * (1 + .05 * math.sin(a * 9 + z * 3.2)), z))]
     P += [tube('voluta', [(math.sin(a) * (.95 + .75 * math.sin(u * 2.4)) , -math.cos(a) * (.95 + .75 * math.sin(u * 2.4)), .42 + 1.55 * u) for u in np.linspace(0, 1, 9)] + [(math.sin(a) * 1.75, -math.cos(a) * 1.75, 1.98), (math.sin(a) * 1.92, -math.cos(a) * 1.92, 1.82), (math.sin(a) * 1.80, -math.cos(a) * 1.80, 1.70)], .10, oro if i % 2 else cs[1], 6, [1.1] * 9 + [.9, .6, .3]) for i, a in enumerate(np.linspace(0, TAU, 8, endpoint=False) + .2)]
     P += [tube('borde_f', [(math.cos(a) * 1.28, math.sin(a) * 1.28, 1.98) for a in np.linspace(0, TAU, 60, endpoint=False)], .07, oro, 5, None, True)]
     for i, (a, h, k) in enumerate(((-1.10, 2.6, 0), (1.05, 2.9, 1), (-.62, 3.5, 2), (.55, 3.8, 0), (0, 4.4, 1), (-1.5, 1.8, 1), (1.5, 1.9, 2), (.26, 3.1, 5), (-.28, 3.2, 5))): o = llama_f(cs[k], h, i, .26); o.location = (a * .95, .72 + .12 * (i % 3), 1.95); P.append(o)
-    f = fallera(t); f.location = (0, -.12, 2.02); f.scale = (1.02,) * 3; P.append(f)
+    f = fallera(t, alza); f.location = (0, -.12, 2.02); f.scale = (1.02,) * 3; P.append(f)
     for tp, a, r, k in (('naranja', -.55, 2.0, .92), ('petardo', .52, 2.0, .90), ('gato', -.02, 2.15, .88)): g = ninot(t, tp); g.location = (math.sin(a) * r, -math.cos(a) * r, .0); g.rotation_euler.z = a * .7; g.scale = (k,) * 3; P.append(g)
     for i, a in enumerate(np.linspace(-1.2, 1.2, 7)): P.append(ball('luna_f', (math.sin(a) * 1.03, -math.cos(a) * 1.03, .62), .10, cs[i % 3], 3))
     return group('falla', P)

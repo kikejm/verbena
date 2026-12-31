@@ -35,13 +35,20 @@
   /* El espejo: palabras corrientes del tablero que también se leen al revés. */
   const reves = (letters, path) => path.map(i => letters[i]).reverse().join('');
   const espejos = b => { let n = 0; for (const [, p] of b.words) if (VB.dict.has(reves(b.letters, p))) n++; return n; };
-  /* Tablero de cada modo. El espejo busca uno con bastantes palabras de ida y vuelta: prueba semillas en orden, así sale el mismo en todos los móviles. */
+  /* El puente: cuántas palabras corrientes tocan la orilla más pobre; cero si con las de todo el tablero no hay paso de un lado al otro. */
+  function orillas(b) {
+    const { k, nb, cells } = VB.board.layout(b.letters.length), S = new Set(); let izq = 0, der = 0;
+    for (const [, p] of b.words) { p.forEach(i => S.add(i)); if (p.some(i => !cells[i].c)) izq++; if (p.some(i => cells[i].c === k - 1)) der++; }
+    const van = [...S].filter(i => !cells[i].c), visto = new Set(van); for (let q = 0; q < van.length; q++) for (const j of nb[van[q]]) if (S.has(j) && !visto.has(j)) { visto.add(j); van.push(j); }
+    return van.some(i => cells[i].c === k - 1) ? Math.min(izq, der) : 0;
+  }
+  /* Tablero de cada modo. El puente busca uno que se pueda cruzar, con varias palabras en cada orilla. El espejo busca uno con bastantes palabras de ida y vuelta: prueba semillas en orden, así sale el mismo en todos los móviles. */
   const VISTOS = new Map();
   function tablero(mode, seed, opt) {
     /* En las salas con árbitro el tablero llega ya hecho (tab). «ciego»: sin buscar qué palabras esconde, que quien arbitra no lo necesita. */
     if (opt.tab) return { letters: opt.tab.slice(), words: opt.ciego ? new Map() : VB.dict.solve(opt.tab, VB.board.layout(opt.tab.length).nb, true), star: '' };
-    const o = { size: opt.size, igual: opt.igual }; if (mode !== 'espejo') return VB.board.make(seed, o); const id = [seed, o.size, o.igual, VB.dict.cur].join(); if (VISTOS.has(id)) return VISTOS.get(id); if (VISTOS.size > 7) VISTOS.clear(); const b = VB.board.make(seed, o); let mejor = b, n = espejos(b); const quiere = Math.round(8 * Math.sqrt(b.letters.length / 16));
-    for (let k = 1; k < 10 && n < quiere; k++) { const c = VB.board.make(seed + 7393 * k, o), m = espejos(c); if (m > n) { mejor = c; n = m; } } VISTOS.set(id, mejor); return mejor;
+    const o = { size: opt.size, igual: opt.igual }; if (mode !== 'espejo' && mode !== 'puente') return VB.board.make(seed, o); const id = [mode, seed, o.size, o.igual, VB.dict.cur].join(); if (VISTOS.has(id)) return VISTOS.get(id); if (VISTOS.size > 7) VISTOS.clear(); const b = VB.board.make(seed, o), puente = mode === 'puente', cuenta = puente ? orillas : espejos; let mejor = b, n = cuenta(b); const quiere = puente ? 5 : Math.round(8 * Math.sqrt(b.letters.length / 16));
+    for (let k = 1; k < (puente ? 40 : 10) && n < quiere; k++) { const c = VB.board.make(seed + 7393 * k, o), m = cuenta(c); if (m > n) { mejor = c; n = m; } } VISTOS.set(id, mejor); return mejor;
   }
   const LUCKY = 12, TILE = 3, CIERRE = 3;
   /* Banderines con más de dos: dos bandos iguales. Los sortea la semilla sobre una clave que es la misma en todos los móviles. Con impares falta uno. */

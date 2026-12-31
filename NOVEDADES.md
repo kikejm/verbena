@@ -1,7 +1,10 @@
 # Novedades
 
-## 34
+## 35
 Página de entrada nueva, con el juego a un toque. En Ajustes, qué datos guarda el juego. Todo preparado para las partidas en línea con servidor propio. Y si tu móvil está en otro idioma, el juego ya no se pasa al español la segunda vez que lo abres.
+
+## 34
+Los tableros de El puente siempre se pueden cruzar. Y si en una misma partida tocan la lección del modo y la de un potenciador, la segunda ya no te pide trazar otra palabra. En la portada, el reto del día y el entrenamiento dicen su nombre al entrar.
 
 ## 33
 La ficha de cada nivel enseña los sellos del chorizo y el jamón que ya has ganado. En la partida, el número de cada potenciador queda fuera del círculo, abajo a la derecha.

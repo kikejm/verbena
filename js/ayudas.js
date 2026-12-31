@@ -251,13 +251,14 @@
     if (!T.antes) {
       await new Promise(r => { foco = h('div.foco', {}, h('button', { type: 'button', 'aria-label': `${di('Toca aquí')}: ${di(T.n)}`, onclick: () => { bol.usa(k); if (b.classList.contains('usado')) r(); } })); op.el.append(foco); dice(b, di('Toca aquí')); foco.firstChild.focus({ preventScroll: true }); }); foco.remove(); foco = null; calla(); await wait(500); if (!viva()) return;
     }
-    if (!T.frio) {
+    if (!T.frio && !(op.sinTrazo && T.ve)) {
       /* Una palabra marcada en el tablero, y solo vale esa: así se ve el efecto. */
       if (!T.ve) { const L = op.larga(null, 5); if (L) { bol.guia = L[0]; op.pista(L[1]); } } const w = T.ve ? bol.pal : bol.guia;
       if (w) { dice(b, di('Traza {0}', w.toUpperCase()), null); await op.palabra(w, () => { if (g) { g.classList.remove('no'); void g.offsetWidth; g.classList.add('no'); } }); calla(); await wait(900); }
     }
     if (!viva()) return; calla(); S.tu[k] = 2; guarda(); op.para(false); op.sigue();
     if (T.frio) { dice(op.reloj, null, di('El reloj está parado hasta que se gaste la barra.')); await wait(2600); calla(); }
+    else if (op.sinTrazo && T.ve) { dice(b, null); await wait(2600); calla(); }
     removeEventListener('resize', situa);
   }
   VB.ayudas = { regala, EN, abierto, estreno, presenta, clase, probs, TIPO, IDS, PINATA, CAL, NIVELES, S, da, abre, mision, nivel, nuevas, pendientes, recoge, hoja, saluda, rompe, entrega, boton, pantalla, mochila, Bolsillo, img };

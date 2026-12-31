@@ -37,7 +37,7 @@ const P = {
   },
   async 'puente y tranvía: piedras, peajes y filas que se mueven'() {
     await Promise.all(['puente', 'tranvia'].map(async mode => {
-      const [a, b] = await mesa(2); a.di({ ...conf, dur: 16, plan: [mode] }); for (const m of [a, b]) await m.hasta(x => x.g.ph === 'round'); await pasa(a.g); const F = new VB.rules.Field(mode, a.g.seed, { tab: a.g.tab }), K = new VB.rules.Compas(); let n = 0, pts = 0, ult = 0, cruces = 0, dobles = 0, corte = false;
+      const [a, b] = await mesa(2); a.di({ ...conf, dur: 16, plan: [mode] }); for (const m of [a, b]) await m.hasta(x => x.g.ph === 'round'); await pasa(a.g); assert.deepEqual(a.g.tab, VB.rules.tablero(mode, a.g.seed, { size: 16 }).letters, mode + ': el árbitro reparte el mismo tablero que saldría en un móvil'); const F = new VB.rules.Field(mode, a.g.seed, { tab: a.g.tab }), K = new VB.rules.Compas(); let n = 0, pts = 0, ult = 0, cruces = 0, dobles = 0, corte = false;
       while (a.ahora() < 15000) {
         const s = Math.floor(a.ahora()), t = s / 1000; F.mueve(t); const ya = F.used('x'), S = F.piedras.x || new Set(), nuevas = w => w[1].filter(i => !S.has(i)).length, L = [...F.words].filter(([w]) => !ya.has(w)), W = mode === 'puente' ? L.sort((x, y) => nuevas(y) - nuevas(x))[0] : L.find(w => F.judge(w[1], t, K.level, 'x').extra === 'via') || L[n % Math.max(1, L.length)]; if (!W) { await espera(200); continue; }
         K.tick(t - ult); ult = t; const j = F.judge(W[1], t, K.level, 'x'); assert.ok(j.ok); K.add(j.n); a.palabra(W[1], s); const r = F.apply(W[1], j.word, 'x', t); n++; pts += j.pts + (r.peaje || 0); if (r.cruce) cruces++; if (j.extra === 'via') dobles++;

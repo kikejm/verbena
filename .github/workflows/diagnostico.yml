@@ -10,7 +10,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [igual, sinfondo, sinsombra, sincapa, singl]
+        include:
+          - { v: swangle1, gpu: swangle_indirect }
+          - { v: swangle2, gpu: swangle_indirect }
+          - { v: lavapipe, gpu: lavapipe }
+          - { v: guest, gpu: guest }
+          - { v: sinsombra, gpu: swiftshader_indirect }
+          - { v: igual, gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@v4
       - name: Variante
@@ -41,7 +47,7 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
           script: bash ./android/prueba/diag.sh "$PWD/android/build/outputs/apk/web/debug/verbena-web-debug.apk"
       - if: always()
         run: sudo dmesg | tail -15; free -m

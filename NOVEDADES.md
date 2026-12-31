@@ -1,7 +1,10 @@
 # Novedades
 
-## 29
+## 30
 El camino llega a 120 niveles con tres sitios nuevos: el carnaval, junto al mar y lleno de caretas; las hogueras, con sus figuras gigantes y sus fuegos artificiales, y el palacio, de noche, con su patio de los leones y la sierra nevada detrás. Cada uno trae su música, su jefe, sus premios y su modo de juego: las caretas, el fuego y el espejo.
+
+## 29
+Los pueblos salen completos: las aspas de los molinos, las norias de la feria, los barcos del puerto y el tranvía ya están en la pantalla de carga. Y los molinos y las norias del fondo, que se veían sin aspas ni rueda, ahora también giran.
 
 ## 28
 Al abrir el juego, una pantalla de carga lo deja todo listo para que vaya fluido. El reto del día tiene su calendario en la portada, con tu racha. El fondo del menú es el pueblo por el que vas; elige otro en tu perfil. Y el chorizo del camino estrena sello en la tarjeta.

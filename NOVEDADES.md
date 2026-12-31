@@ -1,5 +1,8 @@
 # Novedades
 
+## 29
+El fondo del menú es ahora el del pueblo por el que vas en el camino. Y en tu perfil puedes elegir otro entre los que ya has abierto.
+
 ## 26
 Banderines tiene reglas nuevas. Solo marca azulejos quien dice primero una palabra; repetirla da la mitad de puntos. El azulejo es de quien más marcas lleva y con tres se cierra, con un filete dorado. Con más de dos jugadores se juega en dos bandos, y si sois impares un personaje completa el que falta.
 

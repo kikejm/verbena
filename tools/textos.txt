@@ -5098,3 +5098,27 @@ Elles s’ouvrent au niveau {0} du chemin.
 Sie öffnen sich in Level {0} des Weges.
 Si sbloccano al livello {0} del percorso.
 Abrem no nível {0} do caminho.
+
+Fondo del menú
+Fons del menú
+Menu background
+Fond du menu
+Menühintergrund
+Sfondo del menu
+Fundo do menu
+
+Predeterminado
+Predeterminat
+Default
+Par défaut
+Standard
+Predefinito
+Predefinido
+
+Se abre en el nivel {0} del camino
+S’obre al nivell {0} del camí
+Unlocks at level {0} of the trail
+S’ouvre au niveau {0} du chemin
+Öffnet sich in Level {0} des Weges
+Si sblocca al livello {0} del percorso
+Abre no nível {0} do caminho

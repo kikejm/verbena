@@ -1,7 +1,7 @@
 """Lo que se mueve en el mapa y en los escenarios.
 Las piezas móviles no se pintan en el fondo: se apunta dónde van (JSON) o se recortan aparte.
 Y una máscara dice qué se mece (rojo), qué es agua (verde) y qué da luz (azul); la usa el sombreador de js/scene.js."""
-import json, revelado
+import json, re, revelado
 from plaza import *
 MOV = []
 
@@ -24,6 +24,9 @@ def datos(W, H):
     for m in MOV:
         w = m['g'].matrix_world; c = f(w @ m['p']); n = lambda v: [round(x, 5) for x in v]
         if m['k'] == 'corte': continue
+        if m['k'] == 'via':          # un recorrido entero: cada punto, en pantalla
+            V = m['o']['via']; u = (f(V[len(V) // 2] + Vector((1, 0, 0))) - f(V[len(V) // 2])).x
+            Q.append(dict(k='via', z=m['z'], p=[n(f(p)) for p in V], s=m['o']['s'], t=m['o']['t'], largo=m['o']['largo'], u=round(u, 5))); continue
         q = dict(k=m['k'], z=m['z'], c=n(c), **m['o'])
         if m['k'] != 'humo': q['x'] = n(f(w @ (m['p'] + Vector((m['r'], 0, 0)))) - c); q['y'] = n(f(w @ (m['p'] + Vector((0, 0, m['r'])))) - c)
         Q.append(q)
@@ -73,7 +76,7 @@ def mascara(out, W, H, suelo=0.):
         k = m.name.split('.')[0]; f = next((v for n, v in FUERZA.items() if k.startswith(n)), 0)
         if k.startswith('tela'): pinta(m, .55, alto=False)
         elif f and not k.startswith('hojal'): pinta(m, f)
-        elif k in ('mar', 'agua', 'aguaf', 'espuma'): pinta(m, 0, 1. if k != 'espuma' else .5)
+        elif k in ('mar', 'agua', 'aguaf', 'espuma') or re.match(r'rio\d', k): pinta(m, 0, 1. if k != 'espuma' else .5)
         elif k.startswith(('bombilla', 'luz', 'vidrio', 'papel')): pinta(m, 0, 0, {'v': .75}.get(k[0], 1.))
         else: pinta(m)
     shoot(out + '.png'); im = Image.open(out + '.png').convert('RGBA'); f = Image.new('RGBA', im.size, (0, 0, 0, 255)); f.alpha_composite(im); r, g, b, _ = f.split(); d = max(3, round(W / 170)) | 1

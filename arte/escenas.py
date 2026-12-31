@@ -13,6 +13,9 @@ LUZ = {
     'nevada':  dict(mojado=.55, humedad=.0, bruma=('#c4d0ff', .006), sun=((-7, -5, 5), '#ffd8c8', 3.6, .05), fill=((8, -12, 7), '#b8ccff', 560), sky=('#a8b8f0', '#ffd8dc', .85), win=(3.5, '#ffb347'), bulb=40, expo=-.02),
     'ronda':   dict(bruma=('#cfe4f8', .004), sun=((-7, -6, 7.5), '#ffeac4', 5.4, .03), fill=((8, -12, 6), '#cfe0ff', 500), sky=('#bcdcff', '#fbeed8', .85), win=(.1, '#ffb84a'), bulb=3, expo=-.04),
     'sevilla': dict(vista='ACES 2.0', bruma=('#ffc8a0', .0035), mojado=.3, humedad=.05, sun=((-7, -5.5, 5.5), '#ffd49a', 6.0, .03), fill=((8, -13, 7), '#ffd0c0', 560), sky=('#ffc4a8', '#ffe0b8', .7), win=(.9, '#ffb84a'), bulb=10, expo=.02),
+    'carnaval': dict(bruma=('#c0e8fa', .0035), sun=((-7, -7, 9), '#fff4da', 5.6, .02), fill=((8, -12, 6), '#cfeaff', 520), sky=('#9cdcf8', '#fdf3e2', .95), win=(.1, '#ffb84a'), bulb=4, expo=-.05),
+    'hogueras': dict(estrellado=(('#4a2a8a', '#ff8a6a'), .9), vista='ACES 2.0', bruma=('#b0609a', .005), mojado=.7, colgados=.5, sun=((-7, -5, 7), '#ffb8a8', 1.5, .05), fill=((8, -13, 7), '#8a8cf0', 620), sky=('#4a40a8', '#e08aa0', .5), win=(3.2, '#ffb347'), bulb=45, expo=.25),
+    'palacio': dict(estrellado=(('#2a3a90', '#7a78d0'), .8), vista='ACES 2.0', bruma=('#5a70c0', .0045), sun=((-6, -7, 9), '#b4c4ff', 1.7, .04), fill=((7, -13, 7), '#6a78d8', 330), sky=('#30408f', '#7f78b8', .5), win=(4., '#ffb347'), bulb=30, expo=.35),
     'feria':   dict(estrellado=(('#2a1a7a', '#8a4ad0'), .8), vista='ACES 2.0', bruma=('#5a3a9a', .009), mojado=.8, colgados=.8, sun=((6, 4, 8), '#a08cff', .7, .03), fill=((-6, -13, 6), '#7a48d0', 420), sky=('#34207a', '#6a3a9a', .42), win=(5.5, '#ffb347'), bulb=70, expo=.42),
 }
 
@@ -168,9 +171,42 @@ def monte(f, m, y1=46):
     for j in range(ny):
         for i in range(nx): a = j * (nx + 1) + i; F.append((a, a + 1, a + nx + 2, a + nx + 1))
     return mesh('monte', V, F, m)
+def montana(t, Y):
+    """La montaña rusa del fondo de la feria: dos raíles con bombillas, sus pilares y un rizo. El tren lo mueve el juego (arte/vagon.py lo dibuja) y pasa por
+    detrás de la imagen de las lomas, así que las carpas lo tapan cuando baja."""
+    def tramo(P, n=40):
+        Q = []
+        for i in range(1, len(P) - 2):
+            a, b, c, d = [Vector(p) for p in P[i - 1:i + 3]]
+            for k in range(n): u = k / n; Q.append(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - 3 * c + d - a) * u ** 3))
+        return Q
+    cx, cz, R = 11.6, 13.2, 3.3; bajo = cz - R       # la imagen acaba a unos 17 de alto, y el rizo va a la derecha, donde las norias dejan ver el cielo
+    ida = tramo([(-27, 0, 10), (-22, 0, 10), (-17, 0, 11), (-12.5, 0, 16.4), (-8, 0, 11), (-3.5, 0, 15.2), (1, 0, 10.6), (cx - 4.6, -.25, bajo), (cx - .5, -.4, bajo), (cx, -.4, bajo + .3)])
+    rizo = [Vector((cx + R * math.sin(a) + .9 * (a / TAU - .5), -.4 + .8 * a / TAU, cz - R * math.cos(a))) for a in np.linspace(0, TAU, 90)]
+    vuelta = tramo([(cx, .4, bajo + .3), (cx + .5, .4, bajo), (cx + 3.6, .25, bajo), (17.6, 0, 13.6), (20, 0, 10.6), (22.5, 0, 12.5), (25, 0, 10), (28, 0, 10)]) + [Vector((25, 0, 10))]
+    P = [p + Vector((0, Y, 0)) for p in ida + rizo + vuelta]
+    L = [0.]; [L.append(L[-1] + (b - a).length) for a, b in zip(P, P[1:])]; n = int(L[-1] / .25)
+    P = [Vector([np.interp(s, L, [p[k] for p in P]) for k in range(3)]) for s in np.linspace(0, L[-1], n)]
+    carril = Mat('carril', '#ff4a5a', .35, coat=.6); carril.set('Emission Color', '#ff6a50'); carril.set('Emission Strength', .5); pil = Mat('pilar', '#e8dcff', .5)
+    for dy in (-.3, .3): tube('rail', [p + Vector((0, dy, 0)) for p in P], .11, carril, 3)
+    for i in range(0, n, 3): tube('trav', [P[i] + Vector((0, -.3, -.04)), P[i] + Vector((0, .3, -.04))], .05, pil, 2)
+    for i in range(2, n, 6): link(t.blub, P[i] + Vector((0, -.45, -.12)), (0, 0, 0), 1.25)
+    x = -19.
+    while x < 20:
+        q = min((p for p in P if abs(p.x - x) < .3), key=lambda p: p.z, default=None)
+        if q and not abs(x - cx) < R - .4: tube('pilar', [(x, q.y + .3, 0), (x, q.y + .3, q.z - .1)], .085, pil, 4); tube('cruz', [(x, q.y + .3, q.z * .45), (x + 1.2, q.y + .3, q.z - .9)], .04, pil, 3)
+        x += 2.3
+    for s in (-1, 1): tube('puntal', [(cx + s * 3.6, Y + .6, 0), (cx + s * R * .9, Y + .6, cz)], .11, pil, 4)
+    # dónde está el tren en cada instante: más deprisa abajo, más despacio arriba
+    paso = L[-1] / (n - 1); zmax = max(p.z for p in P); T = [0.]; [T.append(T[-1] + paso / math.sqrt(9 + 7.5 * max(0, zmax - (a.z + b.z) / 2))) for a, b in zip(P, P[1:])]
+    per = T[-1]; donde = [round(float(np.interp(u * per, T, np.linspace(0, 1, n))), 5) for u in np.linspace(0, 1, 120)]
+    g = bpy.data.objects.new('via', None); bpy.context.scene.collection.objects.link(g); movil('via', g, z=-1, via=P, s=donde, t=round(per, 2), largo=round(float(L[-1]), 2))
+
+
 def lejos(z, t, rn, out):
-    import andalucia
-    if z in andalucia.LEJOS: return andalucia.LEJOS[z](t, rn)
+    import andalucia, fiestas
+    for q in (andalucia, fiestas):
+        if z in q.LEJOS: return q.LEJOS[z](t, rn)
     H0 = lambda x, y: 4.4 * math.exp(-((x + 2.6) / 5.5) ** 2 - ((y - 27) / 8) ** 2) + 5.2 * math.exp(-((x - 7.5) / 7) ** 2 - ((y - 35) / 9) ** 2) + 5.0 * math.exp(-((x + 11) / 7) ** 2 - ((y - 32) / 9) ** 2) + .35 * noise.fractal(Vector((x * .3, y * .3, 0)), 1., 2., 4) + .5
     if z in ('huerto', 'molinos'):
         c = ('#5a9a34', '#86bc48', '#b4d868') if z == 'huerto' else ('#b8862c', '#dcb052', '#f6dc8c'); g = cesped(c); monte(H0, g); om = Mat('copa', c[0], .8); om.set('Base Color', rnd_ramp(om, [(.0, '#2f7a30'), (.6, '#4f9e3c'), (1., '#84c050')] if z == 'huerto' else [(.0, '#6f7a30'), (.6, '#93983c'), (1., '#b8a848')])); ol = ball('arbol', (0, 0, -60), 1, om, 3); displace(ol, lambda v: .22 * noise.noise(v * 2.3)); na = proto(ball('naranja', (0, 0, -60), .10, t.orange, 2))
@@ -203,14 +239,14 @@ def lejos(z, t, rn, out):
             if h < 5.2: link(p, (x, y, h - .1), (0, 0, rn.uniform(0, 6)), rn.uniform(.55, 1.0))
         if nv: [nevar(q) for q in (t.teja, t.stone, t.cal)]; [sitio(t.house(0, 0, 2.6, 2.6, 2.6, 0, b, 'rojo', 1., True, False, 2, 1), x, y, .9, 0, f(x, y) - .2) for x, y, b in ((-4.4, 19, 'azul'), (4.6, 20, 'rojo'), (-8.4, 22, 'ocre'))]
     elif z == 'feria':
-        g = cesped(('#2a1c5e', '#3c2a7c', '#5a3f9e')); monte(lambda x, y: H0(x, y) * .8, g); sitio(mapa.noria(t), -6.5, 25, 1.7, 0, H0(-6.5, 25) * .8 - .2); sitio(mapa.noria(t), 8.2, 30, 1.5, 0, H0(8.2, 30) * .8 - .2)
+        g = cesped(('#2a1c5e', '#3c2a7c', '#5a3f9e')); monte(lambda x, y: H0(x, y) * .8, g); montana(t, 33.)
         for x, y, c, k in ((-1.6, 24, 'rojo', 1.5), (3.2, 27, 'azul', 1.7), (6.0, 25, 'ocre', 1.2), (-10., 27, 'verde', 1.4), (.6, 31, 'vino', 1.6), (12., 31, 'rojo', 1.4)): sitio(mapa.carpita(t, c), x, y, k, 0, H0(x, y) * .8 - .2); area((x, y - 3, H0(x, y) * .8 + 5), (x, y, H0(x, y) * .8 + 1.5), 2., 260, '#ffb45a')
         for i in range(260): x, y = rn.uniform(-20, 20), rn.uniform(16, 38); link(t.blub, (x, y, H0(x, y) * .8 + .5), (0, 0, 0), rn.uniform(.6, 1.1))
 
 
 if __name__ == '__main__':
-    z, capa, out, W, spp = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); md = LUZ[z]; S = reset(spp); S.cycles.max_bounces = 5; t0 = time.time(); S.render.use_persistent_data = z not in ('ronda', 'sevilla'); plaza.sky_and_sun(md) if hasattr(plaza, 'sky_and_sun') else sky_and_sun(md); t = Town(md); rn = random.Random(sum(map(ord, z)))
+    z, capa, out, W, spp = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); md = LUZ[z]; S = reset(spp); S.cycles.max_bounces = 5; t0 = time.time(); S.render.use_persistent_data = z not in ('ronda', 'sevilla', 'carnaval', 'hogueras', 'palacio'); plaza.sky_and_sun(md) if hasattr(plaza, 'sky_and_sun') else sky_and_sun(md); t = Town(md); rn = random.Random(sum(map(ord, z)))
     if capa == 'plaza':
-        import andalucia; (andalucia.CERCA.get(z) or globals()[z])(t, rn); ramaje(md, seed=md['ramaje'], zona=md.get('zona_r', ((-4.5, 5.0), (-11.5, -5.2)))) if md.get('ramaje') else 0; H = round(W * 1.75); camera(W, H, (0, 20, 2.15), (0, -14.0, 2.15), 45, (0, -(1.75 / 2 - HOR)))
+        import andalucia, fiestas; (andalucia.CERCA.get(z) or fiestas.CERCA.get(z) or globals()[z])(t, rn); ramaje(md, seed=md['ramaje'], zona=md.get('zona_r', ((-4.5, 5.0), (-11.5, -5.2)))) if md.get('ramaje') else 0; H = round(W * 1.75); camera(W, H, (0, 20, 2.15), (0, -14.0, 2.15), 45, (0, -(1.75 / 2 - HOR)))
     else: lejos(z, t, rn, out); H = round(W * .62); camera(W, H, (0, 20, 2.15), (0, -14.0, 2.15), 45, (0, .10)); bpy.context.scene.camera.data.clip_end = 300
     t1 = time.time(); todo(out, W, H, W // 3, md); print('HECHO', z, capa, 'modelo', round(t1 - t0), 'render', round(time.time() - t1), flush=True)

@@ -5170,3 +5170,251 @@ S’ouvre au niveau {0} du chemin
 Öffnet sich in Level {0} des Weges
 Si sblocca al livello {0} del percorso
 Abre no nível {0} do caminho
+
+El carnaval
+El carnaval
+The carnival
+Le carnaval
+Der Karneval
+Il carnevale
+O carnaval
+
+Las hogueras
+Les fogueres
+The bonfires
+Les feux de joie
+Die Feuer
+I falò
+As fogueiras
+
+El palacio
+El palau
+The palace
+Le palais
+Der Palast
+Il palazzo
+O palácio
+
+Las caretas
+Les caretes
+The masks
+Les masques
+Die Masken
+Le maschere
+As máscaras
+
+Letras disfrazadas
+Lletres disfressades
+Letters in disguise
+Lettres déguisées
+Verkleidete Buchstaben
+Lettere travestite
+Letras disfarçadas
+
+Algunas letras llevan careta y no se pueden usar.
+Algunes lletres porten careta i no es poden fer servir.
+Some letters wear a mask and can’t be used.
+Certaines lettres portent un masque et sont inutilisables.
+Manche Buchstaben tragen eine Maske und sind gesperrt.
+Alcune lettere portano la maschera e non si possono usare.
+Algumas letras têm máscara e não se podem usar.
+
+Forma palabras a su lado y se la quitas: un punto por careta.
+Forma paraules al seu costat i la hi treus: un punt per careta.
+Make words right beside them to take it off: one point per mask.
+Forme des mots juste à côté pour l’enlever : un point par masque.
+Bilde Wörter direkt daneben und sie fällt: ein Punkt pro Maske.
+Forma parole lì accanto e gliela togli: un punto per maschera.
+Forma palavras ao lado e tiras-lha: um ponto por máscara.
+
+Cuando todas dan la cara, se disfrazan otras.
+Quan totes ensenyen la cara, se’n disfressen d’altres.
+Once they’re all unmasked, others dress up.
+Quand toutes sont démasquées, d’autres se déguisent.
+Sind alle demaskiert, verkleiden sich andere.
+Quando sono tutte scoperte, se ne travestono altre.
+Quando todas mostram a cara, disfarçam-se outras.
+
+El fuego
+El foc
+The fire
+Le feu
+Das Feuer
+Il fuoco
+O fogo
+
+Que no se queme el tablero
+Que no es cremi el tauler
+Don’t let the board burn
+Sauve la grille des flammes
+Rette das Brett vor den Flammen
+Che non bruci il tabellone
+Não deixes arder o tabuleiro
+
+El fuego salta de un azulejo a otro.
+El foc salta d’una rajola a l’altra.
+Fire jumps from tile to tile.
+Le feu saute de carreau en carreau.
+Das Feuer springt von Fliese zu Fliese.
+Il fuoco salta da una piastrella all’altra.
+O fogo salta de um azulejo para outro.
+
+Pasa una palabra por las letras que arden y las apagas: un punto por cada una.
+Passa una paraula per les lletres que cremen i les apagues: un punt per cadascuna.
+Run a word through burning letters to put them out: one point each.
+Passe un mot par les lettres en feu pour les éteindre : un point chacune.
+Zieh ein Wort durch brennende Buchstaben und lösche sie: je ein Punkt.
+Passa una parola sulle lettere che bruciano e le spegni: un punto ciascuna.
+Passa uma palavra pelas letras que ardem e apaga-as: um ponto por cada uma.
+
+La que arde demasiado se vuelve carbón y se pierde.
+La que crema massa es torna carbó i es perd.
+Letters that burn too long turn to coal and are lost.
+Celle qui brûle trop longtemps devient charbon et se perd.
+Was zu lange brennt, wird zu Kohle und ist verloren.
+Quella che brucia troppo diventa carbone e si perde.
+A que arde demais vira carvão e perde-se.
+
+El espejo
+El mirall
+The mirror
+Le miroir
+Der Spiegel
+Lo specchio
+O espelho
+
+Del derecho y del revés
+Del dret i del revés
+Forwards and backwards
+À l’endroit et à l’envers
+Vorwärts und rückwärts
+Al dritto e al rovescio
+Do direito e do avesso
+
+Forma palabras como siempre.
+Forma paraules com sempre.
+Make words as usual.
+Forme des mots comme d’habitude.
+Bilde Wörter wie immer.
+Forma parole come sempre.
+Forma palavras como sempre.
+
+Si al revés también es una palabra, vale el doble: «sal» y «las».
+Si del revés també és una paraula, val el doble: «sal» i «las».
+If it’s also a word backwards, it’s worth double: “ten” and “net”.
+Si à l’envers c’est aussi un mot, il vaut double : « sac » et « cas ».
+Ist es rückwärts auch ein Wort, zählt es doppelt: „Tor“ und „rot“.
+Se al contrario è ancora una parola, vale il doppio: «ora» e «aro».
+Se ao contrário também é uma palavra, vale o dobro: «ser» e «res».
+
+Cada tablero esconde unas cuantas.
+Cada tauler n’amaga unes quantes.
+Every board hides a few.
+Chaque grille en cache quelques-uns.
+Auf jedem Brett stecken ein paar davon.
+Ogni tabellone ne nasconde alcune.
+Cada tabuleiro esconde algumas.
+
+Marco de caretas
+Marc de caretes
+Mask frame
+Cadre de masques
+Maskenrahmen
+Cornice di maschere
+Moldura de máscaras
+
+Marco de petardos
+Marc de petards
+Firecracker frame
+Cadre de pétards
+Böllerrahmen
+Cornice di petardi
+Moldura de petardos
+
+Marco de mosaico
+Marc de mosaic
+Mosaic frame
+Cadre de mosaïque
+Mosaikrahmen
+Cornice di mosaico
+Moldura de mosaico
+
+Confeti de antifaces
+Confeti d’antifaços
+Mask confetti
+Confettis de loups
+Maskenkonfetti
+Coriandoli di mascherine
+Confetes de mascarilhas
+
+Confeti de naranjas
+Confeti de taronges
+Orange confetti
+Confettis d’oranges
+Orangenkonfetti
+Coriandoli di arance
+Confetes de laranjas
+
+Confeti de lunas
+Confeti de llunes
+Moon confetti
+Confettis de lunes
+Mondkonfetti
+Coriandoli di lune
+Confetes de luas
+
+Lleva careta
+Porta careta
+It’s masked
+Elle est masquée
+Ist maskiert
+Ha la maschera
+Tem máscara
+
+Es carbón
+És carbó
+It’s coal
+C’est du charbon
+Ist Kohle
+È carbone
+É carvão
+
+¡Fuera caretas! +{0}
+Fora caretes! +{0}
+Masks off! +{0}
+Bas les masques ! +{0}
+Masken ab! +{0}
+Giù la maschera! +{0}
+Fora máscaras! +{0}
+
+¡Caretas nuevas!
+Caretes noves!
+New masks!
+Nouveaux masques !
+Neue Masken!
+Maschere nuove!
+Máscaras novas!
+
+¡Que se quema!
+Que es crema!
+It’s burning!
+Ça brûle !
+Es brennt!
+Va a fuoco!
+Está a arder!
+
+¡Apagado! +{0}
+Apagat! +{0}
+Put out! +{0}
+Éteint ! +{0}
+Gelöscht! +{0}
+Spento! +{0}
+Apagado! +{0}
+
+¡Espejo! ×2
+Mirall! ×2
+Mirror! ×2
+Miroir ! ×2
+Spiegel! ×2
+Specchio! ×2
+Espelho! ×2

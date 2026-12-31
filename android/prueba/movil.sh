@@ -2,7 +2,11 @@
 # En un móvil simulado: arranca el APK de la web, deja una marca en el progreso, le instala encima la versión de Google Play y
 # comprueba que la marca sigue y que los anuncios de prueba se abren y se cierran. Al final, el recordatorio del reto del día. Uso: movil.sh web.apk play.apk carpeta-de-fotos
 set -uo pipefail
-cd "$(dirname "$0")"; W=$1; P=$2; F=$3; mkdir -p "$F"; A=es.verbena.juego; mal=0
+cd "$(dirname "$0")"; W=$1; P=$2; F=$3; mkdir -p "$F"; A=es.verbena.juego; mal=0; rm -f "$F/simulador-caido"
+# El simulador de GitHub a veces se muere entero al abrir la app. Solo entonces se deja apuntado, para que el flujo repita la prueba en otro nuevo;
+# si algo falla con el simulador vivo, la prueba falla y no se repite.
+vivo() { [ "$(timeout 15 adb shell echo si 2>/dev/null | tr -d '\r')" = si ]; }
+caido() { [ $mal = 0 ] && return; sleep 8; vivo && return; echo "::warning::El simulador de GitHub se ha caído"; touch "$F/simulador-caido"; exit 1; }
 abre() { adb shell am start -W -n $A/.Juego "$@" >/dev/null; for i in $(seq 30); do PID=$(adb shell pidof $A | tr -d '\r'); [ -n "$PID" ] && adb shell cat /proc/net/unix 2>/dev/null | grep -q "webview_devtools_remote_$PID" && break; sleep 1; done; adb forward --remove-all; adb forward tcp:9222 "localabstract:webview_devtools_remote_$PID" >/dev/null; }
 # Pantalla pequeña y «menos movimiento»: sin tarjeta gráfica, el decorado a tamaño real tumba el simulador.
 adb shell wm size 540x1200; adb shell wm density 210; sleep 2
@@ -10,8 +14,10 @@ adb shell wm size 540x1200; adb shell wm density 210; sleep 2
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 adb logcat -c
 adb install -r "$W" && abre && timeout 200 node movil.js web "$F" || mal=1
+caido
 timeout 20 adb shell am force-stop $A
 timeout 90 adb install -r "$P" && abre && timeout 300 node movil.js play "$F" || mal=1
+caido
 # El recordatorio, con el juego cerrado: la alarma está puesta, por la mañana sale la notificación y al tocarla se abre el reto. Va lo último porque cambia la hora.
 recuerda() {
   adb shell am force-stop $A; adb shell pm grant $A android.permission.POST_NOTIFICATIONS; abre && timeout 150 node movil.js aviso "$F" || return 1
@@ -23,6 +29,7 @@ recuerda() {
   abre --ez reto true && timeout 150 node movil.js toque "$F"
 }
 recuerda || mal=1
+caido
 [ $mal = 0 ] || timeout 20 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in|chromium|cr_|Consent|UserMessaging|Ads *:|es\.verbena" | cut -c1-260 | grep -v CronetUrl | tail -70
 timeout 20 adb logcat -d | grep -c "FATAL EXCEPTION" >/dev/null && mal=1
 exit $mal

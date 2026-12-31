@@ -13,7 +13,7 @@ concurrency:
 jobs:
   prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -42,7 +42,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: npm install --no-save --no-package-lock --prefix android/prueba ws@8
+      # El motor gráfico «lavapipe» es con el que menos se cae el simulador al abrir el juego.
       - name: En un móvil simulado
+        id: uno
+        continue-on-error: true
         timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -52,8 +55,25 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
           script: ./android/prueba/movil.sh "$PWD/android/build/outputs/apk/web/debug/verbena-web-debug.apk" "$PWD/android/build/outputs/apk/play/debug/verbena-play-debug.apk" "$PWD/fotos"
+      - name: Otra vez, si el simulador se cayó entero
+        id: dos
+        if: steps.uno.outcome == 'failure' && hashFiles('fotos/simulador-caido') != ''
+        timeout-minutes: 12
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: ./android/prueba/movil.sh "$PWD/android/build/outputs/apk/web/debug/verbena-web-debug.apk" "$PWD/android/build/outputs/apk/play/debug/verbena-play-debug.apk" "$PWD/fotos"
+      - name: La prueba ha fallado
+        if: steps.uno.outcome == 'failure' && steps.dos.outcome == 'skipped'
+        run: exit 1
       - name: Fotos
         if: always()
         run: |

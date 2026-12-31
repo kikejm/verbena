@@ -11,24 +11,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { v: swangle1, gpu: swangle_indirect }
-          - { v: swangle2, gpu: swangle_indirect }
-          - { v: swangle3, gpu: swangle_indirect }
-          - { v: swangle4, gpu: swangle_indirect }
-          - { v: swangle5, gpu: swangle_indirect }
-          - { v: swiftshader1, gpu: swiftshader_indirect }
-          - { v: swiftshader2, gpu: swiftshader_indirect }
-          - { v: swiftshader3, gpu: swiftshader_indirect }
-          - { v: swiftshader4, gpu: swiftshader_indirect }
-          - { v: swiftshader5, gpu: swiftshader_indirect }
+          - { v: v27_1, gpu: swiftshader_indirect }
+          - { v: v27_2, gpu: swiftshader_indirect }
+          - { v: sincapa_1, gpu: swiftshader_indirect }
+          - { v: sincapa_2, gpu: swiftshader_indirect }
+          - { v: sinfondo_1, gpu: swiftshader_indirect }
+          - { v: sinfondo_2, gpu: swiftshader_indirect }
+          - { v: sinsombra_1, gpu: swiftshader_indirect }
+          - { v: sinsombra_2, gpu: swiftshader_indirect }
+          - { v: sinnada_1, gpu: swiftshader_indirect }
+          - { v: sinnada_2, gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - name: Variante
         run: |
           case ${{ matrix.v }} in
-            sinfondo) echo '#boot::before{background:#e8486c!important}' >> css/arte.css ;;
-            sinsombra) echo '#boot h1{filter:none!important}' >> css/arte.css ;;
-            sincapa) echo '#boot{display:none!important}' >> css/arte.css ;;
+            v27_*) git checkout 86722a7 -- js css index.html img ;;
+            sinnada_*) echo '#boot::before{background:#e8486c!important}#boot h1{filter:none!important}#boot .barra{box-shadow:none!important}' >> css/arte.css ;;
+            sinfondo_*) echo '#boot::before{background:#e8486c!important}' >> css/arte.css ;;
+            sinsombra_*) echo '#boot h1{filter:none!important}' >> css/arte.css ;;
+            sincapa_*) echo '#boot{display:none!important}' >> css/arte.css ;;
             singl) sed -i "s/const gl = cv.getContext('webgl'/const gl = null \&\& cv.getContext('webgl'/" js/pincel.js; grep -c "null && cv.getContext" js/pincel.js ;;
           esac
       - uses: actions/setup-java@v4

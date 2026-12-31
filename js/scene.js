@@ -146,7 +146,8 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   function awning(t) { const w = 88, n = Math.ceil(W / w) + 1; for (let i = 0; i < n; i++) sprite('toldo', (i - 0.25) * w, off + 30 + Math.sin(t * 1.6 + i * 0.8) * 2, w / 1.2); }
 
   function frame(now) {
-    if (quieto) return; const dt = Math.min(0.08, (now - last) / 1000 || 0); last = now; if (!W || !gl || gl.isContextLost()) return; dtt = dt;
+    /* bajo la pantalla de carga basta con pintarlo una vez: el móvil está ocupado con lo demás */
+    if (quieto || (VB.ritmo.cargando && pintado && !prev)) return; const dt = Math.min(0.08, (now - last) / 1000 || 0); last = now; if (!W || !gl || gl.isContextLost()) return; dtt = dt;
     /* reloj propio: si un cuadro tarda (al cargar, al volver de la pausa) nada pega un salto. viento es lo soplado hasta ahora. */
     if (!VB.calm()) reloj += dt; viento += dt * gust; const t = reloj, p = amb(cur), m = p.modo; racha *= Math.exp(-dt * 1.4); gust += (racha - gust) * (1 - Math.exp(-dt * 5)); if (!VB.calm() && Math.random() < dt * 0.09) racha = Math.min(1.2, racha + 0.5); gl.viewport(0, 0, cv.width, cv.height); G.W = W; G.H = H;
     if ((m === 'traca' || p.aire === 'feria') && t > next) { next = t + (m === 'traca' ? 0.9 : 2.4) + R0() * 1.8; rays = rays.filter(r => t - r.t < 2); rays.push({ t, x: W * (0.12 + R0() * 0.76), y: H * (0.05 + R0() * 0.13), r: 34 + R0() * 34, c: FLAGS[Math.floor(R0() * 6)] }); }
@@ -163,7 +164,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
     if (!p.tent) a.push(im('lomas-' + p.foto, gy - zw * 0.62 * (0.5 + 0.1 / 0.62) + 2)); return (p.noche ? 'linear-gradient(#140a30b0,#140a30b0),' : '') + a.join() + ',';
   }
   function boot() { pintado = false; G = VB.pincel(cv); gl = G.gl; G.falla = quieta; S = G.prog(SV, SS); N = G.prog(NV, SN); need('piezas'); }
-  function size() { const pr = document.createElement('i'); pr.style.cssText = 'position:fixed;top:0;height:var(--t)'; document.body.append(pr); off = pr.offsetHeight; pr.remove(); W = innerWidth; H = innerHeight; D = Math.min([1.75, 1.35, 1, 0.75][VB.nivel], devicePixelRatio || 1, 2200 / Math.max(W, H)); cv.width = Math.round(W * D); cv.height = Math.round(H * D); bits = []; if (fija) theme(); }
+  function size() { const pr = document.createElement('i'); pr.style.cssText = 'position:fixed;top:0;height:var(--t)'; document.body.append(pr); off = pr.offsetHeight; pr.remove(); W = innerWidth; H = innerHeight; D = Math.min([1.75, 1.35, 1, 0.75][VB.nivel], devicePixelRatio || 1, 2200 / Math.max(W, H)); cv.width = Math.round(W * D); cv.height = Math.round(H * D); bits = []; pintado = false; if (fija) theme(); }
   /* «home» a secas es el menú, con el pueblo que toque (js/fondo.js); «home@plaza» es siempre la plaza al atardecer. */
   const menu = n => (n === 'home' ? 'home@' + VB.fondo.cual() : n);
   function set(name) { name = menu(name); if (name === cur || !PAL[name.split('@')[0]]) return; prev = prev || cur; fade = 0; pintado = false; cur = name; if (gl) capas(name).forEach(need); racha = 1; theme(); }

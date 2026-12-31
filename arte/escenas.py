@@ -171,6 +171,38 @@ def monte(f, m, y1=46):
     for j in range(ny):
         for i in range(nx): a = j * (nx + 1) + i; F.append((a, a + 1, a + nx + 2, a + nx + 1))
     return mesh('monte', V, F, m)
+def montana(t, Y):
+    """La montaña rusa del fondo de la feria: dos raíles con bombillas, sus pilares y un rizo. El tren lo mueve el juego (arte/vagon.py lo dibuja) y pasa por
+    detrás de la imagen de las lomas, así que las carpas lo tapan cuando baja."""
+    def tramo(P, n=40):
+        Q = []
+        for i in range(1, len(P) - 2):
+            a, b, c, d = [Vector(p) for p in P[i - 1:i + 3]]
+            for k in range(n): u = k / n; Q.append(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - 3 * c + d - a) * u ** 3))
+        return Q
+    cx, cz, R = 11.6, 13.2, 3.3; bajo = cz - R       # la imagen acaba a unos 17 de alto, y el rizo va a la derecha, donde las norias dejan ver el cielo
+    ida = tramo([(-27, 0, 10), (-22, 0, 10), (-17, 0, 11), (-12.5, 0, 16.4), (-8, 0, 11), (-3.5, 0, 15.2), (1, 0, 10.6), (cx - 4.6, -.25, bajo), (cx - .5, -.4, bajo), (cx, -.4, bajo + .3)])
+    rizo = [Vector((cx + R * math.sin(a) + .9 * (a / TAU - .5), -.4 + .8 * a / TAU, cz - R * math.cos(a))) for a in np.linspace(0, TAU, 90)]
+    vuelta = tramo([(cx, .4, bajo + .3), (cx + .5, .4, bajo), (cx + 3.6, .25, bajo), (17.6, 0, 13.6), (20, 0, 10.6), (22.5, 0, 12.5), (25, 0, 10), (28, 0, 10)]) + [Vector((25, 0, 10))]
+    P = [p + Vector((0, Y, 0)) for p in ida + rizo + vuelta]
+    L = [0.]; [L.append(L[-1] + (b - a).length) for a, b in zip(P, P[1:])]; n = int(L[-1] / .25)
+    P = [Vector([np.interp(s, L, [p[k] for p in P]) for k in range(3)]) for s in np.linspace(0, L[-1], n)]
+    carril = Mat('carril', '#ff4a5a', .35, coat=.6); carril.set('Emission Color', '#ff6a50'); carril.set('Emission Strength', .5); pil = Mat('pilar', '#e8dcff', .5)
+    for dy in (-.3, .3): tube('rail', [p + Vector((0, dy, 0)) for p in P], .11, carril, 3)
+    for i in range(0, n, 3): tube('trav', [P[i] + Vector((0, -.3, -.04)), P[i] + Vector((0, .3, -.04))], .05, pil, 2)
+    for i in range(2, n, 6): link(t.blub, P[i] + Vector((0, -.45, -.12)), (0, 0, 0), 1.25)
+    x = -19.
+    while x < 20:
+        q = min((p for p in P if abs(p.x - x) < .3), key=lambda p: p.z, default=None)
+        if q and not abs(x - cx) < R - .4: tube('pilar', [(x, q.y + .3, 0), (x, q.y + .3, q.z - .1)], .085, pil, 4); tube('cruz', [(x, q.y + .3, q.z * .45), (x + 1.2, q.y + .3, q.z - .9)], .04, pil, 3)
+        x += 2.3
+    for s in (-1, 1): tube('puntal', [(cx + s * 3.6, Y + .6, 0), (cx + s * R * .9, Y + .6, cz)], .11, pil, 4)
+    # dónde está el tren en cada instante: más deprisa abajo, más despacio arriba
+    paso = L[-1] / (n - 1); zmax = max(p.z for p in P); T = [0.]; [T.append(T[-1] + paso / math.sqrt(9 + 7.5 * max(0, zmax - (a.z + b.z) / 2))) for a, b in zip(P, P[1:])]
+    per = T[-1]; donde = [round(float(np.interp(u * per, T, np.linspace(0, 1, n))), 5) for u in np.linspace(0, 1, 120)]
+    g = bpy.data.objects.new('via', None); bpy.context.scene.collection.objects.link(g); movil('via', g, z=-1, via=P, s=donde, t=round(per, 2), largo=round(float(L[-1]), 2))
+
+
 def lejos(z, t, rn, out):
     import andalucia, fiestas
     for q in (andalucia, fiestas):
@@ -207,7 +239,7 @@ def lejos(z, t, rn, out):
             if h < 5.2: link(p, (x, y, h - .1), (0, 0, rn.uniform(0, 6)), rn.uniform(.55, 1.0))
         if nv: [nevar(q) for q in (t.teja, t.stone, t.cal)]; [sitio(t.house(0, 0, 2.6, 2.6, 2.6, 0, b, 'rojo', 1., True, False, 2, 1), x, y, .9, 0, f(x, y) - .2) for x, y, b in ((-4.4, 19, 'azul'), (4.6, 20, 'rojo'), (-8.4, 22, 'ocre'))]
     elif z == 'feria':
-        g = cesped(('#2a1c5e', '#3c2a7c', '#5a3f9e')); monte(lambda x, y: H0(x, y) * .8, g); sitio(mapa.noria(t), -6.5, 25, 1.7, 0, H0(-6.5, 25) * .8 - .2); sitio(mapa.noria(t), 8.2, 30, 1.5, 0, H0(8.2, 30) * .8 - .2)
+        g = cesped(('#2a1c5e', '#3c2a7c', '#5a3f9e')); monte(lambda x, y: H0(x, y) * .8, g); montana(t, 33.)
         for x, y, c, k in ((-1.6, 24, 'rojo', 1.5), (3.2, 27, 'azul', 1.7), (6.0, 25, 'ocre', 1.2), (-10., 27, 'verde', 1.4), (.6, 31, 'vino', 1.6), (12., 31, 'rojo', 1.4)): sitio(mapa.carpita(t, c), x, y, k, 0, H0(x, y) * .8 - .2); area((x, y - 3, H0(x, y) * .8 + 5), (x, y, H0(x, y) * .8 + 1.5), 2., 260, '#ffb45a')
         for i in range(260): x, y = rn.uniform(-20, 20), rn.uniform(16, 38); link(t.blub, (x, y, H0(x, y) * .8 + .5), (0, 0, 0), rn.uniform(.6, 1.1))
 

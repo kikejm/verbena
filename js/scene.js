@@ -20,7 +20,7 @@
     nevada: { brillo: 0.55, bruma: [0.6, 0.16], nubla: 0.3, sky: ['#7a8ce0', '#c4b4ec', '#ffdcd4'], sun: '#fff0dc', at: [0.2, 0.15, 0.12], haze: '#ffe0dc', cloud: '#fdf4ff', ink: '#2a2460', aire: 'nieve' },
     ronda: { bruma: [0.4, 0], haces: 0.14, sky: ['#3f96e0', '#94cdf4', '#fdf0d8'], sun: '#fffbe8', at: [0.15, 0.1, 0.11], haze: '#f4e4cc', cloud: '#ffffff', ink: '#3a1e14', aire: 'gaviotas' },
     sevilla: { bruma: [0.22, 0], haces: 0.26, sky: ['#3f88e0', '#a8cbee', '#ffdcae'], sun: '#fff4d0', at: [0.84, 0.1, 0.12], haze: '#ffd8a8', cloud: '#fff4e8', ink: '#3b1220', aire: 'petalos' },
-    carnaval: { bruma: [0.2, 0], haces: 0.12, sky: ['#2590e6', '#86d2f6', '#fbf4dc'], sun: '#fffbe8', at: [0.16, 0.1, 0.11], haze: '#dcf2f4', cloud: '#ffffff', ink: '#10305a', aire: 'carnaval' },
+    carnaval: { brillo: 0.3, nubla: 0.4, bruma: [0.2, 0], haces: 0.08, sky: ['#2590e6', '#86d2f6', '#fbf4dc'], sun: '#fffbe8', at: [0.16, 0.1, 0.11], haze: '#dcf2f4', cloud: '#ffffff', ink: '#10305a', aire: 'carnaval' },
     hogueras: { brillo: 0.6, bruma: [0.3, 0.1], sky: ['#1a1450', '#7c2c7c', '#ff9458'], sun: '#ffb070', at: [0.5, -0.3, 0.05], haze: '#d8607a', cloud: '#9a4a8a', ink: '#ffeed0', aire: 'cohetes', dark: true, stars: 1 },
     palacio: { brillo: 0.6, bruma: [0.36, 0.1], sky: ['#070a30', '#1a2768', '#5a5aa8'], sun: '#fbf0d0', at: [0.2, 0.11, 0.05], haze: '#4a55a0', cloud: '#4a5090', ink: '#ffeed0', aire: 'fly', dark: true, stars: 1, luna: 1 },
     feria: { bruma: [0.22, 0.12], brillo: 0.42, sky: ['#150a40', '#3a1a78', '#8a3a96'], sun: '#fbecc8', at: [0.8, 0.12, 0.05], haze: '#7a3a90', cloud: '#5a3a90', ink: '#ffeed0', aire: 'feria', dark: true, stars: 1, luna: 1 }
@@ -88,7 +88,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
       G.flush(); gl.useProgram(S.p); gl.bindBuffer(gl.ARRAY_BUFFER, G.uno); const a = S.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform2f(S.u.r, W, H); gl.uniform1f(S.u.gy, gy); gl.uniform1f(S.u.t, t % 600); gl.uniform1f(S.u.st, p.stars ? 1 : 0); gl.uniform1f(S.u.lu, p.luna ? 1 : 0); for (const [k, c] of [['a', p.sky[0]], ['b', p.sky[1]], ['c', p.sky[2]], ['s', p.sun], ['h', p.haze]]) gl.uniform3fv(S.u[k], hex(c));
       gl.uniform3f(S.u.at, p.at[0], m === 'home' ? (gy - W * 0.62) / H : p.at[1], p.at[2] * Math.min(1, H / W * 0.6)); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.BLEND);
       const c = hex(p.cloud), w = W + 420; for (let i = 0; i < 6; i++) { const s = [1.05, 0.62, 0.8, 0.5, 0.92, 0.7][i] * Math.min(W, 520) * 0.42, x = (((i * 0.37 + 0.12) * w + t * (3 + i * 1.3)) % w) - 210, y = gy * [0.3, 0.52, 0.68, 0.18, 0.8, 0.42][i]; sprite('nube_' + (i % 3 + 1), x + sway * 0.2, y, s, { c, a: (p.dark ? 0.38 : 0.92) * (i === 4 ? 0.8 : 1) }); }
-      if (cohetes(p)) for (const r of rays) burst(r, t);
+      if (cohetes(p)) for (const r of rays) burst(r, t, gy);
       lejos(p, t, gy);
       const L = need('lomas-' + p.foto); if (L.ok) { const h = zw * L.h / L.w, x = W / 2 - zw / 2 + sway * 0.4, y = gy - h * (0.5 + 0.1 / 0.62) + 2; G.fondo(L, need('vida-lomas-' + (p.zona || 'plaza')), x, y, zw, h, { T: t, g: gust, n, hz: 0.41, so });
         halo('lomas', p, x, y, zw, h, t); if (p.zona) G.vivas(vv['lomas-' + p.zona], 0, x, y, zw, t, { n, v: viento, clave: 'lomas-' + p.zona });
@@ -114,7 +114,18 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   }
   /* Vida en el aire: vencejos, gaviotas, mariposas, nieve, papelillos, luciérnagas y cohetes lejanos. */
   let dtt = 0;
-  function burst(r, t) { const u = (t - r.t) / 1.9; if (u < 0 || u > 1) return; const k = 1 - Math.pow(1 - u, 3), c = hex(r.c); if (u < 0.3) glow(r.x, r.y, 90 * (1 - u / 0.3) + 30, c, 0.5 * (1 - u / 0.3)); for (let i = 0; i < 42; i++) { const a = i * 2.399, d = r.r * k * (0.35 + 0.65 * ((i * 7 % 10) / 10)), s = 3.4 * (1 - u) + 1; glow(r.x + Math.cos(a) * d, r.y + Math.sin(a) * d + u * u * 34, s * 2, i % 3 ? c : [1, 0.95, 0.8], (1 - u) * (0.7 + 0.3 * Math.sin(t * 30 + i))); } }
+  /* Castillo de fuegos: el cohete sube con su estela, abre en palmera, sauce dorado o crisantemo de dos colores, y las puntas caen y parpadean. */
+  function castillo(r, t, gy) {
+    const s = t - r.t; if (s < -0.8) return; const c = hex(r.c), c2 = hex(r.c2), oro = [1, 0.9, 0.66];
+    if (s < 0) { const q = 1 + s / 0.8, k = 1 - (1 - q) ** 2; for (let i = 0; i < 9; i++) { const e = Math.max(0, k - i * 0.035), y = lerp(gy, r.y, e), x = r.x + Math.sin(e * 9 + r.p) * 3 + (1 - e) * r.p * 5; glow(x, y, 9 - i * 0.8, oro, (1 - i / 9) * 0.8 * Math.min(1, (1 - q) * 6 + 0.25)); } return; }
+    const u = s / 2.5; if (u > 1) return; if (u < 0.22) { glow(r.x, r.y, r.r * 1.5 * (1 - u / 0.22) + 20, c, 0.55 * (1 - u / 0.22)); glow(r.x, r.y, 26 * (1 - u / 0.22), oro, 0.9); }
+    const n = VB.nivel > 1 ? 30 : [34, 40, 54][r.m], col = VB.nivel > 1 ? 3 : [9, 9, 6][r.m], cae = [0.8, 1.05, 0.4][r.m], tono = r.m === 1 ? [1, 0.62, 0.18] : c;
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.399, az = Math.sin(i * 78.2 + r.p * 9) * 43758.5, f = r.m === 2 ? 0.4 + 0.6 * Math.sqrt(az - Math.floor(az)) : 0.72 + 0.28 * (az - Math.floor(az)), q = r.m === 2 && i % 3 === 0 ? c2 : tono, dx = Math.cos(a) * r.r * f, dy = Math.sin(a) * r.r * f, tit = u > 0.6 ? 0.4 + 0.6 * Math.abs(Math.sin(t * 19 + i * 2.7)) : 1;
+      for (let j = col - 1; j >= 0; j--) { const e = 1 - j / col * (0.62 - u * 0.25), w = u * e, d = (1 - (1 - u) ** 3.4) * e, x = r.x + dx * d, y = r.y + dy * d + w * w * r.r * cae, al = (1 - u) ** 0.7 * (1 - j / col) * tit; glow(x, y, (j ? 6.5 : 10) * (1.15 - u * 0.4) * (1 - j / col * 0.3), q, al); if (!j) glow(x, y, 4, oro, al); }
+    }
+  }
+  function burst(r, t, gy) { if (r.c2) return castillo(r, t, gy); const u = (t - r.t) / 1.9; if (u < 0 || u > 1) return; const k = 1 - Math.pow(1 - u, 3), c = hex(r.c); if (u < 0.3) glow(r.x, r.y, 90 * (1 - u / 0.3) + 30, c, 0.5 * (1 - u / 0.3)); for (let i = 0; i < 42; i++) { const a = i * 2.399, d = r.r * k * (0.35 + 0.65 * ((i * 7 % 10) / 10)), s = 3.4 * (1 - u) + 1; glow(r.x + Math.cos(a) * d, r.y + Math.sin(a) * d + u * u * 34, s * 2, i % 3 ? c : [1, 0.95, 0.8], (1 - u) * (0.7 + 0.3 * Math.sin(t * 30 + i))); } }
   /* El cohete también se ve en el suelo mojado: una mancha de su color, alargada hacia quien mira, y un fogonazo sobre las fachadas. */
   function espejo(r, t, gy) { const u = (t - r.t) / 1.9; if (u < 0.02 || u > 1) return; const c = hex(r.c), a = Math.pow(1 - u, 1.5), y = gy + (gy - r.y) * 0.42 + H * 0.07, w = r.r * (1.5 + u), l = r.r * 5.4; quad(G.dot, r.x - w / 2, y - l * 0.35, w, l, { c, a: 0.42 * a, add: true }); quad(G.dot, r.x - w * 1.6, y - l * 0.12, w * 3.2, l * 0.5, { c, a: 0.16 * a, add: true }); glow(r.x, gy - 10, W * 0.5, c, 0.16 * a * a); }
   const NUM = { fly: 18, paper: 22, dust: 18, nieve: 74, espigas: 26, petalos: 24, hojas: 20, chispas: 26, mariposas: 7 };
@@ -154,7 +165,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
     if (quieto) return; const dt = Math.min(0.08, (now - last) / 1000 || 0); last = now; if (!W || !gl || gl.isContextLost()) return; dtt = dt;
     /* reloj propio: si un cuadro tarda (al cargar, al volver de la pausa) nada pega un salto. viento es lo soplado hasta ahora. */
     if (!VB.calm()) reloj += dt; viento += dt * gust; const t = reloj, p = amb(cur), m = p.modo; racha *= Math.exp(-dt * 1.4); gust += (racha - gust) * (1 - Math.exp(-dt * 5)); if (!VB.calm() && Math.random() < dt * 0.09) racha = Math.min(1.2, racha + 0.5); gl.viewport(0, 0, cv.width, cv.height); G.W = W; G.H = H;
-    if (cohetes(p) && t > next) { next = t + (m === 'traca' || p.aire === 'cohetes' ? 0.9 : 2.4) + R0() * 1.8; rays = rays.filter(r => t - r.t < 2); rays.push({ t, x: W * (0.12 + R0() * 0.76), y: H * (0.05 + R0() * 0.13), r: 34 + R0() * 34, c: FLAGS[Math.floor(R0() * 6)] }); }
+    if (cohetes(p) && t > next) { next = t + (m === 'traca' ? 0.9 : 2.4) + R0() * 1.8; rays = rays.filter(r => t - r.t < 2.6); const K = () => FLAGS[Math.floor(R0() * 6)]; if (p.aire === 'cohetes') { next = t + 0.45 + R0() * 1.1; const [a, b] = m === 'home' && H > W ? [0.3, 0.2] : [0.06, 0.15]; rays.push({ t: t + 0.8, x: W * (0.1 + R0() * 0.8), y: H * (a + R0() * b), r: Math.min(W, 620) * (0.17 + R0() * 0.13), c: K(), c2: K(), m: R0.int(3), p: R0() * 4 - 2 }); } else rays.push({ t, x: W * (0.12 + R0() * 0.76), y: H * (0.05 + R0() * 0.13), r: 34 + R0() * 34, c: FLAGS[Math.floor(R0() * 6)] }); }
     /* al cambiar de ambiente, el nuevo entra cuando su pueblo ya está cargado */
     const ready = capas(cur).every(k => need(k).ok); if (prev && !ready) { world(prev, t); G.flush(); } else { world(cur, t); G.flush(); if (ready) pintado = true; if (prev) { fade = Math.min(1, fade + dt * 2.2); quad(G.dot.sq, 0, 0, W, H, { c: hex(p.sky[1]), a: Math.pow(1 - fade, 1.4) }); if (fade >= 1) { prev = null; trim(); } } else fade = 1; }
     show = lerp(show, want, 1 - Math.exp(-dt * 7)); const top = off - (1 - show) * 190;

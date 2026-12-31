@@ -494,16 +494,12 @@ def ninot(t, tipo):
 
 
 def falla(t):
-    """El monumento de cartón piedra: basa de escenas, llamas rizadas, el murciélago, la fallera arriba y los ninots alrededor."""
+    """El monumento de cartón piedra: basa de escenas, llamas rizadas, la fallera arriba y los ninots alrededor."""
     cs = [cer('fa%d' % i, c) for i, c in enumerate(('#ff5a2a', '#ffb020', '#ff3a7a', '#8a4ae0', '#1fa8d8', '#ffe08a'))]; bl = cer('blanco_k', '#ffffff'); oro = Mat('oro_k', '#ffc43a', .22, metal=1.); P = [lathe('zoc_f', [(.0, 0), (1.75, 0), (1.75, .14), (1.62, .20), (.0, .20)], cs[4], 40, 0), lathe('zoc_f2', [(.0, .18), (1.45, .18), (1.45, .34), (1.35, .40), (.0, .40)], bl, 40, 0), lathe('copa_f', [(.95, .38), (1.05, .50), (.72, .85), (.62, 1.15), (.80, 1.5), (1.22, 1.82), (1.30, 1.95), (1.18, 2.05), (.0, 2.05)], cs[3], 48, 50, lambda a, v, r, z: (r * (1 + .05 * math.sin(a * 9 + z * 3.2)), z))]
     P += [tube('voluta', [(math.sin(a) * (.95 + .75 * math.sin(u * 2.4)) , -math.cos(a) * (.95 + .75 * math.sin(u * 2.4)), .42 + 1.55 * u) for u in np.linspace(0, 1, 9)] + [(math.sin(a) * 1.75, -math.cos(a) * 1.75, 1.98), (math.sin(a) * 1.92, -math.cos(a) * 1.92, 1.82), (math.sin(a) * 1.80, -math.cos(a) * 1.80, 1.70)], .10, oro if i % 2 else cs[1], 6, [1.1] * 9 + [.9, .6, .3]) for i, a in enumerate(np.linspace(0, TAU, 8, endpoint=False) + .2)]
     P += [tube('borde_f', [(math.cos(a) * 1.28, math.sin(a) * 1.28, 1.98) for a in np.linspace(0, TAU, 60, endpoint=False)], .07, oro, 5, None, True)]
     for i, (a, h, k) in enumerate(((-1.10, 2.6, 0), (1.05, 2.9, 1), (-.62, 3.5, 2), (.55, 3.8, 0), (0, 4.4, 1), (-1.5, 1.8, 1), (1.5, 1.9, 2), (.26, 3.1, 5), (-.28, 3.2, 5))): o = llama_f(cs[k], h, i, .26); o.location = (a * .95, .72 + .12 * (i % 3), 1.95); P.append(o)
     f = fallera(t); f.location = (0, -.12, 2.02); f.scale = (1.02,) * 3; P.append(f)
-    # el murciélago, con las alas abiertas en lo alto
-    mu = cer('murci', '#3a3050'); B = [ball('cu_m', (0, 0, 0), (.17, .15, .25), mu, 4), ball('ca_m', (0, -.05, .32), .16, mu, 4)] + [ball('oj_m', (q * .06, -.19, .34), .035, bl, 2) for q in (-1, 1)]
-    for q in (-1, 1): B += [plate('ala_m', [tuple(v) for v in [(q * .1, .12), (q * .5, .52), (q * 1.05, .58), (q * 1.32, .20), (q * 1.05, .22), (q * .92, -.05), (q * .68, .10), (q * .48, -.16), (q * .30, .02), (q * .1, -.14)]], .05, mu, .015, 2), mesh('or_m', [(q * .03, -.05, .44), (q * .15, -.05, .40), (q * .13, -.05, .62)], [(0, 1, 2)], mu, False)] + [tube('hueso', [(q * .1, -.04, .1), (q * .5, -.04, .50), (q * a, -.04, b)], .018, oro, 3) for a, b in ((1.30, .20), (.92, -.03), (.48, -.14))]
-    b = group('murcielago', B); b.location = (.15, .35, 6.75); b.scale = (.92,) * 3; b.rotation_euler = (.12, .10, 0); P.append(b)
     for tp, a, r, k in (('naranja', -.55, 2.0, .92), ('petardo', .52, 2.0, .90), ('gato', -.02, 2.15, .88)): g = ninot(t, tp); g.location = (math.sin(a) * r, -math.cos(a) * r, .0); g.rotation_euler.z = a * .7; g.scale = (k,) * 3; P.append(g)
     for i, a in enumerate(np.linspace(-1.2, 1.2, 7)): P.append(ball('luna_f', (math.sin(a) * 1.03, -math.cos(a) * 1.03, .62), .10, cs[i % 3], 3))
     return group('falla', P)

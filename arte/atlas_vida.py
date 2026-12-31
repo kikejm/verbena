@@ -1,7 +1,7 @@
 """Junta los renders de zonas y mapa: fondos, máscaras de vida y atlas de piezas móviles.
 Uso: atlas_vida.py renders proyecto [suma]   (renders: carpeta con todos los .png y .json, sin subcarpetas)
 Con «suma» basta con los renders de los pueblos nuevos: se añaden a lo que ya hay en img/vivas.webp y js/arte-vida.js."""
-import sys, glob, os, json
+import sys, glob, os, json, re
 import numpy as np
 from PIL import Image, ImageFilter
 R, P = sys.argv[1:3]; SUMA = 'suma' in sys.argv[3:]; tot = 0; V = {}; it = []; sys.path.insert(0, os.path.dirname(__file__))
@@ -16,12 +16,12 @@ afila = ImageFilter.UnsharpMask(1.1, 45, 2)
 for f in sorted(glob.glob(f'{R}/*.png')):
     k = os.path.basename(f)[:-4]
     if k.endswith('-h'):      # resplandor de las luces de cada escenario
-        if k.startswith(('plaza-', 'lomas-')) and not k.endswith('-plaza-h') and '-c' not in k: guarda(Image.open(f).convert('RGB'), f'img/plaza/halo-{k[:-2]}.webp', quality=72)
+        if k.startswith(('plaza-', 'lomas-')) and not k.endswith('-plaza-h') and not re.search(r'-c\d', k): guarda(Image.open(f).convert('RGB'), f'img/plaza/halo-{k[:-2]}.webp', quality=72)
         continue
     if k.endswith('-v'):
         if k.startswith(('plaza-', 'lomas-')): noche(k[:-2], Image.open(f).convert('RGB'))
         k = k[:-2]; im = Image.open(f).convert('RGB'); guarda(im, f'img/mapa/v{k[1:]}.webp' if k[0] == 'z' else f'img/mapa/w{k[1:]}.webp' if k[0] == 'l' and k[1:].isdigit() else f'img/plaza/vida-{k}.webp', quality=70)
-    elif '-c' in k and k.rsplit('-c', 1)[1].isdigit(): it.append((k.replace('-c', '-'), Image.open(f).convert('RGBA'), 0, 0, 1))
+    elif re.search(r'-c\d+$', k): it.append((re.sub(r'-c(\d+)$', r'-\1', k), Image.open(f).convert('RGBA'), 0, 0, 1))
     elif k[0] in 'zl' and k[1:].isdigit(): guarda(Image.open(f).convert('RGB').filter(afila), f'img/mapa/{k}.webp', quality=84)
     elif k.startswith(('plaza-', 'lomas-')) and not k.endswith('-plaza'): guarda(Image.open(f).convert('RGBA').filter(afila), f'img/plaza/{k}.webp', quality=85, alpha_quality=90)
     elif k.startswith('nube_'): im = Image.open(f).convert('RGBA'); it.append((k, im.resize((520, round(520 * im.height / im.width)), Image.LANCZOS), -260, -160, 100))

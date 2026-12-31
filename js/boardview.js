@@ -63,7 +63,7 @@
     destapa(L, nuevas) {
       const t0 = this.t; L.forEach((i, k) => { const [x, y] = this.pos(i); this.saltan.push({ k: this.cara(i), x, y, t: -0.12 - k * 0.07, vx: (x - this.cx) * 0.9 + (k % 2 ? 60 : -60), vr: k % 2 ? 5 : -5 }); setTimeout(() => { if (this.T[i]) { this.T[i].flip = 0; this.T[i].s.kick(5); } }, 120 + k * 70); }); if (nuevas) { this.tanda = (this.tanda || 0) + 1; this.puestas = t0 + 0.75; }
     }
-    cara(i) { return (i * 7 + (this.tanda || 0) + Math.floor(i / 3)) % 3; }
+    cara(i) { return Math.floor(Math.abs(Math.sin(i * 12.9 + (this.tanda || 0) * 7.7 + 1)) * 43758) % 3; }
     push(i) { this.path.push(i); const t = this.T[i]; t.y.to = -this.R * 0.17; t.s.to = 1.07; t.s.kick(3.4); t.st = 'sel'; t.until = 0; t.ola = 1; const n = this.path.length; VB.audio.play('letter', n); VB.audio.buzz(7); this.words(); this.on.step && this.on.step(n); }
     release(i) { const t = this.T[i]; t.y.to = 0; t.s.to = 1; if (t.st === 'sel') t.st = 'norm'; }
     drop() { this.path.forEach(i => this.release(i)); this.path = []; this.words(); }

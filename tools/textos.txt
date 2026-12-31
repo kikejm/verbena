@@ -5418,3 +5418,139 @@ Miroir ! ×2
 Spiegel! ×2
 Specchio! ×2
 Espelho! ×2
+
+Las letras que usas revientan y caen otras.
+Les lletres que fas servir rebenten i en cauen d'altres.
+The letters you use burst and new ones fall in.
+Les lettres utilisées éclatent et d'autres tombent.
+Benutzte Buchstaben platzen und neue fallen nach.
+Le lettere che usi scoppiano e ne cadono altre.
+As letras que usas rebentam e caem outras.
+
+Con un petardo en la palabra: el doble, y revienta a sus vecinas.
+Amb un petard a la paraula: el doble, i rebenta les veïnes.
+With a banger in the word: double points, and it bursts its neighbours.
+Avec un pétard dans le mot : le double, et ses voisines éclatent.
+Mit einem Böller im Wort: doppelt, und die Nachbarn platzen mit.
+Con un petardo nella parola: il doppio, e scoppiano le vicine.
+Com um petardo na palavra: o dobro, e rebenta as vizinhas.
+
+Si dices primero una palabra, marcas sus azulejos.
+Si dius primer una paraula, en marques les rajoles.
+Say a word first and you mark its tiles.
+Dis un mot en premier et tu marques ses carreaux.
+Wer ein Wort zuerst nennt, markiert seine Kacheln.
+Se dici per primo una parola, segni le sue piastrelle.
+Se disseres primeiro uma palavra, marcas os seus azulejos.
+
+Con tres marcas se cierra. Al acabar, cada azulejo tuyo vale tres puntos.
+Amb tres marques es tanca. En acabar, cada rajola teva val tres punts.
+Three marks lock it. At the end each of your tiles is worth three points.
+Trois marques le verrouillent. À la fin, chacun de tes carreaux vaut trois points.
+Mit drei Marken ist sie fest. Am Ende zählt jede deiner Kacheln drei Punkte.
+Con tre segni si chiude. Alla fine ogni tua piastrella vale tre punti.
+Com três marcas fecha-se. No fim, cada azulejo teu vale três pontos.
+
+Pasa por el azulejo premiado: vale el triple.
+Passa per la rajola premiada: val el triple.
+Go through the prize tile: triple points.
+Passe par le carreau gagnant : ça vaut le triple.
+Geh über die Gewinnkachel: dreifache Punkte.
+Passa dalla piastrella premiata: vale il triplo.
+Passa pelo azulejo premiado: vale o triplo.
+
+El premio cambia de sitio cada doce segundos.
+El premi canvia de lloc cada dotze segons.
+The prize moves every twelve seconds.
+Le lot change de place toutes les douze secondes.
+Der Gewinn wandert alle zwölf Sekunden.
+Il premio cambia posto ogni dodici secondi.
+O prémio muda de sítio de doze em doze segundos.
+
+Se va la luz. Lo que uses se queda encendido.
+Se'n va la llum. El que facis servir queda encès.
+The lights go out. Whatever you use stays lit.
+Coupure de courant. Ce que tu utilises reste allumé.
+Das Licht geht aus. Was du benutzt, bleibt hell.
+Va via la luce. Ciò che usi resta acceso.
+Vai-se a luz. O que usares fica aceso.
+
+Memoriza antes de que se apague. El farolillo alumbra un poco.
+Memoritza abans que s'apagui. El fanalet fa una mica de llum.
+Memorise before it goes dark. The lantern gives a little light.
+Mémorise avant le noir. Le lampion éclaire un peu.
+Präg dir alles ein, bevor es dunkel wird. Der Lampion leuchtet ein wenig.
+Memorizza prima che si spenga. La lanterna fa un po' di luce.
+Memoriza antes que se apague. O lampião alumia um pouco.
+
+Cada palabra deja piedra. Une las dos orillas.
+Cada paraula deixa pedra. Uneix les dues ribes.
+Each word leaves stone. Join the two banks.
+Chaque mot laisse de la pierre. Relie les deux rives.
+Jedes Wort hinterlässt Stein. Verbinde beide Ufer.
+Ogni parola lascia pietra. Unisci le due rive.
+Cada palavra deixa pedra. Une as duas margens.
+
+Al cruzar ganas puntos extra y se empieza otro puente.
+En creuar guanyes punts extra i es comença un altre pont.
+Crossing earns extra points and a new bridge begins.
+Traverser rapporte des points et un nouveau pont commence.
+Die Überquerung bringt Extrapunkte, dann beginnt eine neue Brücke.
+Attraversando guadagni punti extra e si comincia un altro ponte.
+Ao atravessar ganhas pontos extra e começa outra ponte.
+
+El tranvía mueve una fila. La primera palabra después vale el doble.
+El tramvia mou una fila. La primera paraula després val el doble.
+The tram shifts a row. The first word after it counts double.
+Le tram décale une rangée. Le premier mot ensuite compte double.
+Die Tram verschiebt eine Reihe. Das erste Wort danach zählt doppelt.
+Il tram sposta una fila. La prima parola dopo vale il doppio.
+O elétrico mexe uma fila. A primeira palavra depois vale o dobro.
+
+Pasa cada pocos segundos.
+Passa cada pocs segons.
+It comes by every few seconds.
+Il passe toutes les quelques secondes.
+Sie kommt alle paar Sekunden.
+Passa ogni pochi secondi.
+Passa de poucos em poucos segundos.
+
+Una letra con careta no se puede usar. Forma una palabra a su lado.
+Una lletra amb careta no es pot fer servir. Forma una paraula al seu costat.
+A masked letter can't be used. Make a word next to it.
+Une lettre masquée est inutilisable. Forme un mot à côté.
+Ein maskierter Buchstabe ist gesperrt. Bilde ein Wort daneben.
+Una lettera in maschera non si può usare. Forma una parola accanto.
+Uma letra com máscara não se pode usar. Forma uma palavra ao lado.
+
+Un punto por cada careta. Si caen todas, llegan otras.
+Un punt per cada careta. Si cauen totes, n'arriben d'altres.
+One point per mask. When all are gone, new ones arrive.
+Un point par masque. Quand tous sont tombés, d'autres arrivent.
+Ein Punkt je Maske. Sind alle weg, kommen neue.
+Un punto per maschera. Quando cadono tutte, ne arrivano altre.
+Um ponto por máscara. Se caírem todas, chegam outras.
+
+Apaga el fuego pasando una palabra por encima.
+Apaga el foc passant-hi una paraula per sobre.
+Put out the fire by running a word over it.
+Éteins le feu en faisant passer un mot dessus.
+Lösche das Feuer, indem ein Wort darüberläuft.
+Spegni il fuoco passandoci sopra con una parola.
+Apaga o fogo passando uma palavra por cima.
+
+Si arde demasiado, la letra se vuelve carbón.
+Si crema massa, la lletra es torna carbó.
+If it burns too long, the letter turns to charcoal.
+Si elle brûle trop, la lettre devient charbon.
+Brennt er zu lange, wird der Buchstabe zu Kohle.
+Se brucia troppo, la lettera diventa carbone.
+Se arder demais, a letra vira carvão.
+
+Si al revés también es palabra, vale el doble.
+Si al revés també és paraula, val el doble.
+If it's also a word backwards, it counts double.
+Si c'est aussi un mot à l'envers, ça compte double.
+Ist es rückwärts auch ein Wort, zählt es doppelt.
+Se al contrario è anche una parola, vale il doppio.
+Se ao contrário também for palavra, vale o dobro.

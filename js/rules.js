@@ -10,7 +10,7 @@
     traca: { name: 'La traca', sub: 'Las letras usadas revientan', compas: true,
       how: ['Los azulejos que usas explotan y caen letras nuevas.', 'Un petardo dentro de la palabra dobla los puntos y revienta a sus vecinas.', 'Encadena sin parar: el compás suma puntos extra.'] },
     banderines: { name: 'Banderines', sub: 'Conquista el tablero', shared: true, compas: true,
-      how: ['Cada palabra pinta sus azulejos de tu color.', 'Para robar un azulejo necesitas una palabra igual o más larga que la que lo pintó.', 'Al acabar, cada azulejo tuyo vale dos puntos.'] },
+      how: ['Estrena palabras: cada una deja una marca tuya en sus azulejos. Las que ya se han dicho valen la mitad y no marcan.', 'El azulejo es de quien más marcas lleva. Con tres se cierra y nadie lo roba.', 'Al acabar, cada azulejo tuyo vale tres puntos.'] },
     tombola: { name: 'La tómbola', sub: 'El azulejo premiado', unique: true, compas: true,
       how: ['Hay un azulejo premiado que cambia de sitio cada doce segundos.', 'Si tu palabra pasa por él, vale el triple.', 'Las palabras que solo ves tú valen el doble.'] },
     apagon: { name: 'El apagón', sub: 'Se ha ido la luz', unique: true, compas: true,
@@ -24,7 +24,10 @@
   const VIA = 10;
   function via(seed, k, filas) { const R = rng(seed + 6151 * k); return { fila: R.int(filas), dir: R() < 0.5 ? -1 : 1 }; }
   function corre(letters, k, v) { const L = letters.slice(); for (let c = 0; c < k; c++) L[v.fila * k + (c + v.dir + k) % k] = letters[v.fila * k + c]; return L; }
-  const LUCKY = 12, TILE = 2;
+  const LUCKY = 12, TILE = 3, CIERRE = 3;
+  /* Banderines con más de dos: dos bandos iguales. Los sortea la semilla sobre una clave que es la misma en todos los móviles. Con impares falta uno. */
+  const BANDO = ['#e0263a', '#2f55d4'], mitad = p => Math.ceil(p / 2);
+  function bandos(ps, seed) { if (ps.length < 3) return null; const k = p => String(p.u || p.id), L = rng(seed ^ 0x6ba1).shuffle(ps.slice().sort((a, b) => (k(a) < k(b) ? -1 : 1))), B = {}; L.forEach((p, i) => (B[p.id] = i % 2)); return B; }
 
   /* Compás (solo en los puestos especiales): cada palabra lo sube, el tiempo lo baja. Suma 0, 1 o 2 puntos por palabra. */
   class Compas {
@@ -44,8 +47,12 @@
     constructor(mode, seed, opt = {}) {
       const b = VB.board.make(seed, { size: opt.size, igual: opt.igual }), n = b.letters.length;
       this.mode = mode; this.seed = seed; this.letters = b.letters; this.words = b.words; this.star = b.star; this.G = VB.board.layout(n); this.first = b.letters.slice(); this.total = b.words.size;
-      this.n = 0; this.by = {}; this.owner = Array(n).fill(null); this.lit = new Set(); this.piedras = {}; this.viaje = 0; this.cobrado = {}; this.bombs = new Set(); if (mode === 'traca') this.arm(rng(seed + 5));
+      this.n = 0; this.by = {}; this.limpia(); this.bando = opt.bando || null; this.lit = new Set(); this.piedras = {}; this.viaje = 0; this.cobrado = {}; this.bombs = new Set(); if (mode === 'traca') this.arm(rng(seed + 5));
     }
+    /* Banderines: de quién es cada azulejo, cuántas marcas lleva de cada lado y quién estrenó cada palabra. */
+    limpia() { const n = this.G.n; this.owner = Array(n).fill(null); this.marcas = Array.from({ length: n }, () => ({})); this.dicha = new Map(); }
+    /* El lado de cada cual: su bando o, en un duelo, su propia persona. */
+    lado(who) { return this.bando && this.bando[who] !== undefined ? 'bando' + this.bando[who] : who; }
     arm(R) { while (this.bombs.size < 2) this.bombs.add(R.int(this.G.n)); }
     /* El tranvía: pone el tablero como toca en el segundo t. Devuelve las filas que se han movido desde la última vez. */
     mueve(t) {
@@ -85,23 +92,24 @@
         const r = VB.board.refill(this.letters, [...holes], this.seed + 31 * ++this.n);
         this.letters = r.letters; this.words = r.words; this.arm(rng(this.seed + 57 * this.n)); out.holes = [...holes];
       }
-      if (this.mode === 'banderines') out.won = this.claim(path, word.length, who);
+      if (this.mode === 'banderines') { out.rep = this.dicha.has(word); out.won = this.claim(path, word, who); }
       if (this.mode === 'apagon') path.forEach(i => this.lit.add(i));
       return out;
     }
-    claim(path, n, who) {
-      const won = [];
-      for (const i of path) { const o = this.owner[i]; if (!o || o.n <= n || o.who === who) { if (!o || o.who !== who) won.push(i); this.owner[i] = { who, n: o && o.who === who ? Math.max(o.n, n) : n }; } }
+    /* Solo marca quien estrena la palabra. Un azulejo cambia de manos cuando el otro lado lleva más marcas, y con CIERRE queda fijo. */
+    claim(path, word, who) {
+      const won = [], s = this.lado(who); if (this.dicha.has(word)) return won; this.dicha.set(word, who);
+      for (const i of path) { const o = this.owner[i], m = this.marcas[i]; if (o && o.fijo) continue; m[s] = (m[s] || 0) + 1; if (o && o.who !== s && m[s] <= m[o.who]) continue; if (!o || o.who !== s) won.push(i); this.owner[i] = { who: s, n: m[s], fijo: m[s] >= CIERRE }; }
       return won;
     }
     /* En sala, el tablero se rehace repitiendo las palabras de todos por orden de tiempo: cada móvil llega a lo mismo. */
     replay(logs) {
-      const old = this.owner; this.owner = Array(this.G.n).fill(null); const all = [];
+      const old = this.owner; this.limpia(); const all = [];
       for (const id in logs) for (const x of logs[id]) all.push([x.t, id, x]);
-      all.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)); for (const [, id, x] of all) this.claim(x.path.filter(i => i < this.G.n), x.w.length, id);
+      all.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)); for (const [, id, x] of all) this.claim(x.path.filter(i => i < this.G.n), x.w, id);
       return this.owner.map((o, i) => ((o && o.who) !== (old[i] && old[i].who) ? i : -1)).filter(i => i >= 0);
     }
-    tiles(who) { return this.owner.filter(o => o && o.who === who).length; }
+    tiles(who) { const s = this.lado(who); return this.owner.filter(o => o && o.who === s).length; }
   }
 
   /* Tres niveles de rival. rank: hasta dónde llega su vocabulario; gap: segundos entre palabras. */
@@ -120,6 +128,8 @@
       this.seen = new Set(); this.c = new Compas(); this.last = 0; this.next = this.gap() * 0.7; this.rank = L.rank * (0.7 + this.R() * 0.6);
     }
     gap() { const [a, b] = this.L.gap; return (a + this.R() * (b - a)) * this.q.pace; }
+    /* El refuerzo de un bando en una sala: cada móvil lo calcula por su cuenta, así que va por su propio horario y no mira lo que hace el resto. */
+    puntual(t, dur) { const q = this.next; if (t < q) return null; const r = this.step(q, dur - q); if (!r) { if (this.next === q) this.next = Infinity; return null; } r.t = +q.toFixed(1); return r; }
     step(t, left) {
       this.field.mueve(t); if (t < this.next || left < 1.2) return null;
       this.c.tick(t - this.last); this.last = t; this.next = t + this.gap();
@@ -127,7 +137,7 @@
       for (const [w, path] of F.words) {
         const r = VB.dict.rank(w); if (r > this.rank || this.seen.has(w)) continue;
         let s = 1 / (1 + Math.abs(w.length - (3.4 + this.L.long * 3 * this.q.long)) * 1.6) * (1.4 - r / this.rank);
-        if (F.mode === 'banderines') s *= 0.2 + path.filter(i => { const o = F.owner[i]; return !o || (o.who !== this.p.id && o.n <= w.length); }).length;
+        if (F.mode === 'banderines') s *= (0.2 + path.filter(i => !F.owner[i] || !F.owner[i].fijo).length) * (F.dicha.has(w) ? 0.05 : 1);
         if (F.mode === 'tombola' && path.includes(L)) s *= 1 + this.L.long * 5;
         if (F.mode === 'traca' && path.some(i => F.bombs.has(i))) s *= 1.5;
         if (F.mode === 'puente') s *= 1 + path.filter(i => !(F.piedras[this.p.id] && F.piedras[this.p.id].has(i))).length * 0.3;
@@ -144,7 +154,7 @@
   function tally(mode, players, logs, field) {
     const count = {}; for (const p of players) for (const x of logs[p.id] || []) count[x.w] = (count[x.w] || 0) + 1;
     return players.map(p => {
-      const words = (logs[p.id] || []).map(x => { const uni = !!MODES[mode].unique && players.length > 1 && count[x.w] === 1; return { ...x, uni, tot: x.pts * (uni ? 2 : 1) }; });
+      const words = (logs[p.id] || []).map(x => { const uni = !!MODES[mode].unique && players.length > 1 && count[x.w] === 1; const rep = mode === 'banderines' && !!field && field.dicha.get(x.w) !== p.id; return { ...x, uni, tot: rep ? mitad(x.pts) : x.pts * (uni ? 2 : 1) }; });
       const tiles = mode === 'banderines' && field ? field.tiles(p.id) : 0;
       return { id: p.id, words, tiles, sum: words.reduce((s, x) => s + x.tot, 0) + tiles * TILE };
     });
@@ -163,5 +173,5 @@
     return { list, total, junt: list.filter(e => e.who.length > 1).length, long: long && { ...long, who: m.has(long.w) ? m.get(long.w).who.map(x => x.id) : [] }, missed: [...all].filter(([w]) => !m.has(w)).sort((a, b) => b[0].length - a[0].length || rk(a[0]) - rk(b[0])) };
   }
 
-  VB.rules = { base, MODES, VIA, via, corre, LUCKY, TILE, Compas, lucky, lantern, Field, LEVELS, entre, Bot, tally, puesto, script, clamp };
+  VB.rules = { base, MODES, VIA, via, corre, LUCKY, TILE, BANDO, bandos, mitad, Compas, lucky, lantern, Field, LEVELS, entre, Bot, tally, puesto, script, clamp };
 }

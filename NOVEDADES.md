@@ -1,5 +1,8 @@
 # Novedades
 
+## 26
+Banderines tiene reglas nuevas. Solo marca azulejos quien dice primero una palabra; repetirla da la mitad de puntos. El azulejo es de quien más marcas lleva y con tres se cierra, con un filete dorado. Con más de dos jugadores se juega en dos bandos, y si sois impares un personaje completa el que falta.
+
 ## 25
 Si descubres el tablero entero en un nivel del camino, un tampón estampa el sello «pata negra» en tu tarjeta. Al repetir un nivel, el chorizo y el jamón que ya ganaste no vuelven a salir en el recuento. Las trampas ahora se llaman bromas: se abren en el nivel 26, con una explicación corta.
 

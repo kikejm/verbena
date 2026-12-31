@@ -881,29 +881,53 @@ Erobere das Brett
 Conquista il tabellone
 Conquista o tabuleiro
 
-Cada palabra pinta sus azulejos de tu color.
-Cada paraula pinta les seves rajoles del teu color.
-Each word paints its tiles in your colour.
-Chaque mot peint ses carreaux de ta couleur.
-Jedes Wort färbt seine Kacheln in deiner Farbe.
-Ogni parola dipinge le piastrelle del tuo colore.
-Cada palavra pinta os azulejos da tua cor.
+Estrena palabras: cada una deja una marca tuya en sus azulejos. Las que ya se han dicho valen la mitad y no marcan.
+Estrena paraules: cada una deixa una marca teva a les seves rajoles. Les que ja s'han dit valen la meitat i no marquen.
+Be first to a word: each one leaves your mark on its tiles. Words already played score half and leave no mark.
+Trouve les mots en premier : chacun laisse ta marque sur ses carreaux. Les mots déjà joués valent la moitié et ne marquent pas.
+Finde Wörter als Erster: Jedes hinterlässt deine Marke auf seinen Kacheln. Schon gespielte Wörter zählen halb und markieren nichts.
+Trova le parole per primo: ognuna lascia il tuo segno sulle sue piastrelle. Quelle già dette valgono la metà e non segnano.
+Estreia palavras: cada uma deixa uma marca tua nos seus azulejos. As que já foram ditas valem metade e não marcam.
 
-Para robar un azulejo necesitas una palabra igual o más larga que la que lo pintó.
-Per robar una rajola necessites una paraula igual o més llarga que la que la va pintar.
-To steal a tile you need a word at least as long as the one that painted it.
-Pour voler un carreau, il faut un mot au moins aussi long que celui qui l'a peint.
-Um eine Kachel zu stehlen, muss dein Wort mindestens so lang sein wie das, das sie gefärbt hat.
-Per rubare una piastrella serve una parola lunga almeno quanto quella che l'ha dipinta.
-Para roubar um azulejo precisas de uma palavra igual ou mais longa do que a que o pintou.
+El azulejo es de quien más marcas lleva. Con tres se cierra y nadie lo roba.
+La rajola és de qui hi té més marques. Amb tres es tanca i ningú no la roba.
+A tile belongs to whoever has the most marks on it. Three marks lock it for good.
+Le carreau est à qui y a le plus de marques. Avec trois, il est verrouillé et personne ne le vole.
+Die Kachel gehört dem, der die meisten Marken darauf hat. Mit drei ist sie gesichert und niemand stiehlt sie.
+La piastrella è di chi ha più segni. Con tre si chiude e nessuno la ruba.
+O azulejo é de quem lá tiver mais marcas. Com três, fecha-se e ninguém o rouba.
 
-Al acabar, cada azulejo tuyo vale dos puntos.
-En acabar, cada rajola teva val dos punts.
-At the end, each of your tiles scores two points.
-À la fin, chaque carreau à toi vaut deux points.
-Am Ende zählt jede deiner Kacheln zwei Punkte.
-Alla fine ogni tua piastrella vale due punti.
-No fim, cada azulejo teu vale dois pontos.
+Al acabar, cada azulejo tuyo vale tres puntos.
+En acabar, cada rajola teva val tres punts.
+At the end, each of your tiles scores three points.
+À la fin, chaque carreau à toi vaut trois points.
+Am Ende zählt jede deiner Kacheln drei Punkte.
+Alla fine ogni tua piastrella vale tre punti.
+No fim, cada azulejo teu vale três pontos.
+
+Tu bando
+El teu bàndol
+Your side
+Ton camp
+Dein Team
+La tua squadra
+A tua equipa
+
+El otro bando
+L'altre bàndol
+The other side
+L'autre camp
+Das andere Team
+L'altra squadra
+A outra equipa
+
+Ya la dijo {0}
+Ja l'ha dita {0}
+{0} already played it
+Déjà trouvé par {0}
+Hatte {0} schon
+Già detta da {0}
+Já foi dita por {0}
 
 La tómbola
 La tómbola
@@ -1249,13 +1273,13 @@ Kein einziges Wort. Nächstes Mal klappt's.
 Nemmeno una parola. Sarà per la prossima.
 Nem uma palavra. Fica para a próxima.
 
-Azulejos conquistados: dos puntos cada uno
-Rajoles conquerides: dos punts cadascuna
-Tiles conquered: two points each
-Carreaux conquis : deux points chacun
-Eroberte Kacheln: je zwei Punkte
-Piastrelle conquistate: due punti ciascuna
-Azulejos conquistados: dois pontos cada um
+Azulejos conquistados: tres puntos cada uno
+Rajoles conquerides: tres punts cadascuna
+Tiles conquered: three points each
+Carreaux conquis : trois points chacun
+Eroberte Kacheln: je drei Punkte
+Piastrelle conquistate: tre punti ciascuna
+Azulejos conquistados: três pontos cada um
 
 La palabra más larga de la ronda
 La paraula més llarga de la ronda

@@ -7,7 +7,7 @@
   function pon(n) { if (n <= v) return; v = Math.min(1, n); barra.firstElementChild.style.transform = `translateX(${v * 100 - 100}%)`; barra.setAttribute('aria-valuenow', Math.round(v * 100)); }
   /* El pueblo que se ve al cargar es el de la última portada; la primera vez, la plaza al atardecer. Lo apunta js/scene.js. */
   const P = VB.store.get('carga', null) || { f: 'home' }, foto = n => `url("${new URL(`img/plaza/${n}-${P.f}.webp`, document.baseURI)}")`, E = boot.style;
-  E.setProperty('--pl', foto('plaza')); E.setProperty('--lo', foto('lomas')); if (P.c) { E.setProperty('--cielo', `linear-gradient(${P.c[0]},${P.c[1]} 36%,${P.c[2]} 65%,#a8524a 66%)`); E.setProperty('--sol', P.s); E.setProperty('--sx', P.x * 100 + '%'); E.setProperty('--sr', P.r); }
+  E.setProperty('--pl', foto('plaza')); E.setProperty('--lo', foto('lomas')); if (P.c) { E.setProperty('--cielo', `linear-gradient(${P.c[0]},${P.c[1]} 36%,${P.c[2]} 65%,#a8524a 66%)`); E.setProperty('--sol', P.s); [0.62, 0.38, 0.14].forEach((a, i) => E.setProperty('--s' + (i + 1), VB.rgba(P.s, a))); E.setProperty('--sx', P.x * 100 + '%'); E.setProperty('--sr', P.r); }
   /* Tramo de la barra que se reparten n piezas: se llama una vez por pieza terminada. */
   const tramo = (a, b) => { let hechas = 0; return n => pon(a + (b - a) * Math.min(1, ++hechas / n)); };
   /* Medio segundo de cuadros parejos. Se miran de cuatro en cuatro, porque el decorado va en cuadros alternos, y cada móvil se compara con su propio ritmo. */

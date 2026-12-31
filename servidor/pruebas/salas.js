@@ -43,6 +43,31 @@ const P = {
       await b.hasta(m => m.logs, 30000, 'el cierre'); const L = VB.rules.unpack(b.logs[a.yo], 300); assert.equal(L.length, n, mode + ': las mismas palabras'); assert.equal(L.reduce((s, x) => s + x.pts, 0), pts, mode + ': los mismos puntos'); assert.ok(mode === 'puente' ? cruces : dobles, mode + ': sin premio que comprobar'); a.sale(); b.sale();
     }));
   },
+  async 'caretas, fuego y espejo: el árbitro lleva el mismo tablero que el móvil'() {
+    await Promise.all(['caretas', 'fuego', 'espejo'].map(async mode => {
+      const dur = mode === 'fuego' ? 24 : 14, [a, b] = await mesa(2); a.di({ ...conf, dur, plan: [mode] }); for (const m of [a, b]) await m.hasta(x => x.g.ph === 'round'); await pasa(a.g);
+      assert.equal(a.g.tab.join(), VB.rules.tablero(mode, a.g.seed, { size: 16 }).letters.join(), mode + ': el tablero sale de la semilla');
+      const F = new VB.rules.Field(mode, a.g.seed, { tab: a.g.tab }), K = new VB.rules.Compas(), yo = a.yo, nb = F.G.nb, visto = new Set(); let n = 0, pts = 0, ult = 0, corte = false, vetada = false, habia = false;
+      while (a.ahora() < (dur - 1.2) * 1000) {
+        const s = Math.floor(a.ahora()), t = s / 1000; if (mode === 'fuego' && F.quema(yo, t).carbon.length) visto.add('carbon');
+        const V = F.vedadas(yo), ya = F.used(yo), falta = L => [...L].filter(([w]) => !ya.has(w));
+        /* Una palabra que pasa por una careta o por carbón no cuela. */
+        const X = !vetada && V.size && falta(VB.dict.solve(F.letters, nb, true)).find(([, p]) => p.some(i => V.has(i)));
+        if (X) { vetada = true; K.tick(t - ult); ult = t; const num = a.palabra(X[1], s); await a.hasta(m => m.M.some(x => x.t === 'mal' && x.n === num), 5000, 'el no'); assert.equal(a.M.find(x => x.t === 'mal' && x.n === num).q, mode === 'fuego' ? 'carbon' : 'careta'); continue; }
+        /* Primero las que ponen a prueba lo propio del modo. En el fuego, antes de que salga el primer carbón nadie apaga nada. */
+        const A = mode === 'fuego' ? F.llama(yo).arde : null, gana = p => (mode === 'caretas' ? F.destapa(p, yo).length : mode === 'fuego' ? p.filter(i => A.has(i)).length : VB.dict.has(p.map(i => F.letters[i]).reverse().join('')) ? 1 : 0);
+        let L = falta(VB.dict.solve(F.libres(yo), nb, true)); if (mode === 'fuego' && t < 19.5) L = L.filter(([, p]) => !gana(p)); else L.sort((x, y) => gana(y[1]) - gana(x[1])); if (mode === 'fuego' && t >= 19.5 && L[0] && gana(L[0][1])) habia = true; const W = L[0]; if (!W) { await espera(200); continue; }
+        K.tick(t - ult); ult = t; const j = F.judge(W[1], t, K.level, yo); assert.ok(j.ok, mode + ' ' + j.why); K.add(j.n); a.palabra(W[1], s); F.apply(W[1], j.word, yo, t); n++; pts += j.pts; visto.add(j.extra);
+        /* A media ronda se corta la red: al volver, el árbitro rehace su tablero y sigue por donde iba. */
+        if (!corte && t > (mode === 'fuego' ? 20.5 : 6)) { corte = true; await espera(200); a.corta(); await espera(300); await a.entra(a.sala); await a.hasta(m => m.M.filter(x => x.t === 'estado').length > 1, 5000, 'volver'); }
+        await espera((mode === 'fuego' ? 900 : 150) + Math.random() * 450); /* en el fuego sin prisa, que no se gasten las palabras */
+      }
+      await b.hasta(m => m.logs, 30000, 'el cierre'); const L = VB.rules.unpack(b.logs[yo], 300); assert.equal(L.length, n, mode + ': las mismas palabras'); assert.equal(L.reduce((s, x) => s + x.pts, 0), pts, mode + ': los mismos puntos');
+      /* En un tablero muy pobre no llega a quemarse nada: entonces solo se comprueban las cuentas. */
+      const quemo = mode === 'fuego' && F.llama(yo).carbon.size > 0, pide = { caretas: ['careta'], fuego: [...(quemo ? ['carbon'] : []), ...(habia ? ['agua'] : [])], espejo: ['espejo'] }[mode];
+      for (const q of pide) assert.ok(visto.has(q), mode + ': sin probar ' + q); if (mode === 'caretas') assert.ok(vetada, mode + ': sin palabra vetada'); if (process.env.DETALLE) console.log('  ', mode, n, [...visto].join(' '), vetada); a.sale(); b.sale();
+    }));
+  },
   async 'banderines: el reparto del tablero llega igual a todos'() {
     const [a, b] = await mesa(2); a.di({ ...conf, plan: ['banderines'] }); for (const m of [a, b]) await m.hasta(x => x.g.ph === 'round'); await pasa(a.g); const W = palabras(a.g).sort((x, y) => x[0].length - y[0].length); for (let i = 0; i < Math.min(12, W.length); i++) { (i % 2 ? a : b).palabra(W[i][1]); await espera(160); } assert.ok(a.M.some(m => m.t === 'w' && m.id === b.yo && m.x)); await b.hasta(m => m.logs, 30000, 'el cierre'); const L = Object.fromEntries(Object.entries(b.logs).map(([k, v]) => [k, VB.rules.unpack(v)])), F = new VB.rules.Field('banderines', a.g.seed, { tab: a.g.tab }); F.replay(L); const T = VB.rules.tally('banderines', [{ id: a.yo }, { id: b.yo }], L, F); a.di({ t: 'sigue', ep: a.g.ep }); await b.hasta(m => m.g.ph === 'end'); for (const r of T) assert.equal(b.g.tot[r.id], r.sum); a.sale(); b.sale();
   },

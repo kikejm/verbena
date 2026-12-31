@@ -18,12 +18,31 @@
     puente: { name: 'El puente', sub: 'De orilla a orilla', unique: true, compas: true,
       how: ['Cada palabra deja piedra en sus azulejos.', 'Une las piedras de la orilla izquierda con la derecha y cruzas el puente: puntos extra.', 'El puente se vacía y a construir otro.'] },
     tranvia: { name: 'El tranvía', sub: 'Las filas no paran quietas', unique: true, compas: true,
-      how: ['Cada pocos segundos pasa el tranvía y mueve una fila un sitio.', 'La letra que sale por un lado entra por el otro.', 'La primera palabra después de cada tranvía vale el doble.'] }
+      how: ['Cada pocos segundos pasa el tranvía y mueve una fila un sitio.', 'La letra que sale por un lado entra por el otro.', 'La primera palabra después de cada tranvía vale el doble.'] },
+    caretas: { name: 'Las caretas', sub: 'Letras disfrazadas', unique: true, compas: true,
+      how: ['Algunas letras llevan careta y no se pueden usar.', 'Forma palabras a su lado y se la quitas: un punto por careta.', 'Cuando todas dan la cara, se disfrazan otras.'] },
+    fuego: { name: 'El fuego', sub: 'Que no se queme el tablero', unique: true, compas: true,
+      how: ['El fuego salta de un azulejo a otro.', 'Pasa una palabra por las letras que arden y las apagas: un punto por cada una.', 'La que arde demasiado se vuelve carbón y se pierde.'] },
+    espejo: { name: 'El espejo', sub: 'Del derecho y del revés', unique: true, compas: true,
+      how: ['Forma palabras como siempre.', 'Si al revés también es una palabra, vale el doble: «sal» y «las».', 'Cada tablero esconde unas cuantas.'] }
   };
   /* El tranvía: cada cuántos segundos pasa. La fila y el sentido salen de la semilla, así coinciden en todos los móviles. */
   const VIA = 10;
   function via(seed, k, filas) { const R = rng(seed + 6151 * k); return { fila: R.int(filas), dir: R() < 0.5 ? -1 : 1 }; }
   function corre(letters, k, v) { const L = letters.slice(); for (let c = 0; c < k; c++) L[v.fila * k + (c + v.dir + k) % k] = letters[v.fila * k + c]; return L; }
+  /* El fuego: cuándo prende el primer azulejo, cada cuántos segundos salta a otro y cuánto aguanta una letra antes de hacerse carbón. */
+  const LUMBRE = { sale: 4, cada: 6, dura: 15 }, NADA = new Set();
+  /* El espejo: palabras corrientes del tablero que también se leen al revés. */
+  const reves = (letters, path) => path.map(i => letters[i]).reverse().join('');
+  const espejos = b => { let n = 0; for (const [, p] of b.words) if (VB.dict.has(reves(b.letters, p))) n++; return n; };
+  /* Tablero de cada modo. El espejo busca uno con bastantes palabras de ida y vuelta: prueba semillas en orden, así sale el mismo en todos los móviles. */
+  const VISTOS = new Map();
+  function tablero(mode, seed, opt) {
+    /* En las salas con árbitro el tablero llega ya hecho (tab). «ciego»: sin buscar qué palabras esconde, que quien arbitra no lo necesita. */
+    if (opt.tab) return { letters: opt.tab.slice(), words: opt.ciego ? new Map() : VB.dict.solve(opt.tab, VB.board.layout(opt.tab.length).nb, true), star: '' };
+    const o = { size: opt.size, igual: opt.igual }; if (mode !== 'espejo') return VB.board.make(seed, o); const id = [seed, o.size, o.igual, VB.dict.cur].join(); if (VISTOS.has(id)) return VISTOS.get(id); if (VISTOS.size > 7) VISTOS.clear(); const b = VB.board.make(seed, o); let mejor = b, n = espejos(b); const quiere = Math.round(8 * Math.sqrt(b.letters.length / 16));
+    for (let k = 1; k < 10 && n < quiere; k++) { const c = VB.board.make(seed + 7393 * k, o), m = espejos(c); if (m > n) { mejor = c; n = m; } } VISTOS.set(id, mejor); return mejor;
+  }
   const LUCKY = 12, TILE = 3, CIERRE = 3;
   /* Banderines con más de dos: dos bandos iguales. Los sortea la semilla sobre una clave que es la misma en todos los móviles. Con impares falta uno. */
   const BANDO = ['#e0263a', '#2f55d4'], mitad = p => Math.ceil(p / 2);
@@ -46,10 +65,9 @@
   /* Estado de tablero de un jugador durante la ronda. */
   class Field {
     constructor(mode, seed, opt = {}) {
-      /* En las salas con árbitro el tablero llega ya hecho (tab). «ciego»: sin buscar qué palabras esconde, que quien arbitra no lo necesita. */
-      const b = opt.tab ? { letters: opt.tab.slice(), words: opt.ciego ? new Map() : VB.dict.solve(opt.tab, VB.board.layout(opt.tab.length).nb, true), star: '' } : VB.board.make(seed, { size: opt.size, igual: opt.igual }), n = b.letters.length;
+      const b = tablero(mode, seed, opt), n = b.letters.length;
       this.mode = mode; this.seed = seed; this.ciego = !!opt.ciego; this.letters = b.letters; this.words = b.words; this.star = b.star; this.G = VB.board.layout(n); this.first = b.letters.slice(); this.total = b.words.size;
-      this.n = 0; this.by = {}; this.limpia(); this.bando = opt.bando || null; this.lit = new Set(); this.piedras = {}; this.viaje = 0; this.cobrado = {}; this.bombs = new Set(); if (mode === 'traca') this.arm(rng(seed + 5));
+      this.n = 0; this.by = {}; this.limpia(); this.bando = opt.bando || null; this.lit = new Set(); this.piedras = {}; this.viaje = 0; this.cobrado = {}; this.caras = {}; this.lumbre = {}; this.sabe = {}; this.bombs = new Set(); if (mode === 'traca') this.arm(rng(seed + 5));
     }
     /* Banderines: de quién es cada azulejo, cuántas marcas lleva de cada lado y quién estrenó cada palabra. */
     limpia() { const n = this.G.n; this.owner = Array(n).fill(null); this.marcas = Array.from({ length: n }, () => ({})); this.dicha = new Map(); }
@@ -67,6 +85,34 @@
       const van = [...S].filter(i => !cells[i].c), visto = new Set(van); for (let q = 0; q < van.length; q++) for (const j of nb[van[q]]) if (S.has(j) && !visto.has(j)) { visto.add(j); van.push(j); }
       if (!van.some(i => cells[i].c === k - 1)) return null; const L = [...S]; S.clear(); return L;
     }
+    /* Las caretas: qué azulejos van tapados para cada cual. Salen de la semilla y siempre dejan palabras a la vista y una vecina libre junto a cada careta. */
+    careta(who) { return this.caras[who] || (this.caras[who] = { k: 0, on: this.disfraza(0) }); }
+    disfraza(k) {
+      const { n, side } = this.G, R = rng(this.seed + 4421 * k + 17); let mejor = NADA, m = -1;
+      for (let q = 0; q < 6; q++) { const S = new Set(), cuantas = Math.round(n * 0.31) - (q > 3 ? 1 : 0); for (const i of R.shuffle([...Array(n).keys()])) { if (S.size >= cuantas) break; S.add(i); if ([...S].some(j => side[j].every(x => S.has(x)))) S.delete(i); } const v = VB.dict.solve(this.letters.map((l, i) => (S.has(i) ? '#' : l)), this.G.nb, true).size; if (v > m) { m = v; mejor = S; } if (v >= 8) break; }
+      return new Set(mejor);
+    }
+    destapa(path, who) { const S = this.careta(who).on, L = new Set(); for (const i of path) for (const j of this.G.side[i]) if (S.has(j)) L.add(j); return [...L]; }
+    /* El fuego: pone las llamas de cada cual como tocan en el segundo t. Devuelve lo que ha prendido y lo que se ha hecho carbón. */
+    llama(who) { return this.lumbre[who] || (this.lumbre[who] = { arde: new Map(), carbon: new Set(), k: 0 }); }
+    quema(who, t) {
+      const F = this.llama(who), out = { prende: [], carbon: [] }, { n, nb, side } = this.G, tope = Math.floor(n / 4);
+      for (;;) {
+        const salta = LUMBRE.sale + F.k * LUMBRE.cada; let q = -1, tq = Infinity; for (const [i, t0] of F.arde) if (t0 + LUMBRE.dura < tq) { tq = t0 + LUMBRE.dura; q = i; } if (Math.min(salta, tq) > t) break;
+        if (tq <= salta) { /* nunca se queman tantas que el tablero se quede sin palabras: esa letra sigue ardiendo */
+          const queda = this.letters.map((l, i) => (F.carbon.has(i) || i === q ? '#' : l)); if (F.carbon.size < tope && VB.dict.solve(queda, nb, true).size >= 10) { F.arde.delete(q); F.carbon.add(q); out.carbon.push(q); } else F.arde.set(q, Infinity);
+        } else {
+          const R = rng(this.seed + 7919 * ++F.k), sana = i => !F.arde.has(i) && !F.carbon.has(i); if (F.arde.size >= tope + 1) continue;
+          let C = [...new Set([...F.arde.keys()].flatMap(i => side[i]))].filter(sana); if (!C.length) C = [...Array(n).keys()].filter(sana); if (C.length) { const i = R.pick(C.sort((a, b) => a - b)); F.arde.set(i, salta); out.prende.push(i); }
+        }
+      }
+      return out;
+    }
+    /* Azulejos que no se pueden usar ahora mismo, y las letras del tablero sin ellos. */
+    vedadas(who) { return this.mode === 'caretas' ? this.careta(who).on : this.mode === 'fuego' ? this.llama(who).carbon : NADA; }
+    libres(who) { const V = this.vedadas(who); return V.size ? this.letters.map((l, i) => (V.has(i) ? '#' : l)) : this.letters; }
+    /* Palabras corrientes que cada cual tiene a su alcance. */
+    alcance(who) { const V = this.vedadas(who); if (!V.size) return this.words; const k = [...V].join(), s = this.sabe[who]; return (s && s.k === k ? s : (this.sabe[who] = { k, w: VB.dict.solve(this.libres(who), this.G.nb, true) })).w; }
     read(path) { return path.map(i => this.letters[i]).join(''); }
     used(who) { return this.by[who] || (this.by[who] = new Set()); }
 
@@ -75,17 +121,23 @@
       const word = this.read(path), n = word.length;
       if (n < 3) return { ok: false, why: 'corta', word };
       if (this.used(who).has(word)) return { ok: false, why: 'repe', word };
+      const V = this.vedadas(who); if (V.size && path.some(i => V.has(i))) return { ok: false, why: this.mode === 'fuego' ? 'carbon' : 'careta', word };
       if (!VB.dict.has(word)) return { ok: false, why: 'no', word };
-      let mult = 1, extra = ''; const bonus = MODES[this.mode].compas ? level - 1 : 0;
+      let mult = 1, extra = '', suma = 0, rev = ''; const bonus = MODES[this.mode].compas ? level - 1 : 0;
       if (this.mode === 'tombola' && path.includes(lucky(this.seed, t, this.G.n))) { mult = 3; extra = 'premio'; }
       if (this.mode === 'traca' && path.some(i => this.bombs.has(i))) { mult = 2; extra = 'petardo'; }
       if (this.mode === 'tranvia') { const k = Math.floor(t / VIA); if (k > 0 && this.cobrado[who] !== k) { mult = 2; extra = 'via'; } }
-      return { ok: true, word, n, extra, bonus, pts: base(n) * mult + bonus };
+      if (this.mode === 'caretas' && (suma = this.destapa(path, who).length)) extra = 'careta';
+      if (this.mode === 'fuego') { const A = this.llama(who).arde; if ((suma = path.filter(i => A.has(i)).length)) extra = 'agua'; }
+      if (this.mode === 'espejo' && VB.dict.has(reves(this.letters, path))) { mult = 2; extra = 'espejo'; rev = reves(this.letters, path); }
+      return { ok: true, word, n, extra, bonus, suma, rev, pts: base(n) * mult + bonus + suma };
     }
     /* Aplica la palabra. Devuelve lo que cambia para poder animarlo. */
     apply(path, word, who, t = 0) {
       this.used(who).add(word); const out = { holes: [], won: [] };
       if (this.mode === 'tranvia') this.cobrado[who] = Math.floor(t / VIA);
+      if (this.mode === 'caretas') { const c = this.careta(who); out.caras = this.destapa(path, who); out.caras.forEach(i => c.on.delete(i)); if (!c.on.size) { c.on = this.disfraza(++c.k); out.nuevas = [...c.on]; } }
+      if (this.mode === 'fuego') { const A = this.llama(who).arde; out.agua = path.filter(i => A.delete(i)); }
       if (this.mode === 'puente') { out.cruce = this.piedra(path, who); if (out.cruce) out.peaje = this.G.k; }
       if (this.mode === 'traca') {
         const holes = new Set(path);
@@ -133,16 +185,19 @@
     /* El refuerzo de un bando en una sala: cada móvil lo calcula por su cuenta, así que va por su propio horario y no mira lo que hace el resto. */
     puntual(t, dur) { const q = this.next; if (t < q) return null; const r = this.step(q, dur - q); if (!r) { if (this.next === q) this.next = Infinity; return null; } r.t = +q.toFixed(1); return r; }
     step(t, left) {
-      this.field.mueve(t); if (t < this.next || left < 1.2) return null;
+      this.field.mueve(t); if (this.field.mode === 'fuego') this.field.quema(this.p.id, t); if (t < this.next || left < 1.2) return null;
       this.c.tick(t - this.last); this.last = t; this.next = t + this.gap();
       const F = this.field, pool = [], L = lucky(F.seed, t, F.G.n);
-      for (const [w, path] of F.words) {
+      for (const [w, path] of F.alcance(this.p.id)) {
         const r = VB.dict.rank(w); if (r > this.rank || this.seen.has(w)) continue;
         let s = 1 / (1 + Math.abs(w.length - (3.4 + this.L.long * 3 * this.q.long)) * 1.6) * (1.4 - r / this.rank);
         if (F.mode === 'banderines') s *= (0.2 + path.filter(i => !F.owner[i] || !F.owner[i].fijo).length) * (F.dicha.has(w) ? 0.05 : 1);
         if (F.mode === 'tombola' && path.includes(L)) s *= 1 + this.L.long * 5;
         if (F.mode === 'traca' && path.some(i => F.bombs.has(i))) s *= 1.5;
         if (F.mode === 'puente') s *= 1 + path.filter(i => !(F.piedras[this.p.id] && F.piedras[this.p.id].has(i))).length * 0.3;
+        if (F.mode === 'caretas') s *= 1 + F.destapa(path, this.p.id).length * 0.3;
+        if (F.mode === 'fuego') s *= 1 + path.filter(i => F.llama(this.p.id).arde.has(i)).length * 0.5;
+        if (F.mode === 'espejo' && VB.dict.has(reves(F.letters, path))) s *= 1 + this.L.long;
         pool.push([w, path, s]);
       }
       if (!pool.length) return null;
@@ -179,5 +234,5 @@
   const pack = (log, tope = 105) => log.slice(-tope).map(x => [x.w, x.path.map(i => i.toString(36)).join(''), Math.round(x.t * 10).toString(36), x.pts.toString(36)].join(':')).join(',');
   function unpack(s, tope = 110) { return s.split(',').filter(Boolean).slice(0, tope).map(e => { const [w, p, t, k] = e.split(':'); return { w: String(w).replace(/[^a-zñäöüç]/g, '').slice(0, 14), path: [...(p || '')].map(c => parseInt(c, 36)).filter(i => i >= 0 && i < 36), t: (parseInt(t, 36) || 0) / 10, pts: Math.min(6000, parseInt(k, 36) || 0) }; }).filter(x => x.w.length > 2 && VB.dict.has(x.w)); }
 
-  VB.rules = { pack, unpack, base, MODES, VIA, via, corre, LUCKY, TILE, BANDO, bandos, mitad, Compas, lucky, lantern, Field, LEVELS, entre, Bot, tally, puesto, script, clamp };
+  VB.rules = { pack, unpack, base, MODES, LUMBRE, VIA, via, corre, LUCKY, TILE, BANDO, bandos, mitad, Compas, lucky, lantern, tablero, Field, LEVELS, entre, Bot, tally, puesto, script, clamp };
 }

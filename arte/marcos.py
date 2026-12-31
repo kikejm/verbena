@@ -117,6 +117,34 @@ def f12():
     return P
 
 
+@item('caretas')
+def f13():
+    import fiestas; t = type('t', (), {})(); P = [aro(R0 - .05, .05, Mat('laca', '#5a1a8a', .2, coat=1.)), aro(R0 + .02, .026, metal('oro', '#ffbe28', .14), -.05)]; rn = random.Random(5)
+    for i, (tipo, c) in enumerate((('payaso', '#12a05a'), ('sol', '#ffc42e'), ('antifaz', '#ee1f35'), ('payaso', '#2553dc'), ('sol', '#ffc42e'), ('antifaz', '#7a34d8'))):
+        a = i * TAU / 6 + TAU / 12; g = fiestas.careta(t, c, i, tipo); e = .235 if tipo != 'antifaz' else .30; g.scale = (e,) * 3; g.location = en(a, R0 + .03, -.12); g.rotation_euler.y = a if math.cos(a) > 0 else a + math.pi; P.append(g)
+    for i in range(54): a = rn.uniform(0, TAU); m = Mat('pap%d' % (i % 5), ('#ee1f35', '#ffc21f', '#2f9af0', '#ff4a94', '#fff6e4')[i % 5], .6); o = box('papelillo', en(a, R0 + rn.uniform(-.07, .16), -.06 - rn.uniform(0, .05)), (.06, .010, .042), m, 0); o.rotation_euler = (rn.uniform(-.6, .6), rn.uniform(-3, 3), 0); P.append(o)
+    return P
+@item('traca')
+def f14():
+    so = Mat('mecha', '#f0d8a8', .8, sheen=.3); P = [aro(R0 + .06, .022, so, -.05, 200, lambda a: .014 * math.sin(a * 40)), aro(R0 - .10, .030, metal('oro', '#ffbe28', .14), 0)]; C = [Mat('car%d' % i, c, .45, coat=.4) for i, c in enumerate(('#ee1f35', '#ffc21f', '#2553dc', '#12a05a'))]; pa = Mat('papel', '#fff6e8', .5)
+    for i in range(26):                                   # petardos colgados de la mecha, en abanico
+        a = i * TAU / 26; k = .30 + (.05 if i % 2 else -.05); g = group('p', [lathe('t', [(.0, -.13), (.052, -.13), (.058, -.12), (.058, .11), (.052, .12), (.0, .12)], C[i % 4], 24, 0), lathe('b', [(.060, -.04), (.062, -.035), (.062, .03), (.060, .035)], pa, 24, 0), tube('m', [(0, 0, .12), (.01, 0, .17)], .010, so, 3)]); g.location = en(a, R0 + .01, -.09 - .03 * (i % 2)); g.rotation_euler.y = a + k * (1 if i % 2 else -1); P.append(g)
+    f = Mat('chispa', '#fff2b0', .3); f.set('Emission Color', '#ffb52e'); f.set('Emission Strength', 6.)
+    for a0 in (.55, 2.65, 4.75):
+        c = Vector(en(a0, R0 + .09, -.20)); P.append(ball('nucleo', tuple(c), .036, f, 3))
+        for i in range(12): a = i * TAU / 12; L = .15 if i % 2 else .085; P.append(tube('ch', [c + Vector((math.sin(a) * .02, 0, math.cos(a) * .02)), c + Vector((math.sin(a) * L, 0, math.cos(a) * L))], .013, f, 3, [1, .15]))
+    return P
+@item('mosaico')
+def f15():
+    w = Mat('yeso', '#fff4e0', .3, coat=.5); g = metal('oro', '#ffbe28', .14); C = [Mat('al%d' % i, c, .08, coat=1., coatr=.02) for i, c in enumerate(('#1f52c0', '#12906a', '#e08a1e'))]; ne = Mat('al_n', '#1c2238', .1, coat=1.); P = [aro(R0 + .03, .135, ne), aro(R0 - .105, .028, g, -.05), aro(R0 + .165, .032, g, -.04)]
+    for i in range(16):                                   # estrellas de ocho y crucetas, como en los zócalos de alicatado
+        a = i * TAU / 16; c = Vector(en(a, R0 + .03, -.135)); r = .098
+        O = [(math.sin(q * math.pi / 8) * (r if q % 2 == 0 else r * .74), math.cos(q * math.pi / 8) * (r if q % 2 == 0 else r * .74)) for q in range(16)]; o = plate('estrella', O[::-1], .03, C[i % 3], .006, 2); o.location = c; o.rotation_euler.y = a; P.append(o); P.append(ball('centro', tuple(c + Vector((0, -.022, 0))), (.026, .012, .026), w, 3))
+        b = a + TAU / 32; c = Vector(en(b, R0 + .03, -.135))
+        for s_ in (-1, 1): o = box('cinta', tuple(c), (.018, .024, .20), w, .004, 2); o.rotation_euler.y = b + s_ * .62; P.append(o)
+    return P
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'hoja':
         src, pro = sys.argv[2:4]; os.makedirs(pro + '/img/marcos', exist_ok=True); tot = 0

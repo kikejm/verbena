@@ -6,7 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { VB, lengua, limpia, ficha, entero, huella, alAzar, LENGUAS, MODOS, DURACIONES, TABLEROS } from './juego.js';
 
 const TOPE = 8, ENTRADA = 9500, GRACIA = 3500, CAIDO = 60e3, AUSENTE = 300e3, RELEVO = 8e3, SIGUE = 180e3, MESA = 7e3;
-const { Field, Compas, Bot, bandos, pack, unpack, tally, puesto } = VB.rules, igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const { Field, tablero, Compas, Bot, bandos, pack, unpack, tally, puesto } = VB.rules, igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export class Sala extends DurableObject {
   constructor(ctx, env) {
@@ -118,11 +118,11 @@ export class Sala extends DurableObject {
   async ronda(c) {
     if (this.reparte) return; this.reparte = true;
     try {
-      const S = this.S; await lengua(this.env, S.l); VB.dict.pon(S.l); const seed = crypto.getRandomValues(new Uint32Array(1))[0] >>> 1, tab = VB.board.make(seed, { size: c.size }).letters;
+      const S = this.S; await lengua(this.env, S.l); VB.dict.pon(S.l); const seed = crypto.getRandomValues(new Uint32Array(1))[0] >>> 1, mode = c.plan[c.i + 1], tab = tablero(mode, seed, { size: c.size }).letters; /* el espejo busca su tablero */
       const L = [...this.J.values(), ...Object.values(S.caidos).map(x => x.a)].filter(j => j.p.n).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)), ids = L.map(j => j.id), tot = {}, pal = {};
       for (const j of L) { tot[j.id] = S.tot[j.id] || 0; pal[j.id] = S.pal[j.id] || 0; S.quien[j.id] = { n: j.p.n, c: j.p.c, a: j.p.a, m: j.p.m }; }
       const fuera = Object.keys(S.tot).filter(id => !ids.includes(id)).slice(0, 8).map(id => ({ u: id, ...S.quien[id], t: S.tot[id], w: S.pal[id] || 0 }));
-      const mode = c.plan[c.i + 1], B = mode === 'banderines' ? this.bandos(ids, seed, tab, c.dur) : {};
+      const B = mode === 'banderines' ? this.bandos(ids, seed, tab, c.dur) : {};
       S.g = { ep: c.ep + 1, ph: 'round', lang: S.l, plan: c.plan, i: c.i + 1, dur: c.dur, size: c.size, tramp: c.tramp, esc: c.esc, seed, tab, t0: Date.now() + ENTRADA, ids, tot, pal, fuera, co: S.co, ...B }; S.logs = null; S.ini = S.ini && c.i >= 0 ? S.ini : Date.now();
       this.guarda(); this.todos({ t: 'g', g: S.g }); this.mira();
     } finally { this.reparte = false; }
@@ -137,7 +137,7 @@ export class Sala extends DurableObject {
   log(j) { if (!j.L || j.Lep !== j.ep) { VB.dict.pon(this.S.l); j.L = j.log ? unpack(j.log, 300) : []; j.Lep = j.ep; } return j.L; }
   campo(j) {
     const g = this.S.g; if (j.F && j.F.ep === g.ep) return j.F; const F = j.F = new Field(g.plan[g.i], g.seed, { tab: g.tab, ciego: true }); F.ep = g.ep; j.K = new Compas(); j.kt = 0;
-    for (const x of this.log(j)) { F.apply(x.path, x.w, j.id, x.t); j.K.tick(x.t - j.kt); j.K.add(x.w.length); j.kt = x.t; } return F;
+    for (const x of this.log(j)) { if (F.mode === 'fuego') F.quema(j.id, x.t); F.apply(x.path, x.w, j.id, x.t); j.K.tick(x.t - j.kt); j.K.add(x.w.length); j.kt = x.t; } return F;
   }
   palabra(j, m) {
     const S = this.S, g = S.g; if (g.ph !== 'round' || m.ep !== g.ep || !g.ids.includes(j.id)) return; if (j.ep !== g.ep) { j.ep = g.ep; j.n = j.s = 0; j.log = ''; j.L = []; j.Lep = g.ep; }
@@ -146,7 +146,7 @@ export class Sala extends DurableObject {
     const s = Math.round(Number(m.s)), van = Date.now() - g.t0; if (g.fin) return mal('tarde'); if (!(s >= 0) || s > van + 1500 || s > g.dur * 1000 + 300) return mal('hora'); if (this.log(j).length && s < j.s + 120) return mal('hora');
     const F = (VB.dict.pon(S.l), this.campo(j)), G = F.G, path = typeof m.c === 'string' ? [...m.c].map(x => parseInt(x, 36)) : [];
     if (path.length < 2 || path.length > 16 || path.some((i, k) => !(i >= 0 && i < G.n) || path.indexOf(i) !== k || (k && !G.nb[path[k - 1]].includes(i)))) return mal('camino');
-    const t = s / 1000, K = j.K; K.tick(t - j.kt); j.kt = t; F.mueve(t); const r = F.judge(path, t, K.level, j.id); if (!r.ok) return mal(r.why); if (j.L.length >= 300) return mal('tope');
+    const t = s / 1000, K = j.K; K.tick(t - j.kt); j.kt = t; F.mueve(t); if (F.mode === 'fuego') F.quema(j.id, t); const r = F.judge(path, t, K.level, j.id); if (!r.ok) return mal(r.why); if (j.L.length >= 300) return mal('tope');
     K.add(r.n); const pts = r.pts + (F.apply(path, r.word, j.id, t).peaje || 0), x = { w: r.word, path, t: Math.floor(s / 100) / 10, pts }; j.L.push(x); j.s = s; j.log = pack(j.L, 300); this.pega(j);
     /* A los demás les llega que hay una palabra más, no cuál: esa se enseña en el recuento. En el tablero compartido sí hace falta el camino. */
     this.di(j, { t: 'w', id: j.id, n, k: pts }); this.todos({ t: 'w', id: j.id, ep: g.ep, l: r.n, k: pts, ...(this.comun() ? { x: pack([x]) } : {}) }, j.id);

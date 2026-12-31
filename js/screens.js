@@ -91,7 +91,7 @@
   }
 
   /* ---------- programa de fiestas ---------- */
-  const EMB = { plaza: '#ff7d5c', traca: '#0c6670', banderines: '#1c8f9a', tombola: '#e0263a', apagon: '#7a3aa8', puente: '#b4642c', tranvia: '#d8861c' };
+  const EMB = { plaza: '#ff7d5c', traca: '#0c6670', banderines: '#1c8f9a', tombola: '#e0263a', apagon: '#7a3aa8', puente: '#b4642c', tranvia: '#d8861c', caretas: '#e0337a', fuego: '#c8321e', espejo: '#2f6ab8' };
   const pic = (k, cls = '') => h('img' + cls, { src: `img/ui/${k}.webp`, alt: '', draggable: 'false' }), emblem = m => h('span.emb', {}, pic('ico_' + m));
   function program(list, only, libre) {
     const box = h('div.program', {}), draw = () => { const L = list(); box.replaceChildren(h('div.line', {}, h('p', {}, di('Cuántas rondas')), h('div.step', {}, U.icon('minus', di('Quitar una ronda'), () => { if (L.length > 1) L.pop(); save(); draw(); }), h('b', { 'aria-label': di('Rondas') }, L.length), U.icon('plus', di('Añadir una ronda'), () => { if (L.length < 5) L.push('plaza'); save(); draw(); }))), h('ol', {}, L.map((m, i) => h('li', {}, h('button', { type: 'button', onclick: U.tap(() => choose(m, k => { L[i] = k; save(); draw(); }, only, libre)), 'aria-label': di('Ronda {0}: {1}. Cambiar', i + 1, di(MODES[m].name)) }, emblem(m), h('span', {}, h('b', {}, di(MODES[m].name)), h('small', {}, di(MODES[m].sub))), h('em', {}, di('Cambiar'))))))); };

@@ -1,4 +1,4 @@
-/* El camino: nueve pueblos de diez niveles que se suben de abajo arriba. Cada nivel enciende de uno a tres farolillos.
+/* El camino: doce pueblos de diez niveles que se suben de abajo arriba. Cada nivel enciende de uno a tres farolillos.
    Los pueblos cerrados están bajo un mar de nubes: se ven los niveles, no el pueblo. Al abrirse uno, las nubes se apartan.
    Los niveles salen de la semilla de su número: son los mismos en todos los móviles y siempre. */
 {
@@ -13,10 +13,13 @@
     { k: 'nevada', f: 7, n: 'El pueblo nevado', c: '#5a7fc8', t: [0.96, 0.97, 1.0], da: ['conf:cascabeles', 'azul:pino'], g: ['pts', 'riv*', 'lar5', 'apagon', 'pal', 'riv:traca', 'pts', 'tombola', 'riv:banderines*', 'jefe:apagon'] },
     { k: 'feria', f: 6, n: 'La feria', c: '#7a3aa8', t: [0.80, 0.76, 0.98], da: ['azul:noche', 'acc:corona'], g: ['traca', 'riv:tombola*', 'lar5', 'pal', 'riv:banderines', 'apagon', 'pts', 'riv*', 'traca', 'jefe:tombola*'] },
     { k: 'ronda', f: 8, n: 'El tajo', c: '#b4642c', t: [1, 0.97, 0.92], da: ['conf:aceitunas', 'marco:forja'], m: 'puente', g: ['puente', 'riv:puente', 'lar5', 'puente', 'traca', 'riv:apagon', 'pal', 'puente', 'riv:puente*', 'jefe:puente*'] },
-    { k: 'sevilla', f: 9, n: 'La ciudad', c: '#d8861c', t: [1, 0.96, 0.9], da: ['conf:azahar', 'marco:triana'], m: 'tranvia', g: ['tranvia', 'riv:tranvia', 'puente', 'tranvia', 'lar5', 'riv:banderines*', 'tranvia', 'riv:puente*', 'tranvia*', 'jefe:tranvia*'] }
+    { k: 'sevilla', f: 9, n: 'La ciudad', c: '#d8861c', t: [1, 0.96, 0.9], da: ['conf:azahar', 'marco:triana'], m: 'tranvia', g: ['tranvia', 'riv:tranvia', 'puente', 'tranvia', 'lar5', 'riv:banderines*', 'tranvia', 'riv:puente*', 'tranvia*', 'jefe:tranvia*'] },
+    { k: 'carnaval', f: 10, n: 'El carnaval', c: '#e0337a', t: [1, 0.97, 0.98], da: ['conf:antifaces', 'marco:caretas'], m: 'caretas', g: ['caretas', 'riv:caretas', 'lar5', 'caretas', 'traca', 'riv:tranvia', 'pal', 'caretas', 'riv:caretas*', 'jefe:caretas*'] },
+    { k: 'hogueras', f: 11, n: 'Las hogueras', c: '#e8562a', t: [0.92, 0.80, 0.94], da: ['conf:naranjas', 'marco:traca'], m: 'fuego', g: ['fuego', 'riv:fuego', 'caretas', 'fuego', 'lar5', 'riv:traca*', 'fuego', 'riv:caretas', 'fuego*', 'jefe:fuego*'] },
+    { k: 'palacio', f: 12, n: 'El palacio', c: '#a8432e', t: [0.76, 0.80, 0.99], da: ['conf:lunas', 'marco:mosaico'], m: 'espejo', g: ['espejo', 'riv:espejo', 'apagon', 'espejo', 'riv:fuego*', 'lar5', 'espejo', 'riv:caretas*', 'espejo*', 'jefe:espejo*'] }
   ];
   /* Farolillos que hacen falta, además de superar el nivel 10, para abrir cada pueblo. */
-  const PUERTA = [0, 12, 26, 42, 58, 75, 93, 112, 133], POR = 10, TOT = ZONAS.length * POR, JEFE = ['faro', 'dina', 'sandi', 'croque', 'casta', 'boti', 'pimi', 'churri', 'poma'], ALTO = 1.8;
+  const PUERTA = [0, 12, 26, 42, 58, 75, 93, 112, 133, 155, 178, 202], POR = 10, TOT = ZONAS.length * POR, JEFE = ['faro', 'dina', 'sandi', 'croque', 'casta', 'boti', 'pimi', 'churri', 'poma', 'bere', 'flan', 'faro'], ALTO = 1.8;
   const S = Object.assign({ f: [], v: 0, c: [], j: [] }, store.get('camino', {})); if (!Array.isArray(S.f)) S.f = []; if (!Array.isArray(S.c)) S.c = []; if (!Array.isArray(S.j)) S.j = []; const guarda = () => store.set('camino', S);
   /* Las bromas (js/trampas.js): los niveles con asterisco. Se presentan una vez, en el primero que se juegue, y hasta entonces no están contra la peña.
      S.b: 0 cerradas, 1 abiertas sin presentar (quien ya las había jugado, que antes salían en el nivel 22), 2 presentadas. */
@@ -47,7 +50,7 @@
   function prepara(n) {
     const N = nivel(n), opt = { size: N.size, igual: true }; let F, seed; for (let k = 0; k < 10; k++) { seed = hash(`camino${n}:${k}`); F = new R.Field(N.mode, seed, opt); const largas = N.min > 3 ? [...F.words.keys()].filter(w => w.length >= N.min).length : 0; if (N.min > 3 ? largas >= (N.min > 4 ? 5 : 9) : F.total >= 14) break; }
     const W = [...F.words.keys()], tot = W.reduce((s, w) => s + R.base(w.length), 0), t = N.dur, d = N.d; let v, x;
-    if (N.k === 'pts') { x = { plaza: 1, tombola: 1.3, traca: 1.45, apagon: 0.75, banderines: 1.42, puente: 1.2, tranvia: 1 }[N.mode] * (N.duelo ? 0.9 : 1); const r = lerp(0.07, 0.19, d) * x * t, c = N.mode === 'traca' ? 9 : 1; v = [Math.min(r, tot * 0.18 * c), Math.min(r * 1.7, tot * 0.3 * c), Math.min(r * 2.6, tot * 0.45 * c)]; }
+    if (N.k === 'pts') { x = { plaza: 1, tombola: 1.3, traca: 1.45, apagon: 0.75, banderines: 1.42, puente: 1.2, tranvia: 1, caretas: 1.15, fuego: 1.1, espejo: 1.15 }[N.mode] * (N.duelo ? 0.9 : 1); const r = lerp(0.07, 0.19, d) * x * t, c = N.mode === 'traca' ? 9 : 1; v = [Math.min(r, tot * 0.18 * c), Math.min(r * 1.7, tot * 0.3 * c), Math.min(r * 2.6, tot * 0.45 * c)]; }
     else { const L = N.min > 3 ? W.filter(w => w.length >= N.min).length : W.length, r = (N.min > 4 ? lerp(0.012, 0.026, d) : N.min > 3 ? lerp(0.022, 0.05, d) : lerp(0.045, 0.11, d)) * t; v = [Math.min(r, L * 0.15), Math.min(r * 1.65, L * 0.27), Math.min(r * 2.4, L * 0.4)]; }
     v = v.map(Math.round); v[0] = Math.max(N.k === 'pts' ? 3 : N.min > 3 ? 1 : 3, v[0]); v[1] = Math.max(v[0] + 1, v[1]); v[2] = Math.max(v[1] + 1, v[2]); return Object.assign(N, { opt, seed, v, total: F.total, medio: Math.ceil(F.total / 2) });
   }
@@ -57,7 +60,7 @@
   const lema = N => (N.duelo ? di('Gana a {0}', N.rival.name) : N.tipo === 'pal' ? di('Encuentra palabras') : N.tipo === 'lar' ? di('Palabras de {0} letras o más', N.min) : di('Suma puntos'));
 
   /* ---------- geometría: la misma curva que arte/mapa.py ---------- */
-  const DESV = [[0.10, 0], [0.09, 1.6], [0.11, 3.1], [0.10, 4.4], [0.12, 0.8], [0.08, 2.4], [0.10, 5.2], [0.07, 1.1], [0.09, 3.7]];
+  const DESV = [[0.10, 0], [0.09, 1.6], [0.11, 3.1], [0.10, 4.4], [0.12, 0.8], [0.08, 2.4], [0.10, 5.2], [0.07, 1.1], [0.09, 3.7], [0.08, 0.5], [0.10, 2.1], [0.07, 4.8]];
   const curva = (f, t) => { const [a, q] = DESV[f - 1]; return 0.5 + 0.255 * Math.sin(4 * Math.PI * t) + a * Math.sin(Math.PI * t) ** 2 * Math.sin(6 * Math.PI * t + q); };
   /* En apaisado el pueblo llega de lado a lado: se le suman unas tiras pintadas aparte (arte/mapa.py, lados). */
   const LADO = 0.28, RIBETE = 0.045;
@@ -100,7 +103,7 @@
     /* Lo que vuela sobre cada pueblo. Todo sale del reloj: no hay nada que guardar. */
     aire(k, y0, W, Hz, t) {
       const G = this.pin, A_ = G.need('img/vivas.webp'), V = VB.ARTE.vivas, fr = v => v - Math.floor(v), az = i => fr(Math.sin(i * 127.1 + k.length * 31.7) * 43758.5453), dentro = y => y > -60 && y < this.H + 60;
-      for (let i = 0; i < 2; i++) { const x = fr(az(i) + t * 0.008) * W * 2 - W * 0.7, y = y0 + (0.2 + i * 0.5) * Hz; if (y > -W && y < this.H + W) G.quad(G.dot, x, y, W * 0.95, W * 0.5, { c: k === 'feria' ? [0.02, 0, 0.1] : [0.10, 0.06, 0.25], a: 0.17 }); }
+      for (let i = 0; i < 2; i++) { const x = fr(az(i) + t * 0.008) * W * 2 - W * 0.7, y = y0 + (0.2 + i * 0.5) * Hz; if (y > -W && y < this.H + W) G.quad(G.dot, x, y, W * 0.95, W * 0.5, { c: k === 'feria' || k === 'hogueras' || k === 'palacio' ? [0.02, 0, 0.1] : [0.10, 0.06, 0.25], a: 0.17 }); }
       const pajaro = (i, vel, s, c, som) => { const u = fr(az(i + 9) + t * vel), dir = i % 2 ? 1 : -1, x = (dir > 0 ? u : 1 - u) * (W * 1.3 + this.G.X * 2) - W * 0.15 - this.G.X, y = y0 + (0.08 + az(i + 3) * 0.84) * Hz + Math.sin(t * 0.7 + i) * W * 0.04, f = Math.sin(t * (7 + az(i) * 3) + i * 2) * 0.55 * (Math.sin(t * 0.6 + i) > -0.3 ? 1 : 0.15); if (!dentro(y)) return; for (const [ox, oy, col, a] of [[W * 0.05, W * 0.09, [0.1, 0.05, 0.2], som], [0, 0, c, 1]]) for (const q of [-1, 1]) G.quad(G.dot.ln, x + ox, y + oy, s, s * 0.3, { ox: q < 0 ? s : 0, oy: s * 0.15, rot: q * (-0.25 - f), c: col, a }); };
       const vuela = (e, i, vel, s, som) => { const u = fr(az(i + 21) + t * vel), x = (0.12 + az(i) * 0.76) * W + Math.sin(t * 0.3 + i) * W * 0.06, y = y0 + (1.08 - u * 1.16) * Hz; if (!dentro(y)) return; if (som) G.quad(G.dot, x + W * 0.04, y + W * 0.10, s * 2.4, s * 1.2, { c: [0.1, 0.05, 0.2], a: 0.2 }); G.pieza(A_, V[e], x, y, s, { rot: Math.sin(t * 0.9 + i) * 0.07 }); return [x, y]; };
       if (k === 'plaza') { for (let i = 0; i < 4; i++) pajaro(i, 0.022, W * 0.026, [1, 1, 1], 0.2); for (let i = 0; i < 4; i++) vuela('fvol_' + i, i, 0.014, W * 0.13); }
@@ -109,6 +112,12 @@
       else if (k === 'molinos') { for (let i = 0; i < 34; i++) { const x = fr(az(i) + t * (0.02 + az(i + 5) * 0.03)) * W * 1.1 - W * 0.05, y = y0 + fr(az(i + 60) + Math.sin(t * 0.4 + i) * 0.01) * Hz; if (dentro(y)) G.quad(G.dot, x, y, W * 0.02, W * 0.02, { c: [1, 0.92, 0.6], a: 0.5 + 0.4 * Math.sin(t * 2 + i) }); } for (let i = 0; i < 3; i++) pajaro(i, 0.016, W * 0.03, [0.28, 0.16, 0.22], 0.18); }
       else if (k === 'ronda') { for (let i = 0; i < 7; i++) pajaro(i, 0.012 + az(i) * 0.008, W * 0.03, [0.3, 0.2, 0.24], 0.18); for (let i = 0; i < 2; i++) vuela('globo', i, 0.006, W * 0.07, true); }
       else if (k === 'sevilla') { for (let i = 0; i < 6; i++) pajaro(i, 0.02 + az(i) * 0.01, W * 0.028, [1, 1, 1], 0.2); for (let i = 0; i < 40; i++) { const y = y0 + fr(az(i + 80) + t * (0.012 + az(i) * 0.01)) * Hz, x = fr(az(i) + Math.sin(t * 0.5 + i) * 0.03) * W; if (dentro(y)) G.quad(G.dot.di, x, y, W * 0.016, W * 0.011, { c: [1, 1, 0.94], a: 0.9 }); } }
+      else if (k === 'carnaval') { for (let i = 0; i < 6; i++) pajaro(i, 0.018 + az(i) * 0.012, W * 0.032, [1, 1, 1], 0.24); const C = [[0.93, 0.12, 0.21], [1, 0.76, 0.12], [0.18, 0.6, 0.94], [1, 0.29, 0.58], [0.07, 0.66, 0.36], [1, 0.97, 0.9]]; for (let i = 0; i < 90; i++) { const y = y0 + fr(az(i + 80) + t * (0.014 + az(i) * 0.014)) * Hz; if (dentro(y)) G.quad(G.dot.sq, fr(az(i) + Math.sin(t * 0.5 + i) * 0.03) * W, y, W * 0.013 * (0.15 + Math.abs(Math.cos(t * 2 + i))), W * 0.009, { rot: t * (0.6 + az(i)) + i, c: C[i % 6], a: 0.95 }); } }
+      else if (k === 'hogueras') {
+        for (let i = 0; i < 34; i++) { const y = y0 + fr(az(i + 50) - t * (0.012 + az(i) * 0.012)) * Hz; if (dentro(y)) G.glow(az(i) * W + Math.sin(t * 0.8 + i) * W * 0.03, y, W * 0.013, [1, 0.6, 0.25], 0.35 + 0.4 * Math.abs(Math.sin(t * 3 + i))); }
+        for (let i = 0; i < 7; i++) { const v = t * 0.3 + az(i) * 9, u = fr(v), q = i + Math.floor(v) * 13, x = (0.12 + az(q) * 0.76) * W, y = y0 + (0.05 + (i + az(q + 5) * 0.8) / 7 * 0.9) * Hz; if (!dentro(y)) continue; const c = [[1, 0.35, 0.3], [1, 0.8, 0.3], [0.4, 0.75, 1], [1, 0.5, 0.8], [0.5, 1, 0.6]][Math.abs(q) % 5], r = W * (0.11 + az(q + 2) * 0.06) * (1 - (1 - u) ** 3); if (u < 0.25) G.glow(x, y, W * 0.12 * (1 - u * 4), c, 0.7 * (1 - u * 4)); for (let j = 0; j < 30; j++) { const a = j * 2.399, d = r * (0.4 + 0.6 * ((j * 7 % 10) / 10)); G.glow(x + Math.cos(a) * d, y + Math.sin(a) * d + u * u * W * 0.03, W * 0.012 * (1.2 - u), j % 3 ? c : [1, 0.95, 0.8], (1 - u) * 0.95); } }
+      }
+      else if (k === 'palacio') { for (let i = 0; i < 46; i++) { const y = y0 + az(i + 50) * Hz + Math.sin(t * 0.5 + i) * W * 0.02, on = Math.max(0, Math.sin(t * (0.8 + az(i)) + i * 2)); if (dentro(y)) G.glow(az(i) * W + Math.sin(t * 0.37 + i * 3) * W * 0.03, y, W * 0.013, i % 3 ? [0.85, 1, 0.5] : [1, 0.85, 0.55], on * 0.75); } for (let i = 0; i < 3; i++) pajaro(i, 0.024, W * 0.022, [0.06, 0.05, 0.16], 0.14); }
       else if (k === 'sierra') { for (let i = 0; i < 3; i++) vuela('globo', i, 0.007, W * 0.085, true); for (let i = 0; i < 4; i++) pajaro(i, 0.014, W * 0.034, [0.2, 0.16, 0.3], 0.18); }
       else if (k === 'nevada') for (let i = 0; i < 120; i++) { const y = y0 + fr(az(i + 80) + t * (0.018 + az(i) * 0.02)) * Hz; if (!dentro(y)) continue; const s = W * (0.008 + az(i + 7) * 0.016); G.quad(G.dot.di, fr(az(i) + Math.sin(t * 0.5 + i) * 0.03) * (W + this.G.X * 2) - this.G.X, y, s, s, { c: [1, 1, 1], a: 0.92 }); }
       else { for (let i = 0; i < 9; i++) { const q = vuela('fvol_' + i % 4, i, 0.012 + az(i) * 0.01, W * 0.15); if (q) G.glow(q[0], q[1], W * 0.06, [1, 0.62, 0.3], 0.35); } for (let i = 0; i < 26; i++) { const y = y0 + az(i + 50) * Hz, on = Math.max(0, Math.sin(t * (1 + az(i)) + i * 2)); if (dentro(y)) G.glow(az(i) * W, y, W * 0.014, [1, 0.85, 0.6], on * 0.7); } }

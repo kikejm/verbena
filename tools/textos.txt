@@ -2137,13 +2137,13 @@ Wörter für jeden Lampion.
 Parole per ogni lanterna.
 Palavras para cada lampião.
 
-Con trampas: al rato te toca una para fastidiar.
-Amb trampes: al cap d'una estona te'n toca una per empipar.
-Tricks on: after a while you get one to throw.
-Avec pièges : au bout d'un moment, tu en reçois un à lancer.
-Mit Fallen: Nach einer Weile bekommst du eine zum Ärgern.
-Con trappole: dopo un po' te ne tocca una da lanciare.
-Com armadilhas: daí a pouco calha-te uma para chatear.
+Bromas activas
+Bromes activades
+Pranks on
+Farces activées
+Streiche aktiv
+Scherzi attivi
+Travessuras ativas
 
 Premio conseguido
 Premi aconseguit
@@ -2409,13 +2409,13 @@ Alle drei!
 Tutte e tre!
 Os três!
 
-Trampa lanzada: {0}
-Trampa llançada: {0}
-Trick thrown: {0}
-Piège lancé : {0}
-Falle geworfen: {0}
-Trappola lanciata: {0}
-Armadilha lançada: {0}
+Broma lanzada: {0}
+Broma llançada: {0}
+Prank thrown: {0}
+Farce lancée : {0}
+Streich gespielt: {0}
+Scherzo lanciato: {0}
+Travessura lançada: {0}
 
 ¡Ahí va!
 Aquí la tens!
@@ -2425,13 +2425,13 @@ Da fliegt sie!
 Beccati questa!
 Aí vai!
 
-Tienes una trampa: {0}
-Tens una trampa: {0}
-You have a trick: {0}
-Tu as un piège : {0}
-Du hast eine Falle: {0}
-Hai una trappola: {0}
-Tens uma armadilha: {0}
+Tienes una broma: {0}
+Tens una broma: {0}
+You have a prank: {0}
+Tu as une farce : {0}
+Du hast einen Streich: {0}
+Hai uno scherzo: {0}
+Tens uma travessura: {0}
 
 El camino
 El camí
@@ -2521,13 +2521,13 @@ Noch nicht erhalten
 Non ancora ottenuto
 Por conseguir
 
-Trampas
-Trampes
-Tricks
-Pièges
-Fallen
-Trappole
-Armadilhas
+Bromas
+Bromes
+Pranks
+Farces
+Streiche
+Scherzi
+Travessuras
 
 Buscar otra partida
 Busca una altra partida
@@ -2721,13 +2721,13 @@ Preispfad
 Sentiero dei premi
 Trilho de prémios
 
-Lanzar trampa: {0}
-Llança la trampa: {0}
-Throw trick: {0}
-Lancer le piège : {0}
-Falle werfen: {0}
-Lancia trappola: {0}
-Lançar armadilha: {0}
+Lanzar broma: {0}
+Llança la broma: {0}
+Throw prank: {0}
+Lancer la farce : {0}
+Streich spielen: {0}
+Lancia scherzo: {0}
+Lançar travessura: {0}
 
 De parte de {0}
 De part de {0}
@@ -5050,3 +5050,51 @@ Confettis de fleur d’oranger
 Orangenblütenkonfetti
 Coriandoli di zagara
 Confetes de flor de laranjeira
+
+¡Llegan las bromas!
+Arriben les bromes!
+Here come the pranks!
+Voici les farces !
+Jetzt wird gescherzt!
+Arrivano gli scherzi!
+Chegaram as travessuras!
+
+Las tuyas
+Les teves
+Yours
+Les tiennes
+Deine
+I tuoi
+As tuas
+
+Las suyas
+Les seves
+Theirs
+Les siennes
+Die anderen
+I suoi
+As do rival
+
+Al rato te sale una. Tócala y se la gastas a tu rival.
+Al cap d’una estona te’n surt una. Toca-la i la fas al teu rival.
+After a while you get one. Tap it to prank your rival.
+Au bout d’un moment, tu en reçois une. Touche-la pour la faire à ton rival.
+Nach einer Weile bekommst du einen. Tippe darauf und spiel ihn deinem Rivalen.
+Dopo un po’ te ne arriva uno. Toccalo e lo fai al tuo rivale.
+Daí a pouco recebes uma. Toca nela e prega-a ao teu rival.
+
+Tu rival también te las gasta. Se pasan en unos segundos.
+El teu rival també te’n fa. Passen en uns segons.
+Your rival pranks you too. They wear off in a few seconds.
+Ton rival t’en fait aussi. Elles passent en quelques secondes.
+Dein Rivale spielt dir auch welche. Sie sind nach ein paar Sekunden vorbei.
+Anche il tuo rivale te li fa. Passano in pochi secondi.
+O teu rival também te prega algumas. Passam em poucos segundos.
+
+Se abren en el nivel {0} del camino.
+S’obren al nivell {0} del camí.
+They unlock at level {0} of the trail.
+Elles s’ouvrent au niveau {0} du chemin.
+Sie öffnen sich in Level {0} des Weges.
+Si sbloccano al livello {0} del percorso.
+Abrem no nível {0} do caminho.

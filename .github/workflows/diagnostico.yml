@@ -6,17 +6,21 @@ on:
 jobs:
   caida:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
         include:
           - { v: swangle1, gpu: swangle_indirect }
           - { v: swangle2, gpu: swangle_indirect }
-          - { v: lavapipe, gpu: lavapipe }
-          - { v: guest, gpu: guest }
-          - { v: sinsombra, gpu: swiftshader_indirect }
-          - { v: igual, gpu: swiftshader_indirect }
+          - { v: swangle3, gpu: swangle_indirect }
+          - { v: swangle4, gpu: swangle_indirect }
+          - { v: swangle5, gpu: swangle_indirect }
+          - { v: swiftshader1, gpu: swiftshader_indirect }
+          - { v: swiftshader2, gpu: swiftshader_indirect }
+          - { v: swiftshader3, gpu: swiftshader_indirect }
+          - { v: swiftshader4, gpu: swiftshader_indirect }
+          - { v: swiftshader5, gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@v4
       - name: Variante
@@ -38,7 +42,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: npm install --no-save --no-package-lock --prefix android/prueba ws@8
       - name: Simulador
-        timeout-minutes: 6
+        timeout-minutes: 9
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

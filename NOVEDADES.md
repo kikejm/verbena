@@ -1,5 +1,8 @@
 # Novedades
 
+## 25
+Si descubres el tablero entero en un nivel del camino, un tampón estampa el sello «pata negra» en tu tarjeta. Al repetir un nivel, el chorizo y el jamón que ya ganaste no vuelven a salir en el recuento. Las trampas ahora se llaman bromas: se abren en el nivel 26, con una explicación corta.
+
 ## 24
 El camino llega a 90 niveles con dos sitios nuevos: El tajo, con su gran puente sobre el barranco, y La ciudad, con su torre y su río. Cada uno trae su música, su jefe y sus premios. Se abren dos modos de juego, el puente y el tranvía, y dos potenciadores, el catalejo y la sombrilla.
 

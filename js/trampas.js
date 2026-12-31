@@ -1,4 +1,4 @@
-/* Trampas: al cabo de un rato cada cual recibe una, y antes quien va por detrás. Al lanzarla molesta a todos los demás
+/* Las bromas (en el código, trampas): al cabo de un rato cada cual recibe una, y antes quien va por detrás. Al lanzarla molesta a todos los demás
    unos segundos. Estorban a la vista, pero el tablero sigue funcionando siempre: nunca cambian letras ni bloquean el dedo. */
 {
   const { h, di, rng, lerp, clamp } = VB, TAU = Math.PI * 2, U = VB.ui, A = VB.audio, D_ = () => VB.dpr;
@@ -59,7 +59,7 @@
 
   /* ---------- botón para lanzarla ---------- */
   function boton(k, lanza) {
-    const T = TIPO[k], b = h('button.trampa', { type: 'button', 'aria-label': di('Lanzar trampa: {0}', di(T.n)) }, h('img', { src: `img/trampas/tr_${k}.webp`, alt: '', draggable: 'false' }), h('span', {}, di(T.n))); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (b.usada) return; b.usada = true; b.classList.add('sale'); lanza(k); setTimeout(() => b.remove(), 420); }); b.addEventListener('click', e => { if (!e.detail && !b.usada) { b.usada = true; lanza(k); b.remove(); } }); return b;
+    const T = TIPO[k], b = h('button.trampa', { type: 'button', 'aria-label': di('Lanzar broma: {0}', di(T.n)) }, h('img', { src: `img/trampas/tr_${k}.webp`, alt: '', draggable: 'false' }), h('span', {}, di(T.n))); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (b.usada) return; b.usada = true; b.classList.add('sale'); lanza(k); setTimeout(() => b.remove(), 420); }); b.addEventListener('click', e => { if (!e.detail && !b.usada) { b.usada = true; lanza(k); b.remove(); } }); return b;
   }
   /* Aviso a quien la recibe. */
   function aviso(el, k, quien) { const a = h('div.aviso', { role: 'status' }, h('img', { src: `img/trampas/tr_${k}.webp`, alt: '' }), h('div', {}, h('b', {}, di(TIPO[k].n)), h('small', {}, di('De parte de {0}', quien)))); el.append(a); setTimeout(() => a.classList.add('bye'), 1700); setTimeout(() => a.remove(), 2100); }

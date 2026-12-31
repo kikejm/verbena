@@ -33,10 +33,11 @@ const PANTALLAS = {
   'fin': P('camino', 3, 0, 'Resultado del nivel', 'Farolillos ganados, logros que han subido y siguiente nivel.'),
 
   'hoja:Potenciador nuevo': P('camino', 5, 0, 'Potenciador nuevo', 'Cada potenciador y cada ventaja se abre en un nivel del camino, con unos cuantos de regalo y una clase corta al empezar la partida.'),
+  'hoja:Bromas': P('camino', 6, 0, 'Bromas', 'La primera vez que toca un nivel con bromas (el 26): qué hacer con las tuyas y qué pasa con las del rival. Desde ahí se pueden poner también contra la peña.'),
   'hoja:Modo nuevo': P('camino', 4, 0, 'Modo nuevo', 'Al superar el nivel 10 de los cuatro primeros pueblos se abre un modo: tómbola, traca, banderines y apagón.'),
 
   'menu:Sin conexión': P('solo', 0, 0, 'Sin conexión', 'Elige entre la peña, pasar el móvil y el reto del día.'),
-  'setup:Contra la peña': P('solo', 1, 0, 'Ajustes de la fiesta', 'Rivales y nivel, más tres ajustes: tamaño, tiempo por tramos y trampas. Las palabras escondidas las sortea una campana de Gauss.'),
+  'setup:Contra la peña': P('solo', 1, 0, 'Ajustes de la fiesta', 'Rivales y nivel, más tres ajustes: tamaño, tiempo por tramos y bromas, que se abren en el camino. Las palabras escondidas las sortea una campana de Gauss.'),
   'hoja:Rondas': P('solo', 2, 0, 'Rondas', 'Cuántas y de qué tipo. También sale al pasar el móvil y en la sala.'),
   'hoja:Elige la ronda': P('solo', 3, 0, 'Elegir ronda', 'Cambia el tipo de una ronda del programa. También sale en la sala.'),
   'setup:Pasar el móvil': P('solo', 4, 0, 'Quién juega', 'De dos a seis personas con el mismo móvil.'),

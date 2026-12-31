@@ -1,5 +1,8 @@
 # Novedades
 
+## 32
+La lección de El puente explica mejor lo que hay que hacer: unir los dos lados del tablero con las piedras.
+
 ## 31
 La primera vez que juegas cada modo, una lección corta te lo enseña con el reloj parado. En la partida ves cuántos potenciadores te quedan de cada uno. Y llega el Entrenamiento, en Sin conexión: cinco niveles sin reloj por cada pueblo abierto, con premios de su tema al completarlos, y un nivel personalizado. Se puede dejar a medias.
 

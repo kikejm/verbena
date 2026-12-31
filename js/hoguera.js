@@ -179,5 +179,5 @@
       const ic = this.icono.getContext('2d'); ic.clearRect(0, 0, 72, 90); if (this.lv) llama(ic, 36, 88, 62 + Math.sin(this.t * 13) * 4, 80 + Math.sin(this.t * 9) * 7, M, Math.sin(this.t * 6) * 0.09);
     }
   }
-  VB.Hoguera = Hoguera; VB.racha = { VENTANA, nivel: NIVEL, Aura };
+  VB.Hoguera = Hoguera; VB.racha = { VENTANA, nivel: NIVEL, Aura, llama: (g, x, y, ancho, alto, sesgo) => llama(g, x, y, ancho, alto, { A: TINTA[1], B: null, f: 0 }, sesgo) };
 }

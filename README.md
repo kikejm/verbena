@@ -57,8 +57,8 @@ Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow sci
 - `kit.py`: materiales y luz de estudio. Cada material lleva su rugosidad, relieve fino, suciedad en los rincones, borde claro y, si es carne o fruta, luz que la atraviesa.
 - `revelado.py`: del render en bruto a la imagen. De día, tono neutro; al atardecer y de noche, ACES 2.0. Añade el resplandor de las bombillas y saca los halos aparte.
 - `cast.py`, `hornear_cast.py`, `todo_cast.sh`, `parpados.sh`, `atlas_cast.py`: personajes, manos, zapatos y complementos. `*-d.webp` es la profundidad de cada postura, que usa `js/giro.js` para girar sin saltos.
-- `plaza.py`, `escenas.py`, `todo_plaza.sh`, `atlas_plaza.py`: la plaza en sus cinco luces, los pueblos, las lomas y la carpa. Los monumentos de Ronda y Sevilla están en `andalucia.py`.
-- `mapa.py`, `vida.py`, `todo_mapa.sh`, `atlas_vida.py`: el camino visto desde arriba y lo que se mueve en él.
+- `plaza.py`, `escenas.py`, `todo_plaza.sh`, `atlas_plaza.py`: la plaza en sus cinco luces, los pueblos, las lomas y la carpa. Los monumentos de Ronda y Sevilla están en `andalucia.py`; los del carnaval, las hogueras y el palacio, en `fiestas.py`.
+- `mapa.py`, `vida.py`, `todo_mapa.sh`, `atlas_vida.py`: el camino visto desde arriba y lo que se mueve en él. Para añadir pueblos basta con sus renders: `atlas_vida.py renders proyecto suma`.
 - `cosas.py`, `todo_cosas.sh`, `atlas_cosas.py`: azulejos, letras, botones, rótulo, farolillos y medallas.
 - `premios.py`, `tarjetas.py`: las medallas, los dibujos y los fondos de los logros, cada nivel de su material (bronce, plata, oro, diamante, platino, rubí y uranio). El fondo del uranio se dibuja en vivo: `js/uranio.js`.
 - `pista.py`: el azulejo de la pista en cada idioma y su pestaña de madera (letra Abril Fatface, licencia OFL).
@@ -68,7 +68,7 @@ Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow sci
 - `iconos.js`: iconos de la app.
 
 ## Música
-`js/musica.js` guarda las ocho piezas en notación ABC y las toca con instrumentos hechos por código: no hay ficheros de audio. `DONDE` dice qué pieza suena en cada sitio.
+`js/musica.js` guarda las trece piezas en notación ABC y las toca con instrumentos hechos por código: no hay ficheros de audio. `DONDE` dice qué pieza suena en cada sitio.
 
 ## Rendimiento
 `js/ritmo.js` es el único reloj: tablero y dedos a 60 cuadros por segundo, personajes a 60 y decorado a 30. Si el móvil no llega, baja la definición del decorado y, en último caso, fija todo a 30. Lo nuevo que se mueva debe entrar por `VB.ritmo.pon(función, clase)` y no con un `requestAnimationFrame` propio.

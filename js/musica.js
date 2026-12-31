@@ -1,4 +1,4 @@
-/* La música: un tema propio y nueve piezas, una por pueblo del camino, cada una en un aire popular distinto.
+/* La música: un tema propio y doce piezas, una por pueblo del camino, cada una en un aire popular distinto.
    Las partituras van escritas en notación ABC y las toca una orquestina sintetizada al arrancar: ni un archivo de audio.
    Pensada para acompañar a un juego de pensar: tempo medio, frases de ocho compases que se cantan, descansos sin melodía,
    el instrumento solista cambia en cada vuelta y las capas entran y salen según lo bien que se juega. */
@@ -79,7 +79,28 @@
       i: { ac: 'Am E7 Am E7' },
       d: { ac: 'Dm Am E7 Am Dm Am E7 Am', m: 'z6 z2 c2 e2 z6 z2 e2 c2 z6 z2 c2 A2 z6 z6' },
       A: { ac: 'Am E7 E7 Am Am E7 E7 Am Dm Am E7 Am Dm Am E7 Am', m: 'E2 A2 c2 B3 c B2 E2 ^G2 B2 A4 z2 A2 c2 e2 d3 e d2 ^G2 B2 d2 c4 z2 f2 f e d2 e3 d c2 d c B2 ^G2 A2 c2 e2 a3 g f2 e2 c2 A2 B2 d c B ^G A4 z2' },
-      B: { arm: 3, ac: 'A E7 E7 A D A E7 A', m: 'c2 e2 a2 g3 f e2 d2 g2 b2 a4 e2 f2 a2 f2 e3 d c2 B2 d2 G2 A4 z2' } }
+      B: { arm: 3, ac: 'A E7 E7 A D A E7 A', m: 'c2 e2 a2 g3 f e2 d2 g2 b2 a4 e2 f2 a2 f2 e3 d c2 B2 d2 G2 A4 z2' } },
+    /* El carnaval: tanguillo, seis por ocho en do mayor, con el bombo y la caja de las comparsas. */
+    carnaval: { bpm: 116, u: 2, c: 6, arm: 0, forma: 'iAABAdBAA', solo: ['clarinete', 'bandurria', 'flauta', 'acordeon'], dos: 'guitarra',
+      toca: ['guitarra', '0.2.3.r...r.', 0.13], bajo: '1.....5.....', per: { 1: { palma: '....x.....x.' }, 2: { bombo: 'x.....x.....', caja: '..x.x...x.x.' }, 3: { palma: '..x.x...x.x.', castanuela: 'x.xxx.x.x.x.' } },
+      i: { ac: 'C G7 C G7' },
+      d: { ac: 'F C G7 C F C G7 C', m: 'z6 z3 g2 e f3 d3 z6 z6 z3 e2 g f3 B3 c3 z3' },
+      A: { ac: 'C C G7 G7 G7 G7 C C C C7 F F F C G7 C', m: 'G2 G c2 d e2 e e2 c d2 d d2 e f3 d3 B2 B d2 e f2 f e2 d e2 d c2 B c3 z3 c2 c e2 g _b2 _b a2 g a3 f3 c2 f a2 a a2 a g2 f g2 e c2 e d2 f e2 d c3 z3' },
+      B: { ac: 'Am E7 Am E7 F C G7 C', m: "e2 e a2 a ^g2 e B3 c2 d e2 c B3 z3 a2 a c'2 a g2 g e2 c d2 e f2 B c3 z3" } },
+    /* Las hogueras: pasodoble de banda, en fa mayor, con su bombo. */
+    hogueras: { bpm: 112, u: 2, c: 8, arm: -1, forma: 'iABAdBBA', solo: ['clarinete', 'bandurria', 'flauta', 'acordeon'], dos: 'marimba',
+      toca: ['guitarra', '....2.3.....2.3.', 0.2], bajo: '1.......5.......', per: { 1: { sonaja: '....x.......x...' }, 2: { bombo: 'x.......x.......', caja: '....x.xx....x.x.' }, 3: { pandereta: 'x...x...x...x...', caja: '..x.x.xx..x.xxxx' } },
+      i: { ac: 'F C7 F C7' },
+      d: { ac: 'Bb F C7 F Gm F C7 F', m: "z8 z4 a2 c'2 z8 z4 f2 a2 z8 z4 c2 f2 z8 z8" },
+      A: { ac: 'F F C7 C7 Gm C7 F F F F7 Bb Bb Bdim F/C C7 F', m: "c2 f2 a3 g f2 a2 c'4 b3 a g2 e2 g6 z2 d2 g2 b3 a g2 b2 e4 a3 g f2 c2 f4 z4 c2 f2 a3 g f2 a2 _e4 d3 e f2 b2 b4 a2 g2 =b2 a2 f2 d2 c3 f a2 f2 g3 a g2 e2 f6 z2" },
+      B: { ac: 'Bb F C7 F Bb F/C C7 F', m: "d2 f2 b3 a a4 f4 e2 g2 b3 g a6 z2 d2 f2 b3 a c'3 a f2 c2 b2 g2 e2 g2 f6 z2" } },
+    /* El palacio: nocturno de guitarra, tres por cuatro, que descansa en mi como el agua de una fuente. */
+    palacio: { bpm: 86, u: 2, c: 6, arm: 0, forma: 'iABAdBA', solo: ['guitarra', 'flauta', 'bandurria', 'flauta'], dos: 'celesta',
+      toca: ['guitarra', '0.1.2.3.2.1.', 0.17], bajo: '1...........', cama: 0.11, per: { 1: { triangulo: 'x...........' }, 2: { sonaja: '....x...x...' }, 3: { cajon: 'b.....s.....', pandereta: '....x...x...' } },
+      i: { ac: 'Am G F E' },
+      d: { ac: 'Am E Am E F C Dm E', m: 'z6 z2 ^g2 b2 z6 z2 e2 ^g2 z6 z2 g2 e2 z6 z6' },
+      A: { ac: 'Am Am Dm E E7 E7 Am Am F F C C Dm Am E E', m: "e2 a2 b2 c'4 b2 a2 f2 d2 ^g4 z2 b2 ^g2 e2 d3 e f2 e3 d c2 A4 z2 c2 f2 a2 g3 f e2 e2 g2 c'2 b4 g2 a3 g f2 e3 d c2 d2 c2 B2 ^G4 z2" },
+      B: { ac: 'F E F E Am G F E', m: "a3 ^g a2 b4 ^g2 a3 g f2 e4 z2 c'3 b a2 b3 a g2 a3 g f2 f e ^d2 e2" } }
   };
   /* Qué suena en cada sitio y modo. prisa: tempo relativo. noche: sin percusión y con la cajita. */
   const DONDE = { home: ['verbena'], plaza: ['plaza'], traca: ['verbena', { prisa: 1.12 }], banderines: ['huerto'], tombola: ['feria'], apagon: ['verbena', { prisa: 0.84, noche: 1 }], fin: ['verbena', { prisa: 1.08 }] };

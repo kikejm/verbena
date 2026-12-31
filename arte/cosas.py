@@ -274,6 +274,50 @@ def tranvia_lado():                                   # de perfil, mirando a la 
     return [g]
 
 
+def _careta(n, tipo, c, seed, esc=.62, dz=0., gira=0.):
+    import fiestas, plaza; t = type('t', (), {})(); g = fiestas.careta(t, c, seed, tipo); g.scale = (esc,) * 3; g.location.z = dz; g.rotation_euler.y = gira; return g
+
+
+# Las caretas que tapan letras en su modo: de frente y sueltas, para que puedan saltar del azulejo.
+@item('careta_0', (0, 0, 1.3, 1.3), 2.0, 0)
+def careta_0(): return [_careta('0', 'payaso', '#ff3a7a', 0, .50, -.03)]
+@item('careta_1', (0, 0, 1.3, 1.3), 2.0, 0)
+def careta_1(): return [_careta('1', 'sol', '#ffc42e', 1, .56)]
+@item('careta_2', (0, 0, 1.3, 1.3), 2.0, 0)
+def careta_2(): return [_careta('2', 'antifaz', '#7a34d8', 2, .62, -.24)]
+
+
+@item('ico_caretas', (0, 0, 1.2, 1.2), 1.8, 8)
+def ico_caretas():
+    a = _careta('a', 'antifaz', '#2553dc', 1, .42, .10, -.20); a.location.x = -.05; a.location.y = .20; b = _careta('b', 'payaso', '#12a05a', 0, .40, -.13, .14); b.location.x = .06; b.location.y = -.12
+    P = [a, b]; rn = __import__('random').Random(3)
+    for i in range(16): m = Mat('pap%d' % (i % 4), ('#ee1f35', '#ffc21f', '#2f9af0', '#ff4a94')[i % 4], .6); o = box('papelillo', (rn.uniform(-.54, .54), rn.uniform(-.1, .1), rn.uniform(-.54, .54)), (.07, .012, .05), m, 0); o.rotation_euler = (rn.uniform(-1, 1), rn.uniform(-3, 3), 0); P.append(o)
+    return P
+
+
+@item('ico_fuego', (0, 0, 1.2, 1.2), 1.8, 8)
+def ico_fuego():
+    P = []
+    for k, (s, z, y, c, e, f) in enumerate(((1., 0, .06, '#e8231a', '#ff3a10', .7), (.70, -.13, -.09, '#ff8a14', '#ff8a10', 1.0), (.40, -.27, -.19, '#ffe04a', '#ffd030', 1.6))):
+        m = Mat('llama%d' % k, c, .25, coat=.8, sss=.3, ssss=.08); m.set('Emission Color', e); m.set('Emission Strength', f)
+        O = smooth_path([(0, -.52), (.27, -.45), (.40, -.22), (.36, .02), (.24, .17), (.25, .02), (.17, -.03), (.13, .18), (.02, .36), (-.08, .55), (-.10, .33), (-.21, .20), (-.24, .30), (-.34, .10), (-.41, -.14), (-.33, -.42), (0, -.52)], 110)[:-1]
+        o = inflate('fuego', [(x * s, zz * s) for x, zz in O], (0, 0), .16 * (1 - k * .15), m, 3, 10); o.location = (0, y, z); P.append(o)
+    g = Mat('gota', '#2ab0ff', .05, coat=1., sss=.2, ssss=.05); g.set('Emission Color', '#1a8aff'); g.set('Emission Strength', .25)
+    O = smooth_path([(0, .24), (.09, .08), (.15, -.05), (.12, -.17), (0, -.22), (-.12, -.17), (-.15, -.05), (-.09, .08), (0, .24)], 60)[:-1]; o = inflate('gota', O, (0, 0), .12, g, 3, 10); o.location = (.36, -.26, -.34); o.rotation_euler.y = .2; P.append(o)
+    return P
+
+
+@item('ico_espejo', (0, 0, 1.2, 1.2), 1.8, 8)
+def ico_espejo():
+    go = oro('marco_e'); az = Mat('azul_e', '#1f52c0', .1, coat=1.); lu = Mat('luna_e', '#bfe6ff', .03, metal=.25, coat=1.); lu.set('Base Color', lu.ramp(lu.noise(1.1, 2, .4, stretch=(1, 1, .5)), [(.3, '#4a8ad0'), (.5, '#bfe6ff'), (.7, '#ffffff')])); lu.set('Emission Color', '#8fcaff'); lu.set('Emission Strength', .22)
+    arco = lambda r, b: [(math.cos(a) * r, .10 + math.sin(a) * r) for a in np.linspace(-.52, math.pi + .52, 44)] + [(-r * .72, b), (r * .72, b)]        # herradura con su peana
+    P = [plate('fondo', arco(.44, -.46), .10, az, .03, 4, .04), plate('luna', arco(.335, -.40), .05, lu, .01, 2, -.045)]
+    for r, b, g in ((.44, -.46, .042), (.335, -.40, .026)): P.append(tube('filo', [(x, -.03, z) for x, z in arco(r, b)], g, go, 6, None, True))
+    for i, a in enumerate(np.linspace(-.35, math.pi + .35, 11)): P.append(ball('perla', (math.cos(a) * .388, -.045, .10 + math.sin(a) * .388), .026, Mat('blanca', '#fff8ec', .15, coat=1.), 2))
+    for q, y in ((1, .16), (-1, -.16)): m = Mat('flecha%d' % q, '#ffcf3a' if q > 0 else '#ff5a4a', .25, coat=.8); P.append(plate('flecha', [(q * x, y + z) for x, z in ((-.20, .035), (.04, .035), (.04, .095), (.20, 0), (.04, -.095), (.04, -.035), (-.20, -.035))][::(1 if q > 0 else 1)], .06, m, .015, 3, -.12))
+    P.append(ball('remate', (0, 0, .59), .05, go, 3)); P.append(box('peana', (0, 0, -.51), (.76, .20, .09), go, .03, 3)); g = group('g', P); g.scale = (.88,) * 3; g.location.z = -.03; return [g]
+
+
 @item('estrella', (0, 0, 1.1, 1.1), 1.4, 6)
 def estrella():
     m = Mat('oro', '#ffcf3a', .16, metal=.55, coat=1.); m.set('Emission Color', '#ffb81e'); m.set('Emission Strength', .12); q = [(math.sin(i * math.pi / 5) * (.49 if i % 2 == 0 else .235), math.cos(i * math.pi / 5) * (.49 if i % 2 == 0 else .235) - .03) for i in range(10)]

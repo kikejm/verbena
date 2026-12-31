@@ -1,9 +1,10 @@
 """Junta los renders de zonas y mapa: fondos, máscaras de vida y atlas de piezas móviles.
-Uso: atlas_vida.py renders proyecto   (renders: carpeta con todos los .png y .json, sin subcarpetas)"""
+Uso: atlas_vida.py renders proyecto [suma]   (renders: carpeta con todos los .png y .json, sin subcarpetas)
+Con «suma» basta con los renders de los pueblos nuevos: se añaden a lo que ya hay en img/vivas.webp y js/arte-vida.js."""
 import sys, glob, os, json
 import numpy as np
 from PIL import Image, ImageFilter
-R, P = sys.argv[1:3]; tot = 0; V = {}; it = []; sys.path.insert(0, os.path.dirname(__file__))
+R, P = sys.argv[1:3]; SUMA = 'suma' in sys.argv[3:]; tot = 0; V = {}; it = []; sys.path.insert(0, os.path.dirname(__file__))
 for d in ('plaza', 'mapa'): os.makedirs(f'{P}/img/{d}', exist_ok=True)
 def guarda(im, f, **k):
     global tot; im.save(f'{P}/{f}', method=6, **k); tot += os.path.getsize(f'{P}/{f}')
@@ -25,11 +26,17 @@ for f in sorted(glob.glob(f'{R}/*.png')):
     elif k.startswith(('plaza-', 'lomas-')) and not k.endswith('-plaza'): guarda(Image.open(f).convert('RGBA').filter(afila), f'img/plaza/{k}.webp', quality=85, alpha_quality=90)
     elif k.startswith('nube_'): im = Image.open(f).convert('RGBA'); it.append((k, im.resize((520, round(520 * im.height / im.width)), Image.LANCZOS), -260, -160, 100))
     if os.path.exists(f[:-4] + '.json') and not k.endswith('-v'): q = json.load(open(f[:-4] + '.json')); k = 'z' + k[1:] if k[0] == 'l' and k[1:].isdigit() else k; V.update({k: V.get(k, []) + q} if q else {})
+if SUMA:                  # las piezas de antes salen del atlas, tal cual
+    viejo = Image.open(f'{P}/img/vivas.webp').convert('RGBA'); A = json.loads(open(f'{P}/js/arte-vida.js').read().split('=', 1)[1].strip().rstrip(';')); nuevas = {k for k, *_ in it}
+    for k, q in A.items():
+        if q and isinstance(q[0], dict): V.setdefault(k, q)
+        elif k not in nuevas: x, y, w, h, ox, oy, u = q; it.append((k, viejo.crop((x, y, x + w, y + h)), ox, oy, u))
 import vida as _v      # tamaños de cada pieza (centro y unidad en píxeles)
-for k, (_, cx, cz, w, h, px) in _v.PIEZAS.items():
+for k, (_, cx, cz, w, h, px) in ({} if SUMA else _v.PIEZAS).items():
     im = Image.open(f'{R}/{k}.png').convert('RGBA'); s = {'rueda': .9, 'globo': .8}.get(k, 1.); u = 100 * px * s; im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS) if s != 1 else im; it.append((k, im, -(w / 2 + cx) * u, -(h / 2 + cz) * u, u))
 L = []
 for k, im, ox, oy, u in it:
+    if SUMA and k not in nuevas: L.append((k, im, ox, oy, u)); continue
     b = im.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox(); b = (max(0, b[0] - 2), max(0, b[1] - 2), min(im.width, b[2] + 2), min(im.height, b[3] + 2)) if ox else (0, 0, *im.size); L.append((k, im.crop(b), ox + b[0], oy + b[1], u))
 L.sort(key=lambda a: -a[1].height); W = 1640; x = y = row = 0
 for k, im, ox, oy, u in L:

@@ -4,7 +4,9 @@
   const ART = VB.art, UD = 1.63;          /* lado del azulejo en radios de trabajo */
   const HUECO = 0.885;                    /* hueco del marco respecto a su medio lado */
   /* estado → [azulejo, tinta de la letra] */
-  const FACE = { norm: ['norm', 'azul'], sel: ['sel', 'vino'], good: ['good', 'blanco'], bad: ['bad', 'blanco'], repe: ['repe', 'blanco'], gold: ['gold', 'vino'], bomb: ['bomb', 'blanco'], dark: ['dark', null], warm: ['warm', 'miel'] };
+  const FACE = { norm: ['norm', 'azul'], sel: ['sel', 'vino'], good: ['good', 'blanco'], bad: ['bad', 'blanco'], repe: ['repe', 'blanco'], gold: ['gold', 'vino'], bomb: ['bomb', 'blanco'], dark: ['dark', null], warm: ['warm', 'miel'], carbon: ['dark', null], ascua: ['bomb', 'blanco'] };
+  /* Caretas que tapan letras. */
+  const CARAS = [0, 1, 2].map(k => { const i = new Image(); i.dataset.k = k; return i; }), cargaCaras = () => CARAS.forEach((i, k) => { if (!i.src) i.src = `img/ui/careta_${k}.webp`; });
   const SOM = new Map();
   /* Sombra blanda del azulejo sobre el fondo. */
   function shade(R, D) {
@@ -26,7 +28,7 @@
     constructor(cv, on = {}) {
       this.cv = cv; this.g = cv.getContext('2d'); this.on = on; this.letters = null; this.path = []; this.live = false; this.t = 0; this.run = true; this.mode = 'plaza'; this.owner = null; this.colorOf = () => '#2f55d4';
       this.G = layout(16); this.mk = () => this.G.cells.map(() => ({ y: new Spring(0, 420, 21), s: new Spring(1, 460, 20), x: new Spring(0, 700, 15), r: new Spring(0, 260, 14), fall: null, st: 'norm', until: 0, lit: new Spring(1, 90, 17), flip: 1, luz: 0, ola: 0 })); this.T = this.mk();
-      this.pen = []; this.sagK = new Spring(0, 160, 9); this.msg = null; this.locked = true; this.bind(); this.size(); this.last = performance.now(); VB.ritmo.pon(n => { if (!this.run) return false; this.frame(n); });
+      this.pen = []; this.sagK = new Spring(0, 160, 9); this.msg = null; this.locked = true; this.saltan = []; this.puestas = 0; this.bind(); this.size(); this.last = performance.now(); VB.ritmo.pon(n => { if (!this.run) return false; this.frame(n); });
       this.ro = new ResizeObserver(() => this.size()); this.ro.observe(cv);
     }
     kill() { this.run = false; this.ro.disconnect(); }
@@ -42,18 +44,26 @@
       const c = this.cv, at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / VB.z, (e.clientY - r.top) / VB.z]; };
       const hit = (p, k) => { let b = -1, d = this.R * k; for (let i = 0; i < this.G.n; i++) { const q = this.pos(i), e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (e < d) { d = e; b = i; } } return b; };
       c.addEventListener('pointerdown', e => {
-        if (this.locked || !this.letters || this.live) return; VB.audio.boot(); if (this.tramp) this.tramp.toca(...at(e), this); const i = hit(at(e), 0.95); if (i < 0) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+        if (this.locked || !this.letters || this.live) return; VB.audio.boot(); if (this.tramp) this.tramp.toca(...at(e), this); const i = hit(at(e), 0.95); if (i < 0) return; e.preventDefault(); if (this.vedada(i)) { this.niega(i); return; } try { c.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
         this.pid = e.pointerId; this.live = true; clearTimeout(this.suelta); this.drop(); this.push(i);
       });
       c.addEventListener('pointermove', e => {
         if (!this.live || e.pointerId !== this.pid) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
         for (const q of ev.length ? ev : [e]) { const p = at(q); if (this.tramp) this.tramp.toca(p[0], p[1], this); const i = hit(p, 0.74), L = this.path; if (i < 0) continue; if (i === L[L.length - 1]) continue; const k = L.indexOf(i);
-          if (k >= 0) { if (k === L.length - 2) { this.release(L.pop()); this.words(); VB.audio.play('back', L.length); } } else if (this.G.nb[L[L.length - 1]].includes(i)) this.push(i); }
+          if (k >= 0) { if (k === L.length - 2) { this.release(L.pop()); this.words(); VB.audio.play('back', L.length); } } else if (this.G.nb[L[L.length - 1]].includes(i)) { if (this.vedada(i)) this.niega(i); else this.push(i); } }
       });
       /* La palabra se forma sin levantar el dedo. Un toque suelto enciende la letra un instante y se apaga solo. */
       const up = e => { if (!this.live || e.pointerId !== this.pid) return; this.live = false; if (this.path.length > 1) this.send(); else this.suelta = setTimeout(() => { if (!this.live && this.path.length === 1) this.drop(); }, 280); };
       c.addEventListener('pointerup', up); c.addEventListener('pointercancel', e => { if (this.live && e.pointerId === this.pid) { this.live = false; this.drop(); } });
     }
+    /* Azulejo que ahora mismo no se puede usar: lleva careta o es carbón. */
+    vedada(i) { return !!(this.tapas && this.tapas.has(i)) || !!(this.fuego && this.fuego.carbon.has(i)); }
+    niega(i) { const t = this.T[i]; if (this.t < (this.nega || 0)) return; this.nega = this.t + 0.35; t.x.kick(this.R * 9); VB.audio.play('back', 1); VB.audio.buzz(12); }
+    /* Se quitan las caretas de unos azulejos: saltan, giran y caen fuera del marco. */
+    destapa(L, nuevas) {
+      const t0 = this.t; L.forEach((i, k) => { const [x, y] = this.pos(i); this.saltan.push({ k: this.cara(i), x, y, t: -0.12 - k * 0.07, vx: (x - this.cx) * 0.9 + (k % 2 ? 60 : -60), vr: k % 2 ? 5 : -5 }); setTimeout(() => { if (this.T[i]) { this.T[i].flip = 0; this.T[i].s.kick(5); } }, 120 + k * 70); }); if (nuevas) { this.tanda = (this.tanda || 0) + 1; this.puestas = t0 + 0.75; }
+    }
+    cara(i) { return (i * 7 + (this.tanda || 0) + Math.floor(i / 3)) % 3; }
     push(i) { this.path.push(i); const t = this.T[i]; t.y.to = -this.R * 0.17; t.s.to = 1.07; t.s.kick(3.4); t.st = 'sel'; t.until = 0; t.ola = 1; const n = this.path.length; VB.audio.play('letter', n); VB.audio.buzz(7); this.words(); this.on.step && this.on.step(n); }
     release(i) { const t = this.T[i]; t.y.to = 0; t.s.to = 1; if (t.st === 'sel') t.st = 'norm'; }
     drop() { this.path.forEach(i => this.release(i)); this.path = []; this.words(); }
@@ -69,16 +79,16 @@
     flip(won) { won.forEach((i, k) => { this.T[i].flip = -k * 0.05; }); }
 
     face(i) {
-      const t = this.T[i]; if (t.until && this.t > t.until) { t.until = 0; if (t.st !== 'sel') t.st = 'norm'; } if (t.st !== 'norm') return FACE[t.st]; if (this.lucky === i) return FACE.gold; if (this.piedras && this.piedras.has(i)) return FACE.warm; if (this.bombs && this.bombs.has(i)) return FACE.bomb;
+      const t = this.T[i]; if (t.until && this.t > t.until) { t.until = 0; if (t.st !== 'sel') t.st = 'norm'; } if (t.st !== 'norm') return FACE[t.st]; if (this.lucky === i) return FACE.gold; if (this.piedras && this.piedras.has(i)) return FACE.warm; if (this.bombs && this.bombs.has(i)) return FACE.bomb; if (this.fuego) { if (this.fuego.carbon.has(i)) return FACE.carbon; if (this.fuego.arde.has(i)) return FACE.ascua; }
       if (this.owner && this.owner[i]) { const c = this.colorOf(this.owner[i].who); if (!c) return ART.norma; const k = 'own' + c; return FACE[k] || (FACE[k] = [VB.ARTE.tablero['az_own' + c.slice(1)] ? 'own' + c.slice(1) : 'good', 'blanco']); } return ART.norma;
     }
     /* ¿Hay algo que se mueva? 2: sí, y rápido. 1: solo luces y mechas, que van a la mitad de cuadros. 0: nada, y entonces no se
        vuelve a pintar. Es lo que más ahorra durante la partida. */
     vivo() {
-      if (this.live || this.path.length || this.tramp || this.msg) return 2;
+      if (this.live || this.path.length || this.tramp || this.msg || this.saltan.length || this.t < this.puestas + 0.8) return 2;
       const q = s => Math.abs(s.v - s.to) > 0.002 || Math.abs(s.d) > 0.02; if (Math.abs(this.sagK.v) > 0.02 || Math.abs(this.sagK.d) > 0.1 || this.pen.length) return 2;
-      let f = this.G.n + VB.ritmo.vuelta * 13 + (VB.scene.amb.dark ? 7 : 0) + (ART.norma[0] === 'norm' ? 0 : 3) + (this.piedras ? this.piedras.size * 101 : 0); for (let i = 0; i < this.T.length; i++) { const t = this.T[i]; if (t.fall || t.until || t.flip < 1 || t.ola > 0.001 || t.luz > 0.003 || q(t.y) || q(t.s) || q(t.x)) return 2; const o = this.owner && this.owner[i], l = this.letters[i]; f = (f * 31 + l.charCodeAt(0) + (o ? o.n * 7 + VB.hash(String(o.who)) % 9973 : 0) + t.st.charCodeAt(0)) | 0; }
-      if (f !== this.firma) { this.firma = f; return 2; } return this.guia || this.mode === 'apagon' || (this.bombs && this.bombs.size) || this.lucky >= 0 ? 1 : 0;
+      let f = this.G.n + VB.ritmo.vuelta * 13 + (VB.scene.amb.dark ? 7 : 0) + (ART.norma[0] === 'norm' ? 0 : 3) + (this.piedras ? this.piedras.size * 101 : 0) + (this.tapas ? [...this.tapas].reduce((a, i) => a + 1 + i * 37, 0) : 0) + (this.fuego ? [...this.fuego.carbon].reduce((a, i) => a + 1 + i * 41, 0) : 0); for (let i = 0; i < this.T.length; i++) { const t = this.T[i]; if (t.fall || t.until || t.flip < 1 || t.ola > 0.001 || t.luz > 0.003 || q(t.y) || q(t.s) || q(t.x)) return 2; const o = this.owner && this.owner[i], l = this.letters[i]; f = (f * 31 + l.charCodeAt(0) + (o ? o.n * 7 + VB.hash(String(o.who)) % 9973 : 0) + t.st.charCodeAt(0)) | 0; }
+      if (f !== this.firma) { this.firma = f; return 2; } return this.guia || this.mode === 'apagon' || (this.bombs && this.bombs.size) || this.lucky >= 0 || (this.fuego && (this.fuego.arde.size || this.fuego.carbon.size)) ? 1 : 0;
     }
     frame(now) {
       if (this.nv !== VB.nivel) this.size(); const { g, D, W, H, R } = this, v = W && this.letters ? this.vivo() : 0; if (v) this.quieto = 0; if (v === 1 && (this.par ^= 1)) return;
@@ -98,20 +108,47 @@
         let f = this.face(i), li = 1; if (dark) { t.lit.to = this.lights(i) || t.st !== 'norm' ? 1 : 0; li = clamp(t.lit.step(dt), 0, 1); if (t.st === 'norm') f = FACE.warm; }
         const px = x + t.x.v, py = y + t.y.v; P[i] = [px, py, sc, sq, f, al, li, rot]; g.save(); g.globalAlpha = al; g.translate(px, py); g.rotate(rot); g.scale(sc * sq, sc); const S = R * UD, sd = shade(R, D), up = -t.y.v / R; g.globalAlpha = al * (1 - up); g.drawImage(sd, -sd.s / 2 - R * 0.02, -sd.s / 2 + R * 0.12 - t.y.v * 1.3, sd.s, sd.s); g.globalAlpha = al;
         if (li < 1) ART.put(g, 'az_dark', S, D); if (li > 0.01) { g.globalAlpha = al * li; ART.put(g, 'az_' + f[0], S, D); }
+        /* la letra que arde se va tostando hasta hacerse carbón */
+        if (f === FACE.ascua) { g.globalAlpha = al * clamp(this.edad(i), 0, 1) * 0.72; ART.put(g, 'az_dark', S, D); }
         /* una ola de luz recorre la palabra en el orden de las letras */
         if (t.luz > 0.02 && t.st === 'sel') { const u = k < 0 ? 9 : (this.t * 7 - k) % (n + 7), o = Math.exp(-u * u * 0.9) * (n > 1 ? 0.5 : 0); g.globalAlpha = al * t.luz * Math.min(1, 0.66 + o * 0.7 + t.ola * 0.34); g.drawImage(lz.dentro, -S / 2, -S / 2, S, S); }
         g.restore();
       }
-      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic'; if (this.fuego) for (const i of [...this.fuego.arde.keys()].sort((a, b) => a - b)) if (P[i] && !this.T[i].fall) this.llamas(P[i][0], P[i][1], i);
       for (const i of ord) {
-        const p = P[i]; if (!p) continue; const [x, y, sc, sq, f, al, li, rot] = p, l = this.letters[i]; g.save(); g.globalAlpha = al * li; g.translate(x, y); g.rotate(rot); g.scale(sc * sq, sc); if (this.owner && this.owner[i] && this.owner[i].fijo && this.T[i].st === 'norm') this.filete(); const tr = this.tramp && this.tramp.letra(i); if (tr) { g.rotate(tr[0]); g.scale(tr[1], tr[2]); } const alto = 'ñäöü'.includes(l); if (alto) g.translate(0, R * 0.09); if (f[1]) ART.put(g, `let_${f[1]}_${ART.letter(l)}`, R * UD * (l.length > 1 ? 0.55 : alto ? 0.56 : 0.63), D); if (alto) g.translate(0, -R * 0.09);
+        const p = P[i]; if (!p) continue; if (this.tapas && this.tapas.has(i) && this.careta(p, i)) continue; if (p[4] === FACE.carbon) { this.rescoldo(p, i); continue; } const [x, y, sc, sq, f, al, li, rot] = p, l = this.letters[i]; g.save(); g.globalAlpha = al * li; g.translate(x, y); g.rotate(rot); g.scale(sc * sq, sc); if (this.owner && this.owner[i] && this.owner[i].fijo && this.T[i].st === 'norm') this.filete(); const tr = this.tramp && this.tramp.letra(i); if (tr) { g.rotate(tr[0]); g.scale(tr[1], tr[2]); } const alto = 'ñäöü'.includes(l); if (alto) g.translate(0, R * 0.09); if (f[1]) ART.put(g, `let_${f[1]}_${ART.letter(l)}`, R * UD * (l.length > 1 ? 0.55 : alto ? 0.56 : 0.63), D); if (alto) g.translate(0, -R * 0.09);
         if (this.owner && this.owner[i] && this.T[i].st === 'norm') { const n = Math.min(8, this.owner[i].n); g.fillStyle = 'rgba(255,255,255,.92)'; for (let k = 0; k < n && !this.owner[i].fijo; k++) { g.beginPath(); g.arc((k - (n - 1) / 2) * R * 0.135, R * 0.6, R * 0.045, 0, TAU); g.fill(); } }
         g.restore();
         if (this.lucky === i) this.ticket(x, y); if (this.bombs && this.bombs.has(i) && !this.T[i].fall) this.fuse(x, y, i);
       }
+      if (this.saltan.length) this.vuelan(dt);
       this.estela(dt);
       if (this.tramp) this.tramp.pinta(g, this, D);
       if (!this.on.bare) this.pennants(dt);
+    }
+    /* La careta puesta en su azulejo. Devuelve si ya tapa la letra. Las de una tanda nueva caen una a una. */
+    careta(p, i) {
+      const { g, R } = this, im = CARAS[this.cara(i)], u = clamp((this.t - this.puestas - (i % 5) * 0.06) / 0.34, 0, 1); if (u <= 0) return false; const e = VB.ease.back(u), s = R * 1.62 * (1.7 - 0.7 * e); if (!im.complete || !im.naturalWidth) return true;
+      g.save(); g.globalAlpha = p[5] * Math.min(1, u * 3); g.translate(p[0], p[1] - (1 - e) * R * 0.7); g.rotate(p[7] + Math.sin(i * 5) * 0.09); g.scale(p[2] * p[3], p[2]); g.save(); g.globalAlpha *= 0.3; g.fillStyle = '#2a0a30'; g.beginPath(); g.ellipse(R * 0.05, R * 0.14, R * 0.56, R * 0.5, 0, 0, TAU); g.filter = 'none'; g.fill(); g.restore(); g.drawImage(im, -s / 2, -s / 2, s, s); g.restore(); return u > 0.5;
+    }
+    vuelan(dt) {
+      const { g, R } = this; this.saltan = this.saltan.filter(c => c.t < 1.05); for (const c of this.saltan) { c.t += dt; const u = Math.max(0, c.t), im = CARAS[c.k], s = R * 1.62 * (1 + Math.min(u, 0.4) * 0.8); if (!im.naturalWidth) continue; g.save(); g.globalAlpha = clamp((1.05 - u) * 4, 0, 1); g.translate(c.x + c.vx * u, c.y - R * 6.2 * u + R * 9.5 * u * u); g.rotate(c.vr * u); g.drawImage(im, -s / 2, -s / 2, s, s); g.restore(); }
+    }
+    /* Cuánto lleva ardiendo un azulejo: de 0, recién prendido, a 1, carbón. La pone la partida. */
+    edad() { return 0; }
+    /* Fuego: las mismas lenguas de la racha, plantadas en la base del azulejo. Van por debajo de la letra, que se sigue leyendo. */
+    llamas(x, y, i) {
+      const { g, R } = this, t = VB.calm() ? 3 : this.t, nace = clamp(this.edad(i) * 14, 0.3, 1), n = 5; g.save(); g.translate(x, y);
+      const r = g.createRadialGradient(0, R * 0.1, 0, 0, R * 0.1, R * 1.25); r.addColorStop(0, 'rgba(255,150,30,.55)'); r.addColorStop(1, 'rgba(255,110,20,0)'); g.fillStyle = r; g.fillRect(-R * 1.3, -R * 1.2, R * 2.6, R * 2.6);
+      for (const k of [0, 4, 2, 1, 3]) { const u = (k / (n - 1) - 0.5) * 2, late = 0.8 + 0.13 * Math.sin(t * (6 + (k + i) % 4) + k * 2.3 + i) + 0.1 * Math.sin(t * (11 + k % 3 * 2) + k * 5.1 + i * 3), alto = R * (k % 2 ? 1.25 : 1.78 - Math.abs(u) * 0.35) * late * nace; VB.racha.llama(g, u * R * 0.56, R * 0.8, R * (0.62 - Math.abs(u) * 0.1), alto, Math.sin(t * 3.1 + k * 1.7 + i) * 0.16); }
+      if (!VB.calm()) for (let k = 0; k < 4; k++) { const q = (t * (0.7 + k * 0.13) + k * 0.37 + i * 0.21) % 1; g.globalAlpha = 1 - q; g.fillStyle = k % 2 ? '#ffd75a' : '#ff9a2e'; g.beginPath(); g.arc(Math.sin(k * 9.7 + i + t * 1.6) * R * 0.6, R * 0.2 - q * R * 1.7, R * 0.045 * (1.2 - q * 0.6), 0, TAU); g.fill(); }
+      g.restore();
+    }
+    /* Carbón: grietas con el rescoldo todavía vivo. */
+    rescoldo(p, i) {
+      const { g, R } = this, a = 0.5 + 0.35 * Math.sin((VB.calm() ? 1 : this.t) * 1.6 + i * 2); g.save(); g.translate(p[0], p[1]); g.rotate(i * 1.57 + 0.2); g.scale(p[2], p[2]); g.lineCap = g.lineJoin = 'round';
+      const G = [[[-0.5, -0.12], [-0.24, 0.02], [-0.1, -0.16], [0.16, -0.05], [0.28, -0.3], [0.5, -0.36]], [[0.16, -0.05], [0.24, 0.2], [0.1, 0.36], [0.2, 0.54]], [[-0.24, 0.02], [-0.34, 0.26], [-0.2, 0.46]]];
+      for (const [w, c, al] of [[0.17, '255,90,20', 0.22], [0.075, '255,120,30', 0.6], [0.03, '255,214,120', 0.95]]) { g.lineWidth = R * w; g.strokeStyle = `rgba(${c},${al * a * p[5]})`; for (const L of G) { g.beginPath(); L.forEach(([x, y]) => g.lineTo(x * R, y * R)); g.stroke(); } } g.restore();
     }
     /* Pista: las fichas de la palabra se encienden en orden, en bucle. */
     pista(path) { this.guia = { path: path.slice(), t: 0, a: 0, fin: false }; }
@@ -144,5 +181,5 @@
         g.save(); g.globalAlpha = fade; g.translate(p.x, y + up); g.rotate(a * 0.24); g.scale(s, s); const u = hh / 1.36, kx = Math.min(1, w / (u * 0.98)); ART.put(g, 'pano_' + c, u, D, kx, 1); g.translate(0, hh * 0.41); ART.put(g, `let_${lt ? 'vino' : 'blanco'}_${ART.letter(p.l)}`, Math.min(w * 0.68, hh * 0.52), D); g.restore(); });
     }
   }
-  VB.BoardView = BoardView;
+  BoardView.cargaCaras = cargaCaras; VB.BoardView = BoardView;
 }

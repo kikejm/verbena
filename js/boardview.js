@@ -104,8 +104,8 @@
       }
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       for (const i of ord) {
-        const p = P[i]; if (!p) continue; const [x, y, sc, sq, f, al, li, rot] = p, l = this.letters[i]; g.save(); g.globalAlpha = al * li; g.translate(x, y); g.rotate(rot); g.scale(sc * sq, sc); const tr = this.tramp && this.tramp.letra(i); if (tr) { g.rotate(tr[0]); g.scale(tr[1], tr[2]); } const alto = 'ñäöü'.includes(l); if (alto) g.translate(0, R * 0.09); if (f[1]) ART.put(g, `let_${f[1]}_${ART.letter(l)}`, R * UD * (l.length > 1 ? 0.55 : alto ? 0.56 : 0.63), D); if (alto) g.translate(0, -R * 0.09);
-        if (this.owner && this.owner[i] && this.T[i].st === 'norm') { const n = Math.min(8, this.owner[i].n); if (this.owner[i].fijo) this.filete(); g.fillStyle = 'rgba(255,255,255,.92)'; for (let k = 0; k < n && !this.owner[i].fijo; k++) { g.beginPath(); g.arc((k - (n - 1) / 2) * R * 0.135, R * 0.6, R * 0.045, 0, TAU); g.fill(); } }
+        const p = P[i]; if (!p) continue; const [x, y, sc, sq, f, al, li, rot] = p, l = this.letters[i]; g.save(); g.globalAlpha = al * li; g.translate(x, y); g.rotate(rot); g.scale(sc * sq, sc); if (this.owner && this.owner[i] && this.owner[i].fijo && this.T[i].st === 'norm') this.filete(); const tr = this.tramp && this.tramp.letra(i); if (tr) { g.rotate(tr[0]); g.scale(tr[1], tr[2]); } const alto = 'ñäöü'.includes(l); if (alto) g.translate(0, R * 0.09); if (f[1]) ART.put(g, `let_${f[1]}_${ART.letter(l)}`, R * UD * (l.length > 1 ? 0.55 : alto ? 0.56 : 0.63), D); if (alto) g.translate(0, -R * 0.09);
+        if (this.owner && this.owner[i] && this.T[i].st === 'norm') { const n = Math.min(8, this.owner[i].n); g.fillStyle = 'rgba(255,255,255,.92)'; for (let k = 0; k < n && !this.owner[i].fijo; k++) { g.beginPath(); g.arc((k - (n - 1) / 2) * R * 0.135, R * 0.6, R * 0.045, 0, TAU); g.fill(); } }
         g.restore();
         if (this.lucky === i) this.ticket(x, y); if (this.bombs && this.bombs.has(i) && !this.T[i].fall) this.fuse(x, y, i);
       }

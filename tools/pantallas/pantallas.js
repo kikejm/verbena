@@ -46,6 +46,10 @@ const PANTALLAS = {
   'hoja:Premios de la racha': P('solo', 6, 1, 'Premios de la racha', 'Medallas y premios por jugar días seguidos.'),
   'daily.end': P('solo', 7, 0, 'Resultado del reto', 'Racha, puntos, palabras que faltaron, volver a jugar y compartir.'),
 
+  'setup.entreno': P('solo', 8, 0, 'Entrenamiento', 'Cinco niveles sin reloj por cada pueblo abierto, con los premios de su colección, y el nivel personalizado.'),
+  'setup.calma': P('solo', 9, 0, 'Nivel personalizado', 'Tablero, letras por palabra y cuántas encontrar. Si hay uno a medias, continuar o empezar de nuevo.'),
+  'fin.calma': P('solo', 10, 0, 'Tablero completo', 'Al encontrar todas las palabras del entrenamiento.'),
+
   'menu:En línea': P('linea', 0, 0, 'En línea', 'Partida rápida o sala de amigos.'),
   'rapida': P('linea', 1, 0, 'Partida rápida', 'Cola por idioma. Si a los 20 s no hay nadie, lo dice y ofrece otra cosa.'),
   'door': P('linea', 2, 0, 'Puerta de la sala', 'Abrir una sala o entrar con un código de cuatro letras.'),

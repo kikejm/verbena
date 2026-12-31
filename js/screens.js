@@ -33,7 +33,7 @@
   const menu = (t, ops, nota) => U.show(() => h('main.screen.menu', {}, top(t, home), h('div.opciones', {}, ops), nota ? h('p.small.claro', {}, nota) : null, h('div.peek', {}, P.abiertos('char').filter(i => i !== me.char).slice(0, 3).concat(me.char).map(i => C.avatar(i, i === me.char ? me.acc : 'nada', 72, 90, 'dance')))), { scene: 'home' });
   function sinConexion() {
     const dd = store.get(reto(today()), null);
-    return menu(di('Sin conexión'), [opcion('victorias', di('Contra la peña'), di('Una fiesta con rivales que lleva el juego'), setup), opcion('movil', di('Pasar el móvil'), di('Todos con el mismo móvil, por turnos'), passSetup), opcion('retos', di('Reto del día'), dd ? (VB.dias.racha() > 1 ? di('Hoy: {0} puntos, racha de {1}', dd.s, VB.dias.racha()) : di('Hoy: {0} puntos', dd.s)) : di('Un tablero para todo el mundo'), daily)]);
+    return menu(di('Sin conexión'), [opcion('victorias', di('Contra la peña'), di('Una fiesta con rivales que lleva el juego'), setup), opcion('movil', di('Pasar el móvil'), di('Todos con el mismo móvil, por turnos'), passSetup), opcion('retos', di('Reto del día'), dd ? (VB.dias.racha() > 1 ? di('Hoy: {0} puntos, racha de {1}', dd.s, VB.dias.racha()) : di('Hoy: {0} puntos', dd.s)) : di('Un tablero para todo el mundo'), daily), opcion('unicas', di('Entrenamiento'), VB.calma.resumen(), VB.calma.entra)]);
   }
   function enLinea() { return menu(di('En línea'), [opcion('rapida', di('Partida rápida'), di('Con quien esté buscando partida ahora mismo'), rapida), opcion('gente', di('Sala de amigos'), di('Abre una sala o entra con un código'), lobbyDoor)], di('Hace falta internet. Se juega con palabras en: {0}', VB.idioma.IDIOMAS[VB.idioma.cur].n)); }
   /* La primera vez: elegir personaje y una práctica corta. */
@@ -102,11 +102,13 @@
   const lugares = plan => { const ab = VB.camino.abiertas(), ult = ab[ab.length - 1], R = rng((Math.random() * 1e9) | 0); let q = R.shuffle(ab.slice(0, -1)); return plan.map((m, i) => { if (!i) return ult; if (!q.length) q = R.shuffle(ab.slice()); return q.shift(); }); };
   /* Los tres ajustes de la partida: tamaño, tiempo por tramos y bromas (si hay contra quién). Las palabras que esconde cada tablero las pone el azar. */
   const tiempo = s => { const m = Math.floor(s / 60), r = s % 60; return r ? di('{0} min {1} s', m, r) : di('{0} min', m); };
-  function reloj() {
-    const N = DUR.length - 1, val = h('output', {}, tiempo(cfg.dur)), marcas = h('div.marcas', { 'aria-hidden': 'true' }, DUR.map(() => h('i'))), r = h('input', { type: 'range', min: 0, max: N, step: 1, 'aria-label': di('Tiempo por ronda') }), w = h('div.tramos', {}, marcas, r);
-    const pon = () => { const i = Number(r.value); w.style.setProperty('--p', i / N); val.textContent = tiempo(DUR[i]); r.setAttribute('aria-valuetext', val.textContent); [...marcas.children].forEach((m, k) => m.classList.toggle('on', k <= i)); };
-    r.value = Math.max(0, DUR.indexOf(cfg.dur)); pon(); let ult = r.value; r.addEventListener('input', () => { if (r.value === ult) return; ult = r.value; cfg.dur = DUR[r.value]; pon(); A.play('letter', 1 + Number(ult)); A.buzz(12); save(); });
-    return [h('div.line.mide', {}, h('label.lab', {}, di('Tiempo por ronda')), val), w];
+  function reloj() { return tramos(di('Tiempo por ronda'), DUR, cfg.dur, tiempo, v => { cfg.dur = v; save(); }); }
+  /* Barra con paradas: se arrastra el farolillo de una a otra. */
+  function tramos(txt, V, ahora, dice, f) {
+    const N = V.length - 1, val = h('output', {}, dice(ahora)), marcas = h('div.marcas', { 'aria-hidden': 'true' }, V.map(() => h('i'))), r = h('input', { type: 'range', min: 0, max: N, step: 1, 'aria-label': txt }), w = h('div.tramos', {}, marcas, r);
+    const pon = () => { const i = Number(r.value); w.style.setProperty('--p', i / N); val.textContent = dice(V[i]); r.setAttribute('aria-valuetext', val.textContent); [...marcas.children].forEach((m, k) => m.classList.toggle('on', k <= i)); };
+    r.value = Math.max(0, V.indexOf(ahora)); pon(); let ult = r.value; r.addEventListener('input', () => { if (r.value === ult) return; ult = r.value; pon(); A.play('letter', 1 + Number(ult)); A.buzz(12); f(V[ult]); });
+    return [h('div.line.mide', {}, h('label.lab', {}, txt), val), w];
   }
   const partida = (rivales, bromas = true) => h('section.partida', {}, h('h2', {}, di('La partida')), h('label.lab', {}, di('Tamaño del tablero')), U.pick('tam', di('Tamaño del tablero'), [[16, '4×4'], [25, '5×5'], [36, '6×6']], cfg.size, v => { cfg.size = v; save(); }), reloj(), !rivales ? null : bromas ? inter(di('Bromas'), cfg.tramp, v => { cfg.tramp = v; save(); }) : h('p.switch.cerrado', {}, h('span', {}, di('Bromas'), h('small', {}, di('Se abren en el nivel {0} del camino.', VB.camino.BROMA + 1))), pic('../logros/lg_candado', '.candado')));
   /* Las rondas van en una línea; al tocarla se abre el programa. */
@@ -442,5 +444,5 @@
     };
     await run(M); off();
   }
-  VB.screens = { home, daily, alReto: () => first(() => daily(home)), invitacion, learn, me, cfg, stats, resume, guarda: save, piezas: { podium, fija, top, dress, pic, emblem, lamp, paint, dicc, recount } };
+  VB.screens = { home, sinConexion, daily, alReto: () => first(() => daily(home)), invitacion, learn, me, cfg, stats, resume, guarda: save, piezas: { podium, fija, top, dress, pic, emblem, lamp, paint, dicc, recount, tramos } };
 }

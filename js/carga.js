@@ -5,6 +5,9 @@
   const { $, wait } = VB, boot = $('#boot'), barra = $('#boot .barra'), t0 = performance.now(), MINIMO = 1300, TOPE = 6000; let v = 0, abre;
   const abierta = new Promise(r => (abre = r)), cuadro = () => Promise.race([new Promise(requestAnimationFrame), wait(120)]);
   function pon(n) { if (n <= v) return; v = Math.min(1, n); barra.firstElementChild.style.transform = `translateX(${v * 100 - 100}%)`; barra.setAttribute('aria-valuenow', Math.round(v * 100)); }
+  /* El pueblo que se ve al cargar es el de la última portada; la primera vez, la plaza al atardecer. Lo apunta js/scene.js. */
+  const P = VB.store.get('carga', null) || { f: 'home' }, foto = n => `url("${new URL(`img/plaza/${n}-${P.f}.webp`, document.baseURI)}")`, E = boot.style;
+  E.setProperty('--pl', foto('plaza')); E.setProperty('--lo', foto('lomas')); if (P.c) { E.setProperty('--cielo', `linear-gradient(${P.c[0]},${P.c[1]} 36%,${P.c[2]} 65%,#a8524a 66%)`); E.setProperty('--sol', P.s); E.setProperty('--sx', P.x * 100 + '%'); E.setProperty('--sr', P.r); }
   /* Tramo de la barra que se reparten n piezas: se llama una vez por pieza terminada. */
   const tramo = (a, b) => { let hechas = 0; return n => pon(a + (b - a) * Math.min(1, ++hechas / n)); };
   /* Medio segundo de cuadros parejos. Se miran de cuatro en cuatro, porque el decorado va en cuadros alternos, y cada móvil se compara con su propio ritmo. */
@@ -25,6 +28,7 @@
       while (!VB.scene.lista() && performance.now() < fin) await cuadro(); pon(0.72);
       if (!VB.calm()) { /* el decorado ya ha pintado: se para mientras tanto, para acabar antes */ await cuadro(); VB.scene.pausa(true); try { await VB.cast.templa(home, fin, k => pon(0.72 + 0.2 * k)); } finally { VB.scene.pausa(false); } await parejo(Math.min(fin, performance.now() + 2500)); }
     } catch (e) { console.warn('Carga: ' + e.message); }
+    /* el decorado pudo cambiar de pueblo o de tamaño mientras tanto */ while (!VB.scene.lista() && performance.now() < fin + 2000) await cuadro();
     if (!VB.calm()) await wait(MINIMO - (performance.now() - t0)); pon(1); if (!VB.calm()) await wait(360);
     await quita(home); VB.ritmo.juzga(false); abre();
   }

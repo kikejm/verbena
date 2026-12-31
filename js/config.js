@@ -1,2 +1,2 @@
 /* Datos de esta versión. «version» sube con cada publicación (ver android/construir.sh y publicar.sh). */
-VB.config = { version: 31, origen: 'https://kikejm.github.io/verbena/' };
+VB.config = { version: 32, origen: 'https://kikejm.github.io/verbena/' };

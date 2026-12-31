@@ -425,7 +425,7 @@ def carnaval_lejos(t, rn):
     fila(-23, -7.2, Y - 1.6, 1.0, 0); fila(1.5, 4.4, Y - .6, .95, 3); fila(-25, -6.5, Y + 3.2, 1.35, 2); fila(1.0, 4.8, Y + 3.6, 1.2, 1)
     for x in np.arange(-18, X - 2, 2.6): g = A.farola_fernandina(t, x, Y - 4.4, .8); g.location.z = 1.05
     for i, x in enumerate((-18.5, -13, -8.2, 2.0, 4.1)): g = import_palmera(t, x, Y - 3.6, i); g.location.z = 1.0; g.scale = (.72,) * 3
-    for x, y, col, k, r in ((6.9, 29., 'rojo', 1.25, 1.0), (13.5, 42., 'azul', 1.4, -1.), (2.3, 17.5, 'ocre', .85, -.9)): import vida; g = escenas.sitio(mapa.barca(t, col, True), x, y, k, r); vida.movil('corte', g, (0, 0, .3), 1, 0, m='barca')
+    for x, y, col, k, r in ((13.5, 42., 'azul', 1.4, -1.), (5.0, 20.5, 'rojo', .95, 1.0), (2.3, 17.5, 'ocre', .85, -.9)): import vida; g = escenas.sitio(mapa.barca(t, col, True), x, y, k, r); vida.movil('corte', g, (0, 0, .3), 1, 0, m='barca')
     cierra()
 
 

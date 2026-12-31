@@ -91,6 +91,7 @@
     const letras = stats.long ? h('div.larga', { 'aria-label': stats.long }, stats.long.replace(/qu/g, 'Q').split('').map((c, i) => h('i', { style: { '--i': i } }, c === 'Q' ? 'Qu' : c.toUpperCase()))) : h('p.small', {}, di('Aún no hay ninguna. A por la primera.'));
     U.show(() => fija('perfil', top(di('Tu perfil'), volver), [
       h('div.yo', {}, h('button.pose', { type: 'button', onclick: abre, 'aria-label': di('Cambiar personaje') }, cara), h('div', {}, h('h2', {}, me.name || di('Tu personaje')), h('p', {}, di('{0} medallas de {1}', hechos, Object.keys(L).length * 7)), U.plain(di('Vestirme'), () => S.piezas.dress(() => perfil(volver))))),
+      VB.fondo.selector(),
       h('section.record', {}, h('h2', {}, di('Tu palabra más larga')), letras, stats.long ? h('p.small', {}, di('{0} letras', stats.long.length)) : null),
       jamonero(),
       sartas(),

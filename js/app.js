@@ -14,15 +14,26 @@
     if (home && !old) home.prepend(h('button.nueva', { type: 'button', onclick: VB.ui.tap(aplicar) }, h('b', {}, di('Hay una versión nueva')), h('span', {}, di('Actualizar'))));
   }
   function ajustes() { const e = estado(); fila = h('div.version', {}, h('span', {}, di('Versión {0}', (e.app ? e.app + '.' : '') + (e.version || VB.config.version))), hay() ? h('button', { type: 'button', onclick: VB.ui.tap(aplicar) }, di('Actualizar')) : e.origen ? h('button', { type: 'button', onclick: VB.ui.tap(() => { if (N) N.buscar(); else busca(true); }) }, di('Buscar novedades')) : null); return fila; }
-  /* Notificación de versión nueva (solo en la app de Android 2.1 o posterior). */
+  /* Notificaciones, todas o ninguna: versión nueva (app de Android 2.1 o posterior) y reto del día (2.3). */
   const avisa = !!(N && N.avisosEstado), quiere = () => avisa && N.avisosEstado() === 'si';
+  /* Recordatorio del reto del día (app 2.3 o posterior): por la mañana y, si no se ha jugado, por la noche. Lo pone Android, sin internet. */
+  const recuerdaApp = !!(N && N.retoDatos);
   function ajusta() { if (inter) inter.setAttribute('aria-checked', String(quiere())); }
-  const interruptor = () => { if (!avisa) return null; inter = h('button.switch', { type: 'button', role: 'switch', 'aria-checked': String(quiere()), onclick: VB.ui.tap(() => { N.avisar(!quiere()); setTimeout(ajusta, 150); }) }, h('span', {}, di('Avisar de versiones nuevas')), h('i')); return h('div.toggles', {}, inter); };
-  function textos() { if (avisa) N.textosAviso(di('Hay una versión nueva'), di('Toca para actualizar.'), di('Versiones nuevas'), VB.idioma.cur === 'es'); }
+  function recuerda() {
+    if (!recuerdaApp) return; const D = VB.dias, n = D.racha();
+    N.retoDatos(JSON.stringify({ jugado: VB.logros.stats.day || '', racha: n, textos: {
+      manana: [di('El reto de hoy ya está aquí'), di('Dos minutos y tres farolillos por encender.')],
+      noche: [di('Última oportunidad para el reto de hoy'), di('Se acaba a medianoche.')],
+      racha: [n === 1 ? di('No pierdas tu racha') : di('No pierdas tu racha de {0} días', n), di('El reto de hoy se acaba a medianoche.')] } }));
+  }
+  /* Se ha tocado el recordatorio: derecho al reto, salvo a media partida. */
+  function alReto() { if (recuerdaApp && N.retoPendiente() && !document.querySelector('.play, .count, .rank, .intro, .lobby, .podium, .premios, .daily')) VB.screens.alReto(); }
+  const interruptor = () => { if (!avisa) return null; inter = h('button.switch', { type: 'button', role: 'switch', 'aria-checked': String(quiere()), onclick: VB.ui.tap(() => { N.avisar(!quiere()); setTimeout(ajusta, 150); }) }, h('span', {}, di('Notificaciones')), h('i')); return h('div.toggles', {}, inter); };
+  function textos() { if (avisa) N.textosAviso(di('Hay una versión nueva'), di('Toca para actualizar.'), di('Notificaciones'), VB.idioma.cur === 'es'); }
   /* Android 13 pide permiso para notificar. Se pregunta una vez, ya jugada la primera partida y explicando para qué. */
   function invita() {
-    textos(); if (!avisa || N.avisosEstado() !== 'falta' || VB.store.get('avisos', 0) || !VB.logros.stats.games) return;
-    setTimeout(() => { if (!document.querySelector('.home') || document.querySelector('.veil')) return; VB.store.set('avisos', 1); const s = VB.ui.sheet(di('¿Te avisamos?'), h('p', {}, di('Cuando haya una versión nueva te llegará una notificación. Nada más.')), VB.ui.ticket(di('Sí, avísame'), () => { s.end(); N.avisar(true); }), VB.ui.plain(di('Ahora no'), () => s.end())); }, 1400);
+    textos(); recuerda(); const k = recuerdaApp ? 'avisoreto' : 'avisos'; if (!avisa || N.avisosEstado() !== 'falta' || VB.store.get(k, 0) || !VB.logros.stats.games) return;
+    VB.carga.abierta.then(() => setTimeout(() => { if (!document.querySelector('.home') || document.querySelector('.veil')) return; VB.store.set(k, 1); const s = VB.ui.sheet(di('¿Te avisamos?'), h('p', {}, recuerdaApp ? di('Por la mañana, del reto del día, y por la noche si aún no lo has jugado. También de las versiones nuevas.') : di('Cuando haya una versión nueva te llegará una notificación. Nada más.')), VB.ui.ticket(di('Sí, avísame'), () => { s.end(); N.avisar(true); }), VB.ui.plain(di('Ahora no'), () => s.end())); }, 1400));
   }
   /* Versión web instalada: el service worker descarga lo nuevo y espera permiso para entrar. */
   function busca(pedida) { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => (r ? r.update().then(() => { if (pedida && !r.installing && !r.waiting) aviso('al-dia'); }) : pedida && aviso('error'))).catch(() => pedida && aviso('error')); }
@@ -35,5 +46,5 @@
   function atras() { const v = [...document.querySelectorAll('.veil:not(.bye)')].pop(); if (v) { v.cierra && v.cierra(); return true; } const b = document.querySelector('.screen .volver, .play .pausa'); if (b) { b.click(); return true; } return !document.querySelector('.home'); }
   const compartir = async t => { if (N) return N.compartir(t), true; if (navigator.share) try { await navigator.share({ text: t }); return true; } catch (e) { if (e.name === 'AbortError') return true; } return false; };
   let bloqueo = null; const despierto = async si => { if (N) return N.despierto(si); try { if (si && navigator.wakeLock) bloqueo = await navigator.wakeLock.request('screen'); else if (bloqueo) { bloqueo.release(); bloqueo = null; } } catch { /* sin permiso */ } };
-  VB.app = { nativa: !!N, estado, aviso, pinta, ajustes, interruptor, invita, atras, compartir, despierto, listo: () => { if (N) N.listo(); web(); pinta(); } };
+  VB.app = { nativa: !!N, estado, aviso, pinta, ajustes, interruptor, invita, recuerda, alReto, atras, compartir, despierto, listo: () => { if (N) N.listo(); web(); pinta(); } };
 }

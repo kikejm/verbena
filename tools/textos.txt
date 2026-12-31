@@ -3801,14 +3801,6 @@ Wie viele Runden
 Quanti round
 Quantas rondas
 
-Avisar de versiones nuevas
-Avisa’m de les versions noves
-Tell me about new versions
-Me prévenir des nouvelles versions
-Über neue Versionen informieren
-Avvisami delle nuove versioni
-Avisar de versões novas
-
 Toca para actualizar.
 Toca per actualitzar.
 Tap to update.
@@ -3816,14 +3808,6 @@ Touche pour mettre à jour.
 Zum Aktualisieren tippen.
 Tocca per aggiornare.
 Toca para atualizar.
-
-Versiones nuevas
-Versions noves
-New versions
-Nouvelles versions
-Neue Versionen
-Nuove versioni
-Versões novas
 
 ¿Te avisamos?
 T’avisem?
@@ -5098,3 +5082,91 @@ Elles s’ouvrent au niveau {0} du chemin.
 Sie öffnen sich in Level {0} des Weges.
 Si sbloccano al livello {0} del percorso.
 Abrem no nível {0} do caminho.
+
+El reto de hoy ya está aquí
+El repte d’avui ja és aquí
+Today’s challenge is here
+Le défi du jour est arrivé
+Das heutige Rätsel ist da
+La sfida di oggi è arrivata
+O desafio de hoje já chegou
+
+Última oportunidad para el reto de hoy
+Última oportunitat per al repte d’avui
+Last chance for today’s challenge
+Dernière chance pour le défi du jour
+Letzte Chance für das heutige Rätsel
+Ultima occasione per la sfida di oggi
+Última oportunidade para o desafio de hoje
+
+Se acaba a medianoche.
+S’acaba a mitjanit.
+It ends at midnight.
+Il se termine à minuit.
+Es endet um Mitternacht.
+Finisce a mezzanotte.
+Acaba à meia-noite.
+
+No pierdas tu racha
+No perdis la ratxa
+Don’t lose your streak
+Ne perds pas ta série
+Verlier deine Serie nicht
+Non perdere la tua serie
+Não percas a tua série
+
+No pierdas tu racha de {0} días
+No perdis la ratxa de {0} dies
+Don’t lose your {0}-day streak
+Ne perds pas ta série de {0} jours
+Verlier deine Serie von {0} Tagen nicht
+Non perdere la tua serie di {0} giorni
+Não percas a tua série de {0} dias
+
+El reto de hoy se acaba a medianoche.
+El repte d’avui s’acaba a mitjanit.
+Today’s challenge ends at midnight.
+Le défi du jour se termine à minuit.
+Das heutige Rätsel endet um Mitternacht.
+La sfida di oggi finisce a mezzanotte.
+O desafio de hoje acaba à meia-noite.
+
+Notificaciones
+Notificacions
+Notifications
+Notifications
+Benachrichtigungen
+Notifiche
+Notificações
+
+Por la mañana, del reto del día, y por la noche si aún no lo has jugado. También de las versiones nuevas.
+Al matí, del repte del dia, i al vespre si encara no l’has jugat. També de les versions noves.
+About the daily challenge in the morning, and at night if you haven’t played yet. And about new versions.
+Le matin pour le défi du jour, et le soir si tu n’as pas encore joué. Et pour les nouvelles versions.
+Morgens zum Tagesrätsel und abends, falls du noch nicht gespielt hast. Auch bei neuen Versionen.
+Al mattino per la sfida del giorno, e la sera se non hai ancora giocato. Anche per le nuove versioni.
+De manhã, do desafio do dia, e à noite, se ainda não o jogaste. Também das versões novas.
+
+Fondo del menú
+Fons del menú
+Menu background
+Fond du menu
+Menühintergrund
+Sfondo del menu
+Fundo do menu
+
+Predeterminado
+Predeterminat
+Default
+Par défaut
+Standard
+Predefinito
+Predefinido
+
+Se abre en el nivel {0} del camino
+S’obre al nivell {0} del camí
+Unlocks at level {0} of the trail
+S’ouvre au niveau {0} du chemin
+Öffnet sich in Level {0} des Weges
+Si sblocca al livello {0} del percorso
+Abre no nível {0} do caminho

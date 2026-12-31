@@ -121,7 +121,7 @@
   async function entregaDiaria() { const L = recoge(); await botin(di('Para ti'), L); for (const [k, n] of L) if (k.startsWith('p_')) for (let i = 0; i < n; i++) if (!(await rompe(k.slice(2)))) return refresca(); refresca(); }
   const refresca = () => { const b = document.querySelector('.home>.regalos'); if (b) b.replaceWith(boton()); if (document.querySelector('.screen.regalia')) pantalla(volver0); };
   /* Al abrir el juego, una vez al día. A quien estrena el juego se le deja jugar antes. */
-  function saluda() { if (!stats.rounds || !pendientes() || visto === D.hoy()) return; setTimeout(() => { if (document.querySelector('.home') && !document.querySelector('.veil')) hoja(); }, 650); }
+  function saluda() { if (!stats.rounds || !pendientes() || visto === D.hoy()) return; VB.carga.abierta.then(() => setTimeout(() => { if (document.querySelector('.home') && !document.querySelector('.veil')) hoja(); }, 650)); }
 
   /* Si el juego se quedó abierto y se vuelve otro día, el regalo también sale: no hace falta cerrarlo y abrirlo. */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && document.querySelector('.home') && !document.querySelector('.veil')) { refresca(); saluda(); } });

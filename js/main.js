@@ -3,9 +3,9 @@
   const { $, store } = VB;
   const start = async state => {
     const lengua = Promise.all([VB.idioma.usa(VB.idioma.inicio), VB.dict.use(VB.idioma.inicio)]); lengua.catch(() => {}); VB.audio.set(store.get('sound', {})); VB.scene.start($('#bg')); VB.fx.start($('#fx')); VB.cast.start();
-    try { await Promise.race([Promise.all(['40px Shrikhand', '800 40px Gabarito'].map(f => document.fonts.load(f, 'AñQ'))), VB.wait(2500)]); } catch { /* letra de reserva */ }
-    try { await Promise.race([Promise.all([VB.art.load(), VB.cast.load()]), VB.wait(12000)]); } catch (e) { console.warn('Falta arte: ' + e.message); }
-    await VB.wait(30); try { await lengua; } catch { VB.store.del('idioma'); location.reload(); return; } document.body.classList.add('ready'); $('#gira b').textContent = VB.di('Gira el móvil para jugar en vertical'); if (state && state.fiesta) store.set('fiesta', state.fiesta); await VB.screens.home(); VB.net.ready(); VB.app.listo(); VB.screens.invitacion(); VB.app.alReto();
+    try { await Promise.race([Promise.all(['40px Shrikhand', '800 40px Gabarito'].map(f => document.fonts.load(f, 'AñQ'))), VB.wait(2500)]); } catch { /* letra de reserva */ } VB.carga.pon(0.08);
+    try { await Promise.race([Promise.all([VB.art.load(VB.carga.tramo(0.08, 0.6)), VB.cast.load(VB.carga.tramo(0.08, 0.6))]), VB.wait(12000)]); } catch (e) { console.warn('Falta arte: ' + e.message); }
+    await VB.wait(30); try { await lengua; } catch { VB.store.del('idioma'); location.reload(); return; } VB.carga.pon(0.64); $('#gira b').textContent = VB.di('Gira el móvil para jugar en vertical'); if (state && state.fiesta) store.set('fiesta', state.fiesta); const home = await VB.screens.home(); home.classList.add('primera'); VB.net.ready(); VB.app.listo(); await VB.carga.termina(home); VB.screens.invitacion(); VB.app.alReto();
   };
   addEventListener('pointerdown', () => VB.audio.boot(), { capture: true });
   addEventListener('contextmenu', e => { if (e.target.tagName === 'CANVAS') e.preventDefault(); });

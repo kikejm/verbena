@@ -342,7 +342,7 @@
     const D = VB.dias, seed = semilla(day), done0 = store.get(reto(day), null), esHoy = day === today(), M = { kind: 'daily', gusto: !!done0, players: paint([{ ...me, id: 'yo', kind: 'me' }]), plan: ['plaza'], i: 0 }, b = tablero(day), goals = marcas(day); let gone = false; const { foto: antes, chis } = foto();
     const r = await VB.round.play({ mode: 'plaza', seed, dur: 120, me: M.players[0], others: [], onQuit: () => { gone = true; home(); } }); if (gone) return; const all = VB.rules.tally('plaza', M.players, r.logs, r.field), res = all[0], lit = goals.filter(g => res.sum >= g).length, long = res.words.reduce((s, x) => (x.w.length > s.length ? x.w : s), '');
     if (!done0) store.set(reto(day), { s: res.sum, n: res.words.length, lit }); else if (lit > Math.max(done0.lit, done0.ml || 0)) store.set(reto(day), { ...done0, ml: lit });
-    const sube = esHoy ? D.apunta(day) : null; LG.ronda(res, 'plaza', 120); if (sube) LG.apunta({ retos: 1 }); save(); await recount(M, { mode: 'plaza', letters: r.letters, res: all }, r.field); A.music('home', 2);
+    const sube = esHoy ? D.apunta(day) : null; LG.ronda(res, 'plaza', 120); if (sube) LG.apunta({ retos: 1 }); save(); VB.app.recuerda(); await recount(M, { mode: 'plaza', letters: r.letters, res: all }, r.field); A.music('home', 2);
     const n = h('b.sum', { 'data-v': 0 }, '0'), ls = goals.map(g => h('li', {}, lamp(), h('b', {}, g))), miss = [...b.words].filter(([w]) => !res.words.some(x => x.w === w)).sort((x, y) => y[0].length - x[0].length).slice(0, 8), mini = h('canvas.mini'), logros = h('ul.logros.desfile'), txt = di('Verbena, reto del {0}: {1} puntos, {2} palabras y {3} de 3 farolillos.', D.fecha(day).toLocaleDateString(VB.idioma.loc), res.sum, res.words.length, lit) + (long ? ' ' + di('La más larga, de {0} letras.', long.length) : ''); let mv; const see = path => mv.show(path);
     const racha = sube ? h('div.diario.sube', {}, D.llama(sube.n - 1), h('span.nd', {}, h('b', {}, sube.n - 1), h('small', {}, di(sube.n === 1 ? 'día seguido' : 'días seguidos'))), h('span.sig', {}, sube.meta ? h('small.meta', {}, di('¡Medalla de {0} días!', sube.meta)) : null, h('small', {}, di('+{0} chispas', sube.chispas)))) : null;
     const comparte = async () => { if (await VB.app.compartir(txt)) return; try { await navigator.clipboard.writeText(txt); U.toast(di('Copiado. Pégalo donde quieras.')); } catch { U.toast(di('No se pudo copiar.')); } };
@@ -442,5 +442,5 @@
     };
     await run(M); off();
   }
-  VB.screens = { home, daily, invitacion, learn, me, cfg, stats, resume, guarda: save, piezas: { podium, fija, top, dress, pic, emblem, lamp, paint, dicc, recount } };
+  VB.screens = { home, daily, alReto: () => first(() => daily(home)), invitacion, learn, me, cfg, stats, resume, guarda: save, piezas: { podium, fija, top, dress, pic, emblem, lamp, paint, dicc, recount } };
 }

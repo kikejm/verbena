@@ -5098,3 +5098,83 @@ Elles s’ouvrent au niveau {0} du chemin.
 Sie öffnen sich in Level {0} des Weges.
 Si sbloccano al livello {0} del percorso.
 Abrem no nível {0} do caminho.
+
+Recordar el reto del día
+Recorda el repte del dia
+Remind me about the daily challenge
+Me rappeler le défi du jour
+An das Tagesrätsel erinnern
+Ricordami la sfida del giorno
+Lembrar o desafio do dia
+
+El reto de hoy ya está aquí
+El repte d’avui ja és aquí
+Today’s challenge is here
+Le défi du jour est arrivé
+Das heutige Rätsel ist da
+La sfida di oggi è arrivata
+O desafio de hoje já chegou
+
+Última oportunidad para el reto de hoy
+Última oportunitat per al repte d’avui
+Last chance for today’s challenge
+Dernière chance pour le défi du jour
+Letzte Chance für das heutige Rätsel
+Ultima occasione per la sfida di oggi
+Última oportunidade para o desafio de hoje
+
+Se acaba a medianoche.
+S’acaba a mitjanit.
+It ends at midnight.
+Il se termine à minuit.
+Es endet um Mitternacht.
+Finisce a mezzanotte.
+Acaba à meia-noite.
+
+No pierdas tu racha
+No perdis la ratxa
+Don’t lose your streak
+Ne perds pas ta série
+Verlier deine Serie nicht
+Non perdere la tua serie
+Não percas a tua série
+
+No pierdas tu racha de {0} días
+No perdis la ratxa de {0} dies
+Don’t lose your {0}-day streak
+Ne perds pas ta série de {0} jours
+Verlier deine Serie von {0} Tagen nicht
+Non perdere la tua serie di {0} giorni
+Não percas a tua série de {0} dias
+
+El reto de hoy se acaba a medianoche.
+El repte d’avui s’acaba a mitjanit.
+Today’s challenge ends at midnight.
+Le défi du jour se termine à minuit.
+Das heutige Rätsel endet um Mitternacht.
+La sfida di oggi finisce a mezzanotte.
+O desafio de hoje acaba à meia-noite.
+
+¿Te recordamos el reto?
+Et recordem el repte?
+Shall we remind you?
+On te rappelle le défi ?
+Sollen wir dich erinnern?
+Ti ricordiamo la sfida?
+Queres que te lembremos o desafio?
+
+Un aviso por la mañana y otro por la noche si aún no lo has jugado.
+Un avís al matí i un altre al vespre si encara no l’has jugat.
+One reminder in the morning, and another at night if you haven’t played yet.
+Un rappel le matin, et un autre le soir si tu n’as pas encore joué.
+Eine Erinnerung am Morgen und eine am Abend, falls du noch nicht gespielt hast.
+Un avviso al mattino e un altro la sera se non hai ancora giocato.
+Um aviso de manhã e outro à noite, se ainda não o jogaste.
+
+También te avisaremos de las versiones nuevas.
+També t’avisarem de les versions noves.
+We’ll also tell you about new versions.
+On te préviendra aussi des nouvelles versions.
+Wir sagen dir auch bei neuen Versionen Bescheid.
+Ti avviseremo anche delle nuove versioni.
+Também te avisaremos das versões novas.

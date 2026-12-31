@@ -41,6 +41,7 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 - Bromas (en el código, trampas): `js/trampas.js`. Los niveles con bromas llevan un asterisco en `ZONAS`, en `js/camino.js`; el primero (`BROMA`) las presenta y las abre contra la peña.
 - Jamones del camino, uno por nivel: `S.j` en `js/camino.js`; el sello de la tarjeta, `estampa`.
 - Potenciadores, piñatas y regalo diario: `js/ayudas.js` (`TIPO`, qué hace cada uno y cuáles son ventajas de antes de empezar, `antes`; `PINATA`, probabilidades; `CAL`, los 28 regalos; `EN`, el nivel del camino en el que se abre cada uno; `clase`, su lección; `NIVELES`, niveles con piñata). No entran en el reto, las salas ni al pasar el móvil.
+- Recordatorio del reto del día: horas y reglas en `android/src/es/verbena/juego/Turno.java`; textos y permiso, en `js/app.js`. Lo pone el propio Android, así que solo llega con un APK nuevo; en el navegador y en iPhone haría falta un servidor de avisos.
 - Modos que se abren en el camino: `m` de cada pueblo en `ZONAS`, en `js/camino.js`. Limitan los niveles y la fiesta contra la peña; en salas y al pasar el móvil están todos.
 - Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música: `js/musica.js`. Sonidos y mezcla: `js/audio.js`. Reloj y consumo: `js/ritmo.js`.
 - Salas entre móviles: `js/sala.js`. Van cifradas por servidores MQTT públicos y gratuitos (lista al principio del fichero). No tienen garantía de servicio: si el juego crece, pon uno propio en esa lista.

@@ -47,8 +47,14 @@
   }
   /* Las siete medallas en fila, para el perfil. */
   const vitrina = () => h('div.vitrina', {}, METAS.map(m => medalla(m, stats.dmax >= m)));
-  /* La marca de la portada. */
-  const marca = f => (racha() ? h('button.enracha', { type: 'button', 'aria-label': di('Reto del día: {0} días seguidos', racha()), onclick: U.tap(f) }, llama(racha()), h('b', {}, racha())) : null);
+  /* El reto en la portada: el calendario, siempre a la vista, y la racha asomando a su lado. El 1 dice que el de hoy está por jugar. */
+  const jugado = () => (stats.day || '') >= hoy(); let abre = null;
+  function marca(f) {
+    if (f) abre = f; const n = racha(), ya = jugado();
+    return h('button.delreto' + (ya ? '.ya' : ''), { type: 'button', 'aria-label': n > 1 ? di('Reto del día: {0} días seguidos', n) : di('Reto del día'), onclick: U.tap(abre) }, n ? h('span.enracha', {}, h('b', {}, n), llama(n)) : null, h('span.cal', {}, h('img', { src: 'img/logros/lg_retos.webp', alt: '', draggable: 'false' })), h('b.nota', {}, ya ? '✓' : 1));
+  }
+  /* El juego se quedó abierto y ya es otro día. */
+  document.addEventListener('visibilitychange', () => { const b = !document.hidden && document.querySelector('.home>.delreto'); if (b) b.replaceWith(marca()); });
 
   /* Una semana, de lunes a domingo. luces(día) da los farolillos encendidos, o null si no se ha jugado. */
   function semana(luces, elige) {
@@ -63,5 +69,5 @@
     };
     pinta(); return el;
   }
-  VB.dias = { METAS, PREMIOS, hoy, fecha, mas, racha, nivel, apunta, llama, medalla, franja, vitrina, marca, semana };
+  VB.dias = { METAS, PREMIOS, hoy, fecha, mas, racha, nivel, apunta, llama, medalla, franja, vitrina, marca, jugado, semana };
 }

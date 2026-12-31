@@ -1,5 +1,8 @@
 # Novedades
 
+## 27
+El reto del día tiene su calendario en la portada, con tu racha al lado: un toque y a jugar. El 1 rojo dice que el de hoy te espera.
+
 ## 26
 Banderines tiene reglas nuevas. Solo marca azulejos quien dice primero una palabra; repetirla da la mitad de puntos. El azulejo es de quien más marcas lleva y con tres se cierra, con un filete dorado. Con más de dos jugadores se juega en dos bandos, y si sois impares un personaje completa el que falta.
 

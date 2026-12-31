@@ -1,5 +1,8 @@
 # Novedades
 
+## 26
+Banderines tiene reglas nuevas. Solo marca azulejos quien dice primero una palabra; repetirla da la mitad de puntos. El azulejo es de quien más marcas lleva y con tres se cierra, con un filete dorado. Con más de dos jugadores se juega en dos bandos, y si sois impares un personaje completa el que falta.
+
 ## 24
 El camino llega a 90 niveles con dos sitios nuevos: El tajo, con su gran puente sobre el barranco, y La ciudad, con su torre y su río. Cada uno trae su música, su jefe y sus premios. Se abren dos modos de juego, el puente y el tranvía, y dos potenciadores, el catalejo y la sombrilla.
 

@@ -37,16 +37,17 @@
       d = n < 70 ? n / 69 : 1 + (n - 69) * 0.006, Q = rng(hash('nivel' + n));
     const size = z < 2 ? 16 : z < 4 ? (i % 3 === 2 ? 25 : 16) : z < 5 ? (i % 2 ? 25 : 16) : i % 4 === 3 ? 36 : 25, dur = tipo === 'jefe' ? 120 : i === 8 && esp !== 'tranvia' ? 60 : size === 36 ? 120 : 90, bot = z < 1 || (z < 2 && tipo === 'riv') ? 'suave' : z < 4 || (z < 5 && tipo === 'riv') ? 'media' : 'fuego';
     const N = { n, z, i, zona, mode: esp, tipo, duelo, size, dur, bot, min: tipo === 'lar' ? Number(m[2]) : 3, tramp: !!m[4], k: tipo === 'pal' || tipo === 'lar' ? 'num' : 'pts', d };
-    if (duelo) { const yo = VB.screens.me.char, L = P.SERIE.char.filter(c => c !== yo); let c = tipo === 'jefe' ? JEFE[z] : Q.pick(L); if (c === yo) c = L[n % L.length]; N.rival = { id: 'rival', kind: 'bot', name: C.CAST[c].name, char: c, acc: tipo === 'jefe' ? Q.pick(['corona', 'cordobes', 'peineta']) : Q.pick(P.SERIE.acc), marco: tipo === 'jefe' ? 'bombillas' : '', level: n >= 49 ? R.entre('media', 'fuego', fuerza(n, tipo === 'jefe')) : bot }; }
+    if (duelo) { const yo = VB.screens.me.char, L = P.SERIE.char.filter(c => c !== yo); let c = tipo === 'jefe' ? JEFE[z] : Q.pick(L); if (c === yo) c = L[n % L.length]; N.rival = { id: 'rival', kind: 'bot', name: C.CAST[c].name, char: c, acc: tipo === 'jefe' ? Q.pick(['corona', 'cordobes', 'peineta']) : Q.pick(P.SERIE.acc), marco: tipo === 'jefe' ? 'bombillas' : '', level: n >= 49 ? R.entre('media', 'fuego', Math.max(0, fuerza(n, tipo === 'jefe') - (esp === 'banderines' ? 0.3 : 0))) : bot }; }
     return N;
   }
   /* Desde el nivel 50 los rivales irían «a fuego», que encuentra el doble que «con salsa». Se quedan entre los dos y aprietan poco a poco hasta el final; los jefes, algo más. */
+  /* En los banderines quien va por delante lo tiene más fácil para cerrar azulejos: ahí el rival afloja (0,3) y cuesta lo mismo que en el resto. */
   const fuerza = (n, jefe) => lerp(0.35, 0.65, Math.min(1, (n - 49) / 20)) + Math.max(0, n - 69) * 0.004 + (jefe ? 0.1 : 0);
   /* Tablero y metas. Las metas salen de lo que da de sí el tablero en ese idioma, así que ninguna es imposible. */
   function prepara(n) {
     const N = nivel(n), opt = { size: N.size, igual: true }; let F, seed; for (let k = 0; k < 10; k++) { seed = hash(`camino${n}:${k}`); F = new R.Field(N.mode, seed, opt); const largas = N.min > 3 ? [...F.words.keys()].filter(w => w.length >= N.min).length : 0; if (N.min > 3 ? largas >= (N.min > 4 ? 5 : 9) : F.total >= 14) break; }
     const W = [...F.words.keys()], tot = W.reduce((s, w) => s + R.base(w.length), 0), t = N.dur, d = N.d; let v, x;
-    if (N.k === 'pts') { x = { plaza: 1, tombola: 1.3, traca: 1.45, apagon: 0.75, banderines: 1.25, puente: 1.2, tranvia: 1 }[N.mode] * (N.duelo ? 0.9 : 1); const r = lerp(0.07, 0.19, d) * x * t, c = N.mode === 'traca' ? 9 : 1; v = [Math.min(r, tot * 0.18 * c), Math.min(r * 1.7, tot * 0.3 * c), Math.min(r * 2.6, tot * 0.45 * c)]; }
+    if (N.k === 'pts') { x = { plaza: 1, tombola: 1.3, traca: 1.45, apagon: 0.75, banderines: 1.42, puente: 1.2, tranvia: 1 }[N.mode] * (N.duelo ? 0.9 : 1); const r = lerp(0.07, 0.19, d) * x * t, c = N.mode === 'traca' ? 9 : 1; v = [Math.min(r, tot * 0.18 * c), Math.min(r * 1.7, tot * 0.3 * c), Math.min(r * 2.6, tot * 0.45 * c)]; }
     else { const L = N.min > 3 ? W.filter(w => w.length >= N.min).length : W.length, r = (N.min > 4 ? lerp(0.012, 0.026, d) : N.min > 3 ? lerp(0.022, 0.05, d) : lerp(0.045, 0.11, d)) * t; v = [Math.min(r, L * 0.15), Math.min(r * 1.65, L * 0.27), Math.min(r * 2.4, L * 0.4)]; }
     v = v.map(Math.round); v[0] = Math.max(N.k === 'pts' ? 3 : N.min > 3 ? 1 : 3, v[0]); v[1] = Math.max(v[0] + 1, v[1]); v[2] = Math.max(v[1] + 1, v[2]); return Object.assign(N, { opt, seed, v, total: F.total, medio: Math.ceil(F.total / 2) });
   }

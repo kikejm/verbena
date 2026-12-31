@@ -7,6 +7,8 @@ import '../../js/rules.js';
 import '../../js/corona.js';
 
 export const VB = globalThis.VB;
+/* Quien completa un bando de los banderines cuando son impares. Juega sin las manías de ningún personaje. */
+VB.cast = { CAST: { robot: { quirk: { pace: 1, long: 1 } } } };
 export const LENGUAS = ['es', 'ca', 'en', 'fr', 'de', 'it', 'pt'];
 export const MODOS = Object.keys(VB.rules.MODES);
 export const DURACIONES = [60, 90, 120, 150, 180, 240, 300];

@@ -6,7 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { VB, lengua, limpia, ficha, entero, huella, alAzar, LENGUAS, MODOS, DURACIONES, TABLEROS } from './juego.js';
 
 const TOPE = 8, ENTRADA = 9500, GRACIA = 3500, CAIDO = 60e3, AUSENTE = 300e3, RELEVO = 8e3, SIGUE = 180e3, MESA = 7e3;
-const { Field, Compas, pack, unpack, tally, puesto } = VB.rules, igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const { Field, Compas, Bot, bandos, pack, unpack, tally, puesto } = VB.rules, igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export class Sala extends DurableObject {
   constructor(ctx, env) {
@@ -122,9 +122,16 @@ export class Sala extends DurableObject {
       const L = [...this.J.values(), ...Object.values(S.caidos).map(x => x.a)].filter(j => j.p.n).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)), ids = L.map(j => j.id), tot = {}, pal = {};
       for (const j of L) { tot[j.id] = S.tot[j.id] || 0; pal[j.id] = S.pal[j.id] || 0; S.quien[j.id] = { n: j.p.n, c: j.p.c, a: j.p.a, m: j.p.m }; }
       const fuera = Object.keys(S.tot).filter(id => !ids.includes(id)).slice(0, 8).map(id => ({ u: id, ...S.quien[id], t: S.tot[id], w: S.pal[id] || 0 }));
-      S.g = { ep: c.ep + 1, ph: 'round', lang: S.l, plan: c.plan, i: c.i + 1, dur: c.dur, size: c.size, tramp: c.tramp, esc: c.esc, seed, tab, t0: Date.now() + ENTRADA, ids, tot, pal, fuera, co: S.co }; S.logs = null; S.ini = S.ini && c.i >= 0 ? S.ini : Date.now();
+      const mode = c.plan[c.i + 1], B = mode === 'banderines' ? this.bandos(ids, seed, tab, c.dur) : {};
+      S.g = { ep: c.ep + 1, ph: 'round', lang: S.l, plan: c.plan, i: c.i + 1, dur: c.dur, size: c.size, tramp: c.tramp, esc: c.esc, seed, tab, t0: Date.now() + ENTRADA, ids, tot, pal, fuera, co: S.co, ...B }; S.logs = null; S.ini = S.ini && c.i >= 0 ? S.ini : Date.now();
       this.guarda(); this.todos({ t: 'g', g: S.g }); this.mira();
     } finally { this.reparte = false; }
+  }
+  /* Banderines con más de dos: ban, el bando de cada cual, y ref, las palabras del robot que completa el que se queda corto. Se deciden aquí de una vez
+     para que en todos los móviles salga lo mismo. El robot marca azulejos para su bando, pero no entra en la clasificación. */
+  bandos(ids, seed, tab, dur) {
+    const P = ids.map(id => ({ id })); if (P.length < 3) return {}; if (P.length % 2 === 0) return { ban: bandos(P, seed) }; const yo = { id: 'refuerzo', char: 'robot' }, b = new Bot(yo, 'media', 'banderines', seed, null, { tab }), L = [];
+    while (b.next < dur) { const r = b.puntual(dur, dur); if (r) L.push({ w: r.w, path: r.path, pts: r.pts, t: r.t }); } return { ban: bandos([...P, yo], seed), ref: pack(L, 300) };
   }
   /* Las palabras de una persona en esta ronda, y su tablero (en la traca cambia con cada palabra). */
   log(j) { if (!j.L || j.Lep !== j.ep) { VB.dict.pon(this.S.l); j.L = j.log ? unpack(j.log, 300) : []; j.Lep = j.ep; } return j.L; }
@@ -149,7 +156,7 @@ export class Sala extends DurableObject {
   cierra() {
     const S = this.S, g = S.g, logs = {}, P = g.ids.map(id => ({ id })); g.fin = Date.now(); VB.dict.pon(S.l);
     for (const id of g.ids) { const j = this.J.get(id) || (S.caidos[id] && S.caidos[id].a); logs[id] = j && j.ep === g.ep ? this.log(j) : []; }
-    const mode = g.plan[g.i], F = new Field(mode, g.seed, { tab: g.tab, ciego: true }); if (mode === 'banderines') F.replay(logs);
+    if (g.ref) logs.refuerzo = unpack(g.ref, 300); const mode = g.plan[g.i], F = new Field(mode, g.seed, { tab: g.tab, ciego: true, bando: g.ban }); if (mode === 'banderines') F.replay(logs);
     for (const r of tally(mode, P, logs, F)) { S.tot[r.id] = (S.tot[r.id] || 0) + r.sum; S.pal[r.id] = (S.pal[r.id] || 0) + r.words.length; }
     S.logs = Object.fromEntries(Object.entries(logs).map(([id, L]) => [id, pack(L, 300)])); this.todos({ t: 'cierra', ep: g.ep, logs: S.logs });
     if (g.i + 1 >= g.plan.length) { const ord = Object.keys(S.tot).map(id => ({ id, u: id })).sort((a, b) => S.tot[b.id] - S.tot[a.id]); S.co = VB.corona.sigue(S.co, ord, S.tot); this.ctx.waitUntil(this.apunta(ord).catch(e => console.error('sin apuntar', e.message))); } this.guarda(); this.mira();

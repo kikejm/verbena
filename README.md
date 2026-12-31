@@ -49,6 +49,7 @@ La página de entrada y la de privacidad están en `publico/`.
 
 ## Dónde tocar
 - Puntos, modos y rivales: `js/rules.js` (n letras valen n − 2; las únicas, por 2).
+- Banderines: marcas, cierre y bandos en `js/rules.js` (`claim`, `CIERRE`, `bandos`); quién va en cada bando y el refuerzo cuando son impares, en `gentio` de `js/screens.js`.
 - Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`).
 - Pantallas y recuento: `js/screens.js` (el cordel de los banderines, `js/cordel.js`). Ronda: `js/round.js`. Tablero: `js/boardview.js`.
 - Chorizos del camino (mitad de las palabras de un nivel): `prepara` y `juega` en `js/camino.js`; la marca de la barra, en `recount` de `js/screens.js`.

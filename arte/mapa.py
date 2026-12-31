@@ -392,6 +392,7 @@ def z11(M):         # Las hogueras: las Torres, dos fallas, el cauce con su puen
     cv = [('#ffd890', '#c08a40'), ('#ff9a8a', '#c85a50'), ('#ffb08a', '#c06a4a'), ('#fff0dc', '#c8a888'), ('#ffc8b8', '#c88070')]
     for i, (x, u, w, h) in enumerate(((.14, .012, 2.6, 4.2), (.36, .008, 2.2, 3.4), (.85, .012, 2.6, 3.8), (.14, .275, 2.4, 4.2), (.60, .425, 2.2, 3.4), (.14, .42, 2.4, 3.8), (.86, .715, 2.4, 4.0), (.13, .965, 2.4, 3.6))):
         if M.libre(*pt(x, u), .3): M.pon(F.casa_marina(t, 0, 0, w, 2.0, h, 0, *cv[i % 5], 2, 2, False, True, i), x, u, .36, .85, rn.uniform(-.2, .2))
+    F.cierra()                                                   # con menos curvas sueltas Blender no se cae al unir piezas
     for cx, cu in ((.62, .855), (.64, .175)):                     # naranjal en hileras
         for i in range(3):
             for j in range(4):

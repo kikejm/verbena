@@ -1,0 +1,47 @@
+name: Diagnóstico temporal
+# Se quita en cuanto se sepa por qué el simulador se cae con la pantalla de carga nueva.
+on:
+  pull_request:
+    paths: ['.github/workflows/diagnostico.yml']
+jobs:
+  caida:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [igual, sinfondo, sinsombra, sincapa, singl]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Variante
+        run: |
+          case ${{ matrix.v }} in
+            sinfondo) echo '#boot::before{background:#e8486c!important}' >> css/arte.css ;;
+            sinsombra) echo '#boot h1{filter:none!important}' >> css/arte.css ;;
+            sincapa) echo '#boot{display:none!important}' >> css/arte.css ;;
+            singl) sed -i "s/const gl = cv.getContext('webgl'/const gl = null \&\& cv.getContext('webgl'/" js/pincel.js; grep -c "null && cv.getContext" js/pincel.js ;;
+          esac
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - run: gradle --no-daemon -q assembleWebDebug
+        working-directory: android
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: npm install --no-save --no-package-lock --prefix android/prueba ws@8
+      - name: Simulador
+        timeout-minutes: 6
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash ./android/prueba/diag.sh "$PWD/android/build/outputs/apk/web/debug/verbena-web-debug.apk"
+      - if: always()
+        run: sudo dmesg | tail -15; free -m

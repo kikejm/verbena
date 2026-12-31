@@ -212,3 +212,5 @@ h3{margin:0;font:800 20px/1.15 Gabarito,sans-serif}
 .home .logo{padding-top:clamp(128px,calc(16*var(--vh)),140px)}
 @media(max-height:720px){.entrenar{width:46px;height:46px;top:calc(72px + var(--t))}.entrenar img{width:35px;height:35px}.home .logo{padding-top:112px}.home nav{gap:5px}}
 [data-ap=hor] .home .logo{padding-top:clamp(62px,calc(12*var(--vh)),112px)}
+/* los sellos ya ganados, en la ficha del nivel */
+.ganados{display:flex;justify-content:center;align-items:center;gap:6px}.ganados img{width:96px;rotate:11deg;mix-blend-mode:multiply}.ganados img.chico{width:76px;rotate:-10deg}

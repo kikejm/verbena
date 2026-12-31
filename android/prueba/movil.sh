@@ -13,10 +13,12 @@ adb shell wm size 540x1200; adb shell wm density 210; sleep 2
 # Sin los avisos del propio simulador («pantalla completa», «el lanzador no responde»), que se ponen delante del juego y del anuncio.
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 adb logcat -c
-adb install -r "$W" && abre && timeout 200 node movil.js web "$F" || mal=1
+# Cuando un paso falla se mira ahí mismo por qué: más tarde los avisos del decorado ya han echado esas líneas del registro.
+porque() { echo "--- qué ha pasado en el móvil ($1); proceso de la app: $(timeout 15 adb shell pidof $A | tr -d '\r')"; timeout 20 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|ANR in|Fatal signal|DEBUG +:|has died|lowmemorykiller|Force finishing|[Rr]enderer|$A" | grep -v -E "CronetUrl|RENDER WARNING|no texture" | cut -c1-300 | tail -60; echo ---; }
+adb install -r "$W" && abre && timeout 200 node movil.js web "$F" || { mal=1; porque web; }
 caido
 timeout 20 adb shell am force-stop $A
-timeout 90 adb install -r "$P" && abre && timeout 300 node movil.js play "$F" || mal=1
+timeout 90 adb install -r "$P" && abre && timeout 300 node movil.js play "$F" || { mal=1; porque play; }
 caido
 # El recordatorio, con el juego cerrado: la alarma está puesta, por la mañana sale la notificación y al tocarla se abre el reto. Va lo último porque cambia la hora.
 recuerda() {
@@ -28,8 +30,8 @@ recuerda() {
   adb shell dumpsys notification --noredact | grep "challenge is here" && echo "✓ aviso sale la notificación, en el idioma del juego" || { echo "✗ aviso sin notificación"; adb shell date; return 1; }
   abre --ez reto true && timeout 150 node movil.js toque "$F"
 }
-recuerda || mal=1
+recuerda || { mal=1; porque aviso; }
 caido
-[ $mal = 0 ] || timeout 20 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in|chromium|cr_|Consent|UserMessaging|Ads *:|es\.verbena" | cut -c1-260 | grep -v CronetUrl | tail -70
+[ $mal = 0 ] || timeout 20 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in|chromium|cr_|Consent|UserMessaging|Ads *:|es\.verbena" | cut -c1-260 | grep -v -E "CronetUrl|RENDER WARNING|no texture" | tail -70
 timeout 20 adb logcat -d | grep -c "FATAL EXCEPTION" >/dev/null && mal=1
 exit $mal

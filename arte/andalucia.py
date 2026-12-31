@@ -247,7 +247,7 @@ def ronda_cerca(t, rn):
     """La Alameda: albero, la plaza de toros a un lado, la Puerta de Almocábar al otro y la baranda del mirador al fondo."""
     rapido()
     alb = Mat('albero', '#e8b868', .95); alb.set('Base Color', alb.ramp(alb.noise(1.4, 7), [(.3, '#d89c50'), (.6, '#ecc478'), (.8, '#f8dca0')])); alb.bump(alb.math('ADD', alb.noise(5, 6), alb.math('MULTIPLY', alb.noise(45, 3), .4)), .45, .035); o = mesh('albero', [(-20, -20, -.01), (20, -20, -.01), (20, 9.4, -.01), (-20, 9.4, -.01)], [(0, 1, 2, 3)], alb, False)
-    import escenas; o = escenas.senda_(t.md, ('#c89a74', '#e8c49c', '#8a6448'), 1.45, 3.2); o.data.transform(Matrix.Diagonal((1, .66, 1, 1))); o.location.y = -8.5 * .0
+    import escenas; o = escenas.senda_(t.md, ('#c89a74', '#e8c49c', '#8a6448'), 1.45, 3.2); o.data.transform(Matrix.Diagonal((1, .66, 1, 1))); o.location.y = -4.8      # empieza por debajo del borde de la pantalla: sin esto se veía cortado
     g = plaza_toros(t, 2.6, 2.3); g.location = (4.5, 5.6, 0); g.rotation_euler.z = -.55
     g = almocabar(t); g.location = (-3.55, 6.4, 0); g.scale = (1.0,) * 3; g.rotation_euler.z = .22
     t.house(-5.0, -.4, 2.6, 4.3, 3, -.24, 'blanco', 'verde', .9, True, True, 2, 2, dcol='verde'); t.house(6.0, -3.0, 2.4, 3.2, 3, .28, 'ocre', 'verde', .8, True, True, 2, 2, dcol='verde'); t.house(-6.3, 9.0, 2.6, 3.0, 3, -.1, 'blanco', 'azul', .8, True, True, 2, 2)

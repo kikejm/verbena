@@ -24,6 +24,9 @@ def datos(W, H):
     for m in MOV:
         w = m['g'].matrix_world; c = f(w @ m['p']); n = lambda v: [round(x, 5) for x in v]
         if m['k'] == 'corte': continue
+        if m['k'] == 'via':          # un recorrido entero: cada punto, en pantalla
+            V = m['o']['via']; u = (f(V[len(V) // 2] + Vector((1, 0, 0))) - f(V[len(V) // 2])).x
+            Q.append(dict(k='via', z=m['z'], p=[n(f(p)) for p in V], s=m['o']['s'], t=m['o']['t'], largo=m['o']['largo'], u=round(u, 5))); continue
         q = dict(k=m['k'], z=m['z'], c=n(c), **m['o'])
         if m['k'] != 'humo': q['x'] = n(f(w @ (m['p'] + Vector((m['r'], 0, 0)))) - c); q['y'] = n(f(w @ (m['p'] + Vector((0, 0, m['r'])))) - c)
         Q.append(q)

@@ -9,7 +9,7 @@
      hz: altura del horizonte en anchos (negativa en el mapa, que se ve desde arriba). so: sombra de las nubes que pasan.
      El agua lleva cáusticas: dos mallas de crestas que se cruzan, puestas en perspectiva sobre su plano.
      T tiempo, g ráfaga, n noche (0 a 1), al alto/ancho, o fundido de los bordes: arriba liso, abajo a manchas, como la hierba que se come la arena. */
-  const FF = HP + `varying vec2 v;uniform sampler2D t,m,rz;uniform float T,g,n,al,hz,so;uniform vec2 o;
+  const FF = HP + `varying vec2 v;uniform sampler2D t,m,rz,tp;uniform float T,g,n,al,hz,so,tn;uniform vec2 o;uniform vec4 tb,tc;
 float ru(vec2 p){vec2 i=floor(p),f=fract(p);return texture2D(rz,(i+f*f*(3.-2.*f)+.5)/256.).r;}
 float cr(vec2 p){return 1.-abs(2.*ru(p)-1.);}
 void main(){vec3 k=texture2D(m,v).rgb;k*=k;float y=v.y*al,b=y-hz;
@@ -19,7 +19,8 @@ vec4 a=texture2D(t,v+d);vec3 c=a.rgb;if(k.g>.02){vec2 w=hz<0.?vec2(v.x,y*1.5)*30
 if(so>0.){float q=max(b,0.)+.14;vec2 w=hz<0.?vec2(v.x,y)*2.4+vec2(T*.03,-T*.012):vec2((v.x-.5)/q-T*.05,.5/q+min(b,0.)*3.);c*=mix(vec3(1.),vec3(.70,.74,.90),so*smoothstep(.46,.70,.66*ru(w*1.1)+.34*ru(w*2.7+3.)));}
 float q0=ru(v*vec2(11.,11.*al)),f=.5+.3*sin(T*1.7+17.*q0)+.2*sin(T*3.1+29.*q0+1.);
 vec3 di=c+c*k.b*.5*(f-.5),no=c*vec3(.25,.24,.50)+a.a*k.b*vec3(1.,.70,.32)*(.7+.4*f);
-float e=smoothstep(0.,max(o.x,1e-4),v.y);if(o.y>0.){float q=(1.-v.y)/o.y;if(q<1.){vec2 w=vec2(v.x,y);float u=.12+.7*(.6*ru(w*vec2(11.,13.)+7.)+.28*ru(w*34.)+.12*ru(w*90.));e*=smoothstep(u-.09,u+.09,q)*smoothstep(0.,.05,q);}}gl_FragColor=vec4(mix(di,no,n),a.a)*e;}`;
+float e=smoothstep(0.,max(o.x,1e-4),v.y);if(o.y>0.){float q=(1.-v.y)/o.y;if(q<1.){vec2 w=vec2(v.x,y);float u=.12+.7*(.6*ru(w*vec2(11.,13.)+7.)+.28*ru(w*34.)+.12*ru(w*90.));e*=smoothstep(u-.09,u+.09,q)*smoothstep(0.,.05,q);}}gl_FragColor=vec4(mix(di,no,n),a.a)*e;
+if(tn>0.)gl_FragColor*=texture2D(tp,mix(tc.xy,tc.zw,clamp((v+d-tb.xy)/(tb.zw-tb.xy),0.,1.))).r;}`;
 
   VB.pincel = (cv, alpha = false) => {
     const gl = cv.getContext('webgl', { alpha, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); if (!gl) throw Error('sin contexto');
@@ -63,9 +64,12 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y);if(o.y>0.){float q=(1.-v.y)/o.y;if(q<1.
       if (!e || !t || !t.ok) return; const C = Math.cos(th), S = Math.sin(th), p = []; for (const [px, py] of [[0, 0], [e[2], 0], [0, e[3]], [e[2], e[3]]]) { const u = (px + e[4]) / e[6], v = -(py + e[5]) / e[6], U = u * C + v * S, W = v * C - u * S; p.push(x + X[0] * U + Y[0] * W, y + X[1] * U + Y[1] * W); } poli(t, p, uvs(e, t), c || BL, a, false);
     }
     /* Fondo con vida. */
-    function fondo(t, m, x, y, w, h, { T = 0, g = 0, n = 0, uv = ENT, o0 = 0, o1 = 0, hz = -1, so = 0 } = {}) {
+    function fondo(t, m, x, y, w, h, { T = 0, g = 0, n = 0, uv = ENT, o0 = 0, o1 = 0, hz = -1, so = 0, tapa = null, borra = tapa && tapa.borra } = {}) {
+      /* tapa: repintar solo lo que la máscara marca dentro de un recuadro (b, en partes de la imagen; c, dónde está en la lámina de máscaras). borra: en vez de pintar, quitar lo ya puesto. */
+      if (tapa) { const [a, b, c, d] = tapa.b; x += a * w; y += b * h; w *= c - a; h *= d - b; uv = tapa.b; }
       flush(); gl.useProgram(F.p); gl.bindBuffer(gl.ARRAY_BUFFER, uno); const a = F.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform3f(F.u.r, G.W, G.H, G.ox); gl.uniform4f(F.u.q, x, y, w, h); gl.uniform4f(F.u.w, ...uv); gl.uniform1f(F.u.T, T % 1256.637); gl.uniform1f(F.u.g, g); gl.uniform1f(F.u.n, n); gl.uniform1f(F.u.hz, hz); gl.uniform1f(F.u.so, so); gl.uniform1f(F.u.al, t.h / t.w); gl.uniform2f(F.u.o, o0, o1);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m && m.ok ? m.t : nada.t); gl.uniform1i(F.u.m, 1); gl.uniform1i(F.u.rz, 2); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniform1i(F.u.t, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); bt = null;
+      gl.uniform1f(F.u.tn, tapa ? 1 : 0); gl.uniform1i(F.u.tp, 3); if (tapa) { gl.uniform4f(F.u.tb, ...tapa.b); gl.uniform4f(F.u.tc, ...tapa.t); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tapa.tex.t); }
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m && m.ok ? m.t : nada.t); gl.uniform1i(F.u.m, 1); gl.uniform1i(F.u.rz, 2); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniform1i(F.u.t, 0); gl.blendFunc(borra ? gl.ZERO : gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); bt = null;
     }
     const nc = document.createElement('canvas'); nc.width = nc.height = 1; const ng = nc.getContext('2d'); ng.fillStyle = '#000'; ng.fillRect(0, 0, 1, 1); const nada = texture(nc);
 
@@ -86,11 +90,20 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y);if(o.y>0.){float q=(1.-v.y)/o.y;if(q<1.
     /* ---------- piezas con vida que venían marcadas en los renders ---------- */
     const CAB = ['rojo', 'ocre', 'azul', 'verde', 'vino'], E = k => VB.ARTE.vivas[k];
     /* v: viento acumulado (nunca tiempo × ráfaga: al cambiar la ráfaga las aspas pegarían un acelerón). L: lista de la capa; x0, y0, w: dónde está pintada; z: 0 detrás, 1 delante. */
-    function vivas(L, z, x0, y0, w, T, { n = 0, v: soplo = 0, clave = '' } = {}) {
+    /* El tren de la montaña rusa: m.p es el recorrido (puntos a la misma distancia), m.s dónde va la cabeza en cada instante de la vuelta (más deprisa
+       abajo), m.t lo que dura y m.u cuánto mide una unidad del mundo. Los vagones, en img/plaza/vagon.webp, se apoyan en el raíl y giran con él. */
+    function tren(m, x0, y0, w, T, c) {
+      const V = need('img/plaza/vagon.webp'); if (!V.ok) return; const lee = (L, u) => { const i = Math.min(L.length - 2, Math.floor(u * (L.length - 1))); return [L[i], L[i + 1], u * (L.length - 1) - i]; };
+      const [a, b, r] = lee(m.s, (T / m.t + 0.2) % 1), cabeza = a + (b - a) * r, hueco = 2.25 / m.largo, an = 2.2 * m.u * w, al = an * 0.75;
+      for (let k = 0; k < 5; k++) { const [p, q, f] = lee(m.p, (cabeza - k * hueco + 1) % 1); quad(V, x0 + (p[0] + (q[0] - p[0]) * f) * w, y0 + (p[1] + (q[1] - p[1]) * f) * w, an, al, { ox: an / 2, oy: al * 0.94, rot: Math.atan2(q[1] - p[1], q[0] - p[0]), uv: [(k % 3) / 3, 0, (k % 3 + 1) / 3, 1], c }); }
+    }
+    function vivas(L, z, x0, y0, w, T, { n = 0, v: soplo = 0, clave = '', orden = null, tras = null } = {}) {
       if (!L) return; const A = need('img/vivas.webp'); if (!A.ok) return; const nc = n ? [1 - 0.62 * n, 1 - 0.64 * n, 1 - 0.36 * n] : null;
-      L.forEach((m, i) => {
-        if (m.z !== z) return; const x = x0 + m.c[0] * w, y = y0 + m.c[1] * w; if (y < -w || y > G.H + w) return; const X = m.x && [m.x[0] * w, m.x[1] * w], Y = m.y && [m.y[0] * w, m.y[1] * w];
-        if (m.k === 'aspas') plano(A, E('aspas'), x, y, X, Y, (i % 2 ? -1 : 1) * (T * (0.5 + (i % 3) * 0.09) + soplo * 0.3) + i, nc);
+      /* orden: de atrás adelante; tras(i): repintar lo que queda por delante de la pieza i */
+      (orden || L.map((_, i) => i)).forEach(i => { const m = L[i];
+        if (m.z !== z) return; const x = x0 + (m.c ? m.c[0] : 0) * w, y = y0 + (m.c ? m.c[1] : 0.3) * w; if (y < -w || y > G.H + w) return; const X = m.x && [m.x[0] * w, m.x[1] * w], Y = m.y && [m.y[0] * w, m.y[1] * w];
+        if (m.k === 'via') tren(m, x0, y0, w, T, nc);
+        else if (m.k === 'aspas') plano(A, E('aspas'), x, y, X, Y, (i % 2 ? -1 : 1) * (T * (0.5 + (i % 3) * 0.09) + soplo * 0.3) + i, nc);
         else if (m.k === 'rueda') {
           const th = T * 0.16 * (i % 2 ? -1 : 1) + i; plano(A, E('rueda'), x, y, X, Y, th, nc); const u = [X[0] / 2, X[1] / 2], v = [Y[0] / 2, Y[1] / 2], s = Math.hypot(X[0], X[1]) / 2;
           for (let k = 0; k < 10; k++) { const a = k * TAU / 10 + th, U = Math.sin(a) * 2, W = Math.cos(a) * 2, cx = x + u[0] * U + v[0] * W, cy = y + u[1] * U + v[1] * W, e = E('cab_' + CAB[k % 5]); pieza(A, e, cx, cy, s, { rot: Math.sin(T * 1.1 + k) * 0.07, c: nc }); }
@@ -100,6 +113,7 @@ float e=smoothstep(0.,max(o.x,1e-4),v.y);if(o.y>0.){float q=(1.-v.y)/o.y;if(q<1.
           /* su reflejo en el agua: la misma pieza boca abajo, más corta y temblando */
           for (let r = 0; r < (tren ? 0 : 4); r++) { const a = r / 4, b = (r + 1) / 4, v = q => U[3] + (U[1] - U[3]) * q, pie = y + (m.b[3] - m.c[1]) * w - by * 0.05; quad(A, x + dr - (m.c[0] - m.b[0]) * w + Math.sin(T * 2.1 + r * 1.9 + i) * bx * 0.02 * (r + 1), pie + by * 0.55 * a, bx, by * 0.55 / 4 + 0.5, { uv: [U[0], v(a), U[2], v(b)], c: nc || [0.78, 0.94, 1], a: 0.34 * (1 - a * 0.85) }); }
           quad(A, x + dr, y + (tren ? Math.abs(Math.sin(T * 9)) * by * 0.008 : bo * bx * 0.022), bx, by, { ox: (m.c[0] - m.b[0]) * w, oy: (m.c[1] - m.b[1]) * w, rot: tren ? 0 : Math.sin(T * 0.95 + i) * 0.055, uv: U, c: nc }); }
+        if (tras) tras(i);
       });
     }
     return Object.assign(G, { prog, texture, flush, suelta: () => { bt = null; }, quad, glow, dot, pieza, plano, fondo, vivas, need, ancha, trim, tex, uno, E });

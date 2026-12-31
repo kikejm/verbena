@@ -56,7 +56,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   const SV = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0.,1.);}';
 
   /* Capas de cada ambiente: fondo lejano y primer plano, cada una con su máscara de vida. */
-  const img = n => 'img/plaza/' + n + '.webp', capas = k => { const p = amb(k); return p.tent ? ['carpa'] : ['lomas-' + p.foto, 'plaza-' + p.foto]; }, masc = k => { const p = amb(k); return p.tent ? [] : ['vida-lomas-' + (p.zona || 'plaza'), 'vida-plaza-' + (p.zona || 'plaza')]; };
+  const img = n => 'img/plaza/' + n + '.webp', capas = k => { const p = amb(k); return p.tent ? ['carpa'] : ['lomas-' + p.foto, 'plaza-' + p.foto]; }, masc = k => { const p = amb(k); return p.tent ? [] : ['vida-lomas-' + (p.zona || 'plaza'), 'vida-plaza-' + (p.zona || 'plaza'), ...tapas(k), ...(p.zona === 'feria' ? ['vagon'] : [])]; }, tapas = k => capas(k).filter(c => VB.ARTE.tapas[c]).map(c => 'tapa-' + c), todo = k => [...capas(k), ...tapas(k), ...(amb(k).zona === 'feria' ? ['vagon'] : [])];
   const need = n => G.need(img(n)), trim = () => G.trim(new Set([cur, prev].filter(Boolean).flatMap(k => [...capas(k), ...masc(k), ...capas(k).map(c => 'halo-' + c + (amb(k).noche === 1 ? '-n' : ''))]).concat('piezas', amb(cur).zona === 'sevilla' ? 'tranvia' : []).map(img).concat(amb(cur).zona ? 'img/vivas.webp' : [])));
   function aire(m, x, y, w, h, c, k, t, o = [0, 0]) {
     if (k <= 0 || VB.nivel > 1) return; G.flush(); gl.useProgram(N.p); gl.bindBuffer(gl.ARRAY_BUFFER, G.uno); const a = N.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(N.u.q, x, y, w, h); gl.uniform2f(N.u.r, W, H); gl.uniform3fv(N.u.c, hex(c)); gl.uniform2f(N.u.o, ...o); gl.uniform1f(N.u.T, t % 3600); gl.uniform1f(N.u.k, k); gl.uniform1f(N.u.m, m); gl.uniform1i(N.u.rz, 2);
@@ -78,6 +78,12 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   }
 
   const aspas = (x, y, zw, t, c) => VB.ARTE.molinos.forEach((q, i) => sprite('aspas', x + q[0] * zw, y + q[1] * zw, q[2] * zw, { rot: (i % 2 ? -1 : 1) * (t * (0.32 + i * 0.05) + viento * 0.2) + i, c }));
+  /* Las piezas de un pueblo y, tras cada una, lo que la tapa (arte/tapas.py): así un aspa del fondo no pasa por encima de lo que tiene delante.
+     base: la capa ya pintada en (x, y, zw, h), con su máscara M y sus ajustes o. */
+  function piezas(capa, p, z, x, y, zw, h, t, base, M, o, v, borra) {
+    const K = capa + '-' + p.zona, L = VB.ARTE.vivas[K], T = VB.ARTE.tapas[K], A = T && need('tapa-' + K);
+    G.vivas(L, z, x, y, zw, t, { ...v, clave: K, orden: T && T.map(q => q.i), tras: T && A.ok ? i => { const q = T.find(q => q.i === i); if (L[i].z === z) G.fondo(base, M, x, y, zw, h, { ...o, tapa: { tex: A, b: q.b, t: q.t, borra } }); } : null });
+  }
   function world(key, t) {
     const p = amb(key), m = p.modo, { z, gy } = rig(m), sway = VB.calm() ? 0 : Math.sin(t * 0.13) * 5, zw = W * z, n = p.noche || 0, vv = VB.ARTE.vivas || {}, so = p.dark || n || p.nubla === 0 ? 0 : p.nubla || 0.62;
     if (!p.tent) {
@@ -86,14 +92,14 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
       const c = hex(p.cloud), w = W + 420; for (let i = 0; i < 6; i++) { const s = [1.05, 0.62, 0.8, 0.5, 0.92, 0.7][i] * Math.min(W, 520) * 0.42, x = (((i * 0.37 + 0.12) * w + t * (3 + i * 1.3)) % w) - 210, y = gy * [0.3, 0.52, 0.68, 0.18, 0.8, 0.42][i]; sprite('nube_' + (i % 3 + 1), x + sway * 0.2, y, s, { c, a: (p.dark ? 0.38 : 0.92) * (i === 4 ? 0.8 : 1) }); }
       if (m === 'traca' || p.aire === 'feria') for (const r of rays) burst(r, t);
       lejos(p, t, gy);
-      const L = need('lomas-' + p.foto); if (L.ok) { const h = zw * L.h / L.w, x = W / 2 - zw / 2 + sway * 0.4, y = gy - h * (0.5 + 0.1 / 0.62) + 2; G.fondo(L, need('vida-lomas-' + (p.zona || 'plaza')), x, y, zw, h, { T: t, g: gust, n, hz: 0.41, so });
-        halo('lomas', p, x, y, zw, h, t); if (p.zona) for (const q of [0, 1]) G.vivas(vv['lomas-' + p.zona], q, x, y, zw, t, { n, v: viento, clave: 'lomas-' + p.zona });
+      const L = need('lomas-' + p.foto); if (L.ok) { const h = zw * L.h / L.w, x = W / 2 - zw / 2 + sway * 0.4, y = gy - h * (0.5 + 0.1 / 0.62) + 2; if (p.zona) G.vivas(vv['lomas-' + p.zona], -1, x, y, zw, t, { n, v: viento }); /* detrás de las lomas: las carpas tapan el tren */ G.fondo(L, need('vida-lomas-' + (p.zona || 'plaza')), x, y, zw, h, { T: t, g: gust, n, hz: 0.41, so });
+        halo('lomas', p, x, y, zw, h, t); if (p.zona) for (const q of [0, 1]) piezas('lomas', p, q, x, y, zw, h, t, L, need('vida-lomas-' + p.zona), { T: t, g: gust, n, hz: 0.41, so }, { n, v: viento });
         else { const d = p.dark ? (m === 'traca' ? [0.24, 0.52, 0.56] : [0.32, 0.22, 0.46]) : m === 'home' ? [1, 0.74, 0.62] : [1, 0.97, 0.93]; aspas(x, y, zw, t, d); } }
     }
     if (!p.tent && p.bruma) aire(0, 0, gy - zw * 0.24, W, zw * 0.34, p.haze, p.bruma[0], t);
     const T = need(p.tent ? 'carpa' : 'plaza-' + p.foto); if (T.ok) {
       const h = zw * T.h / T.w, x = W / 2 - zw / 2 + sway, y = gy - HOR * zw, low = y + h, o = { T: t, g: gust, n, hz: HOR, so: p.tent ? 0 : so }, M = p.tent ? null : need('vida-plaza-' + (p.zona || 'plaza')); if (p.zona) G.vivas(vv['plaza-' + p.zona], 0, x, y, zw, t, { n, v: viento, clave: 'plaza-' + p.zona });
-      G.fondo(T, M, x, y, zw, h, o); if (low < H) G.fondo(T, null, x, low - 1, zw, H - low + 2, { ...o, uv: [0, 0.985, 1, 1] }); if (p.zona) G.vivas(vv['plaza-' + p.zona], 1, x, y, zw, t, { n, v: viento, clave: 'plaza-' + p.zona });
+      G.fondo(T, M, x, y, zw, h, o); if (low < H) G.fondo(T, null, x, low - 1, zw, H - low + 2, { ...o, uv: [0, 0.985, 1, 1] }); if (p.zona) piezas('plaza', p, 1, x, y, zw, h, t, T, M, o, { n, v: viento });
       if (p.zona === 'sevilla' && !p.tent) tranvia(x, y, zw, t, n);
       if (!p.tent) halo('plaza', p, x, y, zw, h, t);
       if (m === 'traca' || p.aire === 'feria') for (const r of rays) espejo(r, t, gy);
@@ -152,7 +158,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
     if (!VB.calm()) reloj += da; viento += da * gust; const t = reloj, p = amb(cur), m = p.modo; racha *= Math.exp(-dt * 1.4); gust += (racha - gust) * (1 - Math.exp(-dt * 5)); if (!helado && !VB.calm() && Math.random() < dt * 0.09) racha = Math.min(1.2, racha + 0.5); gl.viewport(0, 0, cv.width, cv.height); G.W = W; G.H = H;
     if ((m === 'traca' || p.aire === 'feria') && t > next) { next = t + (m === 'traca' ? 0.9 : 2.4) + R0() * 1.8; rays = rays.filter(r => t - r.t < 2); rays.push({ t, x: W * (0.12 + R0() * 0.76), y: H * (0.05 + R0() * 0.13), r: 34 + R0() * 34, c: FLAGS[Math.floor(R0() * 6)] }); }
     /* al cambiar de ambiente, el nuevo entra cuando su pueblo ya está cargado */
-    const ready = capas(cur).every(k => need(k).ok); if (prev && !ready) { world(prev, t); G.flush(); } else { world(cur, t); G.flush(); if (ready) pintado = true; if (prev) { fade = Math.min(1, fade + dt * 2.2); quad(G.dot.sq, 0, 0, W, H, { c: hex(p.sky[1]), a: Math.pow(1 - fade, 1.4) }); if (fade >= 1) { prev = null; trim(); } } else fade = 1; }
+    const ready = todo(cur).every(k => need(k).ok); if (prev && !ready) { world(prev, t); G.flush(); } else { world(cur, t); G.flush(); if (ready) pintado = true; if (prev) { fade = Math.min(1, fade + dt * 2.2); quad(G.dot.sq, 0, 0, W, H, { c: hex(p.sky[1]), a: Math.pow(1 - fade, 1.4) }); if (fade >= 1) { prev = null; trim(); } } else fade = 1; }
     show = lerp(show, want, 1 - Math.exp(-dt * 7)); const top = off - (1 - show) * 190;
     if (show > 0.02) { if (m === 'home') { rope(t, top + 16, top + 40, 34, 9, 'lamp', p, 0); if (H > 700) rope(t, top + 92, top + 26, 58, 13, 'flag', p, 2); } else if (p.tent) { const o = off; off -= (1 - show) * 100; awning(t); off = o; } else if (m === 'banderines') { rope(t, top + 4, top + 26, 22, 14, 'flag', p, 1); rope(t, top + 40, top + 6, 40, 13, 'flag', p, 4); } else rope(t, top + 2, top + 10, 30, 9, 'lamp', p, 1); }
     G.flush();
@@ -160,8 +166,8 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   /* Lo que se mueve en un pueblo, suelto y tal como está en el instante cero, con fondo transparente: con esto tools/miniaturas.js hace las láminas de la
      pantalla de carga. P: pincel propio. z: 0 detrás de la capa, 1 delante (en las lomas todo va delante). Devuelve si hay algo que pintar. */
   function suelto(P, key, capa, z, w) {
-    const g = G, p = amb(key), L = p.zona && VB.ARTE.vivas[capa + '-' + p.zona], home = !p.zona && capa === 'lomas' && z, tren = p.zona === 'sevilla' && capa === 'plaza' && z; if (!home && !tren && !(L && (capa === 'lomas' ? z : L.some(m => m.z === z)))) return false; G = P;
-    try { if (home) aspas(0, 0, w, 0, [1, 0.74, 0.62]); else { for (const q of capa === 'lomas' ? [0, 1] : [z]) G.vivas(L, q, 0, 0, w, 0, { clave: capa + '-' + p.zona }); if (tren) tranvia(0, 0, w, 0, 0); } G.flush(); } finally { G = g; } return true;
+    const g = G, p = amb(key), K = capa + '-' + p.zona, L = p.zona && VB.ARTE.vivas[K], home = !p.zona && capa === 'lomas' && z, tren = p.zona === 'sevilla' && capa === 'plaza' && z; if (!home && !tren && !(L && (capa === 'lomas' ? z : L.some(m => m.z === z)))) return false; G = P;
+    try { if (home) aspas(0, 0, w, 0, [1, 0.74, 0.62]); else { const lomas = capa === 'lomas'; if (lomas && p.zona === 'feria') need('vagon'); const base = (lomas || VB.ARTE.tapas[K]) && need(capa + '-' + p.foto); if (lomas && base.ok) { G.vivas(L, -1, 0, 0, w, 0, {}); G.fondo(base, null, 0, 0, w, w * base.h / base.w, { tapa: null, borra: true }); } for (const q of capa === 'lomas' ? [0, 1] : [z]) if (base && base.ok) piezas(capa, p, q, 0, 0, w, w * base.h / base.w, 0, base, null, {}, {}, true); else G.vivas(L, q, 0, 0, w, 0, { clave: K }); if (tren) tranvia(0, 0, w, 0, 0); } G.flush(); } finally { G = g; } return true;
   }
   /* Sin WebGL (o si el navegador no deja usar las imágenes en él): el mismo pueblo, quieto, como fondo de CSS. */
   function quieta(e) { if (!gl && fija) return; console.warn('Fondo fijo: ' + e.message); gl = null; fija = true; const c = cv.cloneNode(); cv.replaceWith(c); cv = c; theme(); }
@@ -173,11 +179,11 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   function size() { const pr = document.createElement('i'); pr.style.cssText = 'position:fixed;top:0;height:var(--t)'; document.body.append(pr); off = pr.offsetHeight; pr.remove(); W = innerWidth; H = innerHeight; D = Math.min([1.75, 1.35, 1, 0.75][VB.nivel], devicePixelRatio || 1, 2200 / Math.max(W, H)); cv.width = Math.round(W * D); cv.height = Math.round(H * D); bits = []; if (fija) theme(); }
   /* «home» a secas es el menú, con el pueblo que toque (js/fondo.js); «home@plaza» es siempre la plaza al atardecer. */
   const menu = n => (n === 'home' ? 'home@' + VB.fondo.cual() : n);
-  function set(name) { name = menu(name); if (name === cur || !PAL[name.split('@')[0]]) return; prev = prev || cur; fade = 0; pintado = false; cur = name; if (gl) capas(name).forEach(need); racha = 1; theme(); }
+  function set(name) { name = menu(name); if (name === cur || !PAL[name.split('@')[0]]) return; prev = prev || cur; fade = 0; pintado = false; cur = name; if (gl) todo(name).forEach(need); racha = 1; theme(); }
   function theme() { const p = amb(cur), r = document.documentElement; if (p.modo === 'home') VB.store.set('carga', { f: p.foto, c: p.sky, s: p.sun, x: p.at[0], r: p.at[2], l: p.luna }); /* para la pantalla de carga */ r.style.setProperty('--on', p.ink); r.style.setProperty('--sky', p.sky[0]); r.dataset.night = p.dark ? '1' : '0'; r.dataset.luz = p.modo; r.dataset.zona = p.zona || 'plaza'; cv.style.background = (fija ? postal(p) : '') + `linear-gradient(${p.sky.join()})`; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = p.sky[0]; }
   function start(canvas) {
     cv = canvas; cur = menu('home'); size(); theme(); try { boot(); } catch (e) { quieta(e); }
     cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', boot); let k; addEventListener('resize', () => { clearTimeout(k); k = setTimeout(size, 90); }); /* cambiar el tamaño borra el lienzo: se repinta en el acto, o se vería un cuadro en negro */ VB.ritmo.alCambiar(() => { size(); frame(performance.now()); }); VB.ritmo.pon(frame, 2);
   }
-  VB.scene = { start, ropes: v => { want = v ? 1 : 0; }, set, PAL, ZONA, FLAGS, pausa: v => { quieto = v; }, /* mientras se carga, el pueblo está pintado pero no corre el tiempo */ hiela: v => { helado = v; }, suelto, get fija() { return fija; }, epoca: k => { epoca = { copos: 'nieve', serpentinas: 'paper', petalos: 'petalos', chispas: 'chispas', uvas: 'dust', hojas: 'hojas' }[k] || null; }, gust: (v = 1) => { racha = clamp(racha + v, 0, 1.6); }, get cur() { return cur; }, get amb() { return amb(cur); }, /* el pueblo que toca se ha pintado de verdad y todo lo demás está en la tarjeta gráfica (o ha fallado) */ lista: () => fija || (G && pintado && !prev && !gl.isContextLost() && capas(cur).every(k => need(k).ok) && Object.values(G.tex).every(x => x.ok || !x.go)), ready: () => fija || (G && capas(cur).every(k => need(k).ok)) };
+  VB.scene = { start, ropes: v => { want = v ? 1 : 0; }, set, PAL, ZONA, FLAGS, pausa: v => { quieto = v; }, /* mientras se carga, el pueblo está pintado pero no corre el tiempo */ hiela: v => { helado = v; }, suelto, get fija() { return fija; }, epoca: k => { epoca = { copos: 'nieve', serpentinas: 'paper', petalos: 'petalos', chispas: 'chispas', uvas: 'dust', hojas: 'hojas' }[k] || null; }, gust: (v = 1) => { racha = clamp(racha + v, 0, 1.6); }, get cur() { return cur; }, get amb() { return amb(cur); }, /* el pueblo que toca se ha pintado de verdad y todo lo demás está en la tarjeta gráfica (o ha fallado) */ lista: () => fija || (G && pintado && !prev && !gl.isContextLost() && todo(cur).every(k => need(k).ok) && Object.values(G.tex).every(x => x.ok || !x.go)), ready: () => fija || (G && todo(cur).every(k => need(k).ok)) };
 }

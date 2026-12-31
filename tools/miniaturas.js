@@ -19,7 +19,7 @@ const TIPO = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 
     const R = await p.evaluate(async k => {
       const amb = k === 'home' ? 'home' : 'home@' + k, o = {}; for (const capa of ['lomas', 'plaza']) for (const z of [0, 1]) {
         const im = await VB.art.image(`img/plaza/${capa}-${k}.webp`), c = document.createElement('canvas'); c.width = 1200; c.height = Math.round(1200 * im.naturalHeight / im.naturalWidth); const G = VB.pincel(c, true), pinta = () => { G.W = c.width; G.H = c.height; G.gl.viewport(0, 0, c.width, c.height); G.gl.clear(G.gl.COLOR_BUFFER_BIT); return VB.scene.suelto(G, amb, capa, z, c.width); };
-        if (pinta()) { while (Object.values(G.tex).some(t => !t.ok)) await VB.wait(50); pinta(); o[capa + '-' + z] = c.toDataURL('image/webp', 0.85).split(',')[1]; } G.gl.getExtension('WEBGL_lose_context').loseContext();
+        if (pinta()) { for (let i = 0; i < 3; i++) { while (Object.values(G.tex).some(t => !t.ok)) await VB.wait(50); pinta(); } o[capa + '-' + z] = c.toDataURL('image/webp', 0.85).split(',')[1]; } G.gl.getExtension('WEBGL_lose_context').loseContext();
       } return o;
     }, k);
     delete Q[k]; for (const n in R) { fs.writeFileSync(path.join(RAIZ, `img/plaza/quieto-${n}-${k}.webp`), Buffer.from(R[n], 'base64')); (Q[k] = Q[k] || []).push(n); } console.log(k, Object.keys(R).join(' ') || 'nada suelto');

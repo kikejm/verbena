@@ -19,7 +19,7 @@
   const piel = k => { norma = k && TINTA[k] ? ['piel_' + k, TINTA[k]] : ['norm', 'azul']; };
   function muestra(g, k, s, D, l = 'a') { put(g, k ? 'az_piel_' + k : 'az_norm', s, D); put(g, `let_${k ? TINTA[k] : 'azul'}_${letter(l)}`, s * 0.63, D); }
   /* Lo que sale en la primera pantalla o cambia sin aviso se carga antes de empezar. */
-  const UI = ['btn_yema', 'btn_azul', 'btn_papel', 'redondo_papel', 'redondo_yema', 'panel', 'panel_noche', 'rotulo_a', 'rotulo_b', 'toldo', 'cohete', 'jamon', 'chorizo', 'brazo', 'peana', 'palo', 'palo_lleno', 'medalla_1', 'medalla_2', 'medalla_3', 'farol_yema', 'ico_plaza', 'ico_traca', 'ico_banderines', 'ico_tombola', 'ico_apagon', 'ico_puente', 'ico_tranvia'];
+  const UI = ['btn_yema', 'btn_azul', 'btn_papel', 'redondo_papel', 'redondo_yema', 'panel', 'panel_noche', 'rotulo_a', 'rotulo_b', 'toldo', 'cohete', 'jamon', 'chorizo', 'sello', 'tampon', 'brazo', 'peana', 'palo', 'palo_lleno', 'medalla_1', 'medalla_2', 'medalla_3', 'farol_yema', 'ico_plaza', 'ico_traca', 'ico_banderines', 'ico_tombola', 'ico_apagon', 'ico_puente', 'ico_tranvia'];
   const letters = 'abcdefghijklmnñopqrstuvwxyz-äöüç', letter = l => String(l.length > 1 ? 27 : letters.indexOf(l)).padStart(2, '0');
   VB.art = { image, cut, put, letter, piel, muestra, get norma() { return sheet2 || norma[0] === 'norm' ? norma : ['norm', 'azul']; }, load: () => Promise.all([image('img/tablero.webp').then(im => { sheet = im; }), image('img/pieles.webp').then(im => { sheet2 = im; }).catch(() => {}), ...UI.map(k => image(`img/ui/${k}.webp`).then(im => im.decode && im.decode()).catch(() => {}))]) };
 }

@@ -1,5 +1,8 @@
 # Novedades
 
+## 34
+Los tableros de El puente siempre se pueden cruzar. Y si en una misma partida tocan la lección del modo y la de un potenciador, la segunda ya no te pide trazar otra palabra.
+
 ## 33
 La ficha de cada nivel enseña los sellos del chorizo y el jamón que ya has ganado. En la partida, el número de cada potenciador queda fuera del círculo, abajo a la derecha.
 

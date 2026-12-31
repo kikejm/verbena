@@ -54,10 +54,10 @@
     const [w, camino] = par, saltar = h('button.salta', { type: 'button', onclick: salta }, di('Saltar'));
     dice(h('p', {}, di(T.antes)), h('p.haz', {}, di('Traza {0}', w.toUpperCase())), saltar); view.pista(camino);
     const hecho = op.palabra(w, camino, () => { if (g) { g.classList.remove('no'); void g.offsetWidth; g.classList.add('no'); } }, mode === 'tranvia' ? 10 : undefined);
-    if (await Promise.race([hecho.then(() => false), saltada])) { op.palabra(null); return fin(); }
+    if (await Promise.race([hecho.then(() => false), saltada])) { op.palabra(null); fin(); return true; }
     await wait(mode === 'traca' || mode === 'puente' ? 1300 : 700); if (!viva()) return fin();
     const listo = h('button.listo', { type: 'button', onclick: salta }, di('A jugar'));
-    dice(h('p', {}, di(T.luego)), listo); listo.focus({ preventScroll: true }); await saltada; fin();
+    dice(h('p', {}, di(T.luego)), listo); listo.focus({ preventScroll: true }); await saltada; fin(); return true;
   }
   VB.leccion = { falta, da, apunta, MODOS: Object.keys(L) };
 }

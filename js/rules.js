@@ -62,7 +62,7 @@
   /* Estado de tablero de un jugador durante la ronda. */
   class Field {
     constructor(mode, seed, opt = {}) {
-      const b = tablero(mode, seed, opt), n = b.letters.length;
+      const b = opt.puesto || tablero(mode, seed, opt), n = b.letters.length; this.min = opt.min || 3;
       this.mode = mode; this.seed = seed; this.letters = b.letters; this.words = b.words; this.star = b.star; this.G = VB.board.layout(n); this.first = b.letters.slice(); this.total = b.words.size;
       this.n = 0; this.by = {}; this.limpia(); this.bando = opt.bando || null; this.lit = new Set(); this.piedras = {}; this.viaje = 0; this.cobrado = {}; this.caras = {}; this.lumbre = {}; this.sabe = {}; this.bombs = new Set(); if (mode === 'traca') this.arm(rng(seed + 5));
     }
@@ -116,7 +116,7 @@
     /* ¿Vale? Devuelve {ok, why, word, pts…} sin tocar nada. */
     judge(path, t, level, who) {
       const word = this.read(path), n = word.length;
-      if (n < 3) return { ok: false, why: 'corta', word };
+      if (n < this.min) return { ok: false, why: 'corta', word };
       if (this.used(who).has(word)) return { ok: false, why: 'repe', word };
       const V = this.vedadas(who); if (V.size && path.some(i => V.has(i))) return { ok: false, why: this.mode === 'fuego' ? 'carbon' : 'careta', word };
       if (!VB.dict.has(word)) return { ok: false, why: 'no', word };

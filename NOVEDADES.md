@@ -1,5 +1,8 @@
 # Novedades
 
+## 31
+La primera vez que juegas cada modo, una lección corta te lo enseña con el reloj parado. En la partida ves cuántos potenciadores te quedan de cada uno. Y llega el Entrenamiento, en Sin conexión: cinco niveles sin reloj por cada pueblo abierto, con premios de su tema al completarlos, y un nivel personalizado. Se puede dejar a medias.
+
 ## 30
 El camino llega a 120 niveles con tres sitios nuevos: el carnaval, junto al mar y lleno de caretas; las hogueras, con sus figuras gigantes y sus fuegos artificiales, y el palacio, de noche, con su patio de los leones y la sierra nevada detrás. Cada uno trae su música, su jefe, sus premios y su modo de juego: las caretas, el fuego y el espejo.
 

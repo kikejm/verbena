@@ -115,7 +115,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   const NUM = { fly: 18, paper: 22, dust: 18, nieve: 74, espigas: 26, petalos: 24, hojas: 20, chispas: 26, mariposas: 7 };
   function ave(x, y, w, f, c, gordo) { quad(G.dot.ln, x, y, w, gordo, { oy: gordo / 2, rot: -0.45 - f, c, a: 0.85 }); quad(G.dot.ln, x, y, w, gordo, { oy: gordo / 2, rot: Math.PI + 0.45 + f, c, a: 0.85 }); }
   function air(p, t, gy, dt) {
-    if (VB.calm()) return; const m = p.modo, kind = m === 'home' && epoca ? epoca : m === 'apagon' && p.aire !== 'nieve' ? 'fly' : p.aire === 'feria' || p.tent || m === 'banderines' ? 'paper' : NUM[p.aire] ? p.aire : 'dust', n = NUM[kind];
+    if (VB.calm()) return; const m = p.modo, kind = m === 'home' && epoca && p.aire !== 'nieve' ? epoca : m === 'apagon' && p.aire !== 'nieve' ? 'fly' : p.aire === 'feria' || p.tent || m === 'banderines' ? 'paper' : NUM[p.aire] ? p.aire : 'dust', n = NUM[kind];
     if (bits.k !== kind) { bits = []; bits.k = kind; } while (bits.length < n) bits.push({ x: R0() * W, y: R0() * H, s: 0.6 + R0() * 0.8, p: R0() * TAU, k: R0.int(6) });
     for (const b of bits) {
       b.p += dt * (1 + b.s);
@@ -164,10 +164,12 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   }
   function boot() { pintado = false; G = VB.pincel(cv); gl = G.gl; G.falla = quieta; S = G.prog(SV, SS); N = G.prog(NV, SN); need('piezas'); }
   function size() { const pr = document.createElement('i'); pr.style.cssText = 'position:fixed;top:0;height:var(--t)'; document.body.append(pr); off = pr.offsetHeight; pr.remove(); W = innerWidth; H = innerHeight; D = Math.min([1.75, 1.35, 1, 0.75][VB.nivel], devicePixelRatio || 1, 2200 / Math.max(W, H)); cv.width = Math.round(W * D); cv.height = Math.round(H * D); bits = []; if (fija) theme(); }
-  function set(name) { if (name === cur || !PAL[name.split('@')[0]]) return; prev = prev || cur; fade = 0; pintado = false; cur = name; if (gl) capas(name).forEach(need); racha = 1; theme(); }
+  /* «home» a secas es el menú, con el pueblo que toque (js/fondo.js); «home@plaza» es siempre la plaza al atardecer. */
+  const menu = n => (n === 'home' ? 'home@' + VB.fondo.cual() : n);
+  function set(name) { name = menu(name); if (name === cur || !PAL[name.split('@')[0]]) return; prev = prev || cur; fade = 0; pintado = false; cur = name; if (gl) capas(name).forEach(need); racha = 1; theme(); }
   function theme() { const p = amb(cur), r = document.documentElement; if (p.modo === 'home') VB.store.set('carga', { f: p.foto, c: p.sky, s: p.sun, x: p.at[0], r: p.at[2] }); /* para la pantalla de carga */ r.style.setProperty('--on', p.ink); r.style.setProperty('--sky', p.sky[0]); r.dataset.night = p.dark ? '1' : '0'; r.dataset.luz = p.modo; r.dataset.zona = p.zona || 'plaza'; cv.style.background = (fija ? postal(p) : '') + `linear-gradient(${p.sky.join()})`; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = p.sky[0]; }
   function start(canvas) {
-    cv = canvas; size(); theme(); try { boot(); } catch (e) { quieta(e); }
+    cv = canvas; cur = menu('home'); size(); theme(); try { boot(); } catch (e) { quieta(e); }
     cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', boot); let k; addEventListener('resize', () => { clearTimeout(k); k = setTimeout(size, 90); }); /* cambiar el tamaño borra el lienzo: se repinta en el acto, o se vería un cuadro en negro */ VB.ritmo.alCambiar(() => { size(); frame(performance.now()); }); VB.ritmo.pon(frame, 2);
   }
   VB.scene = { start, ropes: v => { want = v ? 1 : 0; }, set, PAL, ZONA, FLAGS, pausa: v => { quieto = v; }, epoca: k => { epoca = { copos: 'nieve', serpentinas: 'paper', petalos: 'petalos', chispas: 'chispas', uvas: 'dust', hojas: 'hojas' }[k] || null; }, gust: (v = 1) => { racha = clamp(racha + v, 0, 1.6); }, get cur() { return cur; }, get amb() { return amb(cur); }, /* el pueblo que toca se ha pintado de verdad y todo lo demás está en la tarjeta gráfica (o ha fallado) */ lista: () => fija || (G && pintado && !prev && !gl.isContextLost() && capas(cur).every(k => need(k).ok) && Object.values(G.tex).every(x => x.ok || !x.go)), ready: () => fija || (G && capas(cur).every(k => need(k).ok)) };

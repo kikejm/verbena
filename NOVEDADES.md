@@ -1,7 +1,7 @@
 # Novedades
 
 ## 28
-El reto del día tiene su calendario en la portada, con tu racha al lado: un toque y a jugar. El chorizo del camino estrena su propio sello en la tarjeta. Y al abrir el juego, una pantalla de carga lo deja todo listo para que la portada vaya fluida desde el principio.
+Al abrir el juego, una pantalla de carga lo deja todo listo para que vaya fluido. El reto del día tiene su calendario en la portada, con tu racha. El fondo del menú es el pueblo por el que vas; elige otro en tu perfil. Y el chorizo del camino estrena sello en la tarjeta.
 
 ## 26
 Banderines tiene reglas nuevas. Solo marca azulejos quien dice primero una palabra; repetirla da la mitad de puntos. El azulejo es de quien más marcas lleva y con tres se cierra, con un filete dorado. Con más de dos jugadores se juega en dos bandos, y si sois impares un personaje completa el que falta.

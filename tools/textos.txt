@@ -5146,3 +5146,27 @@ Le matin pour le défi du jour, et le soir si tu n’as pas encore joué. Et pou
 Morgens zum Tagesrätsel und abends, falls du noch nicht gespielt hast. Auch bei neuen Versionen.
 Al mattino per la sfida del giorno, e la sera se non hai ancora giocato. Anche per le nuove versioni.
 De manhã, do desafio do dia, e à noite, se ainda não o jogaste. Também das versões novas.
+
+Fondo del menú
+Fons del menú
+Menu background
+Fond du menu
+Menühintergrund
+Sfondo del menu
+Fundo do menu
+
+Predeterminado
+Predeterminat
+Default
+Par défaut
+Standard
+Predefinito
+Predefinido
+
+Se abre en el nivel {0} del camino
+S’obre al nivell {0} del camí
+Unlocks at level {0} of the trail
+S’ouvre au niveau {0} du chemin
+Öffnet sich in Level {0} des Weges
+Si sblocca al livello {0} del percorso
+Abre no nível {0} do caminho

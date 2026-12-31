@@ -19,7 +19,7 @@ const PANTALLAS = {
   'regalia': P('entrada', 0, 4, 'Regalos', 'Calendario de regalos, piñatas sin romper y los nueve potenciadores.'),
   'hoja:Qué puede salir': P('entrada', 0, 5, 'Qué puede salir', 'Probabilidad de cada rareza en cada piñata.'),
 
-  'perfil': P('perfil', 0, 0, 'Tu perfil', 'Récords, estadísticas y medallas de logros.'),
+  'perfil': P('perfil', 0, 0, 'Tu perfil', 'Fondo del menú, récords, estadísticas y medallas de logros.'),
   'dress': P('perfil', 1, 0, 'Vestidor', 'Personaje, complemento, marco, azulejos y confeti. La primera vez sale antes de jugar y sin pestañas.'),
   'learn': P('perfil', 2, 0, 'Cómo se juega', 'Práctica guiada con un tablero preparado para cada idioma.'),
   'temporada': P('perfil', 3, 0, 'Temporada', 'Chispas, misiones de hoy y senda de premios. La temporada sale de la fecha.'),

@@ -1,7 +1,7 @@
 """Lo que se mueve en el mapa y en los escenarios.
 Las piezas móviles no se pintan en el fondo: se apunta dónde van (JSON) o se recortan aparte.
 Y una máscara dice qué se mece (rojo), qué es agua (verde) y qué da luz (azul); la usa el sombreador de js/scene.js."""
-import json, revelado
+import json, re, revelado
 from plaza import *
 MOV = []
 
@@ -73,7 +73,7 @@ def mascara(out, W, H, suelo=0.):
         k = m.name.split('.')[0]; f = next((v for n, v in FUERZA.items() if k.startswith(n)), 0)
         if k.startswith('tela'): pinta(m, .55, alto=False)
         elif f and not k.startswith('hojal'): pinta(m, f)
-        elif k in ('mar', 'agua', 'aguaf', 'espuma'): pinta(m, 0, 1. if k != 'espuma' else .5)
+        elif k in ('mar', 'agua', 'aguaf', 'espuma') or re.match(r'rio\d', k): pinta(m, 0, 1. if k != 'espuma' else .5)
         elif k.startswith(('bombilla', 'luz', 'vidrio', 'papel')): pinta(m, 0, 0, {'v': .75}.get(k[0], 1.))
         else: pinta(m)
     shoot(out + '.png'); im = Image.open(out + '.png').convert('RGBA'); f = Image.new('RGBA', im.size, (0, 0, 0, 255)); f.alpha_composite(im); r, g, b, _ = f.split(); d = max(3, round(W / 170)) | 1

@@ -11,29 +11,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { v: v27_1, gpu: swiftshader_indirect }
-          - { v: v27_2, gpu: swiftshader_indirect }
-          - { v: sincapa_1, gpu: swiftshader_indirect }
-          - { v: sincapa_2, gpu: swiftshader_indirect }
-          - { v: sinfondo_1, gpu: swiftshader_indirect }
-          - { v: sinfondo_2, gpu: swiftshader_indirect }
-          - { v: sinsombra_1, gpu: swiftshader_indirect }
-          - { v: sinsombra_2, gpu: swiftshader_indirect }
-          - { v: sinnada_1, gpu: swiftshader_indirect }
-          - { v: sinnada_2, gpu: swiftshader_indirect }
+          - { v: lavapipe1, gpu: "lavapipe", nucleos: 4 }
+          - { v: lavapipe2, gpu: "lavapipe", nucleos: 4 }
+          - { v: lavapipe3, gpu: "lavapipe", nucleos: 4 }
+          - { v: sinvulkan1, gpu: "swiftshader_indirect -feature -Vulkan", nucleos: 4 }
+          - { v: sinvulkan2, gpu: "swiftshader_indirect -feature -Vulkan", nucleos: 4 }
+          - { v: sinvulkan3, gpu: "swiftshader_indirect -feature -Vulkan", nucleos: 4 }
+          - { v: dosnucleos1, gpu: "swiftshader_indirect", nucleos: 2 }
+          - { v: dosnucleos2, gpu: "swiftshader_indirect", nucleos: 2 }
+          - { v: dosnucleos3, gpu: "swiftshader_indirect", nucleos: 2 }
+          - { v: nuevo_sinvulkan1, gpu: "swangle_indirect -feature -Vulkan", nucleos: 4 }
+          - { v: nuevo_sinvulkan2, gpu: "swangle_indirect -feature -Vulkan", nucleos: 4 }
+          - { v: nuevo_sinvulkan3, gpu: "swangle_indirect -feature -Vulkan", nucleos: 4 }
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - name: Variante
-        run: |
-          case ${{ matrix.v }} in
-            v27_*) git checkout 86722a7 -- js css index.html img ;;
-            sinnada_*) echo '#boot::before{background:#e8486c!important}#boot h1{filter:none!important}#boot .barra{box-shadow:none!important}' >> css/arte.css ;;
-            sinfondo_*) echo '#boot::before{background:#e8486c!important}' >> css/arte.css ;;
-            sinsombra_*) echo '#boot h1{filter:none!important}' >> css/arte.css ;;
-            sincapa_*) echo '#boot{display:none!important}' >> css/arte.css ;;
-            singl) sed -i "s/const gl = cv.getContext('webgl'/const gl = null \&\& cv.getContext('webgl'/" js/pincel.js; grep -c "null && cv.getContext" js/pincel.js ;;
-          esac
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -46,13 +37,14 @@ jobs:
       - run: npm install --no-save --no-package-lock --prefix android/prueba ws@8
       - name: Simulador
         timeout-minutes: 9
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          cores: 4
+          cores: ${{ matrix.nucleos }}
           ram-size: 4096M
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
           script: bash ./android/prueba/diag.sh "$PWD/android/build/outputs/apk/web/debug/verbena-web-debug.apk"

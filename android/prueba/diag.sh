@@ -7,4 +7,4 @@ for v in 1 2 3 4 5; do
   for i in $(seq 30); do PID=$(adb shell pidof $A | tr -d '\r'); [ -n "$PID" ] && adb shell cat /proc/net/unix 2>/dev/null | grep -c "webview_devtools_remote_$PID" >/dev/null && break; sleep 1; done
   adb forward --remove-all; adb forward tcp:9222 "localabstract:webview_devtools_remote_$PID" >/dev/null; timeout 60 node movil.js web /tmp/f; R=$?; echo "SALIDA $v $R"; [ $R = 0 ] || { mal=1; break; }
 done
-exit $mal
+echo "RESULTADO $mal"; exit 0

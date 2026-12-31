@@ -2,7 +2,6 @@ package es.verbena.juego;
 
 import android.app.AlarmManager;
 import android.app.Notification;
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
@@ -14,15 +13,10 @@ import android.os.Build;
 /** Recuerda el reto del día: por la mañana, que ya está; por la noche, que se acaba. Funciona sin internet y con el juego cerrado. */
 public class Reto extends BroadcastReceiver {
     static final int TAREA = 42;
-    private static final String CANAL = "reto", SUENA = "es.verbena.juego.RETO";
+    private static final String SUENA = "es.verbena.juego.RETO";
 
     private static SharedPreferences datos(Context c) {
         return c.getSharedPreferences("reto", 0);
-    }
-
-    /** Apagado hasta que la persona dice que sí en el juego. */
-    static boolean quiere(Context c) {
-        return datos(c).getBoolean("recordar", false);
     }
 
     private static PendingIntent alarma(Context c) {
@@ -33,7 +27,7 @@ public class Reto extends BroadcastReceiver {
     static void programa(Context c) {
         AlarmManager a = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (a == null) return;
-        if (quiere(c) && Aviso.permitido(c)) a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, Turno.siguiente(System.currentTimeMillis()), alarma(c));
+        if (Aviso.activo(c)) a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, Turno.siguiente(System.currentTimeMillis()), alarma(c));
         else a.cancel(alarma(c));
     }
 
@@ -51,7 +45,7 @@ public class Reto extends BroadcastReceiver {
     /** Suena la alarma, o Android avisa de que el móvil ha arrancado, la app se ha actualizado o ha cambiado la hora. */
     @Override
     public void onReceive(Context c, Intent i) {
-        if (SUENA.equals(i.getAction()) && !Aviso.delante && quiere(c) && Aviso.permitido(c)) ensena(c, System.currentTimeMillis());
+        if (SUENA.equals(i.getAction()) && !Aviso.delante && Aviso.activo(c)) ensena(c, System.currentTimeMillis());
         programa(c);
     }
 
@@ -67,8 +61,8 @@ public class Reto extends BroadcastReceiver {
         if (titulo.isEmpty()) return;
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            m.createNotificationChannel(new NotificationChannel(CANAL, p.getString("canal", "Reto del día"), NotificationManager.IMPORTANCE_DEFAULT));
-            b = new Notification.Builder(c, CANAL);
+            Aviso.canal(c, m);
+            b = new Notification.Builder(c, Aviso.CANAL);
         } else b = new Notification.Builder(c);
         Intent i = new Intent(c, Juego.class).putExtra("reto", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         b.setSmallIcon(R.drawable.ic_aviso).setColor(0xFFE8486C).setContentTitle(titulo).setContentText(texto).setStyle(new Notification.BigTextStyle().bigText(texto)).setAutoCancel(true)

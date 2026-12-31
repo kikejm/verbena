@@ -335,7 +335,7 @@ public class Juego extends Activity {
             nov.aplica();
         }
 
-        /** Notificación de versión nueva: «si», «no» (apagada en el juego) o «falta» (Android no la deja pasar). */
+        /** Notificaciones, todas o ninguna: «si», «no» (apagada en el juego) o «falta» (Android no la deja pasar). */
         @JavascriptInterface
         public String avisosEstado() {
             if (!getSharedPreferences("novedades", 0).getBoolean("avisar", true)) return "no";
@@ -361,31 +361,12 @@ public class Juego extends Activity {
             });
         }
 
-        /** Recordatorio del reto del día: «si», «no» o «falta» (Android no lo deja pasar). */
-        @JavascriptInterface
-        public String retoEstado() {
-            if (!Reto.quiere(Juego.this)) return "no";
-            return Aviso.permitido(Juego.this) ? "si" : "falta";
-        }
-
-        @JavascriptInterface
-        public void retoRecordar(final boolean si) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    getSharedPreferences("reto", 0).edit().putBoolean("recordar", si).apply();
-                    if (!si || Aviso.permitido(Juego.this)) avisos();
-                    else pidePermiso(getSharedPreferences("novedades", 0));
-                }
-            });
-        }
-
         /** Último día jugado, racha y textos en el idioma del juego. Con el de hoy hecho, el aviso que hubiera se quita. */
         @JavascriptInterface
         public void retoDatos(String json) {
             try {
                 org.json.JSONObject o = new org.json.JSONObject(json), t = o.getJSONObject("textos");
-                SharedPreferences.Editor e = getSharedPreferences("reto", 0).edit().putString("jugado", o.getString("jugado")).putInt("racha", o.getInt("racha")).putString("canal", o.getString("canal"));
+                SharedPreferences.Editor e = getSharedPreferences("reto", 0).edit().putString("jugado", o.getString("jugado")).putInt("racha", o.getInt("racha"));
                 for (String k : new String[]{"manana", "noche", "racha"}) e.putString("t_" + k, t.getJSONArray(k).getString(0)).putString("x_" + k, t.getJSONArray(k).getString(1));
                 e.apply();
                 Reto.retira(Juego.this);

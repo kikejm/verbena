@@ -1,5 +1,8 @@
 # Novedades
 
+## 33
+La ficha de cada nivel enseña los sellos del chorizo y el jamón que ya has ganado. En la partida, el número de cada potenciador queda fuera del círculo, abajo a la derecha.
+
 ## 32
 La lección de El puente explica mejor lo que hay que hacer: unir los dos lados del tablero con las piedras.
 

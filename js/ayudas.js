@@ -185,16 +185,18 @@
   /* ---------- durante la ronda ---------- */
   /* c: { antes: ventajas elegidas, pts }. op: { on(), larga(previa, letras), pista(camino), texto(t, color), reloj, act }.
      Los potenciadores que se tengan salen todos y se gastan al tocarlos; uno de cada por ronda: usado, queda en gris hasta la siguiente.
+     El número de cada uno es siempre cuántos quedan; las palabras que le faltan por chivar las dice el aro.
      Lo que dura un rato lleva debajo una barra que se gasta.
      Las ventajas arrancan en empieza(), y ahí se gastan. */
   class Bolsillo {
     constructor(c, op) {
       this.op = op; this.hielo = []; this.frio = this.frio0 = this.xs = this.x = this.mas = 0; this.cola = []; this.pal = null; this.B = {};
       const L = IDS.filter(k => !TIPO[k].antes && tiene(k) && sirve(k, c)), V = (c.antes || []).filter(k => TIPO[k] && TIPO[k].antes && tiene(k) && sirve(k, c)), pon = (k, tag, mas) => explica((this.B[k] = h(`${tag}.pote.r${TIPO[k].r}`, { 'aria-label': `${di(TIPO[k].n)}: ${di(TIPO[k].q)}`, ...mas }, img(k), h('b'))), k, true);
-      this.barras = h('div.gastos', { 'aria-hidden': 'true' }); this.el = L.length ? h('div.bolsillo', {}, L.map(k => pon(k, 'button', { type: 'button', onclick: () => this.usa(k) })), this.barras) : null; this.vent = V.length ? h('div.ventajas', {}, V.map(k => pon(k, 'span', { role: 'img' }))) : null; this.V = V;
+      this.barras = h('div.gastos', { 'aria-hidden': 'true' }); this.el = L.length ? h('div.bolsillo', {}, L.map(k => pon(k, 'button', { type: 'button', onclick: () => this.usa(k) })), this.barras) : null; this.vent = V.length ? h('div.ventajas', {}, V.map(k => pon(k, 'span', { role: 'img' }))) : null; this.V = V; L.forEach(k => this.cuenta(k));
     }
-    gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); if (!TIPO[k].antes) this.B[k].setAttribute('aria-disabled', 'true'); }
-    marca(k, q, n) { const b = this.B[k]; if (!b) return; b.classList.toggle('activo', q > 0); b.style.setProperty('--q', q); b.lastChild.textContent = q > 0 && n ? n : ''; }
+    cuenta(k) { const b = this.B[k], n = tiene(k); b.lastChild.textContent = n; b.setAttribute('aria-label', `${di(TIPO[k].n)}: ${n}. ${di(TIPO[k].q)}`); }
+    gasta(k) { S.n[k] = Math.max(0, tiene(k) - 1); guarda(); this.B[k].classList.add('usado'); if (!TIPO[k].antes) { this.B[k].setAttribute('aria-disabled', 'true'); this.cuenta(k); } }
+    marca(k, q, n) { const b = this.B[k]; if (!b) return; b.classList.toggle('activo', q > 0); b.style.setProperty('--q', q); if (TIPO[k].antes) b.lastChild.textContent = q > 0 && n ? n : ''; }
     empieza() {
       for (const k of this.V) { const T = TIPO[k]; if (T.mas) { this.gasta(k); this.mas = T.mas; } }
       /* De la más larga a la más corta. */

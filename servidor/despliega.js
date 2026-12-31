@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import vm from 'node:vm';
+import './trocea.js';
 
 const ensayo = process.argv.includes('--ensayo'), T = process.env.CLOUDFLARE_API_TOKEN, A = process.env.CLOUDFLARE_ACCOUNT_ID, CONF = '.despliegue.json';
 const w = (...a) => execFileSync('npx', ['wrangler', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } });

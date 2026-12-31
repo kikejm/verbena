@@ -1,7 +1,7 @@
 /* El progreso en la nube: una cuenta de invitado sin correo ni contraseña. El móvil manda siempre: se juega igual sin conexión, y lo que
    haya cambiado se sube al acabar. Si se ha jugado en dos móviles a la vez, se juntan sin perder nada de ninguno. */
 {
-  const { store, hash, h, di, wait } = VB, CLAVES = /^verbena\.(yo|stats|camino|temporada|ayudas|baul|reto\.[\w.-]+)$/, CALMA = 20000;
+  const { store, hash, h, di, wait } = VB, CLAVES = /^verbena\.(yo|stats|camino|temporada|ayudas|baul|entreno|lecciones|fondo|reto\.[\w.-]+)$/, CALMA = 20000;
   const vale = () => !!(VB.casa && VB.casa.servidor) && !window.claude, cuenta = () => store.get('cuenta', null), activa = () => { const c = cuenta(); return c && c.id ? c : null; };
   let tm = 0, ocupada = null, pendiente = null, cerrado = false; const pone = store.set;
   store.set = (k, v) => { if (cerrado) return; pone(k, v); if (CLAVES.test('verbena.' + k)) { clearTimeout(tm); tm = setTimeout(sube, CALMA); } };
@@ -21,6 +21,8 @@
     stats: (x, y) => { const o = mezcla(x, y), u = (x.day || '') > (y.day || '') ? x : y; if ((x.day || '') !== (y.day || '')) { o.day = u.day; o.streak = u.streak; } o.long = String(x.long || '').length > String(y.long || '').length ? x.long : y.long; o.top = !x.top || (y.top && y.top.n >= x.top.n) ? y.top : x.top; return o; },
     /* Otra temporada u otro día: valen las misiones del más reciente. */
     temporada: (x, y) => { const [v, n] = (x.dia || 0) > (y.dia || 0) ? [y, x] : [x, y]; if (v.clave !== n.clave) return n; return { ...n, p: Math.max(v.p || 0, n.p || 0), dados: Math.max(v.dados || 0, n.dados || 0), mis: v.dia === n.dia && Array.isArray(v.mis) && Array.isArray(n.mis) ? n.mis.map((m, i) => ({ ...m, n: Math.max(m.n, (v.mis[i] || m).n) })) : n.mis }; },
+    /* Entrenamiento: un tablero a medias no se puede mezclar letra a letra. Si es el mismo, se juntan las palabras; si no, queda el que más lleve. */
+    entreno: (x, y) => { const o = mezcla({ ok: x.ok || {}, premio: x.premio || {} }, { ok: y.ok || {}, premio: y.premio || {} }), p = { ...x.p }; for (const [k, b] of Object.entries(y.p || {})) { const a = p[k]; p[k] = !a ? b : String(a.letras) === String(b.letras) ? { ...b, hechas: [...new Set([...b.hechas, ...a.hechas])] } : b.hechas.length >= a.hechas.length ? b : a; } return { ...o, p }; },
     ayudas: (x, y) => { const o = mezcla(x, y); o.dia = (x.dia || '') > (y.dia || '') ? x.dia : y.dia; o.debe = Math.min(x.debe || 0, y.debe || 0); o.lleva = y.lleva; return o; }
   };
   const junta = (a, b) => { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = !(k in a) ? b[k] : !(k in b) ? a[k] : (JUNTA[k] || mezcla)(a[k], b[k]); return o; };

@@ -5626,3 +5626,563 @@ Miroir ! ×2
 Spiegel! ×2
 Specchio! ×2
 Espelho! ×2
+
+Las letras que usas revientan y caen otras.
+Les lletres que fas servir rebenten i en cauen d'altres.
+The letters you use burst and new ones fall in.
+Les lettres utilisées éclatent et d'autres tombent.
+Benutzte Buchstaben platzen und neue fallen nach.
+Le lettere che usi scoppiano e ne cadono altre.
+As letras que usas rebentam e caem outras.
+
+Con un petardo en la palabra: el doble, y revienta a sus vecinas.
+Amb un petard a la paraula: el doble, i rebenta les veïnes.
+With a banger in the word: double points, and it bursts its neighbours.
+Avec un pétard dans le mot : le double, et ses voisines éclatent.
+Mit einem Böller im Wort: doppelt, und die Nachbarn platzen mit.
+Con un petardo nella parola: il doppio, e scoppiano le vicine.
+Com um petardo na palavra: o dobro, e rebenta as vizinhas.
+
+Si dices primero una palabra, marcas sus azulejos.
+Si dius primer una paraula, en marques les rajoles.
+Say a word first and you mark its tiles.
+Dis un mot en premier et tu marques ses carreaux.
+Wer ein Wort zuerst nennt, markiert seine Kacheln.
+Se dici per primo una parola, segni le sue piastrelle.
+Se disseres primeiro uma palavra, marcas os seus azulejos.
+
+Con tres marcas se cierra. Al acabar, cada azulejo tuyo vale tres puntos.
+Amb tres marques es tanca. En acabar, cada rajola teva val tres punts.
+Three marks lock it. At the end each of your tiles is worth three points.
+Trois marques le verrouillent. À la fin, chacun de tes carreaux vaut trois points.
+Mit drei Marken ist sie fest. Am Ende zählt jede deiner Kacheln drei Punkte.
+Con tre segni si chiude. Alla fine ogni tua piastrella vale tre punti.
+Com três marcas fecha-se. No fim, cada azulejo teu vale três pontos.
+
+Pasa por el azulejo premiado: vale el triple.
+Passa per la rajola premiada: val el triple.
+Go through the prize tile: triple points.
+Passe par le carreau gagnant : ça vaut le triple.
+Geh über die Gewinnkachel: dreifache Punkte.
+Passa dalla piastrella premiata: vale il triplo.
+Passa pelo azulejo premiado: vale o triplo.
+
+El premio cambia de sitio cada doce segundos.
+El premi canvia de lloc cada dotze segons.
+The prize moves every twelve seconds.
+Le lot change de place toutes les douze secondes.
+Der Gewinn wandert alle zwölf Sekunden.
+Il premio cambia posto ogni dodici secondi.
+O prémio muda de sítio de doze em doze segundos.
+
+Se va la luz. Lo que uses se queda encendido.
+Se'n va la llum. El que facis servir queda encès.
+The lights go out. Whatever you use stays lit.
+Coupure de courant. Ce que tu utilises reste allumé.
+Das Licht geht aus. Was du benutzt, bleibt hell.
+Va via la luce. Ciò che usi resta acceso.
+Vai-se a luz. O que usares fica aceso.
+
+Memoriza antes de que se apague. El farolillo alumbra un poco.
+Memoritza abans que s'apagui. El fanalet fa una mica de llum.
+Memorise before it goes dark. The lantern gives a little light.
+Mémorise avant le noir. Le lampion éclaire un peu.
+Präg dir alles ein, bevor es dunkel wird. Der Lampion leuchtet ein wenig.
+Memorizza prima che si spenga. La lanterna fa un po' di luce.
+Memoriza antes que se apague. O lampião alumia um pouco.
+
+Cada palabra deja piedra. Une las dos orillas.
+Cada paraula deixa pedra. Uneix les dues ribes.
+Each word leaves stone. Join the two banks.
+Chaque mot laisse de la pierre. Relie les deux rives.
+Jedes Wort hinterlässt Stein. Verbinde beide Ufer.
+Ogni parola lascia pietra. Unisci le due rive.
+Cada palavra deixa pedra. Une as duas margens.
+
+Al cruzar ganas puntos extra y se empieza otro puente.
+En creuar guanyes punts extra i es comença un altre pont.
+Crossing earns extra points and a new bridge begins.
+Traverser rapporte des points et un nouveau pont commence.
+Die Überquerung bringt Extrapunkte, dann beginnt eine neue Brücke.
+Attraversando guadagni punti extra e si comincia un altro ponte.
+Ao atravessar ganhas pontos extra e começa outra ponte.
+
+El tranvía mueve una fila. La primera palabra después vale el doble.
+El tramvia mou una fila. La primera paraula després val el doble.
+The tram shifts a row. The first word after it counts double.
+Le tram décale une rangée. Le premier mot ensuite compte double.
+Die Tram verschiebt eine Reihe. Das erste Wort danach zählt doppelt.
+Il tram sposta una fila. La prima parola dopo vale il doppio.
+O elétrico mexe uma fila. A primeira palavra depois vale o dobro.
+
+Pasa cada pocos segundos.
+Passa cada pocs segons.
+It comes by every few seconds.
+Il passe toutes les quelques secondes.
+Sie kommt alle paar Sekunden.
+Passa ogni pochi secondi.
+Passa de poucos em poucos segundos.
+
+Una letra con careta no se puede usar. Forma una palabra a su lado.
+Una lletra amb careta no es pot fer servir. Forma una paraula al seu costat.
+A masked letter can't be used. Make a word next to it.
+Une lettre masquée est inutilisable. Forme un mot à côté.
+Ein maskierter Buchstabe ist gesperrt. Bilde ein Wort daneben.
+Una lettera in maschera non si può usare. Forma una parola accanto.
+Uma letra com máscara não se pode usar. Forma uma palavra ao lado.
+
+Un punto por cada careta. Si caen todas, llegan otras.
+Un punt per cada careta. Si cauen totes, n'arriben d'altres.
+One point per mask. When all are gone, new ones arrive.
+Un point par masque. Quand tous sont tombés, d'autres arrivent.
+Ein Punkt je Maske. Sind alle weg, kommen neue.
+Un punto per maschera. Quando cadono tutte, ne arrivano altre.
+Um ponto por máscara. Se caírem todas, chegam outras.
+
+Apaga el fuego pasando una palabra por encima.
+Apaga el foc passant-hi una paraula per sobre.
+Put out the fire by running a word over it.
+Éteins le feu en faisant passer un mot dessus.
+Lösche das Feuer, indem ein Wort darüberläuft.
+Spegni il fuoco passandoci sopra con una parola.
+Apaga o fogo passando uma palavra por cima.
+
+Si arde demasiado, la letra se vuelve carbón.
+Si crema massa, la lletra es torna carbó.
+If it burns too long, the letter turns to charcoal.
+Si elle brûle trop, la lettre devient charbon.
+Brennt er zu lange, wird der Buchstabe zu Kohle.
+Se brucia troppo, la lettera diventa carbone.
+Se arder demais, a letra vira carvão.
+
+Si al revés también es palabra, vale el doble.
+Si al revés també és paraula, val el doble.
+If it's also a word backwards, it counts double.
+Si c'est aussi un mot à l'envers, ça compte double.
+Ist es rückwärts auch ein Wort, zählt es doppelt.
+Se al contrario è anche una parola, vale il doppio.
+Se ao contrário também for palavra, vale o dobro.
+
+Entrenamiento
+Entrenament
+Training
+Entraînement
+Training
+Allenamento
+Treino
+
+Tableros sin reloj, a tu ritmo
+Taulers sense rellotge, al teu ritme
+Boards with no clock, at your own pace
+Des grilles sans chrono, à ton rythme
+Spielfelder ohne Uhr, in deinem Tempo
+Griglie senza tempo, al tuo ritmo
+Tabuleiros sem relógio, ao teu ritmo
+
+Tienes un tablero a medias
+Tens un tauler a mitges
+You have a board half done
+Tu as une grille en cours
+Du hast ein Spielfeld angefangen
+Hai una griglia a metà
+Tens um tabuleiro a meio
+
+Nivel personalizado
+Nivell personalitzat
+Custom level
+Niveau personnalisé
+Eigenes Level
+Livello personalizzato
+Nível personalizado
+
+Tú eliges el tablero
+Tu tries el tauler
+You choose the board
+C’est toi qui choisis la grille
+Du wählst das Spielfeld
+La griglia la scegli tu
+Tu escolhes o tabuleiro
+
+A medias: {0} de {1} palabras
+A mitges: {0} de {1} paraules
+Half done: {0} of {1} words
+En cours : {0} mots sur {1}
+Angefangen: {0} von {1} Wörtern
+A metà: {0} parole su {1}
+A meio: {0} de {1} palavras
+
+Entrenamiento: los {0} niveles de {1}
+Entrenament: els {0} nivells de {1}
+Training: all {0} levels of {1}
+Entraînement : les {0} niveaux de {1}
+Training: alle {0} Level von {1}
+Allenamento: i {0} livelli di {1}
+Treino: os {0} níveis de {1}
+
+Superado
+Superat
+Cleared
+Réussi
+Geschafft
+Superato
+Superado
+
+A medias
+A mitges
+Half done
+En cours
+Angefangen
+A metà
+A meio
+
+Completado
+Completat
+Completed
+Terminé
+Abgeschlossen
+Completato
+Concluído
+
+{0} de {1} niveles
+{0} de {1} nivells
+{0} of {1} levels
+{0} niveaux sur {1}
+{0} von {1} Leveln
+{0} livelli su {1}
+{0} de {1} níveis
+
+Hay más pueblos según avanzas en el camino.
+Hi ha més pobles a mesura que avances pel camí.
+More villages appear as you move along the road.
+D’autres villages arrivent à mesure que tu avances sur le chemin.
+Mit dem Weg kommen weitere Dörfer dazu.
+Andando avanti nel cammino arrivano altri paesi.
+Há mais aldeias à medida que avanças no caminho.
+
+Continuar
+Continua
+Continue
+Continuer
+Fortsetzen
+Continua
+Continuar
+
+Empezar de nuevo
+Torna a començar
+Start over
+Recommencer
+Neu anfangen
+Ricomincia
+Começar de novo
+
+de {0} palabras
+de {0} paraules
+of {0} words
+mots sur {0}
+von {0} Wörtern
+di {0} parole
+de {0} palavras
+
+Palabras por encontrar
+Paraules per trobar
+Words to find
+Mots à trouver
+Gesuchte Wörter
+Parole da trovare
+Palavras a encontrar
+
+Letras por palabra
+Lletres per paraula
+Letters per word
+Lettres par mot
+Buchstaben pro Wort
+Lettere per parola
+Letras por palavra
+
+{0} o más
+{0} o més
+{0} or more
+{0} ou plus
+ab {0}
+{0} o più
+{0} ou mais
+
+Dejarla para luego
+Deixa-la per més tard
+Leave it for later
+La garder pour plus tard
+Für später aufheben
+Lasciala per dopo
+Deixar para depois
+
+¡Extra!
+Extra!
+Extra!
+Bonus !
+Extra!
+Extra!
+Extra!
+
+¡Pueblo completado!
+Poble completat!
+Village complete!
+Village terminé !
+Dorf geschafft!
+Paese completato!
+Aldeia concluída!
+
+¡Tablero completo!
+Tauler complet!
+Board complete!
+Grille terminée !
+Spielfeld geschafft!
+Griglia completata!
+Tabuleiro completo!
+
+Y {0} extra
+I {0} d’extra
+Plus {0} extra
+Et {0} mot bonus
+Und {0} Extrawort
+E {0} extra
+E {0} extra
+
+Y {0} extras
+I {0} d’extres
+Plus {0} extras
+Et {0} mots bonus
+Und {0} Extrawörter
+E {0} extra
+E {0} extras
+
+La más larga: {0}
+La més llarga: {0}
+The longest: {0}
+Le plus long : {0}
+Das längste: {0}
+La più lunga: {0}
+A mais longa: {0}
+
+Otro tablero
+Un altre tauler
+Another board
+Une autre grille
+Neues Spielfeld
+Un’altra griglia
+Outro tabuleiro
+
+Niveles
+Nivells
+Levels
+Niveaux
+Level
+Livelli
+Níveis
+
+Cambiar ajustes
+Canvia la configuració
+Change settings
+Changer les réglages
+Einstellungen ändern
+Cambia impostazioni
+Mudar definições
+
+Azulejos de prado
+Rajoles de prat
+Meadow tiles
+Carreaux des prés
+Wiesenfliesen
+Piastrelle di prato
+Azulejos de prado
+
+Azulejos de lana
+Rajoles de llana
+Wool tiles
+Carreaux de laine
+Wollfliesen
+Piastrelle di lana
+Azulejos de lã
+
+Azulejos de barraca
+Rajoles de barraca
+Funfair tiles
+Carreaux de fête foraine
+Jahrmarktfliesen
+Piastrelle da luna park
+Azulejos de feira
+
+Azulejos de piedra
+Rajoles de pedra
+Stone tiles
+Carreaux de pierre
+Steinfliesen
+Piastrelle di pietra
+Azulejos de pedra
+
+Azulejos de cerámica
+Rajoles de ceràmica
+Ceramic tiles
+Carreaux de céramique
+Keramikfliesen
+Piastrelle di ceramica
+Azulejos de cerâmica
+
+Azulejos de comparsa
+Rajoles de comparsa
+Parade tiles
+Carreaux de parade
+Umzugsfliesen
+Piastrelle da sfilata
+Azulejos de cortejo
+
+Azulejos de pólvora
+Rajoles de pólvora
+Gunpowder tiles
+Carreaux de poudre
+Pulverfliesen
+Piastrelle di polvere da sparo
+Azulejos de pólvora
+
+Azulejos de palacio
+Rajoles de palau
+Palace tiles
+Carreaux de palais
+Palastfliesen
+Piastrelle di palazzo
+Azulejos de palácio
+
+Marco de abanicos
+Marc de ventalls
+Fan frame
+Cadre d’éventails
+Fächerrahmen
+Cornice di ventagli
+Moldura de leques
+
+Marco de plumas
+Marc de plomes
+Feather frame
+Cadre de plumes
+Federrahmen
+Cornice di piume
+Moldura de penas
+
+Marco de cohetes
+Marc de coets
+Rocket frame
+Cadre de fusées
+Raketenrahmen
+Cornice di razzi
+Moldura de foguetes
+
+Marco de celosía
+Marc de gelosia
+Lattice frame
+Cadre à moucharabieh
+Gitterrahmen
+Cornice a traforo
+Moldura de rendilhado
+
+Confeti de banderines
+Confeti de banderoles
+Bunting confetti
+Confettis de fanions
+Wimpelkonfetti
+Coriandoli di bandierine
+Confetes de bandeirinhas
+
+Confeti de fresas
+Confeti de maduixes
+Strawberry confetti
+Confettis de fraises
+Erdbeerkonfetti
+Coriandoli di fragole
+Confetes de morangos
+
+Confeti de peces
+Confeti de peixos
+Fish confetti
+Confettis de poissons
+Fischkonfetti
+Coriandoli di pesci
+Confetes de peixes
+
+Confeti de molinillos
+Confeti de molinets
+Pinwheel confetti
+Confettis de moulinets
+Windradkonfetti
+Coriandoli di girandole
+Confetes de cata-ventos
+
+Confeti de bellotas
+Confeti de glans
+Acorn confetti
+Confettis de glands
+Eichelkonfetti
+Coriandoli di ghiande
+Confetes de bolotas
+
+Confeti de abetos
+Confeti d’avets
+Fir tree confetti
+Confettis de sapins
+Tannenkonfetti
+Coriandoli di abeti
+Confetes de abetos
+
+Confeti de globos
+Confeti de globus
+Balloon confetti
+Confettis de ballons
+Ballonkonfetti
+Coriandoli di palloncini
+Confetes de balões
+
+Confeti de golondrinas
+Confeti d’orenetes
+Swallow confetti
+Confettis d’hirondelles
+Schwalbenkonfetti
+Coriandoli di rondini
+Confetes de andorinhas
+
+Confeti de abanicos
+Confeti de ventalls
+Hand fan confetti
+Confettis d’éventails
+Fächerkonfetti
+Coriandoli di ventagli
+Confetes de leques
+
+Confeti de notas
+Confeti de notes
+Music note confetti
+Confettis de notes
+Notenkonfetti
+Coriandoli di note
+Confetes de notas
+
+Confeti de cohetes
+Confeti de coets
+Rocket confetti
+Confettis de fusées
+Raketenkonfetti
+Coriandoli di razzi
+Confetes de foguetes
+
+Confeti de granadas
+Confeti de magranes
+Pomegranate confetti
+Confettis de grenades
+Granatapfelkonfetti
+Coriandoli di melagrane
+Confetes de romãs
+
+Extras
+Extres
+Extras
+Bonus
+Extras
+Extra
+Extras

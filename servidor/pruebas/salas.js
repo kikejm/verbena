@@ -1,12 +1,17 @@
 /* Pruebas del árbitro contra un servidor de verdad (wrangler dev). node pruebas/salas.js [parte del nombre] */
 import { Movil, VB, espera, BASE } from './cliente.js';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 const cod = () => Array.from({ length: 4 }, () => 'abcdefghjklmnprstuvz'[Math.floor(Math.random() * 20)]).join('');
 const nb = g => VB.board.layout(g.tab.length).nb, palabras = g => [...VB.dict.solve(g.tab, nb(g), true)];
 const conf = { t: 'empieza', plan: ['plaza'], dur: 14, size: 16, lang: 'es' };
 async function mesa(n, c = cod()) { const L = []; for (let i = 0; i < n; i++) { const m = new Movil('Movil' + i); await m.entra(c, { crea: i ? 0 : 1 }); await m.hasta(x => x.yo, 5000, 'el estado'); L.push(m); await espera(30); } await L[0].hasta(x => Object.values(x.J).filter(j => j.p.n).length === n, 5000, 'toda la gente'); return L; }
 const pasa = async g => { const f = g.t0 - Date.now(); if (f > 0) await espera(f + 20); };
 const P = {
+  async 'el paquete del juego y el APK se bajan enteros'() {
+    const v = await (await fetch(BASE + '/version.json')).json();
+    for (const x of [v.juego, v.apk].filter(Boolean)) { const r = await fetch(`${BASE}/${x.fichero}`); assert.equal(r.status, 200, x.fichero); assert.equal(createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'), x.sha256, x.fichero + ' llega entero'); }
+  },
   async 'sala vacía, llena y código repetido'() {
     const c = cod(), x = new Movil('Nadie'); await x.entra(c); await x.hasta(m => m.M.some(k => k.t === 'no' && k.q === 'vacia'));
     const L = await mesa(8, c), y = new Movil('Nueve'); await y.entra(c); await y.hasta(m => m.M.some(k => k.t === 'no' && k.q === 'llena')); const z = new Movil('Otro'); await z.entra(c, { crea: 1 }); await z.hasta(m => m.M.some(k => k.t === 'no' && k.q === 'ocupada')); L.forEach(m => m.sale());

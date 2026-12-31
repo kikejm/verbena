@@ -5691,13 +5691,13 @@ Präg dir alles ein, bevor es dunkel wird. Der Lampion leuchtet ein wenig.
 Memorizza prima che si spenga. La lanterna fa un po' di luce.
 Memoriza antes que se apague. O lampião alumia um pouco.
 
-Cada palabra deja piedra. Une las dos orillas.
-Cada paraula deixa pedra. Uneix les dues ribes.
-Each word leaves stone. Join the two banks.
-Chaque mot laisse de la pierre. Relie les deux rives.
-Jedes Wort hinterlässt Stein. Verbinde beide Ufer.
-Ogni parola lascia pietra. Unisci le due rive.
-Cada palavra deixa pedra. Une as duas margens.
+Conecta los dos lados del tablero con las piedras que dejan tus palabras, sea una o varias.
+Connecta els dos costats del tauler amb les pedres que deixen les teves paraules, sigui una o més d'una.
+Connect both sides of the board with the stones your words leave, with one word or several.
+Relie les deux côtés de la grille avec les pierres que laissent tes mots, un seul ou plusieurs.
+Verbinde beide Seiten des Spielfelds mit den Steinen deiner Wörter, mit einem oder mehreren.
+Collega i due lati del tabellone con le pietre che lasciano le tue parole, una o più.
+Liga os dois lados do tabuleiro com as pedras que as tuas palavras deixam, seja uma ou várias.
 
 Al cruzar ganas puntos extra y se empieza otro puente.
 En creuar guanyes punts extra i es comença un altre pont.

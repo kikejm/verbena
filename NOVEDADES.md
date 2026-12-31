@@ -1,7 +1,10 @@
 # Novedades
 
-## 32
+## 33
 Página de entrada nueva, con el juego a un toque. En Ajustes, qué datos guarda el juego. Todo preparado para las partidas en línea con servidor propio. Y si tu móvil está en otro idioma, el juego ya no se pasa al español la segunda vez que lo abres.
+
+## 32
+La lección de El puente explica mejor lo que hay que hacer: unir los dos lados del tablero con las piedras.
 
 ## 31
 La primera vez que juegas cada modo, una lección corta te lo enseña con el reloj parado. En la partida ves cuántos potenciadores te quedan de cada uno. Y llega el Entrenamiento, en Sin conexión: cinco niveles sin reloj por cada pueblo abierto, con premios de su tema al completarlos, y un nivel personalizado. Se puede dejar a medias.

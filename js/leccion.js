@@ -8,7 +8,7 @@
     banderines: { antes: 'Si dices primero una palabra, marcas sus azulejos.', luego: 'Con tres marcas se cierra. Al acabar, cada azulejo tuyo vale tres puntos.' },
     tombola: { antes: 'Pasa por el azulejo premiado: vale el triple.', luego: 'El premio cambia de sitio cada doce segundos.' },
     apagon: { antes: 'Se va la luz. Lo que uses se queda encendido.', luego: 'Memoriza antes de que se apague. El farolillo alumbra un poco.' },
-    puente: { antes: 'Cada palabra deja piedra. Une las dos orillas.', luego: 'Al cruzar ganas puntos extra y se empieza otro puente.' },
+    puente: { antes: 'Conecta los dos lados del tablero con las piedras que dejan tus palabras, sea una o varias.', luego: 'Al cruzar ganas puntos extra y se empieza otro puente.' },
     tranvia: { antes: 'El tranvía mueve una fila. La primera palabra después vale el doble.', luego: 'Pasa cada pocos segundos.' },
     caretas: { antes: 'Una letra con careta no se puede usar. Forma una palabra a su lado.', luego: 'Un punto por cada careta. Si caen todas, llegan otras.' },
     fuego: { antes: 'Apaga el fuego pasando una palabra por encima.', luego: 'Si arde demasiado, la letra se vuelve carbón.' },

@@ -84,16 +84,35 @@
   }
   /* Debajo del tablero: un apartado por largo, con un hueco por cada palabra que hay que encontrar. Se rellenan por orden de hallazgo; las de más van aparte. */
   function huecos(words) {
-    const el = h('div.huecos', { role: 'list', 'aria-label': di('Palabras encontradas') }), G = {};
-    const grupo = (k, titulo) => { const n = h('b'), caja = h('div'), e = h('div.grupo' + (k ? '' : '.de-mas'), { role: 'listitem' }, h('p', {}, h('span', {}, titulo), n), caja); el.append(e); return (G[k] = { e, n, caja, libres: [], van: 0, tot: 0 }); };
+    /* Sin tarjeta, sobre el fondo: la lista se desvanece por donde sigue y una barrita a la derecha dice por dónde va. */
+    const lista = h('div.lista', { role: 'list', 'aria-label': di('Palabras encontradas') }), barra = h('i'), el = h('div.huecos', {}, lista, h('div.corredera', { 'aria-hidden': 'true' }, barra)), G = {};
+    function mide() {
+      const { scrollTop: y, scrollHeight: H, clientHeight: v } = lista, hay = H > v + 2;
+      el.classList.toggle('corre', hay); el.classList.toggle('mas-arriba', hay && y > 2); el.classList.toggle('mas-abajo', hay && y < H - v - 2);
+      if (hay) { barra.style.height = `${(v / H) * 100}%`; barra.style.top = `${(y / H) * 100}%`; }
+    }
+    lista.addEventListener('scroll', mide, { passive: true }); const vigila = new ResizeObserver(mide); vigila.observe(lista);
+    const grupo = (k, titulo) => { const n = h('b'), caja = h('div'), e = h('div.grupo' + (k ? '' : '.de-mas'), { role: 'listitem' }, h('p', {}, h('span', {}, titulo), n), caja); lista.append(e); vigila.observe(e); return (G[k] = { e, n, caja, libres: [], van: 0, tot: 0 }); };
     const largos = [...words.keys()].map(w => w.length);
     for (const L of [...new Set(largos)].sort((a, b) => a - b)) { const g = grupo(L, di('{0} letras', L)); g.tot = largos.filter(x => x === L).length; for (let i = 0; i < g.tot; i++) { const c = h('span.hueco', { style: { '--l': L } }, '·'.repeat(L)); g.libres.push(c); g.caja.append(c); } g.n.textContent = `0/${g.tot}`; }
     function pon(w, ahora) {
       const meta = words.has(w), g = meta ? G[w.length] : G[0] || grupo(0, di('Extras')), c = h('span.word', { style: { '--w': VB.tint(w.length), '--wi': w.length > 5 && w.length !== 7 ? '#fff' : 'var(--ink)' } }, w);
       if (meta) g.libres.shift().replaceWith(c); else g.caja.append(c);
       g.van++; g.n.textContent = meta ? `${g.van}/${g.tot}` : String(g.van); g.e.classList.toggle('lleno', meta && g.van === g.tot);
+      if (meta && g.van === g.tot) { if (ahora) despide(g.e); else g.e.remove(); }
       /* la lista se corre hasta dejar a la vista la palabra recién puesta */
-      if (ahora) requestAnimationFrame(() => { const a = el.getBoundingClientRect(), b = c.getBoundingClientRect(), d = b.bottom > a.bottom ? b.bottom - a.bottom + 8 : b.top < a.top ? b.top - a.top - 8 : 0; if (d) el.scrollBy({ top: d / VB.z, behavior: VB.calm() ? 'auto' : 'smooth' }); });
+      if (ahora) requestAnimationFrame(() => { const a = lista.getBoundingClientRect(), b = c.getBoundingClientRect(), d = b.bottom > a.bottom ? b.bottom - a.bottom + 26 : b.top < a.top ? b.top - a.top - 26 : 0; if (d) lista.scrollBy({ top: d / VB.z, behavior: VB.calm() ? 'auto' : 'smooth' }); });
+    }
+    /* El grupo completo se celebra un momento, salta en chispas y se pliega: solo queda lo que falta. */
+    async function despide(e) {
+      await wait(650); if (!e.isConnected) return;
+      if (VB.calm() || !e.animate) { e.remove(); mide(); return; }
+      const r = e.getBoundingClientRect(), a = lista.getBoundingClientRect(), y = r.top + r.height / 2;
+      if (y > a.top && y < a.bottom) for (let k = 0; k < 4; k++) VB.fx.sparks(r.left + r.width * (0.14 + k * 0.24), y, 9, k % 2 ? '#ffffff' : '#ffd95e', 230);
+      A.play('level', 2);
+      const alto = e.offsetHeight; e.style.overflow = 'hidden';
+      await e.animate([{ transform: 'scale(1)', opacity: 1, height: alto + 'px', marginBottom: '0px' }, { transform: 'scale(1.05)', opacity: 1, height: alto + 'px', marginBottom: '0px', offset: 0.3 }, { transform: 'scale(.6)', opacity: 0, height: alto + 'px', marginBottom: '0px', offset: 0.6 }, { transform: 'scale(.6)', opacity: 0, height: '0px', marginBottom: '-9px' }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+      e.remove(); mide();
     }
     return { el, pon };
   }

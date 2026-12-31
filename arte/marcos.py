@@ -145,6 +145,53 @@ def f15():
     return P
 
 
+# Los cuatro de entrenamiento.
+@item('abanicos')
+def f16():
+    g = metal('oro', '#ffbe28', .14); m = Mat('laca', '#8a1430', .2, coat=1.); P = [aro(R0 - .05, .06, m), aro(R0 - .105, .022, g, -.04)]; C = [Mat('ab%d' % i, c, .4, coat=.4, sheen=.3) for i, c in enumerate(('#e8243c', '#ffc21f', '#1f6ad0', '#ff5aa0'))]
+    for i in range(10):                                   # abanicos abiertos hacia fuera, uno tras otro
+        a = i * TAU / 10; c = Vector(en(a, R0 - .04, -.07 - .015 * (i % 2)))
+        def p(t, l): return c + Vector((math.sin(a + t) * l, 0, math.cos(a + t) * l))
+        for k in range(9):
+            t = (k / 8 - .5) * 2.0; P.append(tube('var', [c, p(t * .9, .27)], .014, g, 4)); P.append(ball('tela', tuple(p(t * .9, .235) + Vector((0, .012, 0))), (.048, .014, .066), C[i % 4], 3, (0, a + t * .9, 0)))
+        P.append(tube('borde', [p((k / 16 - .5) * 1.95, .298) for k in range(17)], .012, g, 4)); P.append(ball('clavo', tuple(c + Vector((0, -.03, 0))), .034, g, 3))
+    return P
+@item('plumas')
+def f17():
+    g = metal('oro', '#ffbe28', .14); P = [aro(R0 - .05, .055, Mat('laca', '#3a1260', .2, coat=1.)), aro(R0 + .01, .022, g, -.06)]; C = [Mat('pl%d' % i, c, .45, sheen=.6, coat=.2) for i, c in enumerate(('#e0337a', '#7a34d8', '#10a89a', '#ffb21e'))]; rn = random.Random(11)
+    def pluma(a, L, w, m, y):
+        b = Vector(en(a, R0, y)); d = Vector((math.sin(a + .45), 0, math.cos(a + .45))); n = Vector((d.z, 0, -d.x)); Q = [tube('canon', [b, b + d * L], .009, g, 4, [1, .2])]
+        for k in range(14):
+            u = k / 14; q = b + d * (L * (.12 + .86 * u)); l = w * math.sin(math.pi * (.12 + .84 * u))
+            for s_ in (-1, 1): Q.append(tube('barba', [q, q + n * s_ * l + d * l * .9], .022, m, 4, [1, .15]))
+        return Q
+    for i in range(18): P += pluma(i * TAU / 18, rn.uniform(.30, .38), .085, C[i % 4], -.02 - .03 * (i % 2))
+    for i in range(18): P.append(ball('gema', en(i * TAU / 18 + .1, R0 - .01, -.11), .04, C[(i + 2) % 4], 3))
+    return P
+@item('cohetes')
+def f18():
+    so = Mat('cana', '#c89a5a', .6); g = metal('oro', '#ffbe28', .14); P = [aro(R0 - .05, .055, Mat('noche', '#221840', .2, coat=1.)), aro(R0 - .11, .022, g, -.04)]; C = [Mat('co%d' % i, c, .35, coat=.6) for i, c in enumerate(('#e8243c', '#2f6af0', '#12a05a', '#ff7a1e'))]
+    f = Mat('chispa', '#fff2b0', .3); f.set('Emission Color', '#ffc43a'); f.set('Emission Strength', 5.)
+    for i in range(8):                                    # cohetes en corro, cada uno persiguiendo al anterior
+        a = i * TAU / 8; c = Vector(en(a, R0 + .03, -.13)); d = Vector((math.cos(a), 0, -math.sin(a))); r = Vector((math.sin(a), 0, math.cos(a)))
+        P.append(tube('cuerpo', [c - d * .13, c + d * .08], .060, C[i % 4], 12)); P.append(tube('punta', [c + d * .08, c + d * .21], .075, g, 12, [1, .02])); P.append(tube('faja', [c - d * .04, c + d * .01], .064, g, 12)); P.append(tube('vara', [c - d * .13 + r * .03, c - d * .30 + r * .03], .012, so, 4))
+        for k, s_ in ((0, -1), (1, 0), (2, 1)): P.append(tube('llama', [c - d * .14, c - d * (.25 + .03 * (k == 1)) + r * s_ * .06], .030, f, 4, [1, .05]))
+        for k in range(3): b = a + TAU / 16 + (k - 1) * .09; P.append(ball('estrella', en(b, R0 + .08 + .05 * (k == 1), -.10), .026 + .012 * (k == 1), f, 3))
+    return P
+@item('celosia')
+def f19():
+    y = Mat('yeso', '#fff1d8', .3, coat=.5); g = metal('oro', '#ffbe28', .14); v = Mat('verde', '#10745c', .1, coat=1.); az = Mat('anil', '#1f3f9a', .1, coat=1.); P = [aro(R0 + .02, .12, Mat('fondo', '#8a2a1c', .35, coat=.6), .02), aro(R0 - .10, .028, g, -.05), aro(R0 + .15, .030, g, -.04)]
+    for s_ in (-1, 1):                                    # lazo de dos cintas que se cruzan, con estrellas en los huecos
+        P.append(aro(R0 + .025, .020, y, -.12 - .012 * (s_ > 0), 320, lambda a, s_=s_: s_ * .085 * math.sin(a * 12)))
+    for i in range(24):
+        a = i * TAU / 24 + (0 if i % 2 else 0); c = Vector(en(a, R0 + .025, -.14))
+        if i % 2 == 0:
+            for q in (0, math.pi / 4): o = box('estrella', tuple(c), (.062, .03, .062), (v, az)[(i // 2) % 2], .008, 2); o.rotation_euler.y = a + q; P.append(o)
+            P.append(ball('centro', tuple(c + Vector((0, -.03, 0))), .022, g, 3))
+    for i in range(12): a = i * TAU / 12 + TAU / 48; P.append(ball('gota', en(a, R0 + .19, -.04), .034, g, 3))
+    return P
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'hoja':
         src, pro = sys.argv[2:4]; os.makedirs(pro + '/img/marcos', exist_ok=True); tot = 0

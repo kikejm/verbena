@@ -6,7 +6,7 @@
   const HAL = {}, halo = c => { if (HAL[c]) return HAL[c]; const k = document.createElement('canvas'); k.width = k.height = 64; const q = k.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(0.16, VB.mix(c, '#ffffff', 0.5)); r.addColorStop(0.4, VB.rgba(c, 0.45)); r.addColorStop(1, VB.rgba(c, 0)); q.fillStyle = r; q.fillRect(0, 0, 64, 64); return (HAL[c] = k); };
   const DOR = {}, back = c => DOR[c] || (DOR[c] = VB.mix(c, '#3b0a26', 0.34));
   /* Formas de confeti que se ganan. s: tamaño; i: para variar el color. */
-  const TON = { estrellas: ['#ffc21f', '#ffe48a', '#ff8a1e'], corazones: ['#f0243c', '#ff5aa0', '#ffb0c8'], copos: ['#ffffff', '#c4ecff', '#8fd4ff'], petalos: ['#ff8ab8', '#ffc2dc', '#ffffff'], chispas: ['#ff5a1e', '#ffb02e', '#ffe08a'], uvas: ['#7a2a9a', '#a85ad0', '#b8d040'], hojas: ['#e8561a', '#ffb21e', '#b8261e'], cascabeles: ['#ffc21f', '#f0243c', '#ffd95e', '#12a05a'], farolillos: ['#f0243c', '#ffc21f', '#12a05a', '#2f6af0', '#ff4a90'], serpentinas: ['#8a2be0', '#12a05a', '#ffc21f', '#ff3f8a'], aceitunas: ['#6f8a2c', '#98ac3a', '#4a3a4a', '#b8c060'], azahar: ['#ffffff', '#fff4d0', '#ffe27a'], antifaces: ['#ee1f35', '#7a34d8', '#2553dc', '#12a05a', '#ffc21f'], naranjas: ['#ff8a14', '#ffa62e', '#ff7410'], lunas: ['#ffe9a8', '#ffffff', '#bfd4ff'] };
+  const TON = { banderines: ['#e0263a', '#ffc21f', '#12a05a', '#2f6af0'], fresas: ['#f0243c', '#ff5a5a', '#c4122c'], peces: ['#1f8fc4', '#4ac0e8', '#ff8a1e'], molinillos: ['#e0263a', '#2f6af0', '#ffc21f', '#12a05a'], bellotas: ['#8a5a2a', '#b07a3a', '#5a8a2a'], abetos: ['#1f7a4a', '#2f9a64', '#ffffff'], globos: ['#e0263a', '#7a3aa8', '#ffc21f', '#1f9ddb'], golondrinas: ['#1c2a58', '#35406a', '#c4683a'], abanicos: ['#e0263a', '#ff5aa0', '#d8861c', '#2f6af0'], notas: ['#e0337a', '#7a34d8', '#ffc21f', '#12a05a'], cohetes: ['#e8562a', '#ffc21f', '#2f6af0'], granadas: ['#b81c3c', '#e0405a', '#d89a14'], estrellas: ['#ffc21f', '#ffe48a', '#ff8a1e'], corazones: ['#f0243c', '#ff5aa0', '#ffb0c8'], copos: ['#ffffff', '#c4ecff', '#8fd4ff'], petalos: ['#ff8ab8', '#ffc2dc', '#ffffff'], chispas: ['#ff5a1e', '#ffb02e', '#ffe08a'], uvas: ['#7a2a9a', '#a85ad0', '#b8d040'], hojas: ['#e8561a', '#ffb21e', '#b8261e'], cascabeles: ['#ffc21f', '#f0243c', '#ffd95e', '#12a05a'], farolillos: ['#f0243c', '#ffc21f', '#12a05a', '#2f6af0', '#ff4a90'], serpentinas: ['#8a2be0', '#12a05a', '#ffc21f', '#ff3f8a'], aceitunas: ['#6f8a2c', '#98ac3a', '#4a3a4a', '#b8c060'], azahar: ['#ffffff', '#fff4d0', '#ffe27a'], antifaces: ['#ee1f35', '#7a34d8', '#2553dc', '#12a05a', '#ffc21f'], naranjas: ['#ff8a14', '#ffa62e', '#ff7410'], lunas: ['#ffe9a8', '#ffffff', '#bfd4ff'] };
   const SENDA = {
     antifaces: new Path2D('M0-.3C.4-.75 1-.7 1.05-.2 1.05 .35 .6 .6 .3 .45 .15 .35 .1 .15 0 .15-.1 .15-.15 .35-.3 .45-.6 .6-1.05 .35-1.05-.2-1-.7-.4-.75 0-.3ZM.25-.02C.35 .2 .68 .15 .74-.08 .6-.28 .36-.24 .25-.02ZM-.25-.02C-.36-.24-.6-.28-.74-.08-.68 .15-.35 .2-.25-.02Z'), naranjas: new Path2D('M0-.62A.8 .8 0 1 0 .01-.62ZM.03-.66C.1-1.05 .5-1.15 .85-1 .7-.62 .35-.52 .03-.66Z'), lunas: new Path2D('M.45-.85A.95 .95 0 1 0 .45 .85 .75 .75 0 1 1 .45-.85Z'),
     aceitunas: new Path2D('M0-.55C.5-.55 .72-.1 .72 .25S.45 1 0 1-.72 .6-.72 .25-.5-.55 0-.55ZM.05-.55C.1-.95 .5-1.1 .85-1 .7-.65 .4-.5 .05-.55Z'), azahar: new Path2D(Array.from({ length: 5 }, (_, k) => { const a = k * Math.PI * 2 / 5, p = (d, r) => (Math.sin(a + d) * r).toFixed(3) + ' ' + (-Math.cos(a + d) * r).toFixed(3); return 'M0 0C' + p(-0.75, 0.85) + ' ' + p(-0.35, 1.1) + ' ' + p(0, 1) + 'C' + p(0.35, 1.1) + ' ' + p(0.75, 0.85) + ' 0 0Z'; }).join('')),
@@ -14,6 +14,22 @@
     corazones: new Path2D('M0 .9C-1.1 .1-1-.8-.45-.8-.15-.8 0-.55 0-.4 0-.55 .15-.8 .45-.8 1-.8 1.1 .1 0 .9Z'), petalos: new Path2D('M0 1C-.9 .3-.7-.8-.2-1L0-.75.2-1C.7-.8 .9 .3 0 1Z'),
     farolillos: new Path2D('M-.35-1H.35V-.74H-.35ZM0-.7C.55-.7 .82-.35 .82 0S.55.7 0 .7-.82.35-.82 0-.55-.7 0-.7ZM-.35.74H.35V1H-.35Z'), cascabeles: new Path2D('M0-1C.2-1 .2-.7 .12-.68 .6-.6 .7-.1 .72 .3 .74 .5 .9 .55 .9 .7L-.9 .7C-.9 .55-.74 .5-.72 .3-.7-.1-.6-.6-.12-.68-.2-.7-.2-1 0-1ZM.22 .78A.22 .22 0 0 1-.22 .78Z'), chispas: new Path2D('M0 1C-.8 .9-.8 .1-.35-.3-.3 0-.1 0-.1-.2-.1-.6 .1-.8 .3-1 .2-.5 .8-.1 .7 .4 .6 .8 .3 1 0 1Z'), hojas: new Path2D('M0 1L-.08 .5-.7 .62-.5 .2-1 .0-.55-.2-.7-.65-.25-.45 0-1 .25-.45 .7-.65 .55-.2 1 .0 .5 .2 .7 .62 .08 .5Z')
   };
+  /* Los de entrenamiento: banderines, fresas, peces, molinillos, bellotas, abetos, globos, golondrinas, abanicos, notas, cohetes y granadas. */
+  const circulo = (x, y, r) => `M${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}Z`;
+  Object.assign(SENDA, Object.fromEntries(Object.entries({
+    banderines: 'M-.75-.8H.75L0 .95Z',
+    fresas: 'M0 1C-.55.7-.95.1-.85-.35-.75-.75-.3-.7 0-.5 .3-.7.75-.75.85-.35.95.1.55.7 0 1ZM-.55-.95L0-.62.55-.95.2-.5H-.2Z',
+    peces: 'M-1 0C-.55-.75.25-.7.55-.15L1-.6V.6L.55.15C.25.7-.55.75-1 0Z',
+    molinillos: 'M0 0L0-1 .75-.75ZM0 0L1 0 .75.75ZM0 0L0 1-.75.75ZM0 0L-1 0-.75-.75Z',
+    bellotas: 'M-.7-.35C-.7-.8.7-.8.7-.35ZM-.62-.22H.62C.62.45.3.85 0 1-.3.85-.62.45-.62-.22ZM-.08-.7L.05-1 .18-.95.1-.68Z',
+    abetos: 'M0-1L.55-.3H.3L.75.3H.45L.9.8H.15V1H-.15V.8H-.9L-.45.3H-.75L-.3-.3H-.55Z',
+    globos: 'M0-1C.95-1 .95.35 0 .55-.95.35-.95-1 0-1ZM0 .5L-.18.75H.18ZM0 .75C.2.85-.2.9 0 1.05L.1 1C-.1.9.3.85.06.75Z',
+    golondrinas: 'M-1-.5C-.55-.55-.2-.35 0-.1.2-.35.55-.55 1-.5.6-.3.4 0 .25.2L.45.95 0 .45-.45.95-.25.2C-.4 0-.6-.3-1-.5Z',
+    abanicos: 'M0 .8L-1-.1C-.55-.8.55-.8 1-.1Z' + circulo(0, .8, .17),
+    notas: 'M-.12-.95L.75-.7V-.3L.12-.48V.55C.12 1.05-.75 1.1-.75.65-.75.3-.4.15-.12.28Z',
+    cohetes: 'M0-1C.35-.7.45-.3.4.1H-.4C-.45-.3-.35-.7 0-1ZM-.4.18H.4V.5H-.4ZM-.04.5H.08V1.05H-.04Z',
+    granadas: 'M0-.5C.55-.65.95-.2.9.3.85.8.45 1 0 1S-.85.8-.9.3C-.95-.2-.55-.65 0-.5ZM-.38-1L-.14-.75 0-1 .14-.75.38-1 .26-.5H-.26Z'
+  }).map(([k, d]) => [k, new Path2D(d)])));
   function forma(q, k, s, i = 0, col = null) {
     const T = TON[k] || COL, c = col || T[i % T.length]; q.fillStyle = q.strokeStyle = c; q.lineCap = 'round'; const R = s * 0.72;
     if (SENDA[k]) { q.save(); q.scale(R, R); q.fill(SENDA[k]); q.restore(); }

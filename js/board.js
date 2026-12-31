@@ -60,6 +60,16 @@
     }
     return best;
   }
+  /* Tablero de entrenamiento: n palabras justas de «min» letras o más. Se busca uno que tenga esas o alguna de sobra; las que sobran, las más raras, quedan de extra. */
+  function justo(seed, { size = 16, min = 3, n = 20 } = {}) {
+    const R = VB.rng(seed), G = layout(size), hi = n + Math.max(4, Math.round(n * 0.12)); let best = null, b = 0, sobra = 0;
+    for (let k = 0; k < 160 || (best.L.length < n && k < 600); k++) {
+      const g0 = plant(R, R.pick(VB.dict.long), G); if (!g0) continue; const letters = fill(R, g0, G, ESCALA[b]), L = [...VB.dict.solve(letters, G.nb, true).keys()].filter(w => w.length >= min), m = L.length, off = m < n ? (n - m) * 4 : m > hi ? m - hi : 0;
+      if (!best || off < best.off) best = { letters, L, off }; if (!off) break;
+      sobra += m > hi ? 1 : -1; if (Math.abs(sobra) > 3) { b = VB.clamp(b + Math.sign(sobra), 0, ESCALA.length - 1); sobra = 0; }
+    }
+    return { letters: best.letters, palabras: best.L.sort((x, y) => VB.dict.rank(x) - VB.dict.rank(y)).slice(0, n) };
+  }
   /* Rellena huecos (la traca) sin dejar nunca un tablero muerto. */
   function refill(letters, holes, seed) {
     const R = VB.rng(seed), G = layout(letters.length), min = 20, g = letters.map((l, i) => (holes.includes(i) ? null : l)); let best = null;
@@ -72,5 +82,5 @@
     const go = (i, rest, used) => { if (!rest.startsWith(letters[i])) return null; const r = rest.slice(letters[i].length); if (!r) return [i]; for (const j of nb[i]) if (!used.includes(j)) { const p = go(j, r, [...used, j]); if (p) return [i, ...p]; } return null; };
     for (let i = 0; i < letters.length; i++) { const p = go(i, word, [i]); if (p) return p; } return null;
   }
-  VB.board = { reparto, cuantas, layout, SIZES, DENS, make, refill, trace, isV };
+  VB.board = { reparto, cuantas, layout, SIZES, DENS, make, justo, refill, trace, isV };
 }

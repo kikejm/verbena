@@ -1,10 +1,10 @@
-"""El sello «pata negra» del camino: el tampón de madera y la huella de tinta que deja en la tarjeta.
-Uso: sello.py huella proyecto; sello.py tampon carpeta muestras parte partes; sello.py tira carpeta proyecto"""
+"""Los sellos del camino («pata negra» y chorizo): el tampón de madera y la huella de tinta que deja en la tarjeta.
+Uso: sello.py huella proyecto [jamon|chorizo]; sello.py tampon carpeta muestras parte partes; sello.py tira carpeta proyecto"""
 import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
 
-def huella(pro):
+def huella(pro, cual='jamon'):
     """Tinta de tampón: carga más en los cantos, le faltan motas donde el papel no llegó a mojarse y aprieta más de un lado."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
@@ -14,17 +14,19 @@ def huella(pro):
     F = lambda s: ImageFont.truetype(AQUI + '/fuentes/Shrikhand.ttf', s)
     def texto(t, y, an):
         f = F(400); a = f.getbbox(t); f = F(int(400 * an / (a[2] - a[0]))); a = f.getbbox(t); d.text((c - (a[0] + a[2]) / 2, y - (a[1] + a[3]) / 2), t, font=f, fill=255)
-    texto('PATA', 540, 690); texto('NEGRA', 780, 860)
-    # el jamón: la silueta del que da el juego, tumbado
-    j = Image.open(pro + '/img/ui/jamon.webp').convert('RGBA').getchannel('A').rotate(-68, expand=True, resample=Image.BICUBIC); j = j.crop(j.point(lambda v: 255 if v > 90 else 0).getbbox()); j = j.resize((380, round(380 * j.height / j.width)), Image.LANCZOS).point(lambda v: 255 if v > 128 else 0); im.paste(255, (int(c - 190), int(262 - j.height / 2)), j)
+    if cual == 'jamon': texto('PATA', 540, 690); texto('NEGRA', 780, 860)
+    else: texto('CHORIZO', 790, 880)
+    # la silueta de la pieza que da el juego; el jamón, tumbado
+    giro, an, cy = (-68, 380, 262) if cual == 'jamon' else (0, 400, 400)
+    j = Image.open(f'{pro}/img/ui/{cual}.webp').convert('RGBA').getchannel('A').rotate(giro, expand=True, resample=Image.BICUBIC); j = j.crop(j.point(lambda v: 255 if v > 90 else 0).getbbox()); j = j.resize((an, round(an * j.height / j.width)), Image.LANCZOS).point(lambda v: 255 if v > 128 else 0); im.paste(255, (int(c - an / 2), int(cy - j.height / 2)), j)
     for x in (-130, 0, 130):
         r, y = (44 if x == 0 else 32), 985; d.polygon([(c + x + math.sin(k * math.pi / 5) * r * (1 if k % 2 == 0 else .42), y - math.cos(k * math.pi / 5) * r * (1 if k % 2 == 0 else .42)) for k in range(10)], fill=255)
     rn = np.random.default_rng(7); ruido = lambda s: (lambda n: (n - n.mean()) / n.std())(gf(rn.standard_normal((S, S)), s)); A = np.asarray(im, float) / 255; Y, X = np.mgrid[:S, :S]
     A = map_coordinates(A, [Y + ruido(9) * 1.1, X + ruido(9) * 1.1], order=1); A = np.clip((gf(A, 3) - .42) / .16, 0, 1)
     canto = np.clip(A - gf(A, 14), 0, 1); lado = 1 - .14 * np.clip((X * .5 + Y - S * .75) / S, -.4, 1); motas = np.clip((ruido(3.2) + ruido(11) * .8 + 2.7) / .5, 0, 1); fibra = 1 - .10 * np.clip(ruido(1.6), 0, 2)
     T = A * np.clip(.97 + canto * .3, 0, 1) * lado * motas * fibra; R = np.zeros((S, S, 4), np.uint8); osc = np.clip(canto * 1.3, 0, 1)[..., None]
-    R[..., :3] = np.array([206, 20, 44]) * (1 - osc) + np.array([150, 6, 30]) * osc; R[..., 3] = np.clip(T, 0, 1) * 255
-    Image.fromarray(R).resize((330, 330), Image.LANCZOS).save(pro + '/img/ui/sello.webp', quality=84, method=6)
+    R[..., :3] = np.array([206, 20, 44] if cual == 'jamon' else [206, 62, 14]) * (1 - osc) + np.array([150, 6, 30] if cual == 'jamon' else [150, 32, 6]) * osc; R[..., 3] = np.clip(T, 0, 1) * 255
+    Image.fromarray(R).resize((330, 330) if cual == 'jamon' else (260, 260), Image.LANCZOS).save(pro + ('/img/ui/sello.webp' if cual == 'jamon' else '/img/ui/sello_chorizo.webp'), quality=84, method=6)
 
 
 # El movimiento: (cuadro, altura sobre la tarjeta, desplazamiento, ladeo en grados). Con altura None, el canto de la goma apoya en el papel.
@@ -78,6 +80,6 @@ def tira(dir_, pro):
 
 if __name__ == '__main__':
     o, *r = sys.argv[1:]
-    if o == 'huella': huella(r[0])
+    if o == 'huella': huella(*r)
     elif o == 'tampon': tampon(r[0], int(r[1]), int(r[2]), int(r[3]))
     else: tira(r[0], r[1])

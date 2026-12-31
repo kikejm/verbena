@@ -27,7 +27,7 @@
   /* ---- hojas de imágenes: la mediana siempre en memoria; la grande, solo cuando se ve de cerca ---- */
   const img = src => { const i = new Image(); i.decoding = 'async'; i.src = src; i.ok = false; i.done = new Promise(r => { i.onload = () => { i.ok = true; r(); }; i.onerror = r; }); return i; };
   const NAMES = [...Object.keys(ART.cast), ...Object.keys(ART.acc), 'piezas'], half = {}, full = new Map();
-  const load = () => Promise.all(NAMES.map(n => (half[n] = half[n] || img(`img/cast/${n}-m.webp`)).done));
+  const load = (paso = () => {}) => Promise.all(NAMES.map(n => (half[n] = half[n] || img(`img/cast/${n}-m.webp`)).done.then(() => paso(NAMES.length))));
   function sheet(n, px) {
     if (px > 1.75 || full.has(n)) { let f = full.get(n); if (f) { full.delete(n); full.set(n, f); } else if (px > 1.75) { f = img(`img/cast/${n}.webp`); full.set(n, f); if (full.size > 9) full.delete(full.keys().next().value); } if (f && f.ok && px > 1.2) return [f, 1]; }
     const m = half[n]; return m && m.ok ? [m, 0.5] : null;
@@ -184,8 +184,9 @@
     if (ex) c.style.margin = `calc(var(--mt,0px) - ${et}px) calc(var(--mx,0px) - ${ex}px) var(--mb,0px)`;
     if (!CAST[id]) id = 'churri'; if (!ACC[acc]) acc = 'nada'; c.actor = new Actor(id, acc, move); c.opt = opt; c.dim = [w, h, d, ex, et]; c.age = 0; c.antes = 0; live.add(c); ojo && ojo.observe(c); return c;
   }
-  function paint(c, dt) {
-    const g = c.getContext('2d'), [w, h, d, ex, et] = c.dim, a = c.actor; a.step(dt); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w + ex * 2, h + et); g.translate(ex, et);
+  function paint(c, dt) { c.actor.step(dt); pinta(c, c.getContext('2d')); }
+  function pinta(c, g) {
+    const [w, h, d, ex, et] = c.dim, a = c.actor; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w + ex * 2, h + et); g.translate(ex, et);
     if (c.opt.bust) { const C = CAST[a.id], s = w / 122; g.translate(w / 2, h / 2 + (-C.face.y - 2) * s); g.scale(s, s); draw(g, a.id, a.acc, { ...a.q, hop: a.q.hop * 0.16, lean: a.q.lean * 0.6 }); }
     else { if (c.opt.shadow !== false) { const s = Math.min(w / 210, h / 262); const k = s * (1 - a.q.hop / 160); g.save(); g.translate(w / 2 + 3 * s, h - h * 0.045); g.scale(1, 0.17); const r = g.createRadialGradient(0, 0, 4 * k, 0, 0, 66 * k); r.addColorStop(0, 'rgba(40,4,30,.5)'); r.addColorStop(0.55, 'rgba(40,4,30,.24)'); r.addColorStop(1, 'rgba(40,4,30,0)'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 66 * k, 0, TAU); g.fill(); g.restore(); } a.draw(g, w, h); }
   }
@@ -197,5 +198,12 @@
       if (c.fuera) continue; paint(c, calm ? (c.done ? 0 : 1) : dt); c.done = 1;
     }
   }
-  VB.cast = { CAST, IDS, ACC, ACCS: Object.keys(ACC), Actor, avatar, draw, load, start: () => { VB.ritmo.pon(n => loop(n, false), 1); VB.ritmo.pon(n => loop(n, true), 2); }, INK };
+  /* Deja calculados todos los giros de quienes salen en una pantalla, para que no den tirones al empezar a moverse. */
+  async function templa(raiz, fin, paso = () => {}) {
+    const L = [...raiz.querySelectorAll('canvas.av')], v = document.createElement('canvas'), g = v.getContext('2d'), G = VB.giro, N = G.PASO * 8, cuadro = () => Promise.race([new Promise(requestAnimationFrame), VB.wait(120)]), queda = () => performance.now() < fin;
+    const de = (c, j) => { const a = c.actor, q = a.q; a.q = { ...REST, yaw: (j + 0.5) * 6 / G.PASO - 24 }; if (v.width !== c.width || v.height !== c.height) { v.width = c.width; v.height = c.height; } try { pinta(c, g); } finally { a.q = q; } };
+    do { L.forEach(c => de(c, 0)); await cuadro(); } while (queda() && (G.falta() || [...full.values()].some(i => !i.ok && !i.complete)));
+    G.libre = true; try { let t = performance.now(), n = 0; for (const c of L) for (let j = 0; j < N && queda(); j++) { de(c, j); paso(++n / (L.length * N)); if (performance.now() - t > 9) { await cuadro(); t = performance.now(); } } } finally { G.libre = false; v.width = v.height = 1; }
+  }
+  VB.cast = { templa, CAST, IDS, ACC, ACCS: Object.keys(ACC), Actor, avatar, draw, load, start: () => { VB.ritmo.pon(n => loop(n, false), 1); VB.ritmo.pon(n => loop(n, true), 2); }, INK };
 }

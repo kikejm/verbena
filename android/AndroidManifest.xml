@@ -38,6 +38,15 @@
             </intent-filter>
         </activity>
         <receiver android:name=".Instalado" android:exported="false" />
+        <!-- Recordatorio del reto del día. Las alarmas se pierden al apagar el móvil o al actualizar la app: se vuelven a poner. -->
+        <receiver android:name=".Reto" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
         <service android:name=".Aviso" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

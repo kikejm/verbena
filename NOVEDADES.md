@@ -1,7 +1,10 @@
 # Novedades
 
-## 27
+## 29
 Página de entrada nueva, con el juego a un toque. En Ajustes, qué datos guarda el juego. Todo preparado para las partidas en línea con servidor propio. Y si tu móvil está en otro idioma, el juego ya no se pasa al español la segunda vez que lo abres.
+
+## 28
+Al abrir el juego, una pantalla de carga lo deja todo listo para que vaya fluido. El reto del día tiene su calendario en la portada, con tu racha. El fondo del menú es el pueblo por el que vas; elige otro en tu perfil. Y el chorizo del camino estrena sello en la tarjeta.
 
 ## 26
 Banderines tiene reglas nuevas. Solo marca azulejos quien dice primero una palabra; repetirla da la mitad de puntos. El azulejo es de quien más marcas lleva y con tres se cierra, con un filete dorado. Con más de dos jugadores se juega en dos bandos, y si sois impares un personaje completa el que falta.

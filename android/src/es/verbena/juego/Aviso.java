@@ -21,7 +21,7 @@ public class Aviso extends JobService {
     static final int TAREA = 41;
     /** Cada tres horas; Android lo espacia si el juego se abre poco. */
     private static final long CADA = 3 * 3600000L;
-    private static final String CANAL = "novedades";
+    static final String CANAL = "novedades";
     /** La app está a la vista: ya avisa ella. */
     static volatile boolean delante;
 
@@ -41,6 +41,12 @@ public class Aviso extends JobService {
         if (s == null) return;
         if (!activo(c)) s.cancel(TAREA);
         else if (s.getPendingJob(TAREA) == null) s.schedule(new JobInfo.Builder(TAREA, new ComponentName(c, Aviso.class)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(CADA).setPersisted(true).build());
+    }
+
+    /** Un solo canal para todos los avisos: también en los ajustes de Android es todo o nada. */
+    @android.annotation.TargetApi(26)
+    static void canal(Context c, NotificationManager m) {
+        m.createNotificationChannel(new NotificationChannel(CANAL, c.getSharedPreferences("novedades", 0).getString("canal", "Notificaciones"), NotificationManager.IMPORTANCE_DEFAULT));
     }
 
     static void retira(Context c) {
@@ -80,7 +86,7 @@ public class Aviso extends JobService {
         SharedPreferences p = c.getSharedPreferences("novedades", 0);
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            m.createNotificationChannel(new NotificationChannel(CANAL, p.getString("canal", "Versiones nuevas"), NotificationManager.IMPORTANCE_DEFAULT));
+            canal(c, m);
             b = new Notification.Builder(c, CANAL);
         } else b = new Notification.Builder(c);
         String texto = p.getString("texto", "Toca para actualizar."), notas = p.getBoolean("en_es", true) ? n.optString("notas", "") : "";

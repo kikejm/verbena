@@ -39,7 +39,7 @@ void main(){vec2 q=c.xy+v*c.zw;float x,y;vec4 A=ve(q,a,g.x,x),B=ve(q,b,g.y,y);x*
     const clave = n + '|' + k + '|' + (kh === 1 ? 'g' : 'm') + j; let c = listas.get(clave); if (c) { listas.delete(clave); listas.set(clave, c); return c; }
     if (mal) return null; if (golpe !== VB.ritmo.golpe) { golpe = VB.ritmo.golpe; hechas = 0; }
     /* pocas por cuadro, para no dar tirones: mientras tanto vale la vecina */
-    if (hechas >= POR_GOLPE) for (const d of [1, -1, 2, -2]) { c = listas.get(clave.slice(0, clave.length - String(j).length) + (j + d)); if (c) return c; }
+    if (hechas >= POR_GOLPE && !VB.giro.libre) for (const d of [1, -1, 2, -2]) { c = listas.get(clave.slice(0, clave.length - String(j).length) + (j + d)); if (c) return c; }
     const D = honda(n); if (!D) return null; if (!gl) arranca(); if (!gl) return null;
     const w = Math.max(2, Math.round(A.w / 3 * k)), h = Math.max(2, Math.round(A.h / 3 * k)), i = Math.min(7, Math.floor(j / PASO)), t = j / PASO - i;
     hechas++; if (MAPA) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } } else if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
@@ -49,5 +49,5 @@ void main(){vec2 q=c.xy+v*c.zw;float x,y;vec4 A=ve(q,a,g.x,x),B=ve(q,b,g.y,y);x*
     while (px > TOPE && listas.size > 4) { const [q, o] = listas.entries().next().value; px -= o.width * o.height; tira(o); listas.delete(q); } return c;
   }
   const tira = o => { if (o.close) o.close(); else o.width = o.height = 0; };
-  VB.giro = { PASO, vista, honda, get estado() { return { vistas: listas.size, megas: Math.round(px * 4 / 1e5) / 10, mal }; }, suelta() { for (const c of listas.values()) tira(c); listas.clear(); px = 0; } };
+  VB.giro = { PASO, vista, honda, /* durante la carga se calculan todas seguidas */ libre: false, falta: () => [...hondas.values()].some(i => !i.ok && !i.complete), get estado() { return { vistas: listas.size, megas: Math.round(px * 4 / 1e5) / 10, mal }; }, suelta() { for (const c of listas.values()) tira(c); listas.clear(); px = 0; } };
 }

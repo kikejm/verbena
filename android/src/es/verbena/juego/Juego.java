@@ -50,11 +50,22 @@ public class Juego extends Activity {
             p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             w.setAttributes(p);
         }
-        if (b == null) invitado(getIntent());
+        if (b == null) {
+            invitado(getIntent());
+            alReto(getIntent());
+        }
         monta();
         if (b == null && getIntent().getBooleanExtra("actualiza", false)) nov.actualizaYa();
         else nov.busca(false);
         Aviso.programa(this);
+        Reto.programa(this);
+    }
+
+    /** Se ha abierto tocando el recordatorio del reto del día. */
+    private volatile boolean reto;
+
+    private void alReto(Intent i) {
+        if (i.getBooleanExtra("reto", false) && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) reto = true;
     }
 
     /** Código de la sala a la que invita el enlace con el que se ha abierto el juego. */
@@ -73,6 +84,8 @@ public class Juego extends Activity {
         super.onNewIntent(i);
         invitado(i);
         if (!sala.isEmpty()) js("window.VB&&VB.screens&&VB.screens.invitacion&&VB.screens.invitacion()");
+        alReto(i);
+        if (reto) js("window.VB&&VB.app&&VB.app.alReto&&VB.app.alReto()");
         if (i.getBooleanExtra("actualiza", false)) nov.actualizaYa();
     }
 
@@ -84,6 +97,7 @@ public class Juego extends Activity {
 
     private void avisos() {
         Aviso.programa(this);
+        Reto.programa(this);
         js("window.VB&&VB.app&&VB.app.aviso('avisos')");
     }
 
@@ -175,6 +189,7 @@ public class Juego extends Activity {
         }
         Aviso.delante = true;
         Aviso.retira(this);
+        Reto.abierto(this);
         if (volver) {
             volver = false;
             avisos();
@@ -320,7 +335,7 @@ public class Juego extends Activity {
             nov.aplica();
         }
 
-        /** Notificación de versión nueva: «si», «no» (apagada en el juego) o «falta» (Android no la deja pasar). */
+        /** Notificaciones, todas o ninguna: «si», «no» (apagada en el juego) o «falta» (Android no la deja pasar). */
         @JavascriptInterface
         public String avisosEstado() {
             if (!getSharedPreferences("novedades", 0).getBoolean("avisar", true)) return "no";
@@ -344,6 +359,28 @@ public class Juego extends Activity {
                     else pidePermiso(p);
                 }
             });
+        }
+
+        /** Último día jugado, racha y textos en el idioma del juego. Con el de hoy hecho, el aviso que hubiera se quita. */
+        @JavascriptInterface
+        public void retoDatos(String json) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json), t = o.getJSONObject("textos");
+                SharedPreferences.Editor e = getSharedPreferences("reto", 0).edit().putString("jugado", o.getString("jugado")).putInt("racha", o.getInt("racha"));
+                for (String k : new String[]{"manana", "noche", "racha"}) e.putString("t_" + k, t.getJSONArray(k).getString(0)).putString("x_" + k, t.getJSONArray(k).getString(1));
+                e.apply();
+                Reto.retira(Juego.this);
+            } catch (org.json.JSONException e) {
+                android.util.Log.w("Verbena", "reto", e);
+            }
+        }
+
+        /** Se ha entrado tocando el recordatorio; se contesta una sola vez. */
+        @JavascriptInterface
+        public boolean retoPendiente() {
+            boolean r = reto;
+            reto = false;
+            return r;
         }
 
         @JavascriptInterface

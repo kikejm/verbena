@@ -39,9 +39,12 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 - Pantallas y recuento: `js/screens.js` (el cordel de los banderines, `js/cordel.js`). Ronda: `js/round.js`. Tablero: `js/boardview.js`.
 - Chorizos del camino (mitad de las palabras de un nivel): `prepara` y `juega` en `js/camino.js`; la marca de la barra, en `recount` de `js/screens.js`.
 - Bromas (en el código, trampas): `js/trampas.js`. Los niveles con bromas llevan un asterisco en `ZONAS`, en `js/camino.js`; el primero (`BROMA`) las presenta y las abre contra la peña.
-- Jamones del camino, uno por nivel: `S.j` en `js/camino.js`; el sello de la tarjeta, `estampa`.
+- Jamones del camino, uno por nivel: `S.j` en `js/camino.js`; los sellos de la tarjeta (jamón y chorizo), `estampa`.
 - Potenciadores, piñatas y regalo diario: `js/ayudas.js` (`TIPO`, qué hace cada uno y cuáles son ventajas de antes de empezar, `antes`; `PINATA`, probabilidades; `CAL`, los 28 regalos; `EN`, el nivel del camino en el que se abre cada uno; `clase`, su lección; `NIVELES`, niveles con piñata). No entran en el reto, las salas ni al pasar el móvil.
+- Recordatorio del reto del día: horas y reglas en `android/src/es/verbena/juego/Turno.java`; textos y permiso, en `js/app.js`. Lo pone el propio Android, así que solo llega con un APK nuevo; en el navegador y en iPhone haría falta un servidor de avisos.
 - Modos que se abren en el camino: `m` de cada pueblo en `ZONAS`, en `js/camino.js`. Limitan los niveles y la fiesta contra la peña; en salas y al pasar el móvil están todos.
+- Pantalla de carga: `js/carga.js` y `#boot` en `css/app.css`. Tapa la portada mientras se calculan los giros de los personajes (`templa` en `js/cast.js`) y se ajusta la definición (`juzga` en `js/ritmo.js`). Lo que deba salir solo al abrir el juego espera a `VB.carga.abierta`.
+- Fondo del menú: `js/fondo.js`. Saca los pueblos de `ZONAS`; al añadir uno, `node tools/miniaturas.js clave` hace su miniatura en `img/fondos`.
 - Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música: `js/musica.js`. Sonidos y mezcla: `js/audio.js`. Reloj y consumo: `js/ritmo.js`.
 - Salas entre móviles: `js/sala.js`. Van cifradas por servidores MQTT públicos y gratuitos (lista al principio del fichero). No tienen garantía de servicio: si el juego crece, pon uno propio en esa lista.
 - Textos: el español está en el propio código, dentro de `di('…')`, y hace de clave. Las traducciones, en `tools/textos.txt`; tras tocarlas, `python3 tools/textos.py`. Si cambias una frase en español, cámbiala también ahí.
@@ -60,7 +63,7 @@ Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow sci
 - `premios.py`, `tarjetas.py`: las medallas, los dibujos y los fondos de los logros, cada nivel de su material (bronce, plata, oro, diamante, platino, rubí y uranio). El fondo del uranio se dibuja en vivo: `js/uranio.js`.
 - `pista.py`: el azulejo de la pista en cada idioma y su pestaña de madera (letra Abril Fatface, licencia OFL).
 - `corona.py`: pantalla final (columnas, números del puesto) y las siete coronas.
-- `sello.py`: el tampón y la huella del sello «pata negra».
+- `sello.py`: el tampón y las huellas de los sellos «pata negra» y chorizo.
 - `ayudas.py`, `todo_ayudas.sh`: potenciadores y piñatas.
 - `iconos.js`: iconos de la app.
 

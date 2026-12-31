@@ -29,12 +29,15 @@
     const [pin, ...ids] = PREMIOS[zonas()[z].k];
     return h('div.premios-e', {}, ids.map(id => { const [t, k] = id.split(':'), ya = P.tengo(t, k); return h('button' + (ya ? '.ya' : ''), { type: 'button', 'aria-label': P.nombre(t, k), onclick: U.tap(() => U.toast(P.nombre(t, k))) }, P.vista(t, k, 46, VB.screens.me)); }), h('button', { type: 'button', 'aria-label': di(VB.ayudas.PINATA[pin].t), onclick: U.tap(() => U.toast(di(VB.ayudas.PINATA[pin].t))) }, VB.ayudas.img('p_' + pin)));
   }
-  function entra() {
+  /* Se entra desde la portada o desde «Sin conexión»: la flecha vuelve a donde se vino. */
+  let salida = null;
+  function entra(desde) {
+    if (typeof desde === 'function') salida = desde;
     const { fija, top } = VB.screens.piezas, n = VB.camino.abiertas().length, libre = guardada('libre');
     const nivel = (z, i) => { const ok = hecho(z, i), ab = abierto(z, i), p = guardada(clave(z, i)); return h('button.nv' + (ok ? '.ok' : '') + (p ? '.medio' : '') + (ab ? '' : '.no'), { type: 'button', disabled: !ab, 'aria-label': di('Nivel {0}', i + 1) + (ok ? '. ' + di('Superado') : p ? '. ' + di('A medias') : ''), onclick: U.tap(() => abre(z, i)) }, ab ? h('b', {}, i + 1) : h('img', { src: 'img/logros/lg_candado.webp', alt: '' }), p ? h('small', {}, `${llevo(p)}/${p.meta.length}`) : null); };
     const pueblo = (z, k) => h('section.pueblo-e', {}, h('div.cab', {}, miniatura(z.k), h('div', {}, h('h2', {}, di(z.n)), h('small', {}, superados(k) === POR ? di('Completado') : di('{0} de {1} niveles', superados(k), POR)))), h('div.nvs', {}, Array.from({ length: POR }, (_, i) => nivel(k, i))), premio(k));
     const L = zonas().slice(0, n).map(pueblo);
-    return U.show(() => fija('setup.entreno', top(di('Entrenamiento'), VB.screens.sinConexion), [
+    return U.show(() => fija('setup.entreno', top(di('Entrenamiento'), salida || VB.screens.home), [
       h('button.opcion.libre', { type: 'button', onclick: U.tap(() => (libre ? aMedias('libre', libre) : prepara())) }, h('img', { src: 'img/logros/lg_unicas.webp', alt: '', draggable: 'false' }), h('span', {}, h('b', {}, di('Nivel personalizado')), h('small', {}, libre ? di('A medias: {0} de {1} palabras', llevo(libre), libre.meta.length) : di('Tú eliges el tablero')))),
       L, n < zonas().length ? h('p.small.claro', {}, di('Hay más pueblos según avanzas en el camino.')) : null], null), { scene: 'home' }).then(el => {
       /* se abre por el primer pueblo que quede por completar */
@@ -47,7 +50,7 @@
   function aMedias(id, p) {
     const { fija, top } = VB.screens.piezas, mini = h('canvas.mini'), n = llevo(p), lleno = h('i', { style: { transform: `scaleX(${n / p.meta.length})` } }); let mv = null; const sal = f => () => { if (mv) mv.kill(); f(); };
     const otra = () => { delete S.p[id]; guardaS(); if (p.z === undefined) prepara(); else deNivel(p.z, p.i); };
-    return U.show(() => fija('setup.calma', top(titulo(p), sal(entra)), [h('section.medias', {}, mini, h('p', {}, h('b', {}, n), ' ', di('de {0} palabras', p.meta.length)), h('div.barra', {}, lleno))], [U.ticket(di('Continuar'), sal(() => juega(id, p))), U.plain(di('Empezar de nuevo'), sal(otra))]), { scene: 'home' }).then(() => { mv = new VB.BoardView(mini, { bare: true }); mv.set(p.letras, false); });
+    return U.show(() => fija('setup.calma', top(titulo(p), sal(() => entra())), [h('section.medias', {}, mini, h('p', {}, h('b', {}, n), ' ', di('de {0} palabras', p.meta.length)), h('div.barra', {}, lleno))], [U.ticket(di('Continuar'), sal(() => juega(id, p))), U.plain(di('Empezar de nuevo'), sal(otra))]), { scene: 'home' }).then(() => { mv = new VB.BoardView(mini, { bare: true }); mv.set(p.letras, false); });
   }
   const titulo = p => (p.z === undefined ? di('Nivel personalizado') : di('Nivel {0}', p.i + 1));
 
@@ -60,7 +63,7 @@
   function prepara() {
     const { fija, top, tramos } = VB.screens.piezas, c = ajustes(), guarda = VB.screens.guarda, cuantas = h('div.cuantas'), pinta = () => { ajustes(); cuantas.replaceChildren(...tramos(di('Palabras por encontrar'), pasos(c), c.n, n => String(n), n => { c.n = n; guarda(); })); };
     pinta(); const cambia = k => v => { c[k] = v; pinta(); guarda(); };
-    return U.show(() => fija('setup.calma', top(di('Nivel personalizado'), entra), [h('section.partida', {}, h('label.lab', {}, di('Tamaño del tablero')), U.pick('tam', di('Tamaño del tablero'), [[16, '4×4'], [25, '5×5'], [36, '6×6']], c.size, cambia('size')), h('label.lab', {}, di('Letras por palabra')), U.pick('min', di('Letras por palabra'), [3, 4, 5].map(n => [n, di('{0} o más', n)]), c.min, cambia('min')), cuantas), h('div.peek', {}, C.avatar(VB.screens.me.char, VB.screens.me.acc, 120, 150, 'idle'))], U.ticket(di('Empezar'), libre)), { scene: 'home' });
+    return U.show(() => fija('setup.calma', top(di('Nivel personalizado'), () => entra()), [h('section.partida', {}, h('label.lab', {}, di('Tamaño del tablero')), U.pick('tam', di('Tamaño del tablero'), [[16, '4×4'], [25, '5×5'], [36, '6×6']], c.size, cambia('size')), h('label.lab', {}, di('Letras por palabra')), U.pick('min', di('Letras por palabra'), [3, 4, 5].map(n => [n, di('{0} o más', n)]), c.min, cambia('min')), cuantas), h('div.peek', {}, C.avatar(VB.screens.me.char, VB.screens.me.acc, 120, 150, 'idle'))], U.ticket(di('Empezar'), libre)), { scene: 'home' });
   }
   async function crea(seed, m, mas) {
     const lang = VB.idioma.cur; if (!(await VB.screens.piezas.dicc(lang))) return null; const b = VB.board.justo(seed === null ? (Math.random() * 1e9) | 0 : hash(`${seed}.${lang}`), m);
@@ -76,13 +79,23 @@
     const todas = VB.dict.solve(p.letras, VB.board.layout(p.letras.length).nb, false), words = new Map(p.meta.filter(w => todas.has(w)).map(w => [w, todas.get(w)])); p.meta = [...words.keys()];
     if (p.meta.every(w => p.hechas.includes(w))) return completo(id, p);
     const yo = paint([{ ...VB.screens.me, id: 'yo', kind: 'me' }])[0], zona = VB.camino.abiertas().includes(p.zona) ? p.zona : 'plaza'; let fuera = false;
-    await VB.round.play({ mode: 'plaza', seed: 1, dur: Infinity, me: yo, others: [], zona, opt: { puesto: { letters: p.letras, words, star: '' }, min: p.min }, onQuit: () => { fuera = true; entra(); }, calma: { hechas: p.hechas.slice(), guarda: L => { p.hechas = L; S.p[id] = p; guardaS(); }, faltan, fiesta } });
+    await VB.round.play({ mode: 'plaza', seed: 1, dur: Infinity, me: yo, others: [], zona, opt: { puesto: { letters: p.letras, words, star: '' }, min: p.min }, onQuit: () => { fuera = true; entra(); }, calma: { hechas: p.hechas.slice(), guarda: L => { p.hechas = L; S.p[id] = p; guardaS(); }, fiesta } });
     if (!fuera) return completo(id, p);
   }
-  /* En la pausa: cuántas quedan de cada largo. */
-  function faltan(field, log) {
-    const ya = new Set(log.map(x => x.w)), N = {}; for (const w of field.words.keys()) if (!ya.has(w)) N[w.length] = (N[w.length] || 0) + 1;
-    return h('div.faltan', {}, h('p', {}, di('Te faltan')), h('ul', {}, Object.keys(N).map(n => h('li', { style: { '--w': VB.tint(Number(n)), '--wi': n > 5 && n !== '7' ? '#fff' : 'var(--ink)' } }, h('b', {}, N[n]), h('small', {}, di('de {0} letras', n))))));
+  /* Debajo del tablero: un apartado por largo, con un hueco por cada palabra que hay que encontrar. Se rellenan por orden de hallazgo; las de más van aparte. */
+  function huecos(words) {
+    const el = h('div.huecos', { role: 'list', 'aria-label': di('Palabras encontradas') }), G = {};
+    const grupo = (k, titulo) => { const n = h('b'), caja = h('div'), e = h('div.grupo' + (k ? '' : '.de-mas'), { role: 'listitem' }, h('p', {}, h('span', {}, titulo), n), caja); el.append(e); return (G[k] = { e, n, caja, libres: [], van: 0, tot: 0 }); };
+    const largos = [...words.keys()].map(w => w.length);
+    for (const L of [...new Set(largos)].sort((a, b) => a - b)) { const g = grupo(L, di('{0} letras', L)); g.tot = largos.filter(x => x === L).length; for (let i = 0; i < g.tot; i++) { const c = h('span.hueco', { style: { '--l': L } }, '·'.repeat(L)); g.libres.push(c); g.caja.append(c); } g.n.textContent = `0/${g.tot}`; }
+    function pon(w, ahora) {
+      const meta = words.has(w), g = meta ? G[w.length] : G[0] || grupo(0, di('Extras')), c = h('span.word', { style: { '--w': VB.tint(w.length), '--wi': w.length > 5 && w.length !== 7 ? '#fff' : 'var(--ink)' } }, w);
+      if (meta) g.libres.shift().replaceWith(c); else g.caja.append(c);
+      g.van++; g.n.textContent = meta ? `${g.van}/${g.tot}` : String(g.van); g.e.classList.toggle('lleno', meta && g.van === g.tot);
+      /* la lista se corre hasta dejar a la vista la palabra recién puesta */
+      if (ahora) requestAnimationFrame(() => { const a = el.getBoundingClientRect(), b = c.getBoundingClientRect(), d = b.bottom > a.bottom ? b.bottom - a.bottom + 8 : b.top < a.top ? b.top - a.top - 8 : 0; if (d) el.scrollBy({ top: d / VB.z, behavior: VB.calm() ? 'auto' : 'smooth' }); });
+    }
+    return { el, pon };
   }
   function fiesta() {
     A.play('level', 3); A.buzz([30, 40, 60]); VB.fx.rain(70); VB.fx.text(di('¡Todas!'), innerWidth / 2, innerHeight * 0.4, { s: 64, c: '#ffd95e', life: 1.8 }); let sigue = true;
@@ -96,8 +109,8 @@
     guardaS(); if (premiado) { const [pin, ...ids] = premiado; ids.forEach(x => P.da(x)); if (VB.ayudas.IDS.some(VB.ayudas.abierto)) VB.ayudas.da(pin); }
     A.music('home', 2); const sigue = deZona && p.i + 1 < POR ? p.i + 1 : null;
     await U.show(() => fija('fin.calma', h('h1', {}, premiado ? di('¡Pueblo completado!') : di('¡Tablero completo!')), [h('div.peek', {}, C.avatar(me.char, me.acc, 170, 212, 'dance')), h('section.medias', {}, h('p', {}, h('b', {}, p.meta.length), ' ', di('palabras')), extra > 0 ? h('p.small', {}, di(extra === 1 ? 'Y {0} extra' : 'Y {0} extras', extra)) : null, h('p.small', {}, di('La más larga: {0}', larga)), deZona && !premiado && superados(p.z) < POR ? h('p.small', {}, di('{0} de {1} niveles', superados(p.z), POR)) : null)],
-      [sigue !== null ? U.ticket(di('Siguiente nivel'), () => abre(p.z, sigue)) : deZona ? U.ticket(di('Seguir'), entra) : U.ticket(di('Otro tablero'), libre), h('div.two', {}, deZona ? U.plain(di('Niveles'), entra) : U.plain(di('Cambiar ajustes'), prepara), U.plain(di('A la portada'), () => VB.screens.home()))]), { scene: 'plaza' });
+      [sigue !== null ? U.ticket(di('Siguiente nivel'), () => abre(p.z, sigue)) : deZona ? U.ticket(di('Seguir'), () => entra()) : U.ticket(di('Otro tablero'), libre), h('div.two', {}, deZona ? U.plain(di('Niveles'), () => entra()) : U.plain(di('Cambiar ajustes'), prepara), U.plain(di('A la portada'), () => VB.screens.home()))]), { scene: 'plaza' });
     if (premiado) { await wait(700); await P.entrega(); }
   }
-  VB.calma = { entra, resumen };
+  VB.calma = { entra, resumen, huecos, PREMIOS };
 }

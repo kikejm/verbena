@@ -5563,22 +5563,6 @@ ab {0}
 {0} o più
 {0} ou mais
 
-Te faltan
-Et falten
-Still to find
-Il te reste
-Dir fehlen
-Ti mancano
-Faltam-te
-
-de {0} letras
-de {0} lletres
-of {0} letters
-de {0} lettres
-mit {0} Buchstaben
-di {0} lettere
-de {0} letras
-
 Dejarla para luego
 Deixa-la per més tard
 Leave it for later
@@ -5850,3 +5834,11 @@ Confettis de grenades
 Granatapfelkonfetti
 Coriandoli di melagrane
 Confetes de romãs
+
+Extras
+Extres
+Extras
+Bonus
+Extras
+Extra
+Extras

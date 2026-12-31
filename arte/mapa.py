@@ -5,7 +5,7 @@ import plaza, json
 from plaza import *
 from vida import movil, todo
 ALTO = 1.8; W_ = 10.; S_ = W_ * ALTO; PIT = math.radians(52); SP, CP = math.sin(PIT), math.cos(PIT)
-DESV = [(.10, 0.), (.09, 1.6), (.11, 3.1), (.10, 4.4), (.12, .8), (.08, 2.4), (.10, 5.2), (.07, 1.1), (.09, 3.7)]
+DESV = [(.10, 0.), (.09, 1.6), (.11, 3.1), (.10, 4.4), (.12, .8), (.08, 2.4), (.10, 5.2), (.07, 1.1), (.09, 3.7), (.08, .5), (.10, 2.1), (.07, 4.8)]
 
 
 def curva(z, t): a, f = DESV[z - 1]; return .5 + .255 * math.sin(4 * math.pi * t) + a * math.sin(math.pi * t) ** 2 * math.sin(6 * math.pi * t + f)
@@ -23,6 +23,9 @@ ZON = {      # escala: el pueblo va a un tercio de su tamaño; con ella se ajust
     7: dict(escala=.4, sun=((-6, -5, 8), '#ffe8dc', 3.3, .05), fill=((8, -12, 9), '#c0d0ff', 420), sky=('#c0d0ff', '#ffe4e4', .7), win=(3., '#ffb347'), bulb=30, expo=-.05, g=('#eaf0fb', '#ffffff', '#cddaf2'), p=('#a8b0c8', '#d4daea', '#7f88a8')),
     8: dict(musgo='#7a8a48', escala=.4, sun=((-7, -5, 8), '#ffe2b8', 4.5, .04), fill=((8, -12, 9), '#ffd4c0', 480), sky=('#ffe4c8', '#d8e8f4', .8), win=(.1, '#ffb84a'), bulb=3, expo=-.05, g=('#b8a850', '#dcc878', '#7f8c3c'), p=('#d8b088', '#f4dcb8', '#946a48')),
     9: dict(escala=.4, sun=((-6, -5, 8), '#ffe0a8', 4.6, .04), fill=((8, -12, 9), '#ffc8b8', 480), sky=('#ffd8b0', '#f8e4d8', .8), win=(.6, '#ffb84a'), bulb=6, expo=-.08, g=('#d09858', '#e8bc7c', '#ac7438'), p=('#d0a090', '#f2d8c4', '#8c6058')),
+    10: dict(escala=.4, sun=((-6, -5, 9), '#fff4da', 4.8, .03), fill=((8, -12, 9), '#c0ecff', 500), sky=('#b8ecff', '#f8f0e0', .85), win=(.1, '#ffb84a'), bulb=4, expo=-.08, g=('#d8c4a4', '#eee0c8', '#bca484'), p=('#cc9880', '#f0d0ba', '#8a5c4c')),
+    11: dict(vista='ACES 2.0', mojado=.4, escala=.4, sun=((-6, -4, 7), '#ffc0a0', 2.0, .05), fill=((8, -12, 9), '#8a80e8', 480), sky=('#5a48a8', '#e08a98', .55), win=(3.4, '#ffb347'), bulb=36, expo=.25, g=('#6f8a54', '#94a868', '#4c6a4c'), p=('#c8a090', '#ecccb8', '#785058')),
+    12: dict(vista='ACES 2.0', mojado=.4, escala=.4, sun=((-6, -4, 9), '#b4c4ff', 1.9, .04), fill=((8, -12, 9), '#6a78e0', 420), sky=('#344498', '#8078c0', .55), win=(3.2, '#ffb347'), bulb=30, expo=.4, g=('#4a7068', '#6a9078', '#34545c'), p=('#c4a09c', '#ecd8cc', '#6c5468')),
 }
 
 
@@ -46,7 +49,7 @@ def senda(z):
         for j in range(n + 1): u = j / n * 2 - 1; V.append((p.x + q.x * u * k, p.y + q.y * u * k, .085 * (1 - abs(u) ** 5) - .01))
     for i in range(len(T) - 1):
         for j in range(n): a = i * (n + 1) + j; F.append((a + 1, a, a + n + 1, a + n + 2))
-    mesh('senda', V, F, m); s = Mat('bordillo', c[1], .8); s.set('Base Color', rnd_ramp(s, [(.0, c[0]), (.6, c[1]), (1., '#fff4e0' if z < 6 or z > 7 else '#d8b8c8')])); s.bump(s.noise(8, 5), .3, .02); r = proto(rock('piedra', .1, s, 2)); r.location.z = -60; rn = random.Random(z)
+    mesh('senda', V, F, m); s = Mat('bordillo', c[1], .8); s.set('Base Color', rnd_ramp(s, [(.0, c[0]), (.6, c[1]), (1., '#fff4e0' if z < 6 or 7 < z < 11 else '#d8b8c8')])); s.bump(s.noise(8, 5), .3, .02); r = proto(rock('piedra', .1, s, 2)); r.location.z = -60; rn = random.Random(z)
     for i in range(330):
         t = -.05 + 1.1 * i / 330; a, b = Vector(camino(z, t - .002)), Vector(camino(z, t + .002)); d = (b - a).normalized(); q = Vector((-d.y, d.x)); p = Vector(camino(z, t))
         for sg in (-1, 1): k = rn.uniform(.8, 1.25); link(r, (p.x + q.x * sg * (w + .03), p.y + q.y * sg * (w + .03), .03), (rn.uniform(0, 6),) * 3, k)
@@ -339,6 +342,106 @@ def z9(M):          # Sevilla: el Guadalquivir y Triana, la Torre del Oro, la Gi
     M.reparte(34, .34, M.mas); guirnalda(M, (.50, .075), (.95, .07), tipo='luz'); guirnalda(M, (.08, .53), (.50, .535), tipo='farol'); guirnalda(M, (.62, .70), (.95, .71), tipo='farol'); M.matas(700, ('#6a8a30', '#90aa44', '#c0cc70'), ('#ffffff', '#ff7a1a', '#f0405a')); confetti(240, ((-5, 5), (0, S_ / SP)))
 
 
+def luces_senda(M, w=24, c='#ffb45a'):
+    """De noche, un charco de luz tibia cada poco, para que el camino se lea."""
+    for i in range(9): x, y = camino(M.z, i / 8); area((x, y, 3.2), (x, y, 0), 1.6, w, c)
+
+
+def z10(M):         # El carnaval: la catedral de la cúpula dorada junto al mar, las casas de cierros, el tablado, las caretas y los papelillos
+    import andalucia as A, fiestas as F; A.rapido(); t = M.t; rn = M.rn; cv = [('#ffe08a', '#c89a40'), ('#ff9a8a', '#c85a50'), ('#9ad4f0', '#4a8ab0'), ('#fff6e6', '#d0b890'), ('#ffb8cc', '#c87a90'), ('#b8e8bc', '#5a9a68')]
+    M.agua([(.99, .175, 2.7, 2.7), (.0, .47, 2.5, 2.5), (1.0, .79, 2.6, 2.5)], '#1390c8', '#46d0e4')
+    for x, u, c, r in ((.88, .19, 'rojo', .7), (.93, .12, 'azul', -.8), (.10, .50, 'verde', .5), (.90, .81, 'ocre', -.7), (.09, .43, 'rojo', 1.2)): g = movil('corte', barca(t, c, c != 'verde'), (0, 0, .3), m='barca'); g.rotation_euler.z = r; g.location = (*pt(x, u), .02); g.scale = (.46,) * 3
+    bl = [proto(rock('bloque%d' % i, 1, A.pared('hormigon_m', '#c8b8a0', '#7a6a5a'), i, 2)) for i in range(2)]
+    for q in bl: q.location.z = -60
+    for (cx, cu, rx) in ((.99, .175, 2.75), (.0, .47, 2.55), (1.0, .79, 2.65)):                       # rompeolas en la orilla
+        c = pt(cx, cu)
+        for i in range(46): a = i / 46 * TAU + rn.uniform(-.05, .05); x, y = c[0] + math.cos(a) * rx * 1.06, c[1] + math.sin(a) * rx * 1.03; link(bl[i % 2], (x, y, .04), (rn.uniform(0, 6),) * 3, rn.uniform(.13, .26)) if M.dist(x, y) > .8 else 0
+    g = F.catedral_mar(t); M.pon(g, .17, .70, .27, 1.45, .1); g = F.tablado(t, 0, 0, 0); M.pon(g, .80, .435, .50, 1.1, -.12); g = F.careta(t, '#8a34d0', 2, 'antifaz'); g.location.z = .5; M.pon(aparte(lambda: (tube('sop', [(0, 0, 0), (0, 0, 1.2)], .07, t.iron, 4), box('pk', (0, 0, .12), (1.2, .7, .24), t.paint['azul'], .04))), .17, .30, .55, .6); q = M.oc[-1]; g = F.careta(t, '#8a34d0', 2, 'antifaz'); g.location = (q[0], q[1] - .06, .95); g.scale = (.78,) * 3; g.rotation_euler.x = -.5
+    def careta_suelo(x, u, c, sd, k):
+        base = aparte(lambda: box('pk', (0, 0, .12), (1.1, .7, .24), t.paint['azul'], .04)); M.pon(base, x, u, k, .55); q = M.oc[-1]; g = F.careta(t, c, sd); g.location = (q[0], q[1], .62); g.scale = (k * 1.25,) * 3; g.rotation_euler.x = -.45
+    careta_suelo(.86, .455 - .16, '#ff8a1a', 0, .52); careta_suelo(.15, .885, '#1fa862', 1, .55); careta_suelo(.84, .63, '#ff4a8a', 2, .50)
+    L = ((.15, .055, 2.6, 4.2), (.36, .025, 2.4, 3.4), (.13, .155, 2.6, 3.6), (.31, .125, 2.2, 3.4), (.13, .225, 2.2, 3.4), (.68, .565, 2.2, 3.4), (.13, .585, 2.4, 3.6), (.35, .555, 2.2, 3.4), (.33, .84, 2.2, 3.2), (.86, .955, 2.6, 4.2), (.63, .915, 2.2, 3.4), (.13, .965, 2.4, 3.6), (.34, .955, 2.0, 3.2), (.64, .245, 2.0, 3.0))
+    for i, (x, u, w, h) in enumerate(L):
+        if M.libre(*pt(x, u), .42): M.pon(F.casa_marina(t, 0, 0, w, 2.0, h, 0, *cv[i % 6], 2, 2, i % 3 == 0, True, i), x, u, .34, .72, rn.uniform(-.25, .25))
+    for x, u, c in ((.38, .335, 'azul'), (.40, .66, 'verde'), (.66, .735, 'rojo'), (.86, .69, 'azul'), (.84, .06, 'verde')): M.pon(t.stall(0, 0, 0, c), x, u, .38, .55) if M.libre(*pt(x, u), .35) else 0
+    cs = ['rojo', 'azul', 'ocre', 'verde', 'vino']; o = 0
+    for (cx, cu, rx) in ((.99, .175, 3.3), (.0, .47, 3.1), (1.0, .79, 3.2)):                          # sombrillas junto al agua
+        c = pt(cx, cu)
+        for a in np.linspace(0, TAU, 11, endpoint=False):
+            x, y = c[0] + math.cos(a) * rx, c[1] + math.sin(a) * rx
+            if abs(x) < 4.8 and M.libre(x, y, .24): g = sombrilla(t, cs[o % 5]); o += 1; g.location = (x, y, 0); g.scale = (.36,) * 3; M.oc.append((x, y, .3))
+    def palma(x, y): g = F.import_palmera(t, x, y, rn.randrange(9)); g.scale = (rn.uniform(.34, .42),) * 3
+    M.mas = palma
+    for x, u in ((.42, .43), (.70, .18), (.40, .765), (.70, .72), (.66, .12), (.36, .15)):
+        if M.libre(*pt(x, u), .2): A.farola_fernandina(t, *pt(x, u), .55); M.oc.append((*pt(x, u), .25))
+    M.reparte(20, .30, palma); guirnalda(M, (.50, .105), (.10, .115)); guirnalda(M, (.50, .30), (.95, .245), tipo='luz'); guirnalda(M, (.08, .36), (.48, .375)); guirnalda(M, (.52, .515), (.94, .50)); guirnalda(M, (.07, .755), (.47, .745), tipo='luz'); guirnalda(M, (.52, .885), (.93, .88)); M.rocas(8, ('#c8a880', '#e8d4b0')); M.matas(150, ('#8a9a4a', '#b8b860', '#d8cc80')); confetti(2600, ((-5.4, 5.4), (0, S_ / SP)))
+
+
+def z11(M):         # Las hogueras: las Torres, dos fallas, el cauce con su puente, la Ciudad de las Artes, los naranjales, las barracas y los arcos de luces
+    import andalucia as A, fiestas as F; A.rapido(); t = M.t; rn = M.rn
+    borde = rio(M, .545, 2.5, '#1a4a86', '#3a90b8', 11); bl = A.pared('blanco_p', '#f0ecf8', '#a8a0c0'); pasarela(M, .475, .615, bl, bl); X = np.linspace(-9, 9, 150)
+    for q in (-1, 1):
+        for lo in (0, 1): tube('muelle', [(x, borde(x, q), .05) for x in X if M.dist(x, borde(x, q)) > .6 and (x > curva(M.z, .545) * W_ - W_ / 2) == bool(lo)], .13, bl, 4)
+    g = F.hemisferic(t); g.location = (*pt(.155, .545), .06); g.scale = (.33,) * 3; M.oc.append((*pt(.155, .545), 1.3)); g = F.palau_arts(t); M.pon(g, .84, .635, .34, 1.35, -.1); g = F.museo(t, 8); M.pon(g, .10, .635, .30, .95, .05)
+    M.pon(F.torres_serranos(t), .17, .155, .40, 1.35, .06); M.pon(F.falla(t), .82, .325, .40, 1.05); M.pon(F.falla(t), .16, .84, .34, .95)
+    for tp, x, u, k in (('naranja', .84, .125, .52), ('petardo', .16, .345, .50), ('gato', .84, .785, .54)): M.pon(F.ninot(t, tp), x, u, k, .5)
+    def barraca():                                               # la casa de la huerta: blanca, con el tejado de paja muy empinado
+        pa = Mat('paja', '#c89a4a', .9); pa.bump(pa.noise(14, 5, .7, stretch=(6, 1, 1)), .8, .05); w, d, h, c = 1.1, 1.5, 1.2, 3.1
+        P = [box('muros', (0, 0, h / 2), (w * 2, d * 2, h), t.cal, .03), mesh('paja', [(-w - .16, -d - .12, h - .15), (w + .16, -d - .12, h - .15), (w + .16, d + .12, h - .15), (-w - .16, d + .12, h - .15), (0, -d - .12, c), (0, d + .12, c)], [(0, 4, 5, 3), (1, 2, 5, 4), (0, 1, 4), (2, 3, 5)], pa, False), plate('frente_b', [(-w + .1, h - .1), (w - .1, h - .1), (0, c - .35)], .06, t.cal, .01, 2, -d - .13), box('puerta_b', (0, -d - .02, .48), (.6, .08, .95), t.paint['azul'], .02), tube('cruz_b', [(0, -d - .1, c), (0, -d - .1, c + .5)], .035, t.wood, 3), tube('cruz_b', [(-.16, -d - .1, c + .33), (.16, -d - .1, c + .33)], .035, t.wood, 3)]; return group('barraca', P)
+    for x, u, a in ((.85, .925, .2), (.38, .925, -.2), (.86, .22, .15)): M.pon(barraca(), x, u, .36, .75, a)
+    cv = [('#ffd890', '#c08a40'), ('#ff9a8a', '#c85a50'), ('#ffb08a', '#c06a4a'), ('#fff0dc', '#c8a888'), ('#ffc8b8', '#c88070')]
+    for i, (x, u, w, h) in enumerate(((.14, .045, 2.6, 4.2), (.36, .03, 2.2, 3.4), (.85, .045, 2.6, 3.8), (.14, .265, 2.4, 4.2), (.37, .255, 2.2, 3.4), (.83, .43, 2.4, 3.8), (.60, .435, 2.2, 3.4), (.14, .43, 2.4, 3.8), (.86, .715, 2.4, 4.0), (.15, .73, 2.4, 3.8), (.14, .955, 2.4, 3.8))):
+        if M.libre(*pt(x, u), .3): M.pon(F.casa_marina(t, 0, 0, w, 2.0, h, 0, *cv[i % 5], 2, 2, False, True, i), x, u, .36, .85, rn.uniform(-.2, .2))
+    for cx, cu in ((.62, .855), (.64, .175)):                     # naranjal en hileras
+        for i in range(3):
+            for j in range(4):
+                x, y = pt(cx + (j - 1.5) * .07, cu + (i - 1) * .024)
+                if M.libre(x, y, .24): M.arbol(x, y, .40, n=300); M.oc.append((x, y, .28))
+    M.mas = lambda x, y: M.arbol(x, y, rn.uniform(.40, .50), n=340)
+    M.reparte(20, .34, M.mas); guirnalda(M, (.50, .09), (.95, .085), tipo='luz', n=14); guirnalda(M, (.07, .30), (.49, .305), tipo='farol'); guirnalda(M, (.52, .385), (.95, .38), tipo='luz', n=14); guirnalda(M, (.06, .69), (.47, .69), tipo='luz', n=14); guirnalda(M, (.52, .755), (.95, .75), tipo='farol'); M.rocas(8); M.matas(620, ('#4a7a3a', '#7aa04a', '#a8c060'), ('#ffffff', '#ff7a1a', '#ff5a8a')); luces_senda(M); confetti(420, ((-5, 5), (0, S_ / SP)))
+    for x, u, w in ((.17, .115, 60), (.82, .285, 60), (.16, .80, 50), (.84, .60, 60), (.155, .50, 40)): p = pt(x, u); area((*p, 2.6), (p[0], p[1] + 1.4, .6), 1., w, '#ffc890')
+
+
+def z12(M):         # El palacio: el patio de la fuente de leones, el estanque largo, las torres rojas con su muralla, los jardines de surtidores y los cipreses
+    import andalucia as A, fiestas as F; A.rapido(); t = M.t; rn = M.rn; N = F.Nazari(t); ta = N.tapial = Mat('tapial', '#c46a44', .9); ta.set('Base Color', ta.mix(ta.ramp(ta.noise(1.2, 7, .68), [(.35, 0.), (.7, .8)]), '#c87048', '#e8a070')); ta.mugre('#6a2c20', .3, .6); ve = F.verde_cipres()
+    borde = rio(M, .485, 1.6, '#123a6a', '#2f80a8', 12); la = A.sillar('ladrillo_p', ('#c87a54', '#d88c64', '#e0a078'), '#7a4030', .3, .12); pasarela(M, .425, .545, la, la); ro = [proto(rock('ribera%d' % i, 1, A.pared('ribera', '#8a7a8a', '#4a4460'), i, 3)) for i in range(3)]
+    for q in ro: q.location.z = -60
+    orillas(M, borde, ro, 130, (.14, .28), 121)
+    ag = Mat('agua', '#1c5a8a', .05, coat=1.); ag.bump(ag.noise(5, 5), .3, .03); ag.set('Emission Color', '#2f80c0'); ag.set('Emission Strength', .12)
+    def patio():                                                 # el patio entero, a cielo abierto: cuatro alas, el templete y la fuente
+        P = [box('suelo_pt', (0, 0, .03), (7.6, 7.0, .06), N.marmol, .02)]
+        g = F.galeria(N, -3.6, 8, .9, 1.0); g.location = (0, 2.7, 0); P.append(g)
+        for q in (-1, 1): g = F.galeria(N, -2.7, 6, .9, 1.0); g.rotation_euler.z = -q * math.pi / 2; g.location = (q * 3.1, 0, 0); P.append(g)
+        for q in (-1, 1): P.append(mesh('acequia', [(-.12, q * 1.2, .075), (.12, q * 1.2, .075), (.12, q * 2.9, .075), (-.12, q * 2.9, .075)], [(0, 1, 2, 3) if q > 0 else (3, 2, 1, 0)], ag, False))
+        P.append(F.fuente_leones(N, 1.15)); return group('patio', P)
+    M.pon(patio(), .80, .305, .36, 1.75)
+    def alberca():                                               # el estanque de los arrayanes, con la torre al fondo
+        P = [box('solera_a', (0, 0, .03), (4.6, 6.4, .06), N.marmol, .02), mesh('agua_a', [(-1.1, -2.7, .09), (1.1, -2.7, .09), (1.1, 2.3, .09), (-1.1, 2.3, .09)], [(0, 1, 2, 3)], ag, False)] + [box('arrayan', (q * 1.55, -.2, .28), (.5, 5.0, .5), ve, .08) for q in (-1, 1)]
+        g = F.galeria(N, -2.25, 5, .9, 1.0); g.location = (0, 2.8, 0); P.append(g); g = F.torre_roja(N, 0, 5.2, 0, 3.4, 2.6, 5.4, True, 3); P.append(g); return group('alberca', P)
+    M.pon(alberca(), .18, .635, .36, 1.5)
+    for i, (x, u, w, h, n) in enumerate(((.13, .10, 2.4, 4.2, 2), (.34, .08, 1.7, 3.0, 1), (.13, .33, 2.0, 3.4, 1), (.85, .52, 2.4, 4.4, 2), (.86, .70, 1.8, 3.2, 1), (.14, .90, 2.6, 4.6, 2), (.37, .93, 1.7, 3.0, 1), (.87, .06, 1.8, 3.2, 1))):
+        if M.libre(*pt(x, u), .3): M.pon(F.torre_roja(N, 0, 0, 0, w, w * .9, h, True, n), x, u, .38, .85, rn.uniform(-.15, .15))
+    for x0, u0, x1, u1 in ((.17, .105, .31, .085), (.18, .905, .33, .935)):                         # lienzos de muralla entre torres
+        a, b = Vector((*pt(x0, u0), 0)), Vector((*pt(x1, u1), 0)); c = (a + b) / 2
+        if M.dist(*c.xy) > 1.0: g = F.torre_roja(N, c.x, c.y, 0, (b - a).length / .45, .8, 1.9, True, 0, math.atan2(b.y - a.y, b.x - a.x)); g.scale = (.45,) * 3
+    def jardin():                                                # la acequia de los surtidores cruzados
+        P = [box('borde_j', (0, 0, .05), (1.5, 6.2, .10), N.marmol, .02), mesh('agua_j', [(-.5, -2.9, .12), (.5, -2.9, .12), (.5, 2.9, .12), (-.5, 2.9, .12)], [(0, 1, 2, 3)], ag, False)] + [box('seto', (q * 1.35, 0, .3), (.6, 6.2, .55), ve, .1) for q in (-1, 1)]; w = Mat('aguaf', '#8ad8f8', .05, coat=1.); w.set('Emission Color', '#8ac8ff'); w.set('Emission Strength', .3)
+        for y in np.linspace(-2.6, 2.6, 9):
+            for q in (-1, 1): P.append(tube('surt_j', [(q * .7, y, .1), (q * .42, y, .85), (0, y, 1.0), (-q * .3, y, .14)], .03, w, 3))
+        rs = [Mat('rosa_j%d' % i, c, .5) for i, c in enumerate(('#ff5a8a', '#ffffff', '#ffb03a'))]
+        for i in range(70): q = rn.choice((-1, 1)); P.append(ball('flor_j', (q * rn.uniform(1.1, 1.6), rn.uniform(-3, 3), .6), .09, rs[i % 3], 2))
+        return group('jardin', P)
+    M.pon(jardin(), .83, .83, .40, 1.35, .12); M.pon(jardin(), .15, .215, .30, .95, 1.45)
+    ci = [F.junta(F.cipres(ve, t.wood, h, r_, i)) for i, (h, r_) in enumerate(((3., .36), (2.5, .32), (3.5, .38)))]
+    def cip(x, y): F.copia(ci[rn.randrange(3)], (x, y, 0), rn.uniform(0, 6), rn.uniform(.42, .56))
+    M.mas = cip; M.reparte(34, .24, cip); M.reparte(9, .34, lambda x, y: M.arbol(x, y, .42, n=300)); fa = [0]
+    def farolito(x, y): F.farol_nazari(N, x, y, 0, .62); area((x, y, 1.6), (x, y, 0), .5, 8, '#ffb45a')
+    for i in range(17):                                          # faroles de latón siguiendo el camino
+        u = .02 + i * .06; a, b = Vector(camino(12, u - .002)), Vector(camino(12, u + .002)); d = (b - a).normalized(); q = 1 if i % 2 else -1; p = Vector(camino(12, u)) + Vector((-d.y, d.x)) * q * .78; farolito(p.x, p.y) if not .40 < u < .57 else 0
+    guirnalda(M, (.50, .155), (.94, .15), tipo='farol'); guirnalda(M, (.52, .60), (.94, .60), tipo='farol'); guirnalda(M, (.06, .775), (.47, .78), tipo='farol'); M.rocas(10, ('#8a7a8a', '#b8a8b8')); M.matas(700, ('#2f6a5a', '#4a8a68', '#78a878'), ('#ffffff', '#ff8ab0', '#ffd08a')); luces_senda(M, 20)
+    for x, u, w in ((.80, .27, 50), (.18, .60, 40), (.13, .06, 40), (.14, .86, 40), (.85, .48, 40)): p = pt(x, u); area((*p, 1.6), (p[0], p[1] + 1.6, .8), .8, w, '#ff9a4a')
+
+
 # ---------------------------------------------------------------- lo que hay a los lados, para pantallas apaisadas
 LADO, SOLAPE = .28, .04          # cuánto se ve de más por cada lado y cuánto se funde con el centro, en anchos de mapa (igual que en js/pincel.js)
 def lados(M):
@@ -353,16 +456,21 @@ def lados(M):
         elif i in (4, 7) and z in (1, 2, 7): M.pon(t.stall(0, 0, 0, sh[i % 3]), x, u, .44, .7)
         elif z == 8 and abs(u - .52) < .12: continue          # ahí va el Tajo
         elif z == 9 and abs(u - .27) < .12: continue          # ahí va el río
+        elif z == 11 and abs(u - .545) < .12 or z == 12 and abs(u - .485) < .10: continue
+        elif z in (10, 11):
+            import fiestas as F; q = [('#ffe08a', '#c89a40'), ('#ff9a8a', '#c85a50'), ('#9ad4f0', '#4a8ab0') if z == 10 else ('#ffb08a', '#c06a4a'), ('#fff6e6', '#d0b890'), ('#ffb8cc', '#c87a90')][i % 5]; M.pon(F.casa_marina(t, 0, 0, 2.4, 2., 3.4 + .4 * (i % 3), 0, *q, 2, 2, z == 10 and i % 3 == 0, True, i), x, u, .36, .85)
+        elif z == 12:
+            import fiestas as F; N = F.Nazari(t) if not hasattr(M, 'N') else M.N; M.N = N; N.tapial = next((m for m in [getattr(N, 'tapial', None)] if m), None) or Mat('tapial_l', '#cc7a52', .9); M.pon(F.torre_roja(N, 0, 0, 0, 2.2, 2., 3.2 + .5 * (i % 3), True, 1 + i % 2), x, u, .38, .85)
         elif z == 8: M.casa(x, u, .38, base='blanco', sh=None, dcol='verde', **({} if i % 3 else dict(floors=1, h=2.2)))
         else: casa()
-    arb = getattr(M, 'mas', None) or (lambda x, y: M.arbol(x, y, rn.uniform(.38, .5), n=340, pot=z == 1, fruit=z != 6)); n = {1: 7, 2: 13, 3: 9, 4: 14, 5: 26, 6: 6, 7: 26, 8: 18, 9: 16}[z]; mt = {1: (170, ('#7a8a34', '#a4b04a', '#c8c86a')), 2: (420,), 3: (80, ('#8a9a4a', '#b8b860', '#d8cc80')), 4: (290, ('#b8822c', '#e0b048', '#ffe08a'), ('#f0243c', '#ff5a3a', '#ffffff')), 5: (310, ('#2f7a4a', '#58a058', '#94c870')), 6: (150, ('#3a3a80', '#5a5aa8', '#8a78c8'), ('#ff7ab0', '#ffd23f', '#9af0ff')), 7: None, 8: (330, ('#7a8a34', '#a4b04a', '#c8c86a'), ('#ffffff', '#ffd23f', '#f0405a')), 9: (200, ('#6a8a30', '#90aa44', '#c0cc70'), ('#ffffff', '#ff7a1a', '#f0405a'))}[z]
+    arb = getattr(M, 'mas', None) or (lambda x, y: M.arbol(x, y, rn.uniform(.38, .5), n=340, pot=z == 1, fruit=z != 6)); n = {1: 7, 2: 13, 3: 9, 4: 14, 5: 26, 6: 6, 7: 26, 8: 18, 9: 16, 10: 8, 11: 14, 12: 20}[z]; mt = {1: (170, ('#7a8a34', '#a4b04a', '#c8c86a')), 2: (420,), 3: (80, ('#8a9a4a', '#b8b860', '#d8cc80')), 4: (290, ('#b8822c', '#e0b048', '#ffe08a'), ('#f0243c', '#ff5a3a', '#ffffff')), 5: (310, ('#2f7a4a', '#58a058', '#94c870')), 6: (150, ('#3a3a80', '#5a5aa8', '#8a78c8'), ('#ff7ab0', '#ffd23f', '#9af0ff')), 7: None, 8: (330, ('#7a8a34', '#a4b04a', '#c8c86a'), ('#ffffff', '#ffd23f', '#f0405a')), 9: (200, ('#6a8a30', '#90aa44', '#c0cc70'), ('#ffffff', '#ff7a1a', '#f0405a')), 10: (60, ('#8a9a4a', '#b8b860', '#d8cc80')), 11: (190, ('#4a7a3a', '#7aa04a', '#a8c060'), ('#ffffff', '#ff7a1a', '#ff5a8a')), 12: (200, ('#2f6a5a', '#4a8a68', '#78a878'), ('#ffffff', '#ff8ab0', '#ffd08a'))}[z]
     for a, b in ((-8.6, -6.0), (5.75, 8.6)):
         M.xs = (a, b); M.reparte(n, .26 if z != 2 else .36, arb); M.rocas(5, ('#c8d0e4', '#ffffff') if z == 7 else ('#a89a8a', '#d8ccb8')); M.xs = (a, b + .35) if a < 0 else (a - .15, b)
         if mt: M.matas(*mt)
-        if z in (1, 6, 9): confetti(80 if z != 6 else 200, ((a, b + .9) if a < 0 else (a - .7, b), (0, S_ / SP)))
+        if z in (1, 6, 9, 10, 11): confetti(200 if z == 6 else 420 if z == 10 else 80, ((a, b + .9) if a < 0 else (a - .7, b), (0, S_ / SP)))
         if z == 3:
             for _ in range(3): M.reparte(1, .42, lambda x, y: (lambda g: (setattr(g, 'location', Vector((x, y, 0))), setattr(g, 'scale', (.42,) * 3)))(sombrilla(t, rn.choice(['rojo', 'azul', 'ocre']))))
-    if z == 6:
+    if z in (6, 11, 12):
         for x in (-6.8, 6.8):
             for i in range(5): area((x, S_ / SP * (i + .5) / 5, 3.2), (x, S_ / SP * (i + .5) / 5, 0), 1.6, 22, '#ffb45a')
 
@@ -378,6 +486,8 @@ def pinta_lados(M, out, W, H, md):
 if __name__ == '__main__':
     z, out, W, spp = int(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); import time; t0 = time.time(); md = ZON[z]; S = reset(spp); S.cycles.max_bounces = 5; R.seed(z)
     world(*md['sky']); l = D.lights.new('sol', 'SUN'); d, c, p, a = md['sun']; l.energy = p; l.color = lin(c)[:3]; l.angle = max(a, .06); o = D.objects.new('sol', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler(); f = md['fill']; area(Vector(f[0]) + Vector((0, 11, 0)), (0, 11, 0), 9, f[2], f[1])
-    M = Mapa(z); globals()['z%d' % z](M)
+    S.render.use_persistent_data = S.render.use_persistent_data and z < 10; M = Mapa(z); globals()['z%d' % z](M)
+    if z > 9 and sys.argv[5:] == ['lados']: lados_ = lados; lados = lambda M: (lados_(M), __import__('fiestas').cierra())
+    elif z > 9: __import__('fiestas').cierra()
     ca = D.cameras.new('cam'); ca.type = 'ORTHO'; ca.sensor_fit = 'VERTICAL'; ca.ortho_scale = S_; ca.clip_end = 200; o = D.objects.new('cam', ca); S.collection.objects.link(o); S.camera = o; cy = S_ / 2 / SP; o.rotation_euler = (math.pi / 2 - PIT, 0, 0); o.location = (0, cy - CP * 60, SP * 60)
     S.render.film_transparent = False; pinta_lados(M, out, W, round(W * ALTO), md) if sys.argv[5:] == ['lados'] else todo(out, W, round(W * ALTO), 360, md)

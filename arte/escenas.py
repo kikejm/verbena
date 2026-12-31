@@ -13,6 +13,9 @@ LUZ = {
     'nevada':  dict(mojado=.55, humedad=.0, bruma=('#c4d0ff', .006), sun=((-7, -5, 5), '#ffd8c8', 3.6, .05), fill=((8, -12, 7), '#b8ccff', 560), sky=('#a8b8f0', '#ffd8dc', .85), win=(3.5, '#ffb347'), bulb=40, expo=-.02),
     'ronda':   dict(bruma=('#cfe4f8', .004), sun=((-7, -6, 7.5), '#ffeac4', 5.4, .03), fill=((8, -12, 6), '#cfe0ff', 500), sky=('#bcdcff', '#fbeed8', .85), win=(.1, '#ffb84a'), bulb=3, expo=-.04),
     'sevilla': dict(vista='ACES 2.0', bruma=('#ffc8a0', .0035), mojado=.3, humedad=.05, sun=((-7, -5.5, 5.5), '#ffd49a', 6.0, .03), fill=((8, -13, 7), '#ffd0c0', 560), sky=('#ffc4a8', '#ffe0b8', .7), win=(.9, '#ffb84a'), bulb=10, expo=.02),
+    'carnaval': dict(bruma=('#c0e8fa', .0035), sun=((-7, -7, 9), '#fff4da', 5.6, .02), fill=((8, -12, 6), '#cfeaff', 520), sky=('#9cdcf8', '#fdf3e2', .95), win=(.1, '#ffb84a'), bulb=4, expo=-.05),
+    'hogueras': dict(estrellado=(('#4a2a8a', '#ff8a6a'), .9), vista='ACES 2.0', bruma=('#b0609a', .005), mojado=.7, colgados=.5, sun=((-7, -5, 7), '#ffb8a8', 1.5, .05), fill=((8, -13, 7), '#8a8cf0', 620), sky=('#4a40a8', '#e08aa0', .5), win=(3.2, '#ffb347'), bulb=45, expo=.25),
+    'palacio': dict(estrellado=(('#2a3a90', '#7a78d0'), .8), vista='ACES 2.0', bruma=('#5a70c0', .0045), sun=((-6, -7, 9), '#b4c4ff', 1.7, .04), fill=((7, -13, 7), '#6a78d8', 330), sky=('#30408f', '#7f78b8', .5), win=(4., '#ffb347'), bulb=30, expo=.35),
     'feria':   dict(estrellado=(('#2a1a7a', '#8a4ad0'), .8), vista='ACES 2.0', bruma=('#5a3a9a', .009), mojado=.8, colgados=.8, sun=((6, 4, 8), '#a08cff', .7, .03), fill=((-6, -13, 6), '#7a48d0', 420), sky=('#34207a', '#6a3a9a', .42), win=(5.5, '#ffb347'), bulb=70, expo=.42),
 }
 
@@ -169,8 +172,9 @@ def monte(f, m, y1=46):
         for i in range(nx): a = j * (nx + 1) + i; F.append((a, a + 1, a + nx + 2, a + nx + 1))
     return mesh('monte', V, F, m)
 def lejos(z, t, rn, out):
-    import andalucia
-    if z in andalucia.LEJOS: return andalucia.LEJOS[z](t, rn)
+    import andalucia, fiestas
+    for q in (andalucia, fiestas):
+        if z in q.LEJOS: return q.LEJOS[z](t, rn)
     H0 = lambda x, y: 4.4 * math.exp(-((x + 2.6) / 5.5) ** 2 - ((y - 27) / 8) ** 2) + 5.2 * math.exp(-((x - 7.5) / 7) ** 2 - ((y - 35) / 9) ** 2) + 5.0 * math.exp(-((x + 11) / 7) ** 2 - ((y - 32) / 9) ** 2) + .35 * noise.fractal(Vector((x * .3, y * .3, 0)), 1., 2., 4) + .5
     if z in ('huerto', 'molinos'):
         c = ('#5a9a34', '#86bc48', '#b4d868') if z == 'huerto' else ('#b8862c', '#dcb052', '#f6dc8c'); g = cesped(c); monte(H0, g); om = Mat('copa', c[0], .8); om.set('Base Color', rnd_ramp(om, [(.0, '#2f7a30'), (.6, '#4f9e3c'), (1., '#84c050')] if z == 'huerto' else [(.0, '#6f7a30'), (.6, '#93983c'), (1., '#b8a848')])); ol = ball('arbol', (0, 0, -60), 1, om, 3); displace(ol, lambda v: .22 * noise.noise(v * 2.3)); na = proto(ball('naranja', (0, 0, -60), .10, t.orange, 2))
@@ -209,8 +213,8 @@ def lejos(z, t, rn, out):
 
 
 if __name__ == '__main__':
-    z, capa, out, W, spp = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); md = LUZ[z]; S = reset(spp); S.cycles.max_bounces = 5; t0 = time.time(); S.render.use_persistent_data = z not in ('ronda', 'sevilla'); plaza.sky_and_sun(md) if hasattr(plaza, 'sky_and_sun') else sky_and_sun(md); t = Town(md); rn = random.Random(sum(map(ord, z)))
+    z, capa, out, W, spp = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); md = LUZ[z]; S = reset(spp); S.cycles.max_bounces = 5; t0 = time.time(); S.render.use_persistent_data = z not in ('ronda', 'sevilla', 'carnaval', 'hogueras', 'palacio'); plaza.sky_and_sun(md) if hasattr(plaza, 'sky_and_sun') else sky_and_sun(md); t = Town(md); rn = random.Random(sum(map(ord, z)))
     if capa == 'plaza':
-        import andalucia; (andalucia.CERCA.get(z) or globals()[z])(t, rn); ramaje(md, seed=md['ramaje'], zona=md.get('zona_r', ((-4.5, 5.0), (-11.5, -5.2)))) if md.get('ramaje') else 0; H = round(W * 1.75); camera(W, H, (0, 20, 2.15), (0, -14.0, 2.15), 45, (0, -(1.75 / 2 - HOR)))
+        import andalucia, fiestas; (andalucia.CERCA.get(z) or fiestas.CERCA.get(z) or globals()[z])(t, rn); ramaje(md, seed=md['ramaje'], zona=md.get('zona_r', ((-4.5, 5.0), (-11.5, -5.2)))) if md.get('ramaje') else 0; H = round(W * 1.75); camera(W, H, (0, 20, 2.15), (0, -14.0, 2.15), 45, (0, -(1.75 / 2 - HOR)))
     else: lejos(z, t, rn, out); H = round(W * .62); camera(W, H, (0, 20, 2.15), (0, -14.0, 2.15), 45, (0, .10)); bpy.context.scene.camera.data.clip_end = 300
     t1 = time.time(); todo(out, W, H, W // 3, md); print('HECHO', z, capa, 'modelo', round(t1 - t0), 'render', round(time.time() - t1), flush=True)

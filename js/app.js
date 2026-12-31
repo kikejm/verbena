@@ -33,7 +33,7 @@
   /* Android 13 pide permiso para notificar. Se pregunta una vez, ya jugada la primera partida y explicando para qué. */
   function invita() {
     textos(); recuerda(); const k = recuerdaApp ? 'avisoreto' : 'avisos'; if (!avisa || N.avisosEstado() !== 'falta' || VB.store.get(k, 0) || !VB.logros.stats.games) return;
-    setTimeout(() => { if (!document.querySelector('.home') || document.querySelector('.veil')) return; VB.store.set(k, 1); const s = VB.ui.sheet(di('¿Te avisamos?'), h('p', {}, recuerdaApp ? di('Por la mañana, del reto del día, y por la noche si aún no lo has jugado. También de las versiones nuevas.') : di('Cuando haya una versión nueva te llegará una notificación. Nada más.')), VB.ui.ticket(di('Sí, avísame'), () => { s.end(); N.avisar(true); }), VB.ui.plain(di('Ahora no'), () => s.end())); }, 1400);
+    VB.carga.abierta.then(() => setTimeout(() => { if (!document.querySelector('.home') || document.querySelector('.veil')) return; VB.store.set(k, 1); const s = VB.ui.sheet(di('¿Te avisamos?'), h('p', {}, recuerdaApp ? di('Por la mañana, del reto del día, y por la noche si aún no lo has jugado. También de las versiones nuevas.') : di('Cuando haya una versión nueva te llegará una notificación. Nada más.')), VB.ui.ticket(di('Sí, avísame'), () => { s.end(); N.avisar(true); }), VB.ui.plain(di('Ahora no'), () => s.end())); }, 1400));
   }
   /* Versión web instalada: el service worker descarga lo nuevo y espera permiso para entrar. */
   function busca(pedida) { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => (r ? r.update().then(() => { if (pedida && !r.installing && !r.waiting) aviso('al-dia'); }) : pedida && aviso('error'))).catch(() => pedida && aviso('error')); }

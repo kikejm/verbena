@@ -1,14 +1,18 @@
 package es.verbena.juego;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
+import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
@@ -408,6 +412,32 @@ public class Juego extends Activity {
             boolean r = reto;
             reto = false;
             return r;
+        }
+
+        /** «letra», «palabra», «larga», «fuerte» o un dibujo en milisegundos «vibra,calla,vibra…». El «no» está en el juego (Ajustes). */
+        @JavascriptInterface
+        public void vibra(String que) {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            AudioAttributes uso = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build();
+            if (que.indexOf(',') >= 0) {
+                String[] p = que.split(",");
+                long[] t = new long[p.length + 1];
+                for (int i = 0; i < p.length; i++) t[i + 1] = Long.parseLong(p[i]);
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(t, -1), uso);
+                else v.vibrate(t, -1, uso);
+                return;
+            }
+            boolean letra = que.equals("letra"), palabra = que.equals("palabra");
+            if (Build.VERSION.SDK_INT >= 29) {
+                // Efectos que cada fabricante afina para su motor: secos, sin zumbido.
+                int e = letra ? VibrationEffect.EFFECT_TICK : palabra ? VibrationEffect.EFFECT_CLICK : que.equals("larga") ? VibrationEffect.EFFECT_DOUBLE_CLICK : VibrationEffect.EFFECT_HEAVY_CLICK;
+                v.vibrate(VibrationEffect.createPredefined(e), uso);
+                return;
+            }
+            long ms = letra ? 14 : palabra ? 35 : 60;
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE), uso);
+            else v.vibrate(ms, uso);
         }
 
         @JavascriptInterface

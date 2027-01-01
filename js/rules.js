@@ -18,7 +18,7 @@
     puente: { name: 'El puente', sub: 'De orilla a orilla', unique: true, compas: true,
       how: ['Cada palabra deja piedra en sus azulejos.', 'Une las piedras de la orilla izquierda con la derecha y cruzas el puente: puntos extra.', 'El puente se vacía y a construir otro.'] },
     tranvia: { name: 'El tranvía', sub: 'Las filas no paran quietas', unique: true, compas: true,
-      how: ['Cada pocos segundos pasa el tranvía y mueve una fila un sitio.', 'La letra que sale por un lado entra por el otro.', 'La primera palabra después de cada tranvía vale el doble.'] },
+      how: ['Cada pocos segundos pasa el tranvía y mueve una fila. Solo te corta la palabra si pisa esa fila.', 'La letra que sale por un lado entra por el otro.', 'La primera palabra después de cada tranvía vale el doble.'] },
     caretas: { name: 'Las caretas', sub: 'Letras disfrazadas', unique: true, compas: true,
       how: ['Algunas letras llevan careta y no se pueden usar.', 'Forma palabras a su lado y se la quitas: un punto por careta.', 'Cuando todas dan la cara, se disfrazan otras.'] },
     fuego: { name: 'El fuego', sub: 'Que no se queme el tablero', unique: true, compas: true,

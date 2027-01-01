@@ -400,6 +400,18 @@ for k, c in dict(yema='#ffcf24', azul='#2a5be6', papel='#fff4e4', rojo='#ee2a3e'
 def lathe_y(c):
     m = Mat('esmalte', c, .2, coat=.7, coatr=.05, sss=.08, ssss=.03); m.set('Emission Color', c); m.set('Emission Strength', .14); o = lathe('r', [(.0, .10), (.20, .10), (.29, .085), (.335, .04), (.345, -.02), (.34, -.12), (.0, -.12)], m, 96, 90); o.rotation_euler = (math.pi / 2, 0, 0); return o
 
+def gota(s, R=.34, d=.70):
+    """Botón en gota que señala tu nivel en el camino: s=1 con la punta arriba, -1 abajo."""
+    k = .17; b = math.acos(R / d); O = [(R * math.cos(t), s * R * math.sin(t)) for t in np.linspace(math.pi / 2 + b, math.pi * 5 / 2 - b, 90)]
+    a, z = O[-1], O[0]; tip = lambda u: tuple((1 - u) ** 2 * p + 2 * u * (1 - u) * q + u * u * r for p, q, r in zip((a[0] * k, s * (d - (d - abs(a[1])) * k)), (0, s * d), (z[0] * k, s * (d - (d - abs(z[1])) * k))))
+    O += [tip(u) for u in np.linspace(0, 1, 16)]
+    def esmalte(n, c, e):
+        m = Mat(n, c, .2, coat=.7, coatr=.05, sss=.08, ssss=.03); m.set('Emission Color', c); m.set('Emission Strength', e); return m
+    o = to_mesh(plate('g', O[::s], .24, esmalte('esmalte', '#ffcf24', .14), .07, 9))
+    c = lathe('c', [(.0, .045), (.18, .045), (.238, .034), (.255, .0), (.0, -.02)], esmalte('loza', '#fff4e4', .12), 96, 60); c.rotation_euler = (math.pi / 2, 0, 0); c.location = (0, -.105, 0)
+    return [o, c]
+for k, s in (('arriba', 1), ('abajo', -1)): item('gota_' + k, (0, s * .17, .80, 1.16), 2.4, -16)(lambda s=s: gota(s))
+
 
 def placa(base, tinta, tinta2, punto):
     n = 1536; u = n / 3; im = Image.new('RGB', (n, n), base); d = ImageDraw.Draw(im); q = lambda a: a * u

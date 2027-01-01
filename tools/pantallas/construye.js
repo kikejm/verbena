@@ -14,7 +14,7 @@ function codigo() {
       for (const m of t.matchAll(/\bfija\('([\w.]+)'(?:, top\(di\('([^']+)')?/g)) pon(m[1] === 'setup' ? 'setup:' + m[2] : m[1]);
       for (const m of t.matchAll(/\bmenu\(di\('([^']+)'/g)) pon('menu:' + m[1]);
       for (const m of t.matchAll(/U\.sheet\(di\('([^']+)'/g)) pon(m[1] === 'Nivel {0}' ? 'hoja:nivel' : 'hoja:' + m[1]);
-      for (const m of t.matchAll(/div\.veil\.(\w+)/g)) pon(m[1]);
+      for (const m of t.matchAll(/div\.veil\.(\w+)/g)) if (m[1] !== 'generando') pon(m[1]);
     });
   } return S;
 }

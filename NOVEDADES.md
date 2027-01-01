@@ -1,7 +1,7 @@
 # Novedades
 
 ## 35
-La ficha de cada nivel tiene menos texto y un «?» que enseña el modo paso a paso, y ya no dice cuántas palabras pide el chorizo. En el camino, si te alejas de tu nivel, una gota te señala dónde está y te lleva de un toque. El tranvía ya no te corta las palabras (solo la que pise su fila) y pasa por detrás de lo que tiene delante. Vibración al unir letras y al crear palabras. En el entrenamiento cuentan todas las palabras del tablero.
+La ficha de cada nivel tiene menos texto: el icono del modo abre su explicación paso a paso, la duración va en una etiqueta con reloj, y ya no dice cuántas palabras pide el chorizo. En el camino, si te alejas de tu nivel, una gota te señala dónde está y te lleva de un toque. El tranvía ya no te corta las palabras (solo la que pise su fila) y pasa por detrás de lo que tiene delante. Vibración al unir letras y al crear palabras. En el entrenamiento cuentan todas las palabras del tablero.
 
 ## 34
 Los tableros de El puente siempre se pueden cruzar. Y si en una misma partida tocan la lección del modo y la de un potenciador, la segunda ya no te pide trazar otra palabra. En la portada, el reto del día y el entrenamiento dicen su nombre al entrar.

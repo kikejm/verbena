@@ -177,7 +177,9 @@
     const faroles = () => h('ol.goals', { 'aria-label': di('Metas') }, N.v.map((v, i) => h('li' + (i < f ? '.lit' : ''), {}, lamp(), h('b', {}, v))));
     /* El último paso del «?»: qué hace falta para cada farolillo y para el chorizo. */
     const meta = () => [faroles(), h('p.paso', {}, N.duelo ? di('Si ganas, los puntos deciden cuántos farolillos enciendes.') : N.k === 'pts' ? di('Puntos para cada farolillo.') : di('Palabras para cada farolillo.')), h('p.chori', {}, h('img', { src: 'img/ui/chorizo.webp', alt: '' }), di('Encuentra al menos la mitad de las palabras y te llevas un chorizo'))];
-    const s = U.sheet(di('Nivel {0}', n + 1), U.icon('help', di('Cómo se juega'), () => VB.demo.abre(N.mode, meta)), h('div.puesto', {}, N.duelo ? P.cara({ ...N.rival }, 84, 'happy') : emblem(N.mode), h('div', {}, h('h3', {}, lema(N)), h('p', {}, N.mode === 'plaza' ? `${N.dur} s · ${Math.sqrt(N.size)}×${Math.sqrt(N.size)}` : `${di(m.name)} · ${N.dur} s`))),
+    /* El icono del modo es el botón de su explicación. En un duelo, ahí va la cara del rival y el modo pasa al otro lado. */
+    const ayuda = h('button.modo-ayuda' + (N.duelo ? '.chico' : ''), { type: 'button', 'aria-label': `${di(m.name)}. ${di('Cómo se juega')}`, onclick: U.tap(() => VB.demo.abre(N.mode, meta)) }, emblem(N.mode), h('i', { 'aria-hidden': 'true' }, '?'));
+    const s = U.sheet(di('Nivel {0}', n + 1), h('div.puesto', {}, N.duelo ? P.cara({ ...N.rival }, 84, 'happy') : ayuda, h('div.que', {}, h('h3', {}, lema(N)), h('p.datos', {}, h('span.tiempo', {}, h('img', { src: 'img/ui/reloj.webp', alt: '' }), h('b', {}, `${N.dur} s`)), N.mode === 'plaza' ? h('span.talla', {}, `${Math.sqrt(N.size)}×${Math.sqrt(N.size)}`) : null)), N.duelo ? ayuda : null),
       faroles(),
       /* Lo ya ganado en el nivel se ve con sus sellos; el chorizo que falta, con lo que pide. */
       S.c[n] || S.j[n] ? h('div.ganados', {}, S.c[n] ? h('img.chico', { src: 'img/ui/sello_chorizo.webp', alt: di('Chorizo conseguido') }) : null, S.j[n] ? h('img', { src: 'img/ui/sello.webp', alt: di('Jamón conseguido') }) : null) : null,

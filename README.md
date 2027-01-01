@@ -35,7 +35,7 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 ## Dónde tocar
 - Vibración: `buzz` en `js/audio.js` (`letra`, `palabra`, `larga`); en la app la pone `vibra` de `Juego.java`, así que sus cambios solo llegan con un APK nuevo. iPhone no deja vibrar a una web.
 - Puntos, modos y rivales: `js/rules.js` (n letras valen n − 2; las únicas, por 2).
-- El «?» de la ficha de un nivel (el modo paso a paso, en un tablero que juega solo): `js/demo.js`; los textos de cada paso son los `how` de cada modo en `js/rules.js`.
+- La explicación de la ficha de un nivel, que se abre con el icono del modo (el modo paso a paso, en un tablero que juega solo): `js/demo.js`; los textos de cada paso son los `how` de cada modo en `js/rules.js`.
 - Entrenamiento (sin reloj ni puntos): `js/calma.js` (medidas de cada nivel en `medidas`, premios de cada pueblo en `PREMIOS`); el tablero con un número exacto de palabras, `justo` en `js/board.js`.
 - Banderines: marcas, cierre y bandos en `js/rules.js` (`claim`, `CIERRE`, `bandos`); quién va en cada bando y el refuerzo cuando son impares, en `gentio` de `js/screens.js`.
 - Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`).

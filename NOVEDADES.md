@@ -1,5 +1,8 @@
 # Novedades
 
+## 37
+Cinco niveles nuevos en todos los logros, por encima del uranio: magma, ópalo negro, tormenta, galaxia y traca final. Cada uno con su medalla, sus dibujos, su fondo en movimiento y su manera de estallar al subir. Si ya habías pasado del uranio, verás subir los que te tocan al acabar la próxima partida.
+
 ## 35
 La ficha de cada nivel tiene menos texto: el icono del modo abre su explicación paso a paso, la duración va en una etiqueta con reloj, y ya no dice cuántas palabras pide el chorizo. En el camino, si te alejas de tu nivel, una gota te señala dónde está y te lleva de un toque. El tranvía ya no te corta las palabras (solo la que pise su fila) y pasa por detrás de lo que tiene delante. Vibración al unir letras y al crear palabras. En el entrenamiento cuentan todas las palabras del tablero.
 

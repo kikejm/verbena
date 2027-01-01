@@ -1,4 +1,4 @@
-"""Medallas de los logros (bronce, plata, oro, diamante, platino, rubí y uranio) y sus dibujos, también acuñados en cada material.
+"""Medallas de los logros (bronce, plata, oro, diamante, platino, rubí, uranio, magma, ópalo, tormenta, galaxia y traca) y sus dibujos, también acuñados en cada material.
 Uso: premios.py carpeta filtro[,filtro] [muestras]; premios.py dibujos carpeta [muestras] [niveles]; premios.py hoja carpeta proyecto"""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from cosas import *
@@ -343,7 +343,7 @@ def acuna(k):
 if __name__ == '__main__':
     if sys.argv[1] == 'dibujos':      # premios.py dibujos carpeta [muestras] [niveles]
         out = sys.argv[2]; spp = int(sys.argv[3]) if len(sys.argv) > 3 else 32; os.makedirs(out, exist_ok=True)
-        for k in (map(int, sys.argv[4].split(',')) if len(sys.argv) > 4 else range(1, 8)):
+        for k in (map(int, sys.argv[4].split(',')) if len(sys.argv) > 4 else range(1, 13)):
             for d in ORDEN:
                 if os.path.exists(f'{out}/ico_{k}_{d}.png'): continue
                 fn, fr, px, pitch = {'jamones': (cosas.jamon, (0, -.42, 1.36, 1.36), 1.3, 4), 'chorizos': (cosas.chorizo, (0, .02, 1.36, 1.36), 1.3, 4)}.get(d) or P_['lg_' + d]; reset(spp); studio(); fn(); acuna(k - 1); ortho(*fr, px, pitch); shoot(f'{out}/ico_{k}_{d}.png')
@@ -355,7 +355,7 @@ if __name__ == '__main__':
         for k in P_:
             if not os.path.exists(f'{src}/{k}.png'): continue
             im = Image.open(f'{src}/{k}.png').convert('RGBA'); g = k[:4] == 'log_'; im = recorta(im, {'log_1': 1.2, 'log_2': 1.12, 'log_3': 1.1}.get(k, 1.)) if g else im.resize((round(im.width * .8), round(im.height * .8)), Image.LANCZOS); f = f'{pro}/img/logros/{k}.webp'; im.save(f, quality=86, alpha_quality=92, method=6); tot += os.path.getsize(f)
-        for k in range(1, 8):      # una hoja por nivel, de cuatro en cuatro
+        for k in range(1, 13):      # una hoja por nivel, de cuatro en cuatro
             h = Image.new('RGBA', (512, 384), (0, 0, 0, 0))
             for i, d in enumerate(ORDEN): im = Image.open(f'{src}/ico_{k}_{d}.png').convert('RGBA'); im.thumbnail((128, 128), Image.LANCZOS); h.paste(im, (i % 4 * 128 + (128 - im.width) // 2, i // 4 * 128 + (128 - im.height) // 2))
             f = f'{pro}/img/logros/ico_{k}.webp'; h.save(f, quality=84, alpha_quality=90, method=6); tot += os.path.getsize(f)

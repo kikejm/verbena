@@ -33,6 +33,7 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 `python3 -m http.server` en esta carpeta y abrir `http://localhost:8000`.
 
 ## Dónde tocar
+- Vibración: `buzz` en `js/audio.js` (`letra`, `palabra`, `larga`); en la app la pone `vibra` de `Juego.java`, así que sus cambios solo llegan con un APK nuevo. iPhone no deja vibrar a una web.
 - Puntos, modos y rivales: `js/rules.js` (n letras valen n − 2; las únicas, por 2).
 - Entrenamiento (sin reloj ni puntos): `js/calma.js` (medidas de cada nivel en `medidas`, premios de cada pueblo en `PREMIOS`); el tablero con un número exacto de palabras, `justo` en `js/board.js`.
 - Banderines: marcas, cierre y bandos en `js/rules.js` (`claim`, `CIERRE`, `bandos`); quién va en cada bando y el refuerzo cuando son impares, en `gentio` de `js/screens.js`.

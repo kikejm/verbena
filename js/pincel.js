@@ -9,7 +9,7 @@
      hz: altura del horizonte en anchos (negativa en el mapa, que se ve desde arriba). so: sombra de las nubes que pasan.
      El agua lleva cáusticas: dos mallas de crestas que se cruzan, puestas en perspectiva sobre su plano.
      T tiempo, g ráfaga, n noche (0 a 1), al alto/ancho, o fundido de los bordes: arriba liso, abajo a manchas, como la hierba que se come la arena. */
-  const FF = HP + `varying vec2 v;uniform sampler2D t,m,rz,tp;uniform float T,g,n,al,hz,so,tn;uniform vec2 o;uniform vec4 tb,tc;
+  const FF = HP + `varying vec2 v;uniform sampler2D t,m,rz,tp;uniform float T,g,n,al,hz,so,tn,um;uniform vec2 o;uniform vec4 tb,tc;
 float ru(vec2 p){vec2 i=floor(p),f=fract(p);return texture2D(rz,(i+f*f*(3.-2.*f)+.5)/256.).r;}
 float cr(vec2 p){return 1.-abs(2.*ru(p)-1.);}
 void main(){vec3 k=texture2D(m,v).rgb;k*=k;float y=v.y*al,b=y-hz;
@@ -20,7 +20,7 @@ if(so>0.){float q=max(b,0.)+.14;vec2 w=hz<0.?vec2(v.x,y)*2.4+vec2(T*.03,-T*.012)
 float q0=ru(v*vec2(11.,11.*al)),f=.5+.3*sin(T*1.7+17.*q0)+.2*sin(T*3.1+29.*q0+1.);
 vec3 di=c+c*k.b*.5*(f-.5),no=c*vec3(.25,.24,.50)+a.a*k.b*vec3(1.,.70,.32)*(.7+.4*f);
 float e=smoothstep(0.,max(o.x,1e-4),v.y);if(o.y>0.){float q=(1.-v.y)/o.y;if(q<1.){vec2 w=vec2(v.x,y);float u=.12+.7*(.6*ru(w*vec2(11.,13.)+7.)+.28*ru(w*34.)+.12*ru(w*90.));e*=smoothstep(u-.09,u+.09,q)*smoothstep(0.,.05,q);}}gl_FragColor=vec4(mix(di,no,n),a.a)*e;
-if(tn>0.)gl_FragColor*=texture2D(tp,mix(tc.xy,tc.zw,clamp((v+d-tb.xy)/(tb.zw-tb.xy),0.,1.))).r;}`;
+if(tn>0.){float h=texture2D(tp,mix(tc.xy,tc.zw,clamp((v+d-tb.xy)/(tb.zw-tb.xy),0.,1.))).r;gl_FragColor*=um>0.?smoothstep(um-.004,um+.004,h):h;}}`;
 
   VB.pincel = (cv, alpha = false) => {
     const gl = cv.getContext('webgl', { alpha, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); if (!gl) throw Error('sin contexto');
@@ -65,10 +65,10 @@ if(tn>0.)gl_FragColor*=texture2D(tp,mix(tc.xy,tc.zw,clamp((v+d-tb.xy)/(tb.zw-tb.
     }
     /* Fondo con vida. */
     function fondo(t, m, x, y, w, h, { T = 0, g = 0, n = 0, uv = ENT, o0 = 0, o1 = 0, hz = -1, so = 0, tapa = null, borra = tapa && tapa.borra } = {}) {
-      /* tapa: repintar solo lo que la máscara marca dentro de un recuadro (b, en partes de la imagen; c, dónde está en la lámina de máscaras). borra: en vez de pintar, quitar lo ya puesto. */
+      /* tapa: repintar solo lo que la máscara marca dentro de un recuadro (b, en partes de la imagen; c, dónde está en la lámina de máscaras). um: la lámina guarda cercanías y solo se repinta lo que pasa de ese valor. borra: en vez de pintar, quitar lo ya puesto. */
       if (tapa) { const [a, b, c, d] = tapa.b; x += a * w; y += b * h; w *= c - a; h *= d - b; uv = tapa.b; }
       flush(); gl.useProgram(F.p); gl.bindBuffer(gl.ARRAY_BUFFER, uno); const a = F.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform3f(F.u.r, G.W, G.H, G.ox); gl.uniform4f(F.u.q, x, y, w, h); gl.uniform4f(F.u.w, ...uv); gl.uniform1f(F.u.T, T % 1256.637); gl.uniform1f(F.u.g, g); gl.uniform1f(F.u.n, n); gl.uniform1f(F.u.hz, hz); gl.uniform1f(F.u.so, so); gl.uniform1f(F.u.al, t.h / t.w); gl.uniform2f(F.u.o, o0, o1);
-      gl.uniform1f(F.u.tn, tapa ? 1 : 0); gl.uniform1i(F.u.tp, 3); if (tapa) { gl.uniform4f(F.u.tb, ...tapa.b); gl.uniform4f(F.u.tc, ...tapa.t); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tapa.tex.t); }
+      gl.uniform1f(F.u.tn, tapa ? 1 : 0); gl.uniform1i(F.u.tp, 3); gl.uniform1f(F.u.um, tapa && tapa.um || 0); if (tapa) { gl.uniform4f(F.u.tb, ...tapa.b); gl.uniform4f(F.u.tc, ...tapa.t); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tapa.tex.t); }
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m && m.ok ? m.t : nada.t); gl.uniform1i(F.u.m, 1); gl.uniform1i(F.u.rz, 2); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniform1i(F.u.t, 0); gl.blendFunc(borra ? gl.ZERO : gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); bt = null;
     }
     const nc = document.createElement('canvas'); nc.width = nc.height = 1; const ng = nc.getContext('2d'); ng.fillStyle = '#000'; ng.fillRect(0, 0, 1, 1); const nada = texture(nc);

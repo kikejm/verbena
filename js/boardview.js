@@ -50,7 +50,7 @@
       c.addEventListener('pointermove', e => {
         if (!this.live || e.pointerId !== this.pid) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
         for (const q of ev.length ? ev : [e]) { const p = at(q); if (this.tramp) this.tramp.toca(p[0], p[1], this); const i = hit(p, 0.74), L = this.path; if (i < 0) continue; if (i === L[L.length - 1]) continue; const k = L.indexOf(i);
-          if (k >= 0) { if (k === L.length - 2) { this.release(L.pop()); this.words(); VB.audio.play('back', L.length); } } else if (this.G.nb[L[L.length - 1]].includes(i)) { if (this.vedada(i)) this.niega(i); else this.push(i); } }
+          if (k >= 0) { if (k === L.length - 2) { this.release(L.pop()); this.words(); VB.audio.play('back', L.length); VB.audio.buzz('letra'); } } else if (this.G.nb[L[L.length - 1]].includes(i)) { if (this.vedada(i)) this.niega(i); else this.push(i); } }
       });
       /* La palabra se forma sin levantar el dedo. Un toque suelto enciende la letra un instante y se apaga solo. */
       const up = e => { if (!this.live || e.pointerId !== this.pid) return; this.live = false; if (this.path.length > 1) this.send(); else this.suelta = setTimeout(() => { if (!this.live && this.path.length === 1) this.drop(); }, 280); };
@@ -64,7 +64,7 @@
       const t0 = this.t; L.forEach((i, k) => { const [x, y] = this.pos(i); this.saltan.push({ k: this.cara(i), x, y, t: -0.12 - k * 0.07, vx: (x - this.cx) * 0.9 + (k % 2 ? 60 : -60), vr: k % 2 ? 5 : -5 }); setTimeout(() => { if (this.T[i]) { this.T[i].flip = 0; this.T[i].s.kick(5); } }, 120 + k * 70); }); if (nuevas) { this.tanda = (this.tanda || 0) + 1; this.puestas = t0 + 0.75; }
     }
     cara(i) { return Math.floor(Math.abs(Math.sin(i * 12.9 + (this.tanda || 0) * 7.7 + 1)) * 43758) % 3; }
-    push(i) { this.path.push(i); const t = this.T[i]; t.y.to = -this.R * 0.17; t.s.to = 1.07; t.s.kick(3.4); t.st = 'sel'; t.until = 0; t.ola = 1; const n = this.path.length; VB.audio.play('letter', n); VB.audio.buzz(7); this.words(); this.on.step && this.on.step(n); }
+    push(i) { this.path.push(i); const t = this.T[i]; t.y.to = -this.R * 0.17; t.s.to = 1.07; t.s.kick(3.4); t.st = 'sel'; t.until = 0; t.ola = 1; const n = this.path.length; VB.audio.play('letter', n); VB.audio.buzz('letra'); this.words(); this.on.step && this.on.step(n); }
     release(i) { const t = this.T[i]; t.y.to = 0; t.s.to = 1; if (t.st === 'sel') t.st = 'norm'; }
     drop() { this.path.forEach(i => this.release(i)); this.path = []; this.words(); }
     send() { const p = this.path.slice(); this.path = []; p.forEach(i => this.release(i)); if (p.length) this.on.word && this.on.word(p); }

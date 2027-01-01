@@ -1,4 +1,4 @@
-"""Medallas de los logros (bronce, plata, oro, diamante, platino, rubí y uranio) y sus dibujos, también acuñados en cada material.
+"""Medallas de los logros (bronce, plata, oro, diamante, platino, rubí, uranio, magma, ópalo, tormenta, galaxia y traca) y sus dibujos, también acuñados en cada material.
 Uso: premios.py carpeta filtro[,filtro] [muestras]; premios.py dibujos carpeta [muestras] [niveles]; premios.py hoja carpeta proyecto"""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from cosas import *
@@ -141,6 +141,94 @@ def l7():
     return P
 
 
+# ---------------------------------------------------------------- más allá del uranio: de la tierra al cielo
+def brasa(n, k=.85, s=3.4, frio='#140806', r=.35):
+    """Costra negra con lava viva entre las grietas."""
+    c = Mat(n, '#1a100c', r, coat=.5, coatr=.2); d = c.math('ADD', c.voronoi(s, 'DISTANCE_TO_EDGE'), c.math('MULTIPLY', c.noise(6, 5), .08)); c.set('Base Color', c.ramp(c.noise(8, 6), [(.3, frio), (.75, '#40241a')])); c.bump(c.noise(11, 6), .6, .015)
+    c.set('Emission Color', c.ramp(d, [(.03, '#ffd040'), (.06, '#ff7a08'), (.10, '#e02404'), (.16, '#6a0800')])); c.set('Emission Strength', c.math('MULTIPLY', c.ramp(d, [(.05, 1.), (.10, .35), (.18, 0.)]), k)); return c
+def lava(n='lava', k=.9): m = Mat(n, '#3a0800', .18, coat=1.); q = m.noise(5, 4, .6, dist=1.); m.set('Emission Color', m.ramp(q, [(.32, '#d01a00'), (.5, '#ff5a04'), (.68, '#ffc030')])); m.set('Emission Strength', k); return m
+ARCO = ['#1e3cff', '#00c8ff', '#14ff9a', '#d8ff28', '#ff9a14', '#ff2a6a', '#b43cff']
+def opalo(n, s=4., k=.62, seed=0., fondo='#0a1030'):
+    """Ópalo negro: teselas de fuego de todos los colores bajo un vidrio oscuro."""
+    m = Mat(n, fondo, .04, coat=1., coatr=.0); v = m.node('TexVoronoi', feature='F1'); mp = m.node('Mapping'); m.l.new(m.coord('Object'), mp.inputs['Vector']); mp.inputs['Location'].default_value = (seed * 1.7, seed * .9, seed * 2.3); m.l.new(mp.outputs[0], v.inputs['Vector']); v.inputs['Scale'].default_value = s * 2.2
+    z = m.node('SeparateColor'); m.l.new(v.outputs['Color'], z.inputs[0]); t = m.math('FRACT', m.math('ADD', m.math('MULTIPLY', z.outputs[0], .55), m.math('ADD', m.math('MULTIPLY', m.noise(s * .5, 3), 1.3), seed * .37))); col = m.ramp(t, [(i / 6, c) for i, c in enumerate(ARCO)])
+    m.set('Emission Color', col); m.set('Emission Strength', m.math('MULTIPLY', m.math('ADD', m.math('MULTIPLY', m.math('POWER', z.outputs[1], 1.8), 1.25), .06), k)); m.set('Base Color', m.mix(.15, fondo, col)); return m
+def luzm(n, c, k): m = Mat(n, c, .2); m.set('Emission Color', c); m.set('Emission Strength', k); return m
+def cabujon(x, z, a, r0, r1, m, g, y, gr=.07):
+    o = ball('cabujon', (x, y, z), 1., m, 5); o.scale = (r0, gr, r1); o.rotation_euler = (0, a, 0); return [o, tube('engaste', [(x + math.sin(u) * r0 * 1.03 * math.cos(a) + math.cos(u) * r1 * 1.03 * math.sin(a), y, z - math.sin(u) * r0 * 1.03 * math.sin(a) + math.cos(u) * r1 * 1.03 * math.cos(a)) for u in vuelta(40)], .017, g, 7, None, True)]
+def zigzag(a, r0, r1, w, e=0.):
+    """El rayo de siempre, con la punta hacia fuera; e lo encoge hacia dentro para el alma encendida."""
+    B = [(.42, 0), (-.50, .52), (-.06, .50), (-.34, 1.), (.56, .40), (.10, .42), (.95, 0)]; cx, cy = .08, .40
+    return [(math.cos(a) * x + math.sin(a) * y, -math.sin(a) * x + math.cos(a) * y) for x, y in (((cx + (x - cx) * (1 - e)) * w, r0 + (r1 - r0) * (cy + (v - cy) * (1 - e))) for x, v in B)]
+def chispazo(r, a0, a1, y, m, g, seed, amp=.05):
+    R = random.Random(seed); n = 11; return tube('arco', [(math.sin(a) * q, y + R.uniform(-.02, .02), math.cos(a) * q) for a, q in ((a0 + (a1 - a0) * i / n, r + R.uniform(-amp, amp) * (0 < i < n)) for i in range(n + 1))], g, m, 4, [.4] + [1] * (n - 1) + [.3])
+
+
+@item('log_8', FR, 1.6)
+def l8():
+    """Magma: sol de obsidiana con las puntas al rojo, corona de lava y goterones."""
+    b = brasa('basalto', 3.2, 3.6); M = tintes('obsidiana', ('#2c1a18', '#0c0708', '#4a2a22', '#180e0e', '#64382a', '#100a0a')); g = metal('cobre', '#ff9a3c', .14); v = lava(); w = lava('lava2'); F = tintes('ascua', ('#ff9a1e', '#f04404', '#b01402', '#ff6a08', '#7a0c02', '#e03a04'), emit='#ff3a00', emits=.25); P = []
+    for i, a in enumerate(vuelta(12)): R = .84 if i % 2 == 0 else .70; P += [cristal(a, .40, R, .100, M, .05, .11, i), cristal(a, .40, R * .80, .040, F, -.045, .07, i)]
+    P += [cristal(a, .40, .66, .050, F, .06, .07, i) for i, a in enumerate(vuelta(12, math.pi / 12))]
+    P += [aro(b, .30, .50, -.06), filo(v, .50, -.085, .034), filo(g, .315, -.115, .016)] + disco(g, .325, -.075, None, .035); q = esmalte('hondo', '#0c0302', '#2a0a04'); P.append(cara(lathe('nucleo', [(.0, .054), (.24, .052), (.285, .042)], q, 120, 20), -.075))
+    for x, l, k in ((-.30, .22, .040), (-.17, .36, .052), (-.02, .26, .042), (.12, .42, .056), (.27, .24, .040)):
+        z0 = -math.sqrt(max(0, .50 ** 2 - x * x)); P += [tube('gota', [(x, -.09, z0 + .03), (x * 1.02, -.12, z0 - l * .4), (x * 1.03, -.12, z0 - l * .82)], k, v, 10, [1.25, .62, .75]), ball('lagrima', (x * 1.03, -.12, z0 - l * .86), (k * 1.12, k, k * 1.45), v, 4)]
+    for s, k in ((1., w), (.62, luzm('blanco', '#ffd84a', .8))): P.append(plate('llama', [(x * s * 1.15, .55 + z * s * 1.12) for x, z in ((.0, -.08), (.11, -.045), (.165, .05), (.135, .15), (.085, .115), (.065, .235), (-.015, .36), (-.035, .20), (-.085, .245), (-.155, .12), (-.165, .03), (-.11, -.045))], .07 if s == 1 else .04, k, .02, 5, -.14 if s == 1 else -.205))
+    return P
+
+
+@item('log_9', FR, 1.6)
+def l9():
+    """Ópalo negro: abanico de cabujones que arden en todos los colores, engastados en oro rosa."""
+    g = metal('rosa', '#ffc2a0', .10); o = metal('negro', '#2a2c48', .18); P = []
+    for i, a in enumerate(vuelta(12)): r = .635 if i % 2 == 0 else .60; P += cabujon(math.sin(a) * r, math.cos(a) * r, a, .098, .185 if i % 2 == 0 else .135, opalo('op%d' % i, 1.9, .70, i * 1.3), g, .015)
+    P += [ball('perla', (math.sin(a) * .735, .0, math.cos(a) * .735), .030, Mat('perla', '#fff4ff', .06, coat=1., film=420.), 4) for a in vuelta(12, math.pi / 12)]
+    P += [rayos(g, 24, .44, .535, .0, .94), aro(o, .31, .47, -.05), filo(g, .47, -.09, .020), filo(g, .325, -.11, .016)] + [brillante(math.sin(a) * .398, math.cos(a) * .398, .047, tintes('fb%d' % i, [ARCO[(i + k) % 7] for k in (0, 1, 0, 1, 0, 1)], emit=ARCO[i % 7], emits=.35), -.095, .5, 6, a) for i, a in enumerate(vuelta(14))]
+    P += disco(g, .325, -.07, esmalte('tinta', '#080618', '#1c1440'), .035); return P + cabujon(0, .655, 0, .125, .165, opalo('opT', 2.2, .85, 4.4), g, -.13, .10) + [brillante(s * .165, .56, .045, tintes('ds', HIELO, emit='#bfe8ff', emits=.3), -.15, .5, 6) for s in (-1, 1)]
+
+
+@item('log_10', FR, 1.6)
+def l10():
+    """Tormenta: rayos de acero violeta con el filo encendido y chispazos saltando entre ellos."""
+    m = metal('acero', '#9a8cf4', .10); d = metal('tormenta', '#2c1e78', .2); w = luzm('rayo', '#d8c8ff', 1.0); c = luzm('cian', '#4a8cff', .9); P = []
+    for i, a in enumerate(vuelta(10)):      # diez rayos: canto de acero y alma encendida
+        g = i % 2 == 0; R = .88 if g else .76; k = .25 if g else .19; y = .0 if g else .05; P += [plate('rayo', zigzag(a, .36, R, k), .07, m if g else d, .010, 4, y), plate('luz', zigzag(a, .36, R, k, .34), .03, w if g else c, .004, 3, y - .045)]
+    P += [cristal(a, .40, .60, .05, tintes('pua', ('#6a54e0', '#2a1a80', '#8a78f0', '#1c1060', '#a89aff', '#3a2a98')), .09, .07, i) for i, a in enumerate(vuelta(24, .06))]
+    P += [aro(d, .31, .47, -.06), filo(m, .47, -.10, .024), filo(m, .325, -.115, .016)] + [chispazo(.395, a + .06, a + TAU / 6 - .06, -.125, w, .009, i + 9, .026) for i, a in enumerate(vuelta(6))] + [ball('polo', (math.sin(a) * .395, -.125, math.cos(a) * .395), .036, m, 4) for a in vuelta(6)]
+    P += disco(m, .325, -.075, esmalte('noche', '#0c0630', '#2a1a78'), .035); z = .50; B = [(.075, .36), (-.115, .13), (-.005, .13), (-.07, -.07), (.135, .195), (.02, .195), (.155, .36)]
+    return P + [plate('marca', [(x * 1.55 - .03, z - .02 + h * 1.15) for x, h in B][::-1], .09, metal('oro', '#ffd23c', .12), .024, 5, -.15), plate('marca2', [(x * .95 - .018, z + .05 + h * .78) for x, h in B][::-1], .03, luzm('am', '#fff0a0', .9), .008, 3, -.225)]
+
+
+@item('log_11', FR, 1.6)
+def l11():
+    """Galaxia: estrella de cristal, órbitas de oro que cruzan la medalla y planetas de esmalte."""
+    g = metal('oro', '#ffd27a', .09); M = tintes('astro', ('#ffffff', '#c8b4ff', '#7a5cf0', '#ffc8f4', '#4a2cc8', '#a088ff'), emit='#b08cff', emits=.40); N = tintes('astro2', ('#ffc0f0', '#ff70d0', '#c02a9a', '#ffa0e4', '#7a1470', '#f050b8'), emit='#ff4ac0', emits=.35)
+    P = [cristal(a, .30, .90 if i % 2 == 0 else .72, .105, M, .08, .10, i) for i, a in enumerate(vuelta(8))] + [cristal(a, .34, .62, .070, N, .09, .08, i) for i, a in enumerate(vuelta(16, math.pi / 16))]
+    def orbita(r, inc, gi, gr, mt):
+        R = Matrix.Rotation(gi, 3, 'Y') @ Matrix.Rotation(inc, 3, 'X'); f = lambda a: R @ Vector((math.sin(a) * r, 0, math.cos(a) * r)); return f, tube('orbita', [tuple(f(a)) for a in vuelta(96)], gr, mt, 8, None, True)
+    for r, inc, gi, B in ((.74, .86, .62, ((1.2, '#ff7a3c', .070), (4.1, '#3ce0ff', .050))), (.78, .90, -.70, ((1.75, '#ff4ab0', .060), (4.6, '#ffe04a', .046)))):
+        f, o = orbita(r, inc, gi, .017, g); P.append(o)
+        for a, c, k in B: p = f(a); p = p if p.y < 0 else f(a + math.pi); P.append(ball('planeta', tuple(p), k, Mat('pl' + c, c, .14, coat=1., emit=c, emits=.25), 4))
+    cielo = esmalte('cielo', '#0a0428', '#3a1480'); e = cielo.voronoi(13, 'F1'); cielo.set('Emission Color', '#fff4ff'); cielo.set('Emission Strength', cielo.math('MULTIPLY', cielo.ramp(e, [(.05, 1.), (.12, 0.)]), 1.6)); P += [aro(cielo, .31, .47, -.05), filo(g, .47, -.09, .022), filo(g, .325, -.11, .016)] + disco(g, .325, -.07, esmalte('vacio', '#05021a', '#1c0a50'), .035)
+    P += [brillante(math.sin(a) * .398, math.cos(a) * .398, .040 if i % 2 else .056, M, -.095, .5, 4, a) for i, a in enumerate(vuelta(8))]
+    z = .64; s = Mat('saturno', '#ffb45a', .2, coat=1.); s.set('Base Color', s.ramp(s.noise(5, 3, .5, stretch=(.25, .25, 3.2)), [(.35, '#e0602a'), (.5, '#ffc06a'), (.65, '#fff0c8')])); s.set('Emission Color', '#ff9a4a'); s.set('Emission Strength', .18); P.append(ball('saturno', (0, -.17, z), .135, s, 5)); R = Matrix.Rotation(-.38, 3, 'Y') @ Matrix.Rotation(1.20, 3, 'X')
+    for r, gr in ((.195, .016), (.232, .020)): P.append(tube('anillo', [tuple(Vector((0, -.17, z)) + R @ Vector((math.sin(a) * r, 0, math.cos(a) * r))) for a in vuelta(64)], gr, g, 8, None, True))
+    return P
+
+
+@item('log_12', FR, 1.6)
+def l12():
+    """Traca final: una rueda de pólvora en plena fiesta, de todos los colores, con su farolillo encendido."""
+    g = metal('oro', '#ffc02c', .09); C_ = ('#ff2a44', '#ffc21f', '#28d47a', '#2f8cff', '#ff4ab0', '#ff8a14'); L = [luzm('ch' + c, c, .62) for c in C_]; w = luzm('punta', '#ffeeb0', .9); P = []
+    for i, a in enumerate(vuelta(18)):
+        R = .80 if i % 3 == 0 else .71 if i % 3 == 1 else .63; T = [(math.sin(a + .62 * t ** 1.5) * (.40 + (R - .40) * t), .05 - .05 * t, math.cos(a + .62 * t ** 1.5) * (.40 + (R - .40) * t)) for t in np.linspace(0, 1, 9)]; P += [tube('estela', T, .036, L[i % 6], 8, list(np.linspace(1.15, .30, 9))), ball('punta', T[-1], .034, w, 4)]
+        for k in range(3): b = a + .62 + (k - 1) * .085; r = R + .012 + (.040 if k == 1 else .0); P.append(ball('chispa', (math.sin(b) * r, -.02, math.cos(b) * r), .014, L[(i + k) % 6], 3))
+    P += [roseta('#e8183a', .53, .03, 24), roseta('#fff3d6', .485, .0, 24), aro(esmalte('fiesta', '#7a0a2a', '#d01a44'), .31, .455, -.055), filo(g, .455, -.095, .026), filo(g, .325, -.115, .018)]
+    for i, a in enumerate(vuelta(12)): c = C_[i % 6]; P += [brillante(math.sin(a) * .392, math.cos(a) * .392, .052, tintes('gt' + c, (c, '#ffffff', c, c, c, c), emit=c, emits=.55), -.10, .55, 8, a), filo_en(g, math.sin(a) * .392, math.cos(a) * .392, .052, -.105, .009)]
+    P += disco(g, .325, -.075, esmalte('verbena', '#0c0a3c', '#24228a'), .04); f = group('f', farol('#ff2a44')); f.scale = (.42,) * 3; f.location = (0, -.20, .64); return P + [f]
+
+
+
 # ---------------------------------------------------------------- dibujos
 IC = (0, 0, 1.2, 1.2)
 @item('lg_palabras', IC, 1.5, 6)
@@ -223,11 +311,13 @@ def i14():
 
 # ---------------------------------------------------------------- acuñado
 ORDEN = ['palabras', 'largas', 'unicas', 'pelotazo', 'rondas', 'puestos', 'victorias', 'gente', 'farolillos', 'retos', 'jamones', 'chorizos']      # el mismo de js/logros.js
-CUNO = [('#4a1f08', '#d98a4c', '#ffd2a4', .85, .26, 0), ('#3a4660', '#cfd8e8', '#ffffff', .85, .2, 0), ('#7a3800', '#ffbe28', '#fff2b0', .85, .16, 0), ('#1a78d0', '#a9e2ff', '#ffffff', 0, .04, .12), ('#5a6b92', '#e6ecf6', '#ffffff', .6, .12, .06), ('#5a0014', '#f0123e', '#ffb4c2', 0, .04, .14), ('#0c3204', '#6cff22', '#efffc0', 0, .2, 1.5)]
+CUNO = [('#4a1f08', '#d98a4c', '#ffd2a4', .85, .26, 0), ('#3a4660', '#cfd8e8', '#ffffff', .85, .2, 0), ('#7a3800', '#ffbe28', '#fff2b0', .85, .16, 0), ('#1a78d0', '#a9e2ff', '#ffffff', 0, .04, .12), ('#5a6b92', '#e6ecf6', '#ffffff', .6, .12, .06), ('#5a0014', '#f0123e', '#ffb4c2', 0, .04, .14), ('#0c3204', '#6cff22', '#efffc0', 0, .2, 1.5),
+        ('#4a0800', '#ff6a0c', '#ffe48a', 0, .16, .42), ('#1c1a5a', '#a8d8ff', '#ffffff', 0, .03, .30), ('#1c0c70', '#a890ff', '#ffffff', .2, .1, .40), ('#3a0a6a', '#ff8ae0', '#fff4d0', .1, .08, .30), None]      # el último nivel devuelve a cada dibujo todos sus colores
 
 
 def acuna(k):
     """El dibujo entero en el material de su nivel: el tono de cada parte sale de lo clara que era."""
+    if not CUNO[k]: return
     a, b, c, me, ru, em = CUNO[k]
     for m in D.materials:
         if not m.use_nodes: continue
@@ -241,13 +331,19 @@ def acuna(k):
         for n, v in (('Metallic', me), ('Roughness', ru), ('Emission Strength', em), ('Coat Weight', 1.), ('Subsurface Weight', 0. if me else .15), ('Sheen Weight', 0.)):
             for l in list(p.inputs[n].links): T.links.remove(l)
             p.inputs[n].default_value = v
-        T.links.new(q.outputs[0], i); T.links.new(q.outputs[0], p.inputs['Emission Color'])
+        sale = q.outputs[0]
+        if k == 8:      # ópalo: el arco entero resbala por la pieza en diagonal
+            g = T.nodes.new('ShaderNodeNewGeometry'); d = T.nodes.new('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; T.links.new(g.outputs['Position'], d.inputs[0]); d.inputs[1].default_value = (.55, .3, .85); z = T.nodes.new('ShaderNodeMath'); z.operation = 'ADD'; z.inputs[1].default_value = .5; T.links.new(d.outputs['Value'], z.inputs[0]); y = T.nodes.new('ShaderNodeValToRGB'); T.links.new(z.outputs[0], y.inputs[0]); e = y.color_ramp.elements
+            while len(e) < 6: e.new(.5)
+            for j, (el, h) in enumerate(zip(e, ('#ff5ab0', '#ffb05a', '#f4ff7a', '#5affc0', '#5ab8ff', '#c07aff'))): el.position = j / 5; el.color = lin(h)
+            x = T.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = .85; T.links.new(sale, x.inputs[6]); T.links.new(y.outputs[0], x.inputs[7]); sale = x.outputs[2]
+        T.links.new(sale, i); T.links.new(sale, p.inputs['Emission Color'])
 
 
 if __name__ == '__main__':
     if sys.argv[1] == 'dibujos':      # premios.py dibujos carpeta [muestras] [niveles]
         out = sys.argv[2]; spp = int(sys.argv[3]) if len(sys.argv) > 3 else 32; os.makedirs(out, exist_ok=True)
-        for k in (map(int, sys.argv[4].split(',')) if len(sys.argv) > 4 else range(1, 8)):
+        for k in (map(int, sys.argv[4].split(',')) if len(sys.argv) > 4 else range(1, 13)):
             for d in ORDEN:
                 if os.path.exists(f'{out}/ico_{k}_{d}.png'): continue
                 fn, fr, px, pitch = {'jamones': (cosas.jamon, (0, -.42, 1.36, 1.36), 1.3, 4), 'chorizos': (cosas.chorizo, (0, .02, 1.36, 1.36), 1.3, 4)}.get(d) or P_['lg_' + d]; reset(spp); studio(); fn(); acuna(k - 1); ortho(*fr, px, pitch); shoot(f'{out}/ico_{k}_{d}.png')
@@ -259,7 +355,7 @@ if __name__ == '__main__':
         for k in P_:
             if not os.path.exists(f'{src}/{k}.png'): continue
             im = Image.open(f'{src}/{k}.png').convert('RGBA'); g = k[:4] == 'log_'; im = recorta(im, {'log_1': 1.2, 'log_2': 1.12, 'log_3': 1.1}.get(k, 1.)) if g else im.resize((round(im.width * .8), round(im.height * .8)), Image.LANCZOS); f = f'{pro}/img/logros/{k}.webp'; im.save(f, quality=86, alpha_quality=92, method=6); tot += os.path.getsize(f)
-        for k in range(1, 8):      # una hoja por nivel, de cuatro en cuatro
+        for k in range(1, 13):      # una hoja por nivel, de cuatro en cuatro
             h = Image.new('RGBA', (512, 384), (0, 0, 0, 0))
             for i, d in enumerate(ORDEN): im = Image.open(f'{src}/ico_{k}_{d}.png').convert('RGBA'); im.thumbnail((128, 128), Image.LANCZOS); h.paste(im, (i % 4 * 128 + (128 - im.width) // 2, i // 4 * 128 + (128 - im.height) // 2))
             f = f'{pro}/img/logros/ico_{k}.webp'; h.save(f, quality=84, alpha_quality=90, method=6); tot += os.path.getsize(f)

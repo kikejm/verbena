@@ -53,7 +53,7 @@ La página de entrada y la de privacidad están en `publico/`.
 - La explicación de la ficha de un nivel, que se abre con el icono del modo (el modo paso a paso, en un tablero que juega solo): `js/demo.js`; los textos de cada paso son los `how` de cada modo en `js/rules.js`.
 - Entrenamiento (sin reloj ni puntos): `js/calma.js` (medidas de cada nivel en `medidas`, premios de cada pueblo en `PREMIOS`); el tablero con un número exacto de palabras, `justo` en `js/board.js`.
 - Banderines: marcas, cierre y bandos en `js/rules.js` (`claim`, `CIERRE`, `bandos`); quién va en cada bando y el refuerzo cuando son impares, en `gentio` de `js/screens.js`.
-- Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`).
+- Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`). Reparto de las vocales: `riega` (ninguna consonante sin una vocal al lado, y vocales en cada esquina) y `cojo` (que haya palabras por todo el tablero). En El tranvía, `via` de `js/rules.js` elige la fila que deja menos consonantes sueltas.
 - Pantallas y recuento: `js/screens.js` (el cordel de los banderines, `js/cordel.js`). Ronda: `js/round.js`. Tablero: `js/boardview.js`.
 - Chorizos del camino (mitad de las palabras de un nivel): `prepara` y `juega` en `js/camino.js`; la marca de la barra, en `recount` de `js/screens.js`.
 - Bromas (en el código, trampas): `js/trampas.js`. Los niveles con bromas llevan un asterisco en `ZONAS`, en `js/camino.js`; el primero (`BROMA`) las presenta y las abre contra la peña.
@@ -81,7 +81,7 @@ Todo se modela y renderiza con Blender desde Python (`pip install bpy pillow sci
 - `plaza.py`, `escenas.py`, `todo_plaza.sh`, `atlas_plaza.py`: la plaza en sus cinco luces, los pueblos, las lomas y la carpa. Los monumentos de Ronda y Sevilla están en `andalucia.py`; los del carnaval, las hogueras y el palacio, en `fiestas.py`.
 - `mapa.py`, `vida.py`, `todo_mapa.sh`, `atlas_vida.py`: el camino visto desde arriba y lo que se mueve en él. Para añadir pueblos basta con sus renders: `atlas_vida.py renders proyecto suma`.
 - `cosas.py`, `todo_cosas.sh`, `atlas_cosas.py`: azulejos, letras, botones, rótulo, farolillos y medallas.
-- `premios.py`, `tarjetas.py`: las medallas, los dibujos y los fondos de los logros, cada nivel de su material (bronce, plata, oro, diamante, platino, rubí y uranio). El fondo del uranio se dibuja en vivo: `js/uranio.js`.
+- `premios.py`, `tarjetas.py`: las medallas, los dibujos y los fondos de los logros, cada nivel de su material (bronce, plata, oro, diamante, platino, rubí, uranio, magma, ópalo negro, tormenta, galaxia y traca final). Del uranio en adelante el fondo se dibuja en vivo: `js/materiales.js`. Cómo estalla cada nivel al subir, `estalla` en `js/fx.js`; las cifras, `L` en `js/logros.js`. Los farolillos y los chorizos terminan en el camino perfecto: al añadir un pueblo hay que subir sus últimas cifras.
 - `pista.py`: el azulejo de la pista en cada idioma y su pestaña de madera (letra Abril Fatface, licencia OFL).
 - `corona.py`: pantalla final (columnas, números del puesto) y las siete coronas.
 - `sello.py`: el tampón y las huellas de los sellos «pata negra» y chorizo.

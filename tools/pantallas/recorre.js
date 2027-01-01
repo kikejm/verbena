@@ -10,7 +10,7 @@ function espia() {
   const Q = (window.__q = { ult: null, clic: null, pasos: [], datos: [], avisos: [] }), ls = Storage.prototype;
   const tit = e => { const t = e && e.querySelector('h1,h2'); return t ? t.textContent.trim().replace(/^(Entrar a la sala) [A-Z]{4}$/, '$1 {0}') : ''; };
   Q.id = () => {
-    const v = [...document.querySelectorAll('#app .veil:not(.bye)')].pop(); if (v) return v.matches('.modo') ? 'hoja:Modo nuevo' : v.matches('.bromas') ? 'hoja:Bromas' : v.matches('.estreno') ? 'hoja:Potenciador nuevo' : v.matches('.pinata') ? 'hoja:piñata' : v.matches('.botin') ? 'hoja:botín' : v.matches('.regalo') ? 'regalo' : v.matches('.nivel') ? 'hoja:nivel' : 'hoja:' + tit(v);
+    const v = [...document.querySelectorAll('#app .veil:not(.bye):not(.generando)')].pop(); if (v) return v.matches('.modo') ? 'hoja:Modo nuevo' : v.matches('.bromas') ? 'hoja:Bromas' : v.matches('.estreno') ? 'hoja:Potenciador nuevo' : v.matches('.pinata') ? 'hoja:piñata' : v.matches('.botin') ? 'hoja:botín' : v.matches('.regalo') ? 'regalo' : v.matches('.nivel') ? 'hoja:nivel' : 'hoja:' + tit(v);
     const s = document.querySelector('#app .screen'); if (!s) return null; const c = [...s.classList].filter(x => !['screen', 'fija', 'ancho', 'nob'].includes(x)); return c[0] === 'menu' || c[0] === 'setup' ? c[0] + ':' + tit(s) : c[0] === 'daily' && c.includes('end') ? 'daily.end' : c[0];
   };
   Q.nombre = b => { const t = b.getAttribute('aria-label') || (b.matches('.ticket') ? b.querySelector('span').firstChild.textContent : (b.querySelector('b') || b).textContent); return t.trim().replace(/\d+/g, '#').replace(/^Ronda #: .*\. Cambiar$/, 'Cambiar ronda').replace(/^# rondas?: .*$/, 'Rondas').slice(0, 48); };

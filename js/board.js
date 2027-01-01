@@ -60,15 +60,22 @@
     }
     return best;
   }
-  /* Tablero de entrenamiento: n palabras justas de «min» letras o más. Se busca uno que tenga esas o alguna de sobra; las que sobran, las más raras, quedan de extra. */
-  function justo(seed, { size = 16, min = 3, n = 20 } = {}) {
-    const R = VB.rng(seed), G = layout(size), hi = n + Math.max(4, Math.round(n * 0.12)); let best = null, b = 0, sobra = 0;
-    for (let k = 0; k < 160 || (best.L.length < n && k < 600); k++) {
-      const g0 = plant(R, R.pick(VB.dict.long), G); if (!g0) continue; const letters = fill(R, g0, G, ESCALA[b]), L = [...VB.dict.solve(letters, G.nb, true).keys()].filter(w => w.length >= min), m = L.length, off = m < n ? (n - m) * 4 : m > hi ? m - hi : 0;
-      if (!best || off < best.off) best = { letters, L, off }; if (!off) break;
-      sobra += m > hi ? 1 : -1; if (Math.abs(sobra) > 3) { b = VB.clamp(b + Math.sign(sobra), 0, ESCALA.length - 1); sobra = 0; }
+  /* Tablero de entrenamiento: n palabras justas de «min» letras o más, contando todas las que el juego acepta. Se parte de letras al azar y se van
+     cambiando o permutando fichas hasta que el total cuadra; entre los que cuadran gana el que lleva menos palabras raras. Las vueltas son fijas (no van por
+     reloj) para que un nivel sea el mismo en todos los móviles, y se cede el paso en cada una para poder animar mientras tanto. */
+  function* justo(seed, { size = 16, min = 3, n = 20 } = {}) {
+    const R = VB.rng(seed), G = layout(size), ficha = () => draw(R, BAG);
+    const mide = letters => { let total = 0, raras = 0; for (const w of VB.dict.solve(letters, G.nb, false).keys()) if (w.length >= min) { total++; if (VB.dict.rank(w) === undefined) raras++; } return { letters, total, nota: Math.abs(total - n) * 3 + raras, off: Math.abs(total - n), raras }; };
+    let best = null, cur = null, quieto = 0;
+    for (let k = 0; k < 1200 || (best.off && k < 8000); k++) {
+      if (!cur || quieto > 250) { cur = mide(Array.from({ length: size }, ficha)); quieto = 0; } else {
+        const L = cur.letters.slice(), i = R.int(size); if (R() < 0.6) L[i] = ficha(); else { const j = R.int(size); [L[i], L[j]] = [L[j], L[i]]; }
+        const e = mide(L); quieto = e.nota < cur.nota ? 0 : quieto + 1; if (e.nota <= cur.nota) cur = e;
+      }
+      if (!best || cur.off < best.off || (cur.off === best.off && cur.raras < best.raras)) best = cur;
+      yield;
     }
-    return { letters: best.letters, palabras: best.L.sort((x, y) => VB.dict.rank(x) - VB.dict.rank(y)).slice(0, n) };
+    return { letters: best.letters, palabras: [...VB.dict.solve(best.letters, G.nb, false).keys()].filter(w => w.length >= min) };
   }
   /* Rellena huecos (la traca) sin dejar nunca un tablero muerto. */
   function refill(letters, holes, seed) {

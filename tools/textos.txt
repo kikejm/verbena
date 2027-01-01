@@ -5986,3 +5986,11 @@ Jambon gagné
 Schinken gewonnen
 Prosciutto ottenuto
 Presunto ganho
+
+Generando tablero
+Generant el tauler
+Building the board
+Création de la grille
+Spielfeld wird erstellt
+Sto creando il tabellone
+A criar o tabuleiro

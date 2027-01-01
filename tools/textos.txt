@@ -4233,14 +4233,6 @@ Finde mindestens die Hälfte der Wörter und gewinne eine Chorizo
 Trova almeno la metà delle parole e ti porti via un chorizo
 Encontra pelo menos metade das palavras e ganhas um chouriço
 
-Encuentra {0} palabras y te llevas un chorizo
-Troba {0} paraules i t’emportes un xoriço
-Find {0} words and win a chorizo
-Trouve {0} mots et gagne un chorizo
-Finde {0} Wörter und gewinne eine Chorizo
-Trova {0} parole e ti porti via un chorizo
-Encontra {0} palavras e ganhas um chouriço
-
 Te ha faltado una palabra
 T’ha faltat una paraula
 One word short
@@ -5123,13 +5115,13 @@ Die Reihen halten nicht still
 Le righe non stanno ferme
 As filas não param quietas
 
-Cada pocos segundos pasa el tranvía y mueve una fila un sitio.
-Cada pocs segons passa el tramvia i mou una fila un lloc.
-Every few seconds the tram goes by and shifts a row one step.
-Toutes les quelques secondes, le tramway passe et décale une rangée d’une case.
-Alle paar Sekunden fährt die Bahn vorbei und schiebt eine Reihe um ein Feld.
-Ogni pochi secondi passa il tram e sposta una riga di un posto.
-De poucos em poucos segundos passa o elétrico e move uma fila um lugar.
+Cada pocos segundos pasa el tranvía y mueve una fila. Solo te corta la palabra si pisa esa fila.
+Cada pocs segons passa el tramvia i mou una fila. Només et talla la paraula si trepitja aquesta fila.
+Every few seconds the tram goes by and moves a row. It only cuts your word if it crosses that row.
+Toutes les quelques secondes, le tram passe et déplace une ligne. Il ne coupe ton mot que s’il passe sur cette ligne.
+Alle paar Sekunden fährt die Straßenbahn vorbei und verschiebt eine Reihe. Dein Wort bricht sie nur ab, wenn es diese Reihe berührt.
+Ogni pochi secondi passa il tram e sposta una riga. Interrompe la tua parola solo se tocca quella riga.
+De poucos em poucos segundos passa o elétrico e move uma fila. Só te corta a palavra se passar por essa fila.
 
 La letra que sale por un lado entra por el otro.
 La lletra que surt per un costat entra per l’altre.
@@ -6194,3 +6186,43 @@ Jambon gagné
 Schinken gewonnen
 Prosciutto ottenuto
 Presunto ganho
+
+Atrás
+Enrere
+Back
+Retour
+Zurück
+Indietro
+Voltar
+
+Siguiente
+Següent
+Next
+Suivant
+Weiter
+Avanti
+Seguinte
+
+Entendido
+Entesos
+Got it
+Compris
+Verstanden
+Capito
+Percebido
+
+Generando tablero
+Generant el tauler
+Building the board
+Création de la grille
+Spielfeld wird erstellt
+Sto creando il tabellone
+A criar o tabuleiro
+
+Chorizo sin conseguir
+Xoriço per aconseguir
+Chorizo not won yet
+Chorizo pas encore gagné
+Chorizo noch nicht gewonnen
+Chorizo non ancora vinto
+Chouriço por ganhar

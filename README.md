@@ -38,7 +38,7 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 - La explicación de la ficha de un nivel, que se abre con el icono del modo (el modo paso a paso, en un tablero que juega solo): `js/demo.js`; los textos de cada paso son los `how` de cada modo en `js/rules.js`.
 - Entrenamiento (sin reloj ni puntos): `js/calma.js` (medidas de cada nivel en `medidas`, premios de cada pueblo en `PREMIOS`); el tablero con un número exacto de palabras, `justo` en `js/board.js`.
 - Banderines: marcas, cierre y bandos en `js/rules.js` (`claim`, `CIERRE`, `bandos`); quién va en cada bando y el refuerzo cuando son impares, en `gentio` de `js/screens.js`.
-- Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`).
+- Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`). Reparto de las vocales: `riega` (ninguna consonante sin una vocal al lado, y vocales en cada esquina) y `cojo` (que haya palabras por todo el tablero).
 - Pantallas y recuento: `js/screens.js` (el cordel de los banderines, `js/cordel.js`). Ronda: `js/round.js`. Tablero: `js/boardview.js`.
 - Chorizos del camino (mitad de las palabras de un nivel): `prepara` y `juega` en `js/camino.js`; la marca de la barra, en `recount` de `js/screens.js`.
 - Bromas (en el código, trampas): `js/trampas.js`. Los niveles con bromas llevan un asterisco en `ZONAS`, en `js/camino.js`; el primero (`BROMA`) las presenta y las abre contra la peña.

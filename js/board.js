@@ -31,13 +31,34 @@
     return go(R.int(G.n), 0) ? g : null;
   }
   function fill(R, g, G, bag = BAG) {
-    g = g.slice(); const hard = ESCALA.indexOf(bag) > 0;
+    const fijas = new Set([...g.keys()].filter(i => g[i])); g = g.slice(); const hard = ESCALA.indexOf(bag) > 0;
     for (const i of R.shuffle([...g.keys()].filter(i => !g[i]))) {
       const near = G.nb[i].filter(j => g[j]), v = near.filter(j => isV(g[j])).length; let l, n = 0;
       do { l = draw(R, bag); n++; } while (n < 8 && ((!hard && near.length > 1 && v === 0 && !isV(l)) || (v >= near.length * 0.6 && near.length > 1 && isV(l)) || (l.length > 1 && g.includes('qu'))));
       g[i] = l;
     }
+    return riega(R, g, G, bag, fijas);
+  }
+  /* Ninguna consonante se queda sin una vocal al lado y ninguna esquina del tablero sin las suyas. Cada vocal que falta se trae de donde sobra; si no sobra,
+     entra una nueva en el sitio de una consonante. Las fichas que ya estaban puestas no se tocan. */
+  function esquinas(G) { const m = (G.k - 1) / 2; return G.esq || (G.esq = [0, 1, 2, 3].map(z => [...G.cells.keys()].filter(i => { const { r, c } = G.cells[i]; return (z > 1 ? r >= m : r <= m) && (z % 2 ? c >= m : c <= m); }))); }
+  const secas = (g, G) => { let n = 0; for (let i = 0; i < G.n; i++) if (!isV(g[i]) && !G.nb[i].some(j => isV(g[j]))) n++; return n; };
+  function riega(R, g, G, bag, fijas) {
+    const E = esquinas(G), pide = G.k > 4 ? 2 : 1, voc = bag.filter(x => isV(x[0])), cerca = i => G.nb[i].filter(j => isV(g[j])).length, hay = e => e.filter(i => isV(g[i])).length, libres = R.shuffle([...g.keys()].filter(i => !fijas.has(i)));
+    for (let v = 0; v < g.length; v++) {
+      const sed = new Set([...g.keys()].filter(i => !isV(g[i]) && !cerca(i))), flojas = E.filter(e => hay(e) < pide); if (!sed.size && !flojas.length) break;
+      let a = -1, mas = 0; for (const i of libres) if (!isV(g[i])) { const s = (sed.has(i) ? 1 : 0) + G.nb[i].filter(j => sed.has(j)).length + 3 * flojas.filter(e => e.includes(i)).length - cerca(i) / 9; if (s > mas) { mas = s; a = i; } } if (a < 0) break;
+      const b = libres.find(i => isV(g[i]) && cerca(i) && G.nb[i].every(j => isV(g[j]) || cerca(j) > 1) && E.every(e => !e.includes(i) || hay(e) > pide));
+      if (b === undefined) g[a] = draw(R, voc); else [g[a], g[b]] = [g[b], g[a]];
+    }
     return g;
+  }
+  /* Lo cojo que está un tablero: palabras que le faltan a cada esquina para llegar a su parte y fichas de más que no entran en ninguna. Cero, bien repartido. */
+  const PARTE = 0.18, MUERTAS = 0.2;
+  function cojo(words, G) {
+    const E = esquinas(G), q = [0, 0, 0, 0], vivas = new Set(), pide = Math.round(words.size * PARTE);
+    for (const p of words.values()) { p.forEach(i => vivas.add(i)); E.forEach((e, k) => { if (p.some(i => e.includes(i))) q[k]++; }); }
+    return q.reduce((s, n) => s + Math.max(0, pide - n), 0) + Math.max(0, G.n - vivas.size - Math.round(G.n * MUERTAS));
   }
 
   /* Cuántas palabras comunes esconde el tablero. Lo sortea la semilla con una campana estirada hacia arriba (log-normal):
@@ -51,21 +72,21 @@
 
   /* «igual»: el mismo reparto que en 4×4 sea cual sea el tamaño (los niveles del camino). */
   function make(seed, { size = 16, igual = false } = {}) {
-    const R = VB.rng(seed), G = layout(size), quiere = cuantas(seed, igual ? 16 : size), margen = Math.max(1, Math.round(quiere * 0.06)), lo = quiere - margen, hi = quiere + margen; let best = null, b = lo < 28 * Math.sqrt(size / 16) ? 2 : 0, sobra = 0;
+    const R = VB.rng(seed), G = layout(size), quiere = cuantas(seed, igual ? 16 : size), margen = Math.max(1, Math.round(quiere * 0.06)), lo = quiere - margen, hi = quiere + margen; let best = null, b = lo < 28 * Math.sqrt(size / 16) ? 2 : 0, sobra = 0, buenos = 0;
     for (let k = 0; k < 70; k++) {
       const star = R.pick(VB.dict.long), g0 = plant(R, star, G); if (!g0) continue;
       const letters = fill(R, g0, G, ESCALA[b]), words = VB.dict.solve(letters, G.nb, true), n = words.size, off = n < lo ? lo - n : n > hi ? n - hi : 0;
-      if (!best || off < best.off) best = { letters, words, star, off }; if (!off) break;
+      const mal = cojo(words, G), nota = off * 3 + mal; if (!best || nota < best.nota) best = { letters, words, star, off, nota }; if (!nota || (!off && ++buenos > 5)) break; if (!off) continue;
       sobra += n > hi ? 1 : -1; if (Math.abs(sobra) > (size > 16 ? 2 : 5)) { b = VB.clamp(b + Math.sign(sobra), 0, ESCALA.length - 1); sobra = 0; }
     }
     return best;
   }
   /* Tablero de entrenamiento: n palabras justas de «min» letras o más, contando todas las que el juego acepta. Se parte de letras al azar y se van
-     cambiando o permutando fichas hasta que el total cuadra; entre los que cuadran gana el que lleva menos palabras raras. Las vueltas son fijas (no van por
+     cambiando o permutando fichas hasta que el total cuadra; entre los que cuadran gana el que lleva menos palabras raras y menos consonantes sin una vocal al lado. Las vueltas son fijas (no van por
      reloj) para que un nivel sea el mismo en todos los móviles, y se cede el paso en cada una para poder animar mientras tanto. */
   function* justo(seed, { size = 16, min = 3, n = 20 } = {}) {
     const R = VB.rng(seed), G = layout(size), ficha = () => draw(R, BAG);
-    const mide = letters => { let total = 0, raras = 0; for (const w of VB.dict.solve(letters, G.nb, false).keys()) if (w.length >= min) { total++; if (VB.dict.rank(w) === undefined) raras++; } return { letters, total, nota: Math.abs(total - n) * 3 + raras, off: Math.abs(total - n), raras }; };
+    const mide = letters => { let total = 0, raras = 0; for (const w of VB.dict.solve(letters, G.nb, false).keys()) if (w.length >= min) { total++; if (VB.dict.rank(w) === undefined) raras++; } raras += secas(letters, G) * 2; return { letters, total, nota: Math.abs(total - n) * 3 + raras, off: Math.abs(total - n), raras }; };
     let best = null, cur = null, quieto = 0;
     for (let k = 0; k < 1200 || (best.off && k < 8000); k++) {
       if (!cur || quieto > 250) { cur = mide(Array.from({ length: size }, ficha)); quieto = 0; } else {

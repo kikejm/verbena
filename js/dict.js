@@ -49,10 +49,12 @@
     d.c.split(' ').forEach((w, i) => rank.set(w, i));
     ABIERTOS[l] = { e, rank, long: [...rank.keys()].filter((w, i) => w.length >= 7 && w.length <= 9 && i < 9000), bolsa: d.bolsa }; VB.DIC[l] = {};
   }
+  /* Cambia a un idioma ya abierto, sin esperar: el servidor lleva a la vez salas en varios. */
+  function pon(l) { const d = ABIERTOS[l]; if (!d) return false; if (l !== cur) { E = d.e; RANK = d.rank; LONG = d.long; cur = l; VB.board.reparto(l, d.bolsa); } return true; }
   /* Pone en juego el diccionario de un idioma; la primera vez lo carga. */
   async function use(l) {
     if (l === cur) return; if (!ABIERTOS[l]) { if (!VB.DIC || !VB.DIC[l]) await VB.idioma.script(`js/dic/${l}.js`); if (!ABIERTOS[l]) abre(l); }
-    const d = ABIERTOS[l]; E = d.e; RANK = d.rank; LONG = d.long; cur = l; VB.board.reparto(l, d.bolsa);
+    pon(l);
   }
 
   /* Devuelve la arista de una letra desde un nodo, o 0. */
@@ -82,5 +84,5 @@
     return found;
   }
 
-  Object.assign(VB, { dict: { use, has, solve, rank: w => RANK.get(w), get long() { return LONG; }, get cur() { return cur; } } });
+  Object.assign(VB, { dict: { use, abre, pon, has, solve, rank: w => RANK.get(w), get long() { return LONG; }, get cur() { return cur; } } });
 }

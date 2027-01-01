@@ -1,0 +1,123 @@
+name: App de Android
+# En cada cambio de la app la construye y la prueba en un móvil simulado. Lanzado a mano en main, con la firma en los secretos
+# FIRMA_BASE64 y FIRMA_CLAVE, deja el APK de la web y el fichero de Google Play en una publicación nueva (Releases).
+on:
+  pull_request:
+    paths: ['android/**', '.github/workflows/app.yml', 'js/anuncios.js', 'js/app.js']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Construir
+        working-directory: android
+        run: |
+          gradle --no-daemon -q assembleWebDebug assemblePlayDebug bundlePlayRelease assembleWebRelease
+          find build/outputs -name '*.apk' -o -name '*.aab' | xargs ls -la
+      - name: Actualizador, sin móvil
+        timeout-minutes: 3
+        # El android.jar del SDK solo trae moldes vacíos; aquí hace falta org.json de verdad.
+        run: |
+          curl -sSfL --retry 3 -o json.jar https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
+          ANDROID_JAR=$PWD/json.jar ./android/prueba/probar.sh
+      - name: Permiso para el simulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: npm install --no-save --no-package-lock --prefix android/prueba ws@8
+      # El motor gráfico «lavapipe» es con el que menos se cae el simulador al abrir el juego.
+      - name: En un móvil simulado
+        id: uno
+        continue-on-error: true
+        timeout-minutes: 12
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: ./android/prueba/movil.sh "$PWD/android/build/outputs/apk/web/debug/verbena-web-debug.apk" "$PWD/android/build/outputs/apk/play/debug/verbena-play-debug.apk" "$PWD/fotos"
+      - name: Otra vez, si el simulador se cayó entero
+        id: dos
+        if: steps.uno.outcome == 'failure' && hashFiles('fotos/simulador-caido') != ''
+        timeout-minutes: 12
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: ./android/prueba/movil.sh "$PWD/android/build/outputs/apk/web/debug/verbena-web-debug.apk" "$PWD/android/build/outputs/apk/play/debug/verbena-play-debug.apk" "$PWD/fotos"
+      - name: La prueba ha fallado
+        if: steps.uno.outcome == 'failure' && steps.dos.outcome == 'skipped'
+        run: exit 1
+      - name: Fotos
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'P'
+          import glob, io, base64
+          from PIL import Image
+          for f in sorted(glob.glob('fotos/*.png')):
+              i = Image.open(f).convert('RGB'); i.thumbnail((360, 800)); b = io.BytesIO(); i.save(b, 'JPEG', quality=60); print('FOTO', f, base64.b64encode(b.getvalue()).decode())
+          P
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos
+          path: fotos
+          retention-days: 7
+  publica:
+    needs: prueba
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - name: Construir con la firma de verdad
+        working-directory: android
+        env:
+          FIRMA_BASE64: ${{ secrets.FIRMA_BASE64 }}
+          CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: |
+          [ -n "$FIRMA_BASE64" ] || { echo "Falta la firma (secretos FIRMA_BASE64 y FIRMA_CLAVE)."; exit 1; }
+          export FIRMA=$RUNNER_TEMP/verbena.jks; echo "$FIRMA_BASE64" | base64 -d > "$FIRMA"
+          gradle --no-daemon -q assembleWebRelease bundlePlayRelease; rm -f "$FIRMA"
+          cp build/outputs/apk/web/release/verbena-web-release.apk "$RUNNER_TEMP/verbena.apk"; cp build/outputs/bundle/playRelease/verbena-play-release.aab "$RUNNER_TEMP/verbena-play.aab"
+          # La misma firma que la app ya instalada; con otra, nadie podría actualizar.
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); huella() { "$BT/apksigner" verify --print-certs "$1" | grep -m1 'SHA-256'; }
+          [ "$(huella "$RUNNER_TEMP/verbena.apk")" = "$(huella ../publico/verbena.apk)" ] || { echo "La firma no es la de la app publicada."; exit 1; }
+      - name: Dejarlo en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: read -r C N < android/version.txt; gh release create "app-$N" "$RUNNER_TEMP/verbena.apk" "$RUNNER_TEMP/verbena-play.aab" --title "App $N" --notes "verbena.apk es el de la web. verbena-play.aab se sube a Google Play."

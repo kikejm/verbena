@@ -49,6 +49,8 @@
   /* Tablero de cada modo. El puente busca uno que se pueda cruzar, con varias palabras en cada orilla. El espejo busca uno con bastantes palabras de ida y vuelta: prueba semillas en orden, así sale el mismo en todos los móviles. */
   const VISTOS = new Map();
   function tablero(mode, seed, opt) {
+    /* En las salas con árbitro el tablero llega ya hecho (tab). «ciego»: sin buscar qué palabras esconde, que quien arbitra no lo necesita. */
+    if (opt.tab) return { letters: opt.tab.slice(), words: opt.ciego ? new Map() : VB.dict.solve(opt.tab, VB.board.layout(opt.tab.length).nb, true), star: '' };
     const o = { size: opt.size, igual: opt.igual }; if (mode !== 'espejo' && mode !== 'puente') return VB.board.make(seed, o); const id = [mode, seed, o.size, o.igual, VB.dict.cur].join(); if (VISTOS.has(id)) return VISTOS.get(id); if (VISTOS.size > 7) VISTOS.clear(); const b = VB.board.make(seed, o), puente = mode === 'puente', cuenta = puente ? orillas : espejos; let mejor = b, n = cuenta(b); const quiere = puente ? 5 : Math.round(8 * Math.sqrt(b.letters.length / 16));
     for (let k = 1; k < (puente ? 40 : 10) && n < quiere; k++) { const c = VB.board.make(seed + 7393 * k, o), m = cuenta(c); if (m > n) { mejor = c; n = m; } } VISTOS.set(id, mejor); return mejor;
   }
@@ -61,7 +63,8 @@
   class Compas {
     constructor() { this.v = 0; }
     get level() { return this.v >= 66 ? 3 : this.v >= 33 ? 2 : 1; }
-    tick(dt) { this.v = Math.max(0, this.v - dt * (this.level === 3 ? 6.5 : this.level === 2 ? 5 : 3.6)); }
+    /* Baja a un ritmo en cada tramo. Sale lo mismo cuadro a cuadro que de una vez: así el servidor llega al mismo nivel que el móvil. */
+    tick(dt) { while (dt > 0 && this.v > 0) { const l = this.level, r = [3.6, 5, 6.5][l - 1], suelo = [0, 33, 66][l - 1], s = (this.v - suelo) / r; if (s >= dt) { this.v -= dt * r; return; } dt -= s; this.v = suelo ? suelo - 1e-9 : 0; } }
     add(n) { this.v = Math.min(100, this.v + 13 + n * 3.5); }
   }
 
@@ -74,7 +77,7 @@
   class Field {
     constructor(mode, seed, opt = {}) {
       const b = opt.puesto || tablero(mode, seed, opt), n = b.letters.length; this.min = opt.min || 3;
-      this.mode = mode; this.seed = seed; this.letters = b.letters; this.words = b.words; this.star = b.star; this.G = VB.board.layout(n); this.first = b.letters.slice(); this.total = b.words.size;
+      this.mode = mode; this.seed = seed; this.ciego = !!opt.ciego; this.letters = b.letters; this.words = b.words; this.star = b.star; this.G = VB.board.layout(n); this.first = b.letters.slice(); this.total = b.words.size;
       this.n = 0; this.by = {}; this.limpia(); this.bando = opt.bando || null; this.lit = new Set(); this.piedras = {}; this.viaje = 0; this.cobrado = {}; this.caras = {}; this.lumbre = {}; this.sabe = {}; this.bombs = new Set(); if (mode === 'traca') this.arm(rng(seed + 5));
     }
     /* Banderines: de quién es cada azulejo, cuántas marcas lleva de cada lado y quién estrenó cada palabra. */
@@ -85,7 +88,7 @@
     /* El tranvía: pone el tablero como toca en el segundo t. Devuelve las filas que se han movido desde la última vez. */
     mueve(t) {
       const L = [], k = this.G.k; if (this.mode !== 'tranvia') return L; while (this.viaje < Math.floor(t / VIA)) { const v = this.via = via(this.seed, ++this.viaje, this.letters, this.G, this.via && this.via.fila); this.letters = corre(this.letters, k, v); L.push(v); }
-      if (L.length) this.words = VB.dict.solve(this.letters, this.G.nb, true); return L;
+      if (L.length && !this.ciego) this.words = VB.dict.solve(this.letters, this.G.nb, true); return L;
     }
     /* El puente: las piedras de cada cual. Devuelve las que cierran el paso de la orilla izquierda a la derecha, o null. */
     piedra(path, who) {
@@ -238,5 +241,9 @@
     return { list, total, junt: list.filter(e => e.who.length > 1).length, long: long && { ...long, who: m.has(long.w) ? m.get(long.w).who.map(x => x.id) : [] }, missed: [...all].filter(([w]) => !m.has(w)).sort((a, b) => b[0].length - a[0].length || rk(a[0]) - rk(b[0])) };
   }
 
-  VB.rules = { base, MODES, LUMBRE, VIA, via, corre, LUCKY, TILE, BANDO, bandos, mitad, Compas, lucky, lantern, Field, LEVELS, entre, Bot, tally, puesto, script, clamp };
+  /* Palabras de la ronda en una cadena corta: palabra:camino:décimas:puntos */
+  const pack = (log, tope = 105) => log.slice(-tope).map(x => [x.w, x.path.map(i => i.toString(36)).join(''), Math.round(x.t * 10).toString(36), x.pts.toString(36)].join(':')).join(',');
+  function unpack(s, tope = 110) { return s.split(',').filter(Boolean).slice(0, tope).map(e => { const [w, p, t, k] = e.split(':'); return { w: String(w).replace(/[^a-zñäöüç]/g, '').slice(0, 14), path: [...(p || '')].map(c => parseInt(c, 36)).filter(i => i >= 0 && i < 36), t: (parseInt(t, 36) || 0) / 10, pts: Math.min(6000, parseInt(k, 36) || 0) }; }).filter(x => x.w.length > 2 && VB.dict.has(x.w)); }
+
+  VB.rules = { pack, unpack, base, MODES, LUMBRE, VIA, via, corre, LUCKY, TILE, BANDO, bandos, mitad, Compas, lucky, lantern, tablero, Field, LEVELS, entre, Bot, tally, puesto, script, clamp };
 }

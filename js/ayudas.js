@@ -118,7 +118,11 @@
       U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), () => { s.end(); entregaDiaria(); }));
     s.el.classList.add('diaria');
   }
-  async function entregaDiaria() { const L = recoge(); await botin(di('Para ti'), L); for (const [k, n] of L) if (k.startsWith('p_')) for (let i = 0; i < n; i++) if (!(await rompe(k.slice(2)))) return refresca(); refresca(); }
+  async function entregaDiaria() { const L = recoge(); await botin(di('Para ti'), L, doble); for (const [k, n] of L) if (k.startsWith('p_')) for (let i = 0; i < n; i++) if (!(await rompe(k.slice(2)))) return refresca(); refresca(); }
+  /* El regalo del día, otra vez, a cambio de un anuncio. */
+  const doble = (L, pinta) => VB.anuncios.boton('regalo', di('Duplicar'), () => { for (const x of L) { const [k, n] = x; k.startsWith('p_') ? (S.pin[k.slice(2)] = (S.pin[k.slice(2)] || 0) + n) : mete(k, n); x[1] = n * 2; } guarda(); pinta(); });
+  /* Un potenciador corriente o raro, para quien no ha podido con un nivel. */
+  async function regala() { const O = [...hay(0), ...hay(1)], k = O[Math.floor(Math.random() * O.length)]; mete(k); guarda(); await botin(di('Para ti'), [[k, 1]]); }
   const refresca = () => { const b = document.querySelector('.home>.regalos'); if (b) b.replaceWith(boton()); if (document.querySelector('.screen.regalia')) pantalla(volver0); };
   /* Al abrir el juego, una vez al día. A quien estrena el juego se le deja jugar antes. */
   function saluda() { if (!stats.rounds || !pendientes() || visto === D.hoy()) return; VB.carga.abierta.then(() => setTimeout(() => { if (document.querySelector('.home') && !document.querySelector('.veil')) hoja(); }, 650)); }
@@ -130,8 +134,8 @@
   const carta = (k, n, i = 0) => { const T = TIPO[k]; return h('li.carta' + (T ? '.r' + T.r : '.pi'), { style: { '--i': i } }, img(k), h('b', {}, nombre(k), n > 1 ? h('em', {}, ' ×' + n) : null), T ? h('small', {}, di(RAREZA[T.r])) : null, T ? h('p', {}, di(T.q)) : null); };
   function velo(cls, titulo, ...kids) { const el = h('div.veil.regalo.' + cls, { role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo }, h('div.rayos', { 'aria-hidden': 'true' }), h('div.caja', {}, h('h2', {}, titulo), kids)); document.querySelector('#app').append(el); return el; }
   const quita = async el => { el.classList.add('bye'); await wait(190); el.remove(); };
-  async function botin(titulo, L) {
-    const J = {}; for (const [k, n] of L) J[k] = (J[k] || 0) + n; let fin; const p = new Promise(r => (fin = r)), N = Object.entries(J), el = velo('botin', titulo, h('ul.cartas' + (N.length > 3 ? '.muchas' : ''), {}, N.map(([k, n], i) => carta(k, n, i))), U.ticket(di('Seguir'), () => fin())); el.cierra = () => fin(); el.querySelector('button').focus({ preventScroll: true });
+  async function botin(titulo, L, mas) {
+    const junta = () => { const J = {}; for (const [k, n] of L) J[k] = (J[k] || 0) + n; const N = Object.entries(J); return h('ul.cartas' + (N.length > 3 ? '.muchas' : ''), {}, N.map(([k, n], i) => carta(k, n, i))); }; let fin, ul = junta(); const p = new Promise(r => (fin = r)), el = velo('botin', titulo, ul, U.ticket(di('Seguir'), () => fin()), mas && mas(L, () => { const n = junta(); ul.replaceWith(n); ul = n; A.play('level', 3); VB.fx.rain(40); })); el.cierra = () => fin(); el.querySelector('button').focus({ preventScroll: true });
     A.play('level', 3); VB.fx.rain(40); await p; await quita(el);
   }
   /* Tres golpes y revienta. Devuelve false si se guarda para luego. */
@@ -157,7 +161,7 @@
     const casilla = k => { const T = TIPO[k], n = tiene(k), ab = abierto(k), b = h('button.pote.r' + T.r + (n && ab ? '' : '.nada') + (ab ? '' : '.cerrado'), { type: 'button', 'aria-label': `${di(T.n)}. ${di(RAREZA[T.r])}. ` + (ab ? n : di('Se abre en el nivel {0} del camino.', EN[k])) }, img(k), ab ? null : h('img.candado', { src: 'img/logros/lg_candado.webp', alt: '' }), h('b', {}, n), h('small', {}, di(T.n))); b.onclick = U.tap(() => { info.replaceChildren(h('b', {}, `${di(T.n)} (${di(RAREZA[T.r]).toLowerCase()}). `), di(T.q), ab ? '' : ' ' + di('Se abre en el nivel {0} del camino.', EN[k])); document.querySelectorAll('.potes .pote').forEach(x => x.classList.toggle('sel', x === b)); }); return explica(b, k); };
     return U.show(() => fija('regalia', top(di('Regalos'), volver), [
       h('section', {}, h('h2', {}, di('Regalo diario')), tira(), q ? U.ticket(di(q > 1 ? 'Recoger los {0}' : 'Recoger', q), entregaDiaria) : h('p.small', {}, falta())),
-      h('section', {}, h('h2', {}, di('Piñatas')), h('div.colgadas', {}, CLASES.map(k => { const n = S.pin[k] || 0; return h('button' + (n ? '' : '.nada'), { type: 'button', disabled: !n, 'aria-label': `${di(PINATA[k].t)}: ${n}`, onclick: U.tap(async () => { await rompe(k); refresca(); }) }, img('p_' + k), h('b', {}, n), h('small', {}, di(PINATA[k].t))); })), U.plain(di('Qué puede salir'), odds)),
+      h('section', {}, h('h2', {}, di('Piñatas')), h('div.colgadas', {}, CLASES.map(k => { const n = S.pin[k] || 0; return h('button' + (n ? '' : '.nada'), { type: 'button', disabled: !n, 'aria-label': `${di(PINATA[k].t)}: ${n}`, onclick: U.tap(async () => { await rompe(k); refresca(); }) }, img('p_' + k), h('b', {}, n), h('small', {}, di(PINATA[k].t))); })), VB.anuncios.boton('pinata', di('Otra piñata'), async () => { S.pin.papel = (S.pin.papel || 0) + 1; guarda(); await rompe('papel'); refresca(); }), U.plain(di('Qué puede salir'), odds)),
       h('section', {}, h('h2', {}, di('Potenciadores')), h('h3', {}, di('Durante la partida')), h('div.potes', {}, IDS.filter(k => !TIPO[k].antes).map(casilla)), h('h3', {}, di('Ventajas al empezar')), h('div.potes', {}, IDS.filter(k => TIPO[k].antes).map(casilla)), info)
     ], U.ticket(di('Listo'), volver)), { scene: 'home', quick: !!document.querySelector('.regalia') });
   }
@@ -257,7 +261,7 @@
     else if (op.sinTrazo && T.ve) { dice(b, null); await wait(2600); calla(); }
     removeEventListener('resize', situa);
   }
-  VB.ayudas = { EN, abierto, estreno, presenta, clase, probs, TIPO, IDS, PINATA, CAL, NIVELES, S, da, abre, mision, nivel, nuevas, pendientes, recoge, hoja, saluda, rompe, entrega, boton, pantalla, mochila, Bolsillo, img };
+  VB.ayudas = { regala, EN, abierto, estreno, presenta, clase, probs, TIPO, IDS, PINATA, CAL, NIVELES, S, da, abre, mision, nivel, nuevas, pendientes, recoge, hoja, saluda, rompe, entrega, boton, pantalla, mochila, Bolsillo, img };
   /* Quien estrena esto con las misiones de hoy ya hechas también se lleva la suya. */
   VB.temporada.repasa();
 }

@@ -7,36 +7,69 @@
 <title>Verbena, la fiesta de las palabras</title>
 <meta name="description" content="Juego de palabras para el móvil: une letras vecinas, a solas o con amigos.">
 <meta name="theme-color" content="#e8486c">
+<meta property="og:type" content="website"><meta property="og:url" content="{{origen}}">
+<meta property="og:title" content="Verbena, la fiesta de las palabras">
+<meta property="og:description" content="Juego de palabras para el móvil: une letras vecinas, a solas o con amigos.">
+<meta property="og:image" content="{{origen}}tarjeta.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="preload" as="image" href="../grupo.webp">
 <link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/arte.css">
 <style>
-html,body{overflow:auto;height:auto;min-height:100%}body{min-height:100dvh;touch-action:auto}
-main{position:relative;z-index:1;max-width:470px;min-height:100dvh;margin:auto;padding:calc(12px + var(--t)) 16px calc(18px + var(--b));display:flex;flex-direction:column;gap:14px}
-.logo{padding-top:clamp(70px,13vh,120px)}.stage{margin:auto 0 0}
-a.ticket{text-decoration:none}a{color:inherit}
-.como{font-size:16px;line-height:1.4}.como ol{list-style:decimal;padding-left:22px;display:grid;gap:7px}.como h2{margin-bottom:8px}
+html,body{overflow:auto;height:auto;min-height:100%}body{min-height:100dvh;touch-action:auto;background:#f08a5c}
+.plaza,.plaza img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+main{position:relative;z-index:1;width:100%;max-width:470px;min-height:100dvh;margin:auto;padding:calc(12px + var(--t)) 16px calc(10px + var(--b));display:flex;flex-direction:column;gap:12px}
+.logo{padding-top:clamp(20px,9dvh,96px)}
+.corro{position:relative;width:min(100vw,470px,62dvh);aspect-ratio:430/290;margin:auto auto -4px;left:50%;translate:-50% 0;flex:none}
+.corro>img,.corro>div{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:430/300;transition:opacity .35s}.corro>div{opacity:0}.corro.baila>div{opacity:1}.corro.baila>img{opacity:0}
+nav{display:grid;gap:10px}a.ticket{text-decoration:none}.ticket.gorda{min-height:78px}.ticket.gorda span{font-size:28px;padding-top:12px}.ticket.gorda small{font-size:15px}
+footer{display:flex;justify-content:center;flex-wrap:wrap;gap:0 22px;font-size:16px;font-weight:700}
+footer a,footer button{color:#fffaf0;min-height:44px;display:grid;place-items:center;text-decoration:none;font:inherit;text-shadow:0 1px 0 rgb(66 6 40/.95),0 0 4px rgb(66 6 40/.9),0 2px 7px rgb(66 6 40/.8)}
+dialog{border:0;padding:0;background:none;color:inherit;margin:auto auto 0;width:100%;max-width:470px}dialog::backdrop{background:rgb(59 10 38/.62)}
+dialog .sheet{display:grid;gap:14px;max-height:none}dialog h2{text-align:center}dialog ol{list-style:decimal;padding-left:24px;display:grid;gap:9px;font-size:18px;line-height:1.35}dialog p{font-size:18px;line-height:1.35;text-align:center}
+@media (min-aspect-ratio:1/1){.logo{padding-top:clamp(12px,6dvh,70px)}nav{margin-top:10px}footer{order:1}.corro{order:2;margin:auto auto 0;width:min(470px,58dvh)}}
 </style>
 </head>
 <body>
-<canvas id="bg" aria-hidden="true"></canvas>
+<picture class="plaza" aria-hidden="true"><source media="(min-aspect-ratio:1/1)" srcset="../plaza-ancha.webp"><img src="../plaza.webp" alt=""></picture>
 <main>
   <div class="logo"><h1 aria-label="Verbena"><img src="img/ui/rotulo_a.webp" alt=""><img src="img/ui/rotulo_b.webp" alt=""></h1><p>La fiesta de las palabras</p></div>
-  <div class="stage" id="peña"></div>
-  <a class="ticket" id="apk" href="../verbena.apk" download><span>Descargar para Android<small id="ver">Se actualiza sola</small></span></a>
-  <a class="ticket blue" id="web" href="./"><span>Jugar en iPhone<small>O en cualquier navegador</small></span></a>
-  <section class="como" id="android"><h2>Instalar en Android</h2><ol><li>Descarga el archivo y ábrelo.</li><li>Si el móvil lo pide, permite instalar apps desde tu navegador.</li><li>Pulsa Instalar. Cuando haya novedades, el juego te avisa.</li></ol></section>
-  <section class="como" id="iphone"><h2>Instalar en iPhone</h2><ol><li>Abre el juego con Safari.</li><li>Pulsa Compartir y luego Añadir a pantalla de inicio.</li><li>Ábrelo desde su icono: va a pantalla completa y sin conexión.</li></ol></section>
+  <div class="corro" aria-hidden="true"><img src="../grupo.webp" alt=""><div></div></div>
+  <nav>
+    <a class="ticket gorda" id="web" href="./"><span>Jugar<small>Aquí mismo, sin instalar nada</small></span></a>
+    <a class="ticket blue" id="android" href="../verbena.apk" download><span>Descargar para Android<small>Se actualiza sola</small></span></a>
+  </nav>
+  <footer><button type="button" id="iphone">Instalar en iPhone</button><a href="../privacidad.html">Privacidad</a></footer>
 </main>
+<dialog id="d-android"><div class="sheet"><h2>Instalar en Android</h2><ol><li>Abre el archivo descargado.</li><li>Si el móvil lo pide, permite instalar apps desde tu navegador.</li><li>Pulsa Instalar.</li></ol><button class="plain" type="button">Cerrar</button></div></dialog>
+<dialog id="d-iphone"><div class="sheet"><h2>Instalar en iPhone</h2><ol><li>Abre el juego con Safari.</li><li>Pulsa Compartir y luego Añadir a pantalla de inicio.</li><li>Ábrelo desde su icono: va a pantalla completa y sin conexión.</li></ol><button class="plain" type="button">Cerrar</button></div></dialog>
+<dialog id="d-fuera"><div class="sheet"><h2>Ábrelo en tu navegador</h2><p>Toca los tres puntos de arriba y elige «Abrir en el navegador».</p><button class="plain" type="button">Cerrar</button></div></dialog>
 <script>window.VB = {};</script>
-<script src="js/util.js"></script><script src="js/idioma.js"></script><script src="js/config.js"></script><script src="js/arte-mapa.js"></script><script src="js/arte.js"></script><script src="js/arte-cast.js"></script><script src="js/cast.js"></script><script src="js/scene.js"></script>
+<script src="js/azar.js"></script><script src="js/util.js"></script><script src="js/idioma.js"></script><script src="js/config.js"></script>
 <script>
 {
-  const { $ } = VB, ios = /iP(hone|ad|od)/.test(navigator.userAgent), ids = VB.cast.IDS, k = Math.floor(Math.random() * 8), w = Math.min(innerWidth, 440) * 0.38;
+  const { $, config } = VB, ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1), movil = ios || /Android/.test(ua);
+  /* Navegador metido dentro de otra app (TikTok, Instagram…): ahí no se puede descargar ni instalar nada. */
+  const dentro = /musical_ly|Bytedance|BytedanceWebview|TikTok|trill|Instagram|FBAN|FBAV|; wv\)/i.test(ua);
+  const abre = id => { const d = $('#d-' + id); d.showModal(); d.onclick = e => { if (e.target === d || e.target.closest('.plain')) d.close(); }; };
+  const A = $('#android'), I = $('#iphone');
+  if (config.tienda) { A.href = config.tienda; A.removeAttribute('download'); A.querySelector('span').firstChild.nodeValue = 'Android'; A.querySelector('small').textContent = 'En Google Play'; }
+  else A.addEventListener('click', e => { if (dentro) { e.preventDefault(); abre('fuera'); } else abre('android'); });
+  I.addEventListener('click', () => abre(dentro ? 'fuera' : 'iphone'));
+  if (ios) A.remove(); else if (movil) I.remove();
   /* La página habla el idioma del móvil. */
-  const traduce = VB.idioma.usa(VB.idioma.inicio).then(() => { const w = document.createTreeWalker($('main'), 4); while (w.nextNode()) { const n = w.currentNode, t = n.nodeValue.trim(); if (t) n.nodeValue = VB.di(t); } }).catch(() => {});
-  VB.scene.start($('#bg')); VB.cast.start(); const a = [k, k + 3, k + 5].map((i, n) => VB.cast.avatar(ids[i % 8], 'nada', n === 1 ? w : w * 0.8, (n === 1 ? w : w * 0.8) * 1.25, 'dance')); VB.cast.load().then(() => $('#peña').append(...a));
-  if (ios) { $('#apk').before($('#web')); $('#web').classList.remove('blue'); $('#apk').classList.add('blue'); $('#android').before($('#iphone')); }
-  traduce.then(() => fetch('../version.json')).then(r => r.json()).then(v => { if (v.apk) $('#ver').textContent = VB.di('Versión {0}. Se actualiza sola', v.apk.nombre); }).catch(() => {});
+  VB.idioma.usa(VB.idioma.inicio).then(() => { document.title = 'Verbena · ' + VB.di('La fiesta de las palabras'); const w = document.createTreeWalker(document.body, 4); while (w.nextNode()) { const n = w.currentNode, t = n.nodeValue.trim(); if (t && !/SCRIPT|STYLE/.test(n.parentNode.tagName)) n.nodeValue = VB.di(t); } }).catch(() => {});
+  /* Primero se ve la foto del corro; cuando llegan los muñecos de verdad, echan a bailar. De paso queda bajado medio juego. */
+  addEventListener('load', async () => {
+    const lento = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType)); if (lento) return;
+    for (const f of ['ritmo', 'arte-mapa', 'arte-pieles', 'arte-vida', 'arte', 'arte-cast', 'giro', 'cast']) await VB.idioma.script(`js/${f}.js`);
+    if (!VB.calm()) {
+      const caja = $('.corro'), k = caja.clientWidth / 430; await VB.cast.load(); VB.cast.start();
+      [['faro', -2, 46, 1, 1], ['churri', 72, 8, 1.32, 5], ['sandi', 228, 18, 1.12, 4], ['boti', 302, 58, 1, 1], ['dina', 168, 96, 1, 0]].forEach(([q, x, y, g, z]) => { const a = VB.cast.avatar(q, q === 'churri' ? 'cordobes' : 'nada', 128 * g * k, 160 * g * k, 'dance'); a.style.position = 'absolute'; a.style.left = x * k + 'px'; a.style.bottom = y * k + 'px'; a.style.zIndex = z; caja.lastElementChild.append(a); });
+      setTimeout(() => caja.classList.add('baila'), 500);
+    }
+    for (const u of ['img/tablero.webp', 'img/plaza/plaza-home.webp', 'img/pieles.webp', `js/dic/${VB.idioma.inicio}.js`]) fetch(u, { priority: 'low' }).catch(() => {});
+  });
 }
 </script>
 </body>

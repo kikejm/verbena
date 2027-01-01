@@ -9,18 +9,33 @@ Juego de palabras para el móvil, en español, catalán, inglés, francés, alem
 
 GitHub publica la web en un par de minutos. Cada móvil lo ve al abrir el juego, descarga lo nuevo y enseña «Hay una versión nueva». No hay que reinstalar nada.
 
-Solo hace falta un APK nuevo si cambia algo de `android/`. En ese caso sube también los dos números de `android/version.txt`, construye el APK, cópialo a `publico/verbena.apk` y súbelo. La app avisa igual y abre el instalador del sistema.
+Solo hace falta un APK nuevo si cambia algo de `android/`. En ese caso sube los dos números de `android/version.txt`, construye el APK (más abajo), cópialo a `publico/verbena.apk`, apunta esos mismos números en `android/publicado.txt` y súbelo. La app avisa igual y abre el instalador del sistema.
 
 Con la app cerrada, `Aviso.java` mira `version.json` cada tres horas y pone una notificación, una vez por versión. Se apaga en Ajustes. Android 13 o posterior pide permiso; el juego lo explica tras la primera partida.
 
 La primera vez hay que encender la web del repositorio: en GitHub, Settings, Pages, Source, «GitHub Actions».
 
 ## Construir el APK
-`FIRMA=ruta/verbena.jks CLAVE=contraseña ./android/construir.sh` deja `dist/verbena.apk`. Sirve con el SDK de Android (`ANDROID_HOME`) o con los paquetes de Ubuntu que explica el propio script.
+Lo construye GitHub: en Actions, «App de Android», Run workflow. Salen dos ficheros en una publicación nueva (Releases):
+- `verbena.apk`, el de la web. Cópialo a `publico/verbena.apk` y apunta su versión en `android/publicado.txt`.
+- `verbena-play.aab`, para subir a Google Play. Lleva anuncios (`android/play/`) y no se instala nada por su cuenta.
+
+Necesita dos secretos del repositorio: `FIRMA_BASE64` (el fichero de la firma, con `base64 -w0 verbena.jks`) y `FIRMA_CLAVE`. En el ordenador, con el SDK de Android: `cd android && FIRMA=ruta/verbena.jks CLAVE=contraseña gradle assembleWebRelease bundlePlayRelease`.
+
+En cada cambio de `android/`, GitHub instala la app en un móvil simulado, comprueba que arranca, que el paso del APK a la versión de Google Play conserva el progreso y que salen los anuncios de prueba.
 
 La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo. Sin ella no se puede actualizar una app ya instalada: guárdala en dos sitios.
 
 `ANDROID_JAR=… ./android/prueba/probar.sh` prueba el actualizador sin móvil.
+
+## Servidor, anuncios y Google Play
+Todo se enciende en `js/config.js`:
+- `servidor`: partidas en línea con árbitro y progreso en la nube. Ver [servidor/README.md](servidor/README.md).
+- `anuncios`: `{ google: 'ca-pub-…' }`. Dónde y cuándo salen, en `js/anuncios.js`: nunca al abrir ni durante una partida. En el ordenador, `?anuncios=prueba` enseña los huecos.
+- `tienda`: la ficha de Google Play. La web deja de dar el APK y manda allí; las apps instaladas con el APK ofrecen pasarse.
+- `titular`: nombre y correo de quien responde del juego, para `privacidad.html`.
+
+La página de entrada y la de privacidad están en `publico/`.
 
 ## Mapa de pantallas
 `https://kikejm.github.io/verbena/pantallas/` es un lienzo con todas las pantallas, en móvil y en tablet: foto, función y línea que la pinta, pasos entre pantallas, datos guardados y botones. Se rehace solo en cada publicación, recorriendo el juego de verdad.

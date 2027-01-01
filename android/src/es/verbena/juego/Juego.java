@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.media.AudioAttributes;
 import android.net.Uri;
@@ -39,6 +40,8 @@ public class Juego extends Activity {
     static final String CASA = "https://appassets.androidplatform.net/";
     private WebView web;
     private Novedades nov;
+    private Anuncios anuncios;
+    private boolean delante;
     private float arriba, abajo;
     private boolean volver;
 
@@ -58,7 +61,10 @@ public class Juego extends Activity {
             invitado(getIntent());
             alReto(getIntent());
         }
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+        anuncios = new Anuncios(this);
         monta();
+        anuncios.prepara();
         if (b == null && getIntent().getBooleanExtra("actualiza", false)) nov.actualizaYa();
         else nov.busca(false);
         Aviso.programa(this);
@@ -145,6 +151,11 @@ public class Juego extends Activity {
         js(String.format(Locale.US, "document.documentElement.style.setProperty('--t','%.1fpx');document.documentElement.style.setProperty('--b','%.1fpx');dispatchEvent(new Event('resize'))", arriba, abajo));
     }
 
+    /** El juego está a la vista, sin un anuncio delante. */
+    boolean delante() {
+        return delante;
+    }
+
     void js(final String codigo) {
         runOnUiThread(new Runnable() {
             @Override
@@ -194,6 +205,8 @@ public class Juego extends Activity {
         Aviso.delante = true;
         Aviso.retira(this);
         Reto.abierto(this);
+        delante = true;
+        anuncios.vuelve();
         if (volver) {
             volver = false;
             avisos();
@@ -204,10 +217,12 @@ public class Juego extends Activity {
     @Override
     protected void onPause() {
         Aviso.delante = false;
+        delante = false;
         if (web != null) {
             js("window.VB&&VB.net&&VB.net.fondo&&VB.net.fondo(true)");
             web.onPause();
-            web.pauseTimers();
+            // Para los relojes de todas las páginas de la app, también la del anuncio: con uno delante, no.
+            if (!anuncios.viendo()) web.pauseTimers();
         }
         super.onPause();
     }
@@ -411,6 +426,39 @@ public class Juego extends Activity {
             long ms = letra ? 14 : palabra ? 35 : 60;
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE), uso);
             else v.vibrate(ms, uso);
+        }
+
+        @JavascriptInterface
+        public boolean anunciosHay() {
+            return Anuncios.HAY;
+        }
+
+        /** Pregunta por el uso de datos, si hace falta, y empieza a tener anuncios listos. */
+        @JavascriptInterface
+        public void anunciosPide() {
+            anuncios.pide();
+        }
+
+        /** «corte», entre partidas, o «premio». */
+        @JavascriptInterface
+        public boolean anuncioListo(String tipo) {
+            return anuncios.listo(tipo);
+        }
+
+        /** Al cerrarse, el juego recibe VB.anuncios.fin(visto). */
+        @JavascriptInterface
+        public void anuncio(String tipo, String sitio) {
+            anuncios.abre(tipo);
+        }
+
+        @JavascriptInterface
+        public boolean anunciosOpciones() {
+            return anuncios.opciones();
+        }
+
+        @JavascriptInterface
+        public void anunciosAbreOpciones() {
+            anuncios.abreOpciones();
         }
 
         @JavascriptInterface

@@ -1,0 +1,63 @@
+name: Servidor
+# Publica el servidor (salas, cuentas y web) en Cloudflare. Hasta que existan los secretos
+# CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID, solo prueba que todo funciona.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: servidor-${{ github.ref }}
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: servidor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: ../publicar.sh
+      - run: node despliega.js --ensayo
+      - name: Árbitro, salas, cola y cuentas
+        run: |
+          npm run dev > dev.log 2>&1 &
+          for i in $(seq 60); do curl -s -m 1 http://127.0.0.1:8787/api/salud && break; sleep 1; done
+          node pruebas/salas.js && node pruebas/humo.js || { tail -50 dev.log; exit 1; }
+  publica:
+    needs: prueba
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: servidor
+    steps:
+      - id: cuenta
+        working-directory: .
+        run: if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "hay=si" >> "$GITHUB_OUTPUT"; else echo "Sin secretos de Cloudflare; no se publica." >> "$GITHUB_STEP_SUMMARY"; fi
+      - if: steps.cuenta.outputs.hay
+        uses: actions/checkout@v4
+      - if: steps.cuenta.outputs.hay
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.cuenta.outputs.hay
+        run: npm ci && ../publicar.sh
+      - if: steps.cuenta.outputs.hay
+        id: despliega
+        run: node despliega.js
+      - if: steps.cuenta.outputs.hay
+        name: Una ronda de verdad contra lo publicado
+        run: node pruebas/humo.js
+        env:
+          SERVIDOR: ${{ steps.despliega.outputs.url }}

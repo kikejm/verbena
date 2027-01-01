@@ -1849,30 +1849,6 @@ Aktualisiert sich selbst
 Si aggiorna da sola
 Atualiza-se sozinha
 
-Versión {0}. Se actualiza sola
-Versió {0}. S'actualitza sola
-Version {0}. Updates itself
-Version {0}. Se met à jour toute seule
-Version {0}. Aktualisiert sich selbst
-Versione {0}. Si aggiorna da sola
-Versão {0}. Atualiza-se sozinha
-
-Jugar en iPhone
-Juga a l'iPhone
-Play on iPhone
-Jouer sur iPhone
-Auf dem iPhone spielen
-Gioca su iPhone
-Jogar no iPhone
-
-O en cualquier navegador
-O en qualsevol navegador
-Or in any browser
-Ou dans n'importe quel navigateur
-Oder in jedem Browser
-O in qualsiasi browser
-Ou em qualquer navegador
-
 Instalar en Android
 Instal·lar a Android
 Install on Android
@@ -1881,14 +1857,6 @@ Auf Android installieren
 Installare su Android
 Instalar no Android
 
-Descarga el archivo y ábrelo.
-Baixa el fitxer i obre'l.
-Download the file and open it.
-Télécharge le fichier et ouvre-le.
-Lade die Datei herunter und öffne sie.
-Scarica il file e aprilo.
-Descarrega o ficheiro e abre-o.
-
 Si el móvil lo pide, permite instalar apps desde tu navegador.
 Si el mòbil t'ho demana, permet instal·lar apps des del navegador.
 If your phone asks, allow your browser to install apps.
@@ -1896,14 +1864,6 @@ Si le téléphone le demande, autorise ton navigateur à installer des applis.
 Wenn das Handy fragt, erlaube deinem Browser, Apps zu installieren.
 Se il telefono lo chiede, consenti al browser di installare app.
 Se o telemóvel pedir, permite instalar apps a partir do navegador.
-
-Pulsa Instalar. Cuando haya novedades, el juego te avisa.
-Prem Instal·lar. Quan hi hagi novetats, el joc t'avisa.
-Tap Install. The game tells you when there's something new.
-Touche Installer. Le jeu te prévient quand il y a du nouveau.
-Tippe auf Installieren. Das Spiel meldet sich, wenn es Neues gibt.
-Premi Installa. Quando ci sono novità, il gioco ti avvisa.
-Toca em Instalar. Quando houver novidades, o jogo avisa-te.
 
 Instalar en iPhone
 Instal·lar a l'iPhone
@@ -4809,6 +4769,246 @@ Zeigt dir gleich zu Beginn das längste Wort.
 Ti mostra subito la parola più lunga.
 Mostra-te a palavra mais longa logo no início.
 
+Sin conexión. Volviendo a entrar…
+Sense connexió. Tornant a entrar…
+Connection lost. Getting back in…
+Connexion perdue. On y retourne…
+Keine Verbindung. Wir kommen zurück…
+Connessione persa. Rientriamo…
+Sem ligação. A voltar a entrar…
+
+Tu progreso
+El teu progrés
+Your progress
+Ta progression
+Dein Fortschritt
+I tuoi progressi
+O teu progresso
+
+En la nube
+Al núvol
+In the cloud
+Dans le nuage
+In der Cloud
+Nel cloud
+Na nuvem
+
+Solo aquí
+Només aquí
+Only here
+Seulement ici
+Nur hier
+Solo qui
+Só aqui
+
+Pasarlo a otro móvil
+Passar-lo a un altre mòbil
+Move it to another phone
+Le passer sur un autre téléphone
+Auf ein anderes Handy übertragen
+Passarli a un altro telefono
+Passá-lo para outro telemóvel
+
+Guardar en la nube
+Desar al núvol
+Save to the cloud
+Enregistrer dans le nuage
+In der Cloud speichern
+Salva nel cloud
+Guardar na nuvem
+
+Tengo un código
+Tinc un codi
+I have a code
+J’ai un code
+Ich habe einen Code
+Ho un codice
+Tenho um código
+
+Borrar la copia de la nube
+Esborrar la còpia del núvol
+Delete the cloud copy
+Supprimer la copie du nuage
+Cloud-Kopie löschen
+Elimina la copia nel cloud
+Apagar a cópia da nuvem
+
+Escríbelo en el otro móvil: Ajustes, Tu progreso. Vale {0} minutos.
+Escriu-lo a l’altre mòbil: Configuració, El teu progrés. Val {0} minuts.
+Type it on the other phone: Settings, Your progress. Valid for {0} minutes.
+Écris-le sur l’autre téléphone : Réglages, Ta progression. Valable {0} minutes.
+Gib ihn auf dem anderen Handy ein: Einstellungen, Dein Fortschritt. {0} Minuten gültig.
+Scrivilo sull’altro telefono: Impostazioni, I tuoi progressi. Vale {0} minuti.
+Escreve-o no outro telemóvel: Definições, O teu progresso. Vale {0} minutos.
+
+Ese código no vale o ha caducado.
+Aquest codi no val o ha caducat.
+That code is wrong or has expired.
+Ce code n’est pas valable ou a expiré.
+Der Code stimmt nicht oder ist abgelaufen.
+Quel codice non vale o è scaduto.
+Esse código não vale ou já expirou.
+
+Ya tienes aquí tu progreso.
+Ja tens aquí el teu progrés.
+Your progress is here now.
+Ta progression est là.
+Dein Fortschritt ist jetzt hier.
+Ora i tuoi progressi sono qui.
+Já tens aqui o teu progresso.
+
+Se borra la copia de la nube. Lo que llevas en este móvil se queda.
+S’esborra la còpia del núvol. El que tens en aquest mòbil es queda.
+The cloud copy is deleted. What you have on this phone stays.
+La copie du nuage est supprimée. Ce que tu as sur ce téléphone reste.
+Die Cloud-Kopie wird gelöscht. Was auf diesem Handy ist, bleibt.
+Si elimina la copia nel cloud. Quello che hai su questo telefono resta.
+Apaga-se a cópia da nuvem. O que tens neste telemóvel fica.
+
+Borrar
+Esborrar
+Delete
+Supprimer
+Löschen
+Elimina
+Apagar
+
+Copia borrada.
+Còpia esborrada.
+Copy deleted.
+Copie supprimée.
+Kopie gelöscht.
+Copia eliminata.
+Cópia apagada.
+
+No se ha podido. Mira la conexión y prueba otra vez.
+No s’ha pogut. Mira la connexió i torna-ho a provar.
+That didn’t work. Check your connection and try again.
+Ça n’a pas marché. Vérifie ta connexion et réessaie.
+Das hat nicht geklappt. Prüfe die Verbindung und versuch es noch mal.
+Non ha funzionato. Controlla la connessione e riprova.
+Não foi possível. Vê a ligação e tenta outra vez.
+
+Duplicar
+Duplicar
+Double it
+Doubler
+Verdoppeln
+Raddoppia
+Duplicar
+
+Otra piñata
+Una altra pinyata
+Another piñata
+Une autre piñata
+Noch eine Piñata
+Un’altra pignatta
+Outra pinhata
+
+Un farolillo más
+Un fanalet més
+One more lantern
+Un lampion de plus
+Ein Lampion mehr
+Un lampioncino in più
+Mais um lampião
+
+Un potenciador
+Un potenciador
+A booster
+Un bonus
+Ein Booster
+Un potenziamento
+Um potenciador
+
+Ver un anuncio: {0}
+Mirar un anunci: {0}
+Watch an ad: {0}
+Voir une pub : {0}
+Werbung ansehen: {0}
+Guarda un annuncio: {0}
+Ver um anúncio: {0}
+
+Aquí mismo, sin instalar nada
+Aquí mateix, sense instal·lar res
+Right here, nothing to install
+Ici même, rien à installer
+Gleich hier, ohne Installation
+Qui e ora, senza installare nulla
+Aqui mesmo, sem instalar nada
+
+En Google Play
+A Google Play
+On Google Play
+Sur Google Play
+Bei Google Play
+Su Google Play
+No Google Play
+
+Privacidad
+Privadesa
+Privacy
+Confidentialité
+Datenschutz
+Privacy
+Privacidade
+
+Abre el archivo descargado.
+Obre el fitxer baixat.
+Open the downloaded file.
+Ouvre le fichier téléchargé.
+Öffne die heruntergeladene Datei.
+Apri il file scaricato.
+Abre o ficheiro descarregado.
+
+Pulsa Instalar.
+Toca Instal·la.
+Tap Install.
+Touche Installer.
+Tippe auf Installieren.
+Tocca Installa.
+Toca em Instalar.
+
+Ábrelo en tu navegador
+Obre-ho al navegador
+Open it in your browser
+Ouvre-le dans ton navigateur
+Öffne es im Browser
+Aprilo nel browser
+Abre no teu navegador
+
+Toca los tres puntos de arriba y elige «Abrir en el navegador».
+Toca els tres punts de dalt i tria «Obre al navegador».
+Tap the three dots at the top and choose “Open in browser”.
+Touche les trois points en haut et choisis « Ouvrir dans le navigateur ».
+Tippe oben auf die drei Punkte und wähle „Im Browser öffnen“.
+Tocca i tre puntini in alto e scegli «Apri nel browser».
+Toca nos três pontos em cima e escolhe «Abrir no navegador».
+
+Verbena ya está en Google Play
+Verbena ja és a Google Play
+Verbena is now on Google Play
+Verbena est sur Google Play
+Verbena gibt es jetzt bei Google Play
+Verbena è ora su Google Play
+A Verbena já está no Google Play
+
+Pasar
+Passa-hi
+Switch
+Y passer
+Wechseln
+Passa
+Mudar
+
+Datos y anuncios
+Dades i anuncis
+Data and ads
+Données et publicités
+Daten und Werbung
+Dati e annunci
+Dados e anúncios
+
 Se abre en el nivel {0} del camino.
 S'obre al nivell {0} del camí.
 Unlocks at level {0} of the trail.
@@ -5114,6 +5314,14 @@ Elles s’ouvrent au niveau {0} du chemin.
 Sie öffnen sich in Level {0} des Weges.
 Si sbloccano al livello {0} del percorso.
 Abrem no nível {0} do caminho.
+
+Robot
+Robot
+Robot
+Robot
+Roboter
+Robot
+Robô
 
 El reto de hoy ya está aquí
 El repte d’avui ja és aquí

@@ -1,0 +1,14 @@
+{
+  "name": "verbena-servidor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepara": "cd .. && ./publicar.sh",
+    "dev": "node trocea.js && wrangler d1 migrations apply verbena --local && wrangler dev --local --port 8787 --var PRUEBAS:1 --var ORIGENES:http://127.0.0.1:8123,http://127.0.0.1:8124",
+    "pruebas": "node pruebas/salas.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0",
+    "ws": "^8.23.4"
+  }
+}

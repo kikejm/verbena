@@ -1,0 +1,73 @@
+// Dos versiones de la misma app: «web» (el APK de la página, que se actualiza sola) y «play» (Google Play, con anuncios).
+// gradle assembleWebRelease   gradle bundlePlayRelease
+// Firma: FIRMA=ruta/verbena.jks CLAVE=contraseña. Sin ellas sale con firma de pruebas y no vale para publicar.
+plugins { id 'com.android.application' version '8.9.1' }
+
+def (codigo, nombre) = file('version.txt').text.trim().split(/\s+/)
+def ads = new Properties(); file('play/anuncios.properties').withInputStream { ads.load(it) }
+def firma = System.getenv('FIRMA')
+
+android {
+    namespace 'es.verbena.juego'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'es.verbena.juego'
+        minSdk 24
+        targetSdk 36
+        versionCode codigo.toInteger()
+        versionName nombre
+    }
+    flavorDimensions = ['sitio']
+    productFlavors {
+        web { }
+        play {
+            // Siempre por encima del APK de la web, para que Google Play se ofrezca a actualizarlo.
+            versionCode 1000 + codigo.toInteger()
+            manifestPlaceholders = [admob: ads.app]
+            buildConfigField 'String', 'ADMOB', "\"${ads.app}\""
+            buildConfigField 'String', 'CORTE', "\"${ads.corte}\""
+            buildConfigField 'String', 'PREMIO', "\"${ads.premio}\""
+        }
+    }
+    buildFeatures { buildConfig true }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = [layout.buildDirectory.dir('juego').get().asFile]
+        }
+        web { java.srcDirs = ['web'] }
+        play {
+            manifest.srcFile 'play/AndroidManifest.xml'
+            java.srcDirs = ['play']
+        }
+    }
+    androidResources { noCompress 'webp', 'png' }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    signingConfigs {
+        if (firma) publica {
+            storeFile file(firma)
+            storePassword System.getenv('CLAVE')
+            keyAlias 'verbena'
+            keyPassword System.getenv('CLAVE')
+        }
+    }
+    buildTypes { release { signingConfig firma ? signingConfigs.publica : signingConfigs.debug } }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    playImplementation 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0'
+    playImplementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+}
+
+// El juego viaja dentro de la app, tal como lo lista ../ficheros.sh.
+def juego = tasks.register('juego', Exec) {
+    outputs.upToDateWhen { false }
+    commandLine 'bash', 'juego.sh', layout.buildDirectory.dir('juego').get().asFile.path
+}
+tasks.named('preBuild') { dependsOn juego }

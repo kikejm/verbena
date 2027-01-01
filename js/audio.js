@@ -110,5 +110,5 @@
   };
   function set(o) { Object.assign(on, o); if (ac) { if (o.music === false) para(); else if (o.music && pedido) music(...pedido); mus.gain.setTargetAtTime(on.music ? 0.5 : 0, ac.currentTime, 0.05); sfx.gain.value = on.sfx ? 1 : 0; } }
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  VB.audio = { get suena() { return suena && { id: suena, nivel: orq.nivel, lista: orq.lista, muestras: Object.keys(orq.muestras).length }; }, boot, play, buzz, puedeVibrar, music, alista, hush, set, on, level: l => { if (pedido) pedido[1] = l; if (orq) orq.nivel = l; }, duck: d => { if (ac && on.music) mus.gain.setTargetAtTime(d ? 0.18 : 0.5, ac.currentTime, 0.1); } };
+  VB.audio = { get suena() { return suena && { id: suena, nivel: orq.nivel, lista: orq.lista, muestras: Object.keys(orq.muestras).length }; }, boot, play, buzz, puedeVibrar, music, alista, hush, set, on, callado: si => { if (ac) si ? ac.suspend() : ac.resume(); }, level: l => { if (pedido) pedido[1] = l; if (orq) orq.nivel = l; }, duck: d => { if (ac && on.music) mus.gain.setTargetAtTime(d ? 0.18 : 0.5, ac.currentTime, 0.1); } };
 }

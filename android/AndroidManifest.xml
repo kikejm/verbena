@@ -29,12 +29,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Invitación a una sala: verbena://sala/ABCD -->
+            <!-- Invitación a una sala (verbena://sala/ABCD) y petición de amistad (verbena://amigo/ID). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="verbena" android:host="sala" />
+                <data android:scheme="verbena" android:host="amigo" />
             </intent-filter>
         </activity>
         <receiver android:name=".Instalado" android:exported="false" />

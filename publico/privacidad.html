@@ -24,8 +24,9 @@ p,li{text-wrap:pretty}p+p,ul{margin-top:10px}ul{padding-left:22px;display:grid;g
   <p>{{titular}}. Contacto: {{contacto}}.</p>
   <h2>Qué guardamos</h2>
   <ul>
-    <li><b>Tu cuenta de invitado.</b> Un identificador al azar que se crea al terminar tu primera ronda, el idioma y cuándo se guardó por última vez.</li>
+    <li><b>Tu cuenta de invitado.</b> Un identificador al azar que se crea al terminar tu primera ronda o al entrar en Amigos, el idioma y cuándo se guardó por última vez.</li>
     <li><b>Tu progreso.</b> Personaje, el nombre que te pongas, niveles del camino, logros, premios y ajustes, para que no se pierdan si cambias de móvil.</li>
+    <li><b>Tus amigos.</b> Si entras en Amigos, te damos un ID para compartir y guardamos quiénes son tus amigos y las peticiones pendientes. Quien tenga tu ID ve tu nombre y tu personaje. Solo quienes aceptes como amigos ven además tu camino, tus marcas, tus estadísticas y si tienes el juego abierto, y pueden invitarte a sus salas. Puedes quitar a cualquiera desde su perfil.</li>
     <li><b>Las partidas en línea.</b> El nombre y el personaje que eliges se enseñan a quienes juegan contigo. Al acabar guardamos puntos, número de palabras y puesto, unidos a tu identificador.</li>
     <li><b>Datos técnicos.</b> La dirección IP se usa en el momento para conectar y frenar abusos. No la guardamos con tu cuenta; puede salir unos días en los registros técnicos del proveedor.</li>
   </ul>
@@ -44,7 +45,7 @@ p,li{text-wrap:pretty}p+p,ul{margin-top:10px}ul{padding-left:22px;display:grid;g
   <p>Puedes pedir ver, corregir, llevarte o borrar tus datos, u oponerte a su uso, escribiendo al contacto de arriba. Si algo no te convence, puedes reclamar ante la <a href="https://www.aepd.es">Agencia Española de Protección de Datos</a>.</p>
   <h2>Menores</h2>
   <p>Verbena no está pensada para menores de 13 años.</p>
-  <div class="pie"><span>30 de diciembre de 2026</span><a href="../">Volver</a><a href="../privacidad.html?en">English</a></div>
+  <div class="pie"><span>1 de enero de 2027</span><a href="../">Volver</a><a href="../privacidad.html?en">English</a></div>
 </main>
 <main lang="en" hidden>
   <h1>Privacy</h1>
@@ -53,8 +54,9 @@ p,li{text-wrap:pretty}p+p,ul{margin-top:10px}ul{padding-left:22px;display:grid;g
   <p>{{titular}}. Contact: {{contacto}}.</p>
   <h2>What we keep</h2>
   <ul>
-    <li><b>Your guest account.</b> A random identifier created when you finish your first round, your language and when it was last saved.</li>
+    <li><b>Your guest account.</b> A random identifier created when you finish your first round or open Friends, your language and when it was last saved.</li>
     <li><b>Your progress.</b> Character, the name you choose, levels, achievements, prizes and settings, so you don’t lose them if you change phones.</li>
+    <li><b>Your friends.</b> If you open Friends, we give you an ID to share and keep who your friends are and any pending requests. Anyone with your ID sees your name and character. Only people you accept as friends also see your path, scores, stats and whether you have the game open, and can invite you to their rooms. You can remove anyone from their profile.</li>
     <li><b>Online games.</b> The name and character you choose are shown to the people you play with. When a game ends we keep points, number of words and position, linked to your identifier.</li>
     <li><b>Technical data.</b> Your IP address is used at the time to connect you and to stop abuse. We don’t store it with your account; it may appear for a few days in our provider’s technical logs.</li>
   </ul>
@@ -73,7 +75,7 @@ p,li{text-wrap:pretty}p+p,ul{margin-top:10px}ul{padding-left:22px;display:grid;g
   <p>You can ask to see, correct, take away or delete your data, or object to its use, by writing to the contact above. If you are not satisfied, you can complain to your data protection authority, which in Spain is the <a href="https://www.aepd.es">AEPD</a>.</p>
   <h2>Children</h2>
   <p>Verbena is not intended for children under 13.</p>
-  <div class="pie"><span>30 December 2026</span><a href="../">Back</a><a href="../privacidad.html?es">Español</a></div>
+  <div class="pie"><span>1 January 2027</span><a href="../">Back</a><a href="../privacidad.html?es">Español</a></div>
 </main>
 <script>
 { const q = location.search.slice(1, 3), en = q === 'en' || (q !== 'es' && !/^(es|ca|gl|eu|pt|it|fr)/i.test(navigator.language || 'es')); document.querySelector('[lang=en]').hidden = !en; document.querySelector('main[lang=es]').hidden = en; document.documentElement.lang = en ? 'en' : 'es'; if (en) document.title = 'Privacy · Verbena'; }

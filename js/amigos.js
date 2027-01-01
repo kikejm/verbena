@@ -121,7 +121,7 @@
   /* En la ficha del nivel: solo si algún amigo lo ha pasado. */
   function botonNivel(n) {
     if (!hay()) return null; const L = filasNivel(n); if (!L.length) return null;
-    return U.plain(di('Marcas de tus amigos'), () => { const s = U.sheet(di('Nivel {0}', n + 1), tabla(filasNivel(n)), U.ticket(di('Listo'), () => s.end())); }, 'marcas');
+    return U.plain(di('Marcas de tus amigos'), () => { const s = U.sheet(di('Nivel {0}', n + 1), tabla(filasNivel(n)), U.ticket(di('Listo'), () => s.end())); }, 'delosamigos');
   }
   /* En el reto del día. mio(): la marca propia de ese día. Se rellena sola al llegar los datos. */
   function marcadorReto(day, mio) {

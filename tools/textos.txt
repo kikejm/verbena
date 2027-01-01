@@ -5986,3 +5986,27 @@ Jambon gagné
 Schinken gewonnen
 Prosciutto ottenuto
 Presunto ganho
+
+Atrás
+Enrere
+Back
+Retour
+Zurück
+Indietro
+Voltar
+
+Siguiente
+Següent
+Next
+Suivant
+Weiter
+Avanti
+Seguinte
+
+Entendido
+Entesos
+Got it
+Compris
+Verstanden
+Capito
+Percebido

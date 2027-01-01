@@ -86,7 +86,7 @@
      reloj) para que un nivel sea el mismo en todos los móviles, y se cede el paso en cada una para poder animar mientras tanto. */
   function* justo(seed, { size = 16, min = 3, n = 20 } = {}) {
     const R = VB.rng(seed), G = layout(size), ficha = () => draw(R, BAG);
-    const mide = letters => { let total = 0, raras = 0; for (const w of VB.dict.solve(letters, G.nb, false).keys()) if (w.length >= min) { total++; if (VB.dict.rank(w) === undefined) raras++; } raras += secas(letters, G) * 2; return { letters, total, nota: Math.abs(total - n) * 3 + raras, off: Math.abs(total - n), raras }; };
+    const mide = letters => { let total = 0, raras = 0; for (const w of VB.dict.solve(letters, G.nb, false).keys()) if (w.length >= min) { total++; if (VB.dict.rank(w) === undefined) raras++; } raras += secas(letters, G) * 12; return { letters, total, nota: Math.abs(total - n) * 3 + raras, off: Math.abs(total - n), raras }; };
     let best = null, cur = null, quieto = 0;
     for (let k = 0; k < 1200 || (best.off && k < 8000); k++) {
       if (!cur || quieto > 250) { cur = mide(Array.from({ length: size }, ficha)); quieto = 0; } else {
@@ -110,5 +110,5 @@
     const go = (i, rest, used) => { if (!rest.startsWith(letters[i])) return null; const r = rest.slice(letters[i].length); if (!r) return [i]; for (const j of nb[i]) if (!used.includes(j)) { const p = go(j, r, [...used, j]); if (p) return [i, ...p]; } return null; };
     for (let i = 0; i < letters.length; i++) { const p = go(i, word, [i]); if (p) return p; } return null;
   }
-  VB.board = { reparto, cuantas, layout, SIZES, DENS, make, justo, refill, trace, isV };
+  VB.board = { reparto, cuantas, layout, SIZES, DENS, make, justo, refill, trace, secas, isV };
 }

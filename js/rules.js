@@ -28,7 +28,11 @@
   };
   /* El tranvía: cada cuántos segundos pasa. La fila y el sentido salen de la semilla, así coinciden en todos los móviles. */
   const VIA = 10;
-  function via(seed, k, filas) { const R = rng(seed + 6151 * k); return { fila: R.int(filas), dir: R() < 0.5 ? -1 : 1 }; }
+  /* Cada viaje mueve una fila distinta de la anterior. De las que puede, la que deja menos consonantes sin una vocal al lado; los empates los sortea la semilla. */
+  function via(seed, n, letters, G, antes) {
+    const V = []; for (let fila = 0; fila < G.k; fila++) if (fila !== antes) V.push({ fila, dir: -1 }, { fila, dir: 1 });
+    let mejor = null, min = 1e9; for (const v of rng(seed + 6151 * n).shuffle(V)) { const s = VB.board.secas(corre(letters, G.k, v), G); if (s < min) { min = s; mejor = v; } } return mejor;
+  }
   function corre(letters, k, v) { const L = letters.slice(); for (let c = 0; c < k; c++) L[v.fila * k + (c + v.dir + k) % k] = letters[v.fila * k + c]; return L; }
   /* El fuego: cuándo prende el primer azulejo, cada cuántos segundos salta a otro y cuánto aguanta una letra antes de hacerse carbón. */
   const LUMBRE = { sale: 4, cada: 6, dura: 15 }, NADA = new Set();
@@ -80,7 +84,7 @@
     arm(R) { while (this.bombs.size < 2) this.bombs.add(R.int(this.G.n)); }
     /* El tranvía: pone el tablero como toca en el segundo t. Devuelve las filas que se han movido desde la última vez. */
     mueve(t) {
-      const L = [], k = this.G.k; if (this.mode !== 'tranvia') return L; while (this.viaje < Math.floor(t / VIA)) { const v = via(this.seed, ++this.viaje, k); this.letters = corre(this.letters, k, v); L.push(v); }
+      const L = [], k = this.G.k; if (this.mode !== 'tranvia') return L; while (this.viaje < Math.floor(t / VIA)) { const v = this.via = via(this.seed, ++this.viaje, this.letters, this.G, this.via && this.via.fila); this.letters = corre(this.letters, k, v); L.push(v); }
       if (L.length) this.words = VB.dict.solve(this.letters, this.G.nb, true); return L;
     }
     /* El puente: las piedras de cada cual. Devuelve las que cierran el paso de la orilla izquierda a la derecha, o null. */

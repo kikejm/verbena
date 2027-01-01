@@ -10,7 +10,7 @@ src, pro = sys.argv[1:3]; K = lambda *p: sorted(os.path.basename(f)[:-4] for f i
 
 def luz(k, im):
     """Últimos niveles: los blancos de loza llegan a blanco y los amarillos no se apagan."""
-    g = 1.12 if k.startswith('let_blanco') else 1.10 if k in ('az_norm', 'btn_papel', 'redondo_papel', 'panel', 'panel_noche') else 1.07 if k in ('az_sel', 'az_gold', 'az_warm', 'btn_yema', 'redondo_yema', 'pano_crema', 'pano_yema') else 1.
+    g = 1.12 if k.startswith('let_blanco') else 1.10 if k in ('az_norm', 'btn_papel', 'redondo_papel', 'panel', 'panel_noche') else 1.07 if k in ('az_sel', 'az_gold', 'az_warm', 'btn_yema', 'redondo_yema', 'gota_arriba', 'gota_abajo', 'pano_crema', 'pano_yema') else 1.
     if k == 'az_gold':      # pan de oro: más claro y con dos destellos en diagonal
         a = np.asarray(im).astype(float) / 255; h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w]; d = (x + y * .75) / w; c = np.clip(a[..., :3] * [1.24, 1.3, 1.5] + [.03, .05, .04], 0, 1)
         b = (.62 * np.exp(-((d - .52) / .11) ** 2) + .34 * np.exp(-((d - .84) / .045) ** 2))[..., None]; a[..., :3] = 1 - (1 - c) * (1 - b * np.array([1., .92, .55])); return Image.fromarray((a * 255).round().astype('uint8'), 'RGBA')
@@ -57,7 +57,7 @@ def pack(keys, W, out, scale=lambda k: 1., q=90):
 
 os.makedirs(pro + '/img/plaza', exist_ok=True)
 M['piezas'] = pack(K('farol_', 'band_', 'nube_', 'aspas', 'toldo'), 1500, 'img/plaza/piezas.webp'); M['tablero'] = pack(K('az_', 'let_', 'pano_', 'marco'), 2048, 'img/tablero.webp')
-for k in K('ico_', 'jamon', 'chorizo', 'brazo', 'peana', 'palo', 'cohete', 'medalla', 'estrella', 'rotulo', 'btn_', 'redondo_', 'panel', 'farol_yema', 'toldo'):
+for k in K('ico_', 'jamon', 'chorizo', 'brazo', 'peana', 'palo', 'cohete', 'medalla', 'estrella', 'rotulo', 'btn_', 'redondo_', 'gota_', 'panel', 'farol_yema', 'toldo'):
     im = luz(k, Image.open(f'{src}/{k}.png').convert('RGBA')); b = im.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
     if k.startswith('rotulo'): im = resplandor(k, im); b = Image.open(f'{src}/rotulo_a.png').getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox()
     im = im.crop(b); im = parejo(im) if k.startswith('panel') else im; im.save(f'{pro}/img/ui/{k}.webp', quality=90, method=6); print(k, im.size, end=' ')

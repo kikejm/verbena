@@ -1,7 +1,10 @@
 # Novedades
 
-## 36
+## 37
 Página de entrada nueva, con el juego a un toque. En Ajustes, qué datos guarda el juego. Todo preparado para las partidas en línea con servidor propio. Y si tu móvil está en otro idioma, el juego ya no se pasa al español la segunda vez que lo abres.
+
+## 36
+Las vocales se reparten mejor por el tablero: casi ninguna consonante se queda sin una vocal al lado y las palabras salen por todas partes, no solo en un lado. Vale para el camino, el reto del día, las partidas contra la peña y en salas, la traca y el entrenamiento, en todos los tamaños y en los siete idiomas. El tranvía también cuida las vocales al mover cada fila, y nunca mueve la misma dos veces seguidas. Cambian los tableros; lo que ya tengas ganado se conserva.
 
 ## 35
 La ficha de cada nivel tiene menos texto: el icono del modo abre su explicación paso a paso, la duración va en una etiqueta con reloj, y ya no dice cuántas palabras pide el chorizo. En el camino, si te alejas de tu nivel, una gota te señala dónde está y te lleva de un toque. El tranvía ya no te corta las palabras (solo la que pise su fila) y pasa por detrás de lo que tiene delante. Vibración al unir letras y al crear palabras. En el entrenamiento cuentan todas las palabras del tablero.

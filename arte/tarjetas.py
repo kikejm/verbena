@@ -1,5 +1,5 @@
 """Fondos de las tarjetas de logros, cada uno del material de su nivel. Uso: tarjetas.py proyecto
-Bronce batido, plata cepillada, oro pulido en ondas, diamante y rubí tallados en facetas y platino grabado. El de uranio lo dibuja en vivo js/uranio.js."""
+Bronce batido, plata cepillada, oro pulido en ondas, diamante y rubí tallados en facetas y platino grabado. Del uranio en adelante los dibuja en vivo js/materiales.js."""
 import sys, os, math
 import numpy as np
 from scipy.ndimage import gaussian_filter as G

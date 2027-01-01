@@ -1,7 +1,10 @@
 # Novedades
 
-## 37
+## 38
 Página de entrada nueva, con el juego a un toque. En Ajustes, qué datos guarda el juego. Todo preparado para las partidas en línea con servidor propio. Y si tu móvil está en otro idioma, el juego ya no se pasa al español la segunda vez que lo abres.
+
+## 37
+Cinco niveles nuevos en todos los logros, por encima del uranio: magma, ópalo negro, tormenta, galaxia y traca final. Cada uno con su medalla, sus dibujos, su fondo en movimiento y su manera de estallar al subir. Si ya habías pasado del uranio, verás subir los que te tocan al acabar la próxima partida.
 
 ## 36
 Las vocales se reparten mejor por el tablero: casi ninguna consonante se queda sin una vocal al lado y las palabras salen por todas partes, no solo en un lado. Vale para el camino, el reto del día, las partidas contra la peña y en salas, la traca y el entrenamiento, en todos los tamaños y en los siete idiomas. El tranvía también cuida las vocales al mover cada fila, y nunca mueve la misma dos veces seguidas. Cambian los tableros; lo que ya tengas ganado se conserva.

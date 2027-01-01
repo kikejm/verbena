@@ -6194,3 +6194,427 @@ Jambon gagné
 Schinken gewonnen
 Prosciutto ottenuto
 Presunto ganho
+
+Amigos
+Amics
+Friends
+Amis
+Freunde
+Amici
+Amigos
+
+Añádelos, mira sus marcas e invítalos
+Afegeix-los, mira les seves marques i convida’ls
+Add them, see their scores and invite them
+Ajoutez-les, voyez leurs scores et invitez-les
+Füge sie hinzu, sieh ihre Rekorde und lade sie ein
+Aggiungili, guarda i loro punteggi e invitali
+Adiciona-os, vê as marcas deles e convida-os
+
+No hay nadie con ese ID.
+No hi ha ningú amb aquest ID.
+There’s nobody with that ID.
+Personne n’a cet identifiant.
+Niemand hat diese ID.
+Nessuno ha questo ID.
+Não há ninguém com esse ID.
+
+Demasiados intentos. Espera un minuto.
+Massa intents. Espera un minut.
+Too many tries. Wait a minute.
+Trop d’essais. Attendez une minute.
+Zu viele Versuche. Warte eine Minute.
+Troppi tentativi. Aspetta un minuto.
+Demasiadas tentativas. Espera um minuto.
+
+Ya tienes el máximo de amigos.
+Ja tens el màxim d’amics.
+You already have the most friends allowed.
+Vous avez déjà le maximum d’amis.
+Du hast schon die höchste Zahl an Freunden.
+Hai già il numero massimo di amici.
+Já tens o máximo de amigos.
+
+Esa persona no admite más amigos ahora.
+Aquesta persona ara no admet més amics.
+That person can’t take more friends right now.
+Cette personne ne peut pas avoir plus d’amis pour l’instant.
+Diese Person kann gerade keine weiteren Freunde annehmen.
+Questa persona per ora non può avere altri amici.
+Essa pessoa não pode ter mais amigos agora.
+
+Ese es tu propio ID.
+Aquest és el teu propi ID.
+That’s your own ID.
+C’est votre propre identifiant.
+Das ist deine eigene ID.
+Questo è il tuo ID.
+Esse é o teu próprio ID.
+
+¡Ya sois amigos!
+Ja sou amics!
+You’re friends now!
+Vous êtes amis !
+Ihr seid jetzt Freunde!
+Ora siete amici!
+Já são amigos!
+
+Petición enviada. Falta que la acepte.
+Petició enviada. Falta que l’accepti.
+Request sent. Waiting for them to accept.
+Demande envoyée. Il faut qu’elle soit acceptée.
+Anfrage gesendet. Sie muss noch angenommen werden.
+Richiesta inviata. Ora deve accettarla.
+Pedido enviado. Falta ser aceite.
+
+Añádeme en Verbena, el juego de palabras. Mi ID es {0}: {1}
+Afegeix-me a Verbena, el joc de paraules. El meu ID és {0}: {1}
+Add me on Verbena, the word game. My ID is {0}: {1}
+Ajoute-moi sur Verbena, le jeu de mots. Mon identifiant est {0} : {1}
+Füge mich bei Verbena hinzu, dem Wortspiel. Meine ID ist {0}: {1}
+Aggiungimi su Verbena, il gioco di parole. Il mio ID è {0}: {1}
+Adiciona-me no Verbena, o jogo de palavras. O meu ID é {0}: {1}
+
+Mi QR
+El meu QR
+My QR
+Mon QR
+Mein QR-Code
+Il mio QR
+O meu QR
+
+Que lo escanee con la cámara del móvil.
+Que l’escanegi amb la càmera del mòbil.
+They can scan it with their phone camera.
+À scanner avec l’appareil photo du téléphone.
+Einfach mit der Handykamera scannen.
+Va inquadrato con la fotocamera del telefono.
+É só ler com a câmara do telemóvel.
+
+Invitación enviada a {0}. Le llega si tiene el juego abierto.
+Invitació enviada a {0}. Li arriba si té el joc obert.
+Invitation sent to {0}. It arrives if they have the game open.
+Invitation envoyée à {0}. Elle arrive si le jeu est ouvert.
+Einladung an {0} gesendet. Sie kommt an, wenn das Spiel offen ist.
+Invito inviato a {0}. Arriva se ha il gioco aperto.
+Convite enviado a {0}. Chega se tiver o jogo aberto.
+
+Invitar amigos
+Convida amics
+Invite friends
+Inviter des amis
+Freunde einladen
+Invita amici
+Convidar amigos
+
+Invitar
+Convida
+Invite
+Inviter
+Einladen
+Invita
+Convidar
+
+Con el juego abierto
+Amb el joc obert
+Has the game open
+Le jeu est ouvert
+Hat das Spiel offen
+Ha il gioco aperto
+Com o jogo aberto
+
+Para tener amigos hace falta guardar tu progreso en la nube.
+Per tenir amics cal desar el progrés al núvol.
+To have friends your progress needs to be saved to the cloud.
+Pour avoir des amis, il faut enregistrer votre progression en ligne.
+Für Freunde muss dein Fortschritt in der Cloud gespeichert sein.
+Per avere amici devi salvare i progressi nel cloud.
+Para teres amigos é preciso guardar o progresso na nuvem.
+
+Conectando…
+Connectant…
+Connecting…
+Connexion…
+Verbindung wird hergestellt…
+Connessione…
+A ligar…
+
+ID de tu amigo
+ID del teu amic
+Your friend’s ID
+Identifiant de votre ami
+ID deines Freundes
+ID del tuo amico
+ID do teu amigo
+
+El ID tiene ocho letras o números.
+L’ID té vuit lletres o números.
+The ID has eight letters or numbers.
+L’identifiant compte huit lettres ou chiffres.
+Die ID hat acht Buchstaben oder Ziffern.
+L’ID ha otto lettere o numeri.
+O ID tem oito letras ou números.
+
+Tu ID
+El teu ID
+Your ID
+Votre identifiant
+Deine ID
+Il tuo ID
+O teu ID
+
+Copiar
+Copia
+Copy
+Copier
+Kopieren
+Copia
+Copiar
+
+Añadir por ID
+Afegeix per ID
+Add by ID
+Ajouter par identifiant
+Per ID hinzufügen
+Aggiungi con l’ID
+Adicionar por ID
+
+Añadir
+Afegeix
+Add
+Ajouter
+Hinzufügen
+Aggiungi
+Adicionar
+
+Quieren ser tus amigos
+Volen ser amics teus
+Friend requests
+Demandes d’amis
+Freundschaftsanfragen
+Richieste di amicizia
+Pedidos de amizade
+
+Aceptar
+Accepta
+Accept
+Accepter
+Annehmen
+Accetta
+Aceitar
+
+Rechazar
+Rebutja
+Decline
+Refuser
+Ablehnen
+Rifiuta
+Recusar
+
+Tus amigos
+Els teus amics
+Your friends
+Vos amis
+Deine Freunde
+I tuoi amici
+Os teus amigos
+
+Aún no hay nadie. Comparte tu enlace.
+Encara no hi ha ningú. Comparteix l’enllaç.
+Nobody yet. Share your link.
+Personne pour l’instant. Partagez votre lien.
+Noch niemand da. Teile deinen Link.
+Ancora nessuno. Condividi il tuo link.
+Ainda ninguém. Partilha a tua ligação.
+
+Tus amigos ven tu personaje, tu nombre, tu camino, tus marcas y tus estadísticas.
+Els amics veuen el teu personatge, el teu nom, el teu camí, les teves marques i les teves estadístiques.
+Your friends see your character, name, path, scores and stats.
+Vos amis voient votre personnage, votre nom, votre chemin, vos scores et vos statistiques.
+Deine Freunde sehen deine Figur, deinen Namen, deinen Weg, deine Rekorde und Statistiken.
+I tuoi amici vedono personaggio, nome, percorso, punteggi e statistiche.
+Os teus amigos veem a tua personagem, nome, caminho, marcas e estatísticas.
+
+Ver perfil
+Veure el perfil
+See profile
+Voir le profil
+Profil ansehen
+Vedi profilo
+Ver perfil
+
+Invitar a una sala
+Convida a una sala
+Invite to a room
+Inviter dans un salon
+In einen Raum einladen
+Invita in una stanza
+Convidar para uma sala
+
+Quitar a {0}
+Treure {0}
+Remove {0}
+Retirer {0}
+{0} entfernen
+Rimuovi {0}
+Remover {0}
+
+Dejaréis de ver vuestras marcas.
+Deixareu de veure les vostres marques.
+You’ll stop seeing each other’s scores.
+Vous ne verrez plus vos scores respectifs.
+Ihr seht dann eure Rekorde nicht mehr.
+Non vedrete più i punteggi l’uno dell’altro.
+Deixam de ver as marcas um do outro.
+
+Quitar
+Treure
+Remove
+Retirer
+Entfernen
+Rimuovi
+Remover
+
+Hoy aún no lo ha jugado.
+Avui encara no l’ha jugat.
+Hasn’t played it yet today.
+Pas encore joué aujourd’hui.
+Heute noch nicht gespielt.
+Oggi non l’ha ancora giocata.
+Ainda não jogou hoje.
+
+Estadísticas
+Estadístiques
+Stats
+Statistiques
+Statistiken
+Statistiche
+Estatísticas
+
+jamones
+pernils
+hams
+jambons
+Schinken
+prosciutti
+presuntos
+
+su palabra más larga
+la seva paraula més llarga
+their longest word
+son mot le plus long
+längstes Wort
+la sua parola più lunga
+a sua palavra mais longa
+
+Quitar de amigos
+Treure dels amics
+Remove friend
+Retirer des amis
+Aus Freunden entfernen
+Rimuovi dagli amici
+Remover dos amigos
+
+{0} puntos
+{0} punts
+{0} points
+{0} points
+{0} Punkte
+{0} punti
+{0} pontos
+
+Marcas de tus amigos
+Marques dels teus amics
+Your friends’ scores
+Scores de vos amis
+Rekorde deiner Freunde
+Punteggi dei tuoi amici
+Marcas dos teus amigos
+
+Nadie lo ha jugado todavía.
+Encara no l’ha jugat ningú.
+Nobody has played it yet.
+Personne n’y a encore joué.
+Noch hat es niemand gespielt.
+Non l’ha ancora giocata nessuno.
+Ainda ninguém jogou.
+
+{0} amigos en el nivel {1}
+{0} amics al nivell {1}
+{0} friends on level {1}
+{0} amis au niveau {1}
+{0} Freunde auf Level {1}
+{0} amici al livello {1}
+{0} amigos no nível {1}
+
+{0}, en el nivel {1}
+{0}, al nivell {1}
+{0}, on level {1}
+{0}, au niveau {1}
+{0}, auf Level {1}
+{0}, al livello {1}
+{0}, no nível {1}
+
+Peticiones de amistad: {0}
+Peticions d’amistat: {0}
+Friend requests: {0}
+Demandes d’amis : {0}
+Freundschaftsanfragen: {0}
+Richieste di amicizia: {0}
+Pedidos de amizade: {0}
+
+Tienes una petición de amistad.
+Tens una petició d’amistat.
+You have a friend request.
+Vous avez une demande d’ami.
+Du hast eine Freundschaftsanfrage.
+Hai una richiesta di amicizia.
+Tens um pedido de amizade.
+
+{0} te invita a su sala
+{0} et convida a la seva sala
+{0} invites you to their room
+{0} vous invite dans son salon
+{0} lädt dich in den Raum ein
+{0} ti invita nella sua stanza
+{0} convida-te para a sua sala
+
+Sal de la partida y vuelve a abrir el enlace.
+Surt de la partida i torna a obrir l’enllaç.
+Leave the game and open the link again.
+Quittez la partie et rouvrez le lien.
+Verlass die Partie und öffne den Link erneut.
+Esci dalla partita e riapri il link.
+Sai da partida e abre a ligação outra vez.
+
+Añadir un amigo
+Afegir un amic
+Add a friend
+Ajouter un ami
+Freund hinzufügen
+Aggiungi un amico
+Adicionar um amigo
+
+¿Añadir a {0}?
+Afegir {0}?
+Add {0}?
+Ajouter {0} ?
+{0} hinzufügen?
+Aggiungere {0}?
+Adicionar {0}?
+
+Si juegas desde el icono de tu pantalla de inicio, añade allí este ID: {0}
+Si jugues des de la icona de la pantalla d’inici, afegeix-hi aquest ID: {0}
+If you play from your home screen icon, add this ID there: {0}
+Si vous jouez depuis l’icône de l’écran d’accueil, ajoutez-y cet identifiant : {0}
+Wenn du über das Symbol auf dem Home-Bildschirm spielst, füge dort diese ID hinzu: {0}
+Se giochi dall’icona nella schermata Home, aggiungi lì questo ID: {0}
+Se jogas pelo ícone no ecrã principal, adiciona lá este ID: {0}
+
+Se borran la copia de la nube y tus amigos. Lo que llevas en este móvil se queda.
+S’esborraran la còpia del núvol i els teus amics. El que tens en aquest mòbil es queda.
+This deletes the cloud copy and your friends. What’s on this phone stays.
+La copie en ligne et vos amis seront supprimés. Ce qui est sur ce téléphone reste.
+Die Cloud-Kopie und deine Freunde werden gelöscht. Was auf diesem Handy ist, bleibt.
+Vengono cancellati la copia nel cloud e i tuoi amici. Quello che hai su questo telefono resta.
+São apagados a cópia na nuvem e os teus amigos. O que tens neste telemóvel fica.

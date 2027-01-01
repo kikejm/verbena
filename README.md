@@ -64,6 +64,7 @@ La página de entrada y la de privacidad están en `publico/`.
 - Fondo del menú: `js/fondo.js`. Saca los pueblos de `ZONAS`; al añadir uno, `node tools/miniaturas.js clave` hace su miniatura en `img/fondos`.
 - Nombres del reto del día y el entrenamiento que asoman en la portada: `nombra` en `js/screens.js`, `.nombre` en `css/progreso.css`.
 - Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música: `js/musica.js`. Sonidos y mezcla: `js/audio.js`. Reloj y consumo: `js/ritmo.js`.
+- Amigos (solo con servidor propio): `js/amigos.js` y `servidor/src/amigos.js`. Enlaces `?amigo=ID` y, en la app, `verbena://amigo/ID`.
 - Salas entre móviles: `js/sala.js`. Van cifradas por servidores MQTT públicos y gratuitos (lista al principio del fichero). No tienen garantía de servicio: si el juego crece, pon uno propio en esa lista.
 - Textos: el español está en el propio código, dentro de `di('…')`, y hace de clave. Las traducciones, en `tools/textos.txt`; tras tocarlas, `python3 tools/textos.py`. Si cambias una frase en español, cámbiala también ahí.
 - Idiomas: `js/idioma.js`. En una sala se juega con las palabras del idioma de quien la abre.

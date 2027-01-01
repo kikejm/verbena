@@ -76,12 +76,17 @@ public class Juego extends Activity {
 
     /** Código de la sala a la que invita el enlace con el que se ha abierto el juego. */
     private volatile String sala = "";
+    /** ID de quien comparte el enlace de amistad con el que se ha abierto el juego. */
+    private volatile String amigo = "";
 
     private void invitado(Intent i) {
         android.net.Uri d = i.getData();
         if (d == null || !"verbena".equals(d.getScheme()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         String c = d.getLastPathSegment();
-        if (c != null && c.matches("[A-Z]{4}")) sala = c;
+        if (c == null) return;
+        if ("amigo".equals(d.getHost())) {
+            if (c.matches("[A-Z2-9]{8}")) amigo = c;
+        } else if (c.matches("[A-Z]{4}")) sala = c;
     }
 
     /** Se ha tocado la notificación o un enlace de sala con el juego ya abierto. */
@@ -89,7 +94,7 @@ public class Juego extends Activity {
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         invitado(i);
-        if (!sala.isEmpty()) js("window.VB&&VB.screens&&VB.screens.invitacion&&VB.screens.invitacion()");
+        if (!sala.isEmpty() || !amigo.isEmpty()) js("window.VB&&VB.screens&&VB.screens.invitacion&&VB.screens.invitacion()");
         alReto(i);
         if (reto) js("window.VB&&VB.app&&VB.app.alReto&&VB.app.alReto()");
         if (i.getBooleanExtra("actualiza", false)) nov.actualizaYa();
@@ -327,7 +332,6 @@ public class Juego extends Activity {
             return nov.estado();
         }
 
-        /** El juego avisa de que ha arrancado bien; si no lo hace, se vuelve a la versión anterior. */
         @JavascriptInterface
         public String salaPendiente() {
             String c = sala;
@@ -335,6 +339,14 @@ public class Juego extends Activity {
             return c;
         }
 
+        @JavascriptInterface
+        public String amigoPendiente() {
+            String c = amigo;
+            amigo = "";
+            return c;
+        }
+
+        /** El juego avisa de que ha arrancado bien; si no lo hace, se vuelve a la versión anterior. */
         @JavascriptInterface
         public void listo() {
             nov.confirma();

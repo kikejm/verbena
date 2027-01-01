@@ -8,6 +8,26 @@ const conf = { t: 'empieza', plan: ['plaza'], dur: 14, size: 16, lang: 'es' };
 async function mesa(n, c = cod()) { const L = []; for (let i = 0; i < n; i++) { const m = new Movil('Movil' + i); await m.entra(c, { crea: i ? 0 : 1 }); await m.hasta(x => x.yo, 5000, 'el estado'); L.push(m); await espera(30); } await L[0].hasta(x => Object.values(x.J).filter(j => j.p.n).length === n, 5000, 'toda la gente'); return L; }
 const pasa = async g => { const f = g.t0 - Date.now(); if (f > 0) await espera(f + 20); };
 const P = {
+  async 'amigos: ID, petición, aceptar, ficha limpia, invitación, quitar y borrar'() {
+    const alta = async () => (await fetch(BASE + '/api/cuenta', { method: 'POST', body: '{"l":"es"}' })).json();
+    const api = async (c, ruta, metodo = 'GET', b) => { const r = await fetch(`${BASE}/api/${ruta}`, { method: metodo, body: b && JSON.stringify(b), headers: { Authorization: `Bearer ${c.id}.${c.clave}` } }); return [r.status, await r.json()]; };
+    const [a, b, z] = await Promise.all([alta(), alta(), alta()]), hoy = new Date().toISOString().slice(0, 10);
+    assert.equal((await api(a, 'progreso', 'PUT', { rev: 0, datos: { yo: { name: 'Ana<script>', char: 'sandi', acc: '../x' }, camino: { f: [3, 2, 9, 'x'], m: { 0: { p: 40, l: 'es' }, raro: 1 } }, stats: { words: 7, long: 'verbena<', secreto: 5 }, ['reto.' + hoy]: { s: 31, n: 9, lit: 2 }, 'reto.2020-01-01': { s: 1 }, entreno: { p: 1 } } }))[0], 200);
+    const [, A] = await api(a, 'amigos'), [, B] = await api(b, 'amigos'), [, Z] = await api(z, 'amigos'); assert.match(A.id, /^[A-Z2-9]{8}$/); assert.notEqual(A.id, B.id); assert.equal((await api(a, 'amigos'))[1].id, A.id, 'el ID no cambia');
+    assert.equal((await fetch(BASE + '/api/amigos')).status, 401, 'sin cuenta no hay nada');
+    assert.equal((await api(b, 'amigos', 'POST', { id: 'ZZZZZZZZ' }))[0], 404); assert.equal((await api(a, 'amigos', 'POST', { id: A.id }))[1].error, 'yo');
+    const [, q] = await api(b, 'amigos/quien/' + A.id.toLowerCase()); assert.equal(q.n, 'Anascript'); assert.equal(q.estado, 'no'); assert.equal(q.f, undefined, 'antes de ser amigos solo la cara');
+    assert.equal((await api(b, 'amigos', 'POST', { id: A.id }))[1].estado, 'pedida'); assert.equal((await api(b, 'amigos'))[1].amigos.length, 0, 'pedir no deja ver'); assert.equal((await api(b, 'amigos/invita', 'POST', { id: A.id, sala: 'ABCD' }))[0], 403, 'ni invitar'); assert.equal((await api(a, 'amigos/avisos'))[1].piden, 1);
+    assert.equal((await api(z, 'amigos/responde', 'POST', { id: B.id, si: true }))[0], 404, 'otro no puede aceptar por ti');
+    assert.equal((await api(a, 'amigos/responde', 'POST', { id: B.id, si: true }))[1].estado, 'amigo'); const f = (await api(b, 'amigos'))[1].amigos[0];
+    assert.equal(f.id, A.id); assert.equal(f.a, null); assert.deepEqual(f.f, [3, 2, 3, 0]); assert.deepEqual(f.marcas, { 0: { p: 40, l: 'es' } }); assert.equal(f.stats.words, 7); assert.equal(f.stats.long, 'verbena'); assert.equal(f.stats.secreto, undefined); assert.deepEqual(Object.keys(f.reto), [hoy]); assert.equal(f.entreno, undefined); assert.ok(!JSON.stringify(f).includes(a.id), 'el identificador interno no sale');
+    assert.equal((await api(z, 'amigos'))[1].amigos.length, 0);
+    assert.equal((await api(a, 'amigos/invita', 'POST', { id: B.id, sala: 'abcd' }))[0], 200); const [, av] = await api(b, 'amigos/avisos'); assert.equal(av.invitan[0].sala, 'ABCD'); assert.equal(av.invitan[0].id, A.id); assert.equal((await api(b, 'amigos/avisos'))[1].invitan.length, 0, 'se entrega una vez');
+    assert.equal((await api(a, 'amigos/' + B.id, 'DELETE'))[0], 200); assert.equal((await api(b, 'amigos'))[1].amigos.length, 0, 'quitar vale para los dos');
+    /* Dos que se piden a la vez quedan hechos; borrar la cuenta lo quita todo. */
+    await api(a, 'amigos', 'POST', { id: Z.id }); assert.equal((await api(z, 'amigos', 'POST', { id: A.id }))[1].estado, 'amigo'); await api(a, 'cuenta', 'DELETE'); assert.equal((await api(z, 'amigos'))[1].amigos.length, 0); assert.equal((await api(z, 'amigos/quien/' + A.id))[0], 404);
+    await api(b, 'cuenta', 'DELETE'); await api(z, 'cuenta', 'DELETE');
+  },
   async 'el paquete del juego y el APK se bajan enteros'() {
     const v = await (await fetch(BASE + '/version.json')).json();
     for (const x of [v.juego, v.apk].filter(Boolean)) { const r = await fetch(`${BASE}/${x.fichero}`); assert.equal(r.status, 200, x.fichero); assert.equal(createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'), x.sha256, x.fichero + ' llega entero'); }

@@ -38,10 +38,10 @@
     pone('cuenta', { ...c, rev, h: sello(datos) }); if (igual) return false; const uid = (store.get('yo', null) || {}).uid; if (d.yo) d.yo = { ...d.yo, uid };
     for (const k in d) if (CLAVES.test('verbena.' + k)) pone(k, d[k]); cerrado = true; location.reload(); return true;
   }
-  async function sube(ya) {
+  async function sube(ya, aunque) {
     clearTimeout(tm); if (!vale() || cerrado || pendiente) return; if (ocupada) { tm = setTimeout(sube, 2000); return; } const d = recoge(); let c = cuenta(); if (!d || (c && c.no)) return; const s = sello(d); if (c && c.h === s) return;
     /* La cuenta se crea sola cuando hay algo que guardar: tras la primera partida. */
-    if (!c && !((d.stats && d.stats.rounds) || (d.camino && (d.camino.f || []).length))) return;
+    if (!c && !aunque && !((d.stats && d.stats.rounds) || (d.camino && (d.camino.f || []).length))) return;
     ocupada = (async () => {
       try {
         if (!c) { const [q, n] = await api('cuenta', { metodo: 'POST', b: { l: VB.idioma.cur } }); if (q !== 201) return; c = { ...n, rev: 0 }; pone('cuenta', c); }
@@ -49,6 +49,8 @@
       } catch { /* sin red: se sube la próxima vez */ }
     })(); await ocupada; ocupada = null;
   }
+  /* Para los amigos hace falta cuenta aunque no se haya jugado nada. Quien borró su copia tiene que volver a pedirla. */
+  async function asegura() { if (!vale() || cerrado) return null; if (ocupada) await ocupada; if (!cuenta()) await sube(false, true); return activa(); }
   const llega = () => { if (!pendiente || !document.querySelector('.home') || document.querySelector('.veil')) return; const r = pendiente; pendiente = null; if (r.datos && !entra(r.datos, r.rev)) sube(); };
   /* Al abrir el juego: si otro móvil ha guardado algo, se trae antes de enseñar la portada. */
   async function arranca() {
@@ -68,8 +70,8 @@
       const usa = async () => { let r; try { r = await api('traspaso/usar', { metodo: 'POST', b: { codigo: inp.value } }); } catch { return falla(); } if (r[0] !== 200) { msg.textContent = di('Ese código no vale o ha caducado.'); return; } const c = { ...r[1], rev: 0 }; let p; try { p = await api('progreso', { c }); } catch { return falla(); } if (p[0] !== 200) return falla(); pone('cuenta', c); if (p[1].datos && entra(p[1].datos, p[1].rev)) return; s.end(); U.toast(di('Ya tienes aquí tu progreso.')); };
       pinta(h('div.code', {}, inp, U.ticket(di('Entrar'), usa, { cls: 'blue' })), msg, U.plain(di('Volver'), inicio)); inp.focus();
     }
-    function borra() { pinta(h('p', {}, di('Se borra la copia de la nube. Lo que llevas en este móvil se queda.')), U.ticket(di('Borrar'), async () => { let r; try { r = await api('cuenta', { metodo: 'DELETE', c: activa() }); } catch { return falla(); } if (r[0] !== 200 && r[0] !== 401) return falla(); cae(); s.end(); U.toast(di('Copia borrada.')); }), U.plain(di('Volver'), inicio)); }
+    function borra() { pinta(h('p', {}, di('Se borran la copia de la nube y tus amigos. Lo que llevas en este móvil se queda.')), U.ticket(di('Borrar'), async () => { let r; try { r = await api('cuenta', { metodo: 'DELETE', c: activa() }); } catch { return falla(); } if (r[0] !== 200 && r[0] !== 401) return falla(); cae(); store.del('amigos'); s.end(); U.toast(di('Copia borrada.')); }), U.plain(di('Volver'), inicio)); }
     inicio();
   }
-  VB.nube = { arranca, portada, sube, fila, junta, clave: () => { const c = activa(); return c ? `${c.id}.${c.clave}` : ''; } };
+  VB.nube = { arranca, portada, sube, fila, junta, api, asegura, cae, cuenta, clave: () => { const c = activa(); return c ? `${c.id}.${c.clave}` : ''; } };
 }

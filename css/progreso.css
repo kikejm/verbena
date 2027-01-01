@@ -231,3 +231,7 @@ h3{margin:0;font:800 20px/1.15 Gabarito,sans-serif}
 .demo-meta{display:grid;justify-items:center;align-content:center;gap:16px;min-height:min(300px,calc(42*var(--vh)))}.demo-meta[hidden],.ayudamodo [hidden]{display:none}.demo-meta .goals{gap:30px;display:flex}
 .puntos{display:flex;justify-content:center;gap:8px}.puntos i{width:9px;height:9px;border-radius:50%;background:#d9b3a8}.puntos i.on{background:#c8321e}
 .ayudamodo .plain:disabled{opacity:.4}
+/* mientras se busca el tablero del entrenamiento */
+.veil.generando{place-items:center;background:rgb(59 10 38/.86);color:#fff3d1;text-align:center}.generando>div{display:grid;gap:18px;justify-items:center}.generando p{font:400 24px/1.2 Shrikhand,serif}
+.generando .fichas{display:grid;grid-template-columns:repeat(3,44px);gap:7px}.generando .fichas i{height:44px;border-radius:11px;background:linear-gradient(#fffdf6,#ffe6c2);box-shadow:0 5px 0 #b9834a;animation:baraja 1s calc(var(--d)*.11s) ease-in-out infinite}
+@keyframes baraja{0%,55%,to{transform:none}20%{transform:translateY(-9px) rotateY(90deg)}35%{transform:translateY(-9px) rotateY(180deg)}}

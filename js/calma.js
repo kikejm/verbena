@@ -65,9 +65,26 @@
     pinta(); const cambia = k => v => { c[k] = v; pinta(); guarda(); };
     return U.show(() => fija('setup.calma', top(di('Nivel personalizado'), () => entra()), [h('section.partida', {}, h('label.lab', {}, di('Tamaño del tablero')), U.pick('tam', di('Tamaño del tablero'), [[16, '4×4'], [25, '5×5'], [36, '6×6']], c.size, cambia('size')), h('label.lab', {}, di('Letras por palabra')), U.pick('min', di('Letras por palabra'), [3, 4, 5].map(n => [n, di('{0} o más', n)]), c.min, cambia('min')), cuantas), h('div.peek', {}, C.avatar(VB.screens.me.char, VB.screens.me.acc, 120, 150, 'idle'))], U.ticket(di('Empezar'), libre)), { scene: 'home' });
   }
+  /* Buscar el tablero lleva un momento: si se nota, unos azulejos bailan mientras tanto. La hoja no se cierra con «atrás». */
+  function generando() {
+    const el = h('div.veil.generando', { role: 'alertdialog', 'aria-modal': 'true', 'aria-label': di('Generando tablero') }, h('div', {}, h('div.fichas', { 'aria-hidden': 'true' }, Array.from({ length: 9 }, (_, i) => h('i', { style: { '--d': (i % 3) + Math.floor(i / 3) } }))), h('p', {}, di('Generando tablero'))));
+    document.querySelector('#app').append(el); U.say(di('Generando tablero')); return el;
+  }
+  let generandose = false;
   async function crea(seed, m, mas) {
-    const lang = VB.idioma.cur; if (!(await VB.screens.piezas.dicc(lang))) return null; const b = VB.board.justo(seed === null ? (Math.random() * 1e9) | 0 : hash(`${seed}.${lang}`), m);
-    return { lang, min: m.min, letras: b.letters, meta: b.palabras, hechas: [], ...mas };
+    if (generandose) return null; generandose = true; let velo = null, desde = 0;
+    try {
+      const lang = VB.idioma.cur; if (!(await VB.screens.piezas.dicc(lang))) return null;
+      const busca = VB.board.justo(seed === null ? (Math.random() * 1e9) | 0 : hash(`${seed}.${lang}`), m); let r = busca.next();
+      while (!r.done) {
+        const t = performance.now(); while (!r.done && performance.now() - t < 90) r = busca.next(); if (r.done) break;
+        /* tandas largas: el baile va por CSS y sigue suelto; cediendo más a menudo, dibujar el fondo se come la espera */
+        if (!velo) { velo = generando(); desde = performance.now(); } await wait(16);
+      }
+      /* si ya ha salido, que se llegue a leer */
+      if (velo) await wait(Math.max(0, 600 - (performance.now() - desde)));
+      return { lang, min: m.min, todas: 1, letras: r.value.letters, meta: r.value.palabras, hechas: [], ...mas };
+    } finally { generandose = false; if (velo) velo.remove(); }
   }
   async function libre() { const Z = VB.camino.abiertas(), p = await crea(null, ajustes(), { zona: Z[Math.floor(Math.random() * Z.length)] }); if (p) return juega('libre', p); }
   async function deNivel(z, i) { const p = await crea('entreno.' + clave(z, i), medidas(z, i), { zona: zonas()[z].k, z, i }); if (p) return juega(clave(z, i), p); }
@@ -75,8 +92,8 @@
   /* ---------- la partida ---------- */
   async function juega(id, p) {
     const { dicc, paint } = VB.screens.piezas; if (!(await dicc(p.lang))) return;
-    /* Si una versión nueva ha quitado alguna palabra del diccionario, deja de contar. */
-    const todas = VB.dict.solve(p.letras, VB.board.layout(p.letras.length).nb, false), words = new Map(p.meta.filter(w => todas.has(w)).map(w => [w, todas.get(w)])); p.meta = [...words.keys()];
+    /* Cuentan todas las palabras que hay, aunque una versión nueva cambie el diccionario. Los tableros empezados antes se acaban con la meta que tenían. */
+    const todas = VB.dict.solve(p.letras, VB.board.layout(p.letras.length).nb, false), words = new Map((p.todas ? [...todas.keys()].filter(w => w.length >= p.min) : p.meta.filter(w => todas.has(w))).map(w => [w, todas.get(w)])); p.meta = [...words.keys()];
     if (p.meta.every(w => p.hechas.includes(w))) return completo(id, p);
     const yo = paint([{ ...VB.screens.me, id: 'yo', kind: 'me' }])[0], zona = VB.camino.abiertas().includes(p.zona) ? p.zona : 'plaza'; let fuera = false;
     await VB.round.play({ mode: 'plaza', seed: 1, dur: Infinity, me: yo, others: [], zona, opt: { puesto: { letters: p.letras, words, star: '' }, min: p.min }, onQuit: () => { fuera = true; entra(); }, calma: { hechas: p.hechas.slice(), guarda: L => { p.hechas = L; S.p[id] = p; guardaS(); }, fiesta } });

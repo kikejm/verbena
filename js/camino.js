@@ -55,7 +55,7 @@
   }
   /* El chorizo: uno por nivel, para quien encuentra la mitad de las palabras del tablero (las corrientes, que son las que se saben antes de jugar), gane o no.
      En la traca, que cambia de letras, la mitad es la del primer tablero. */
-  const CHISPAS = 3, pideChorizo = N => di(N.mode === 'traca' || N.mode === 'tranvia' ? 'Encuentra {0} palabras y te llevas un chorizo' : 'Encuentra al menos la mitad de las palabras y te llevas un chorizo', N.medio);
+  const CHISPAS = 3;
   const lema = N => (N.duelo ? di('Gana a {0}', N.rival.name) : N.tipo === 'pal' ? di('Encuentra palabras') : N.tipo === 'lar' ? di('Palabras de {0} letras o más', N.min) : di('Suma puntos'));
 
   /* ---------- geometría: la misma curva que arte/mapa.py ---------- */
@@ -176,12 +176,12 @@
     const { dicc, emblem, lamp } = VB.screens.piezas; if (!(await dicc(VB.idioma.cur)) || document.querySelector('.veil.nivel,.veil.regalo')) return; const nuevo = VB.ayudas.estreno(n); if (nuevo) { await VB.ayudas.presenta(nuevo); if (!document.querySelector('.camino')) return; } if (nivel(n).tramp && S.b !== 2) { await presentaBromas(); if (!document.querySelector('.camino')) return; } const N = prepara(n), f = S.f[n] || 0, V = VB.ayudas, pin = !f && V.NIVELES[N.i], moch = V.mochila({ pts: N.duelo || N.k === 'pts' }, nuevo), m = R.MODES[N.mode], id = N.i === 4 ? N.zona.da[0] : N.i === 9 ? N.zona.da[1] : null, [tp, k] = id ? id.split(':') : [], me = VB.screens.me;
     const faroles = () => h('ol.goals', { 'aria-label': di('Metas') }, N.v.map((v, i) => h('li' + (i < f ? '.lit' : ''), {}, lamp(), h('b', {}, v))));
     /* El último paso del «?»: qué hace falta para cada farolillo y para el chorizo. */
-    const meta = () => [faroles(), h('p.paso', {}, N.duelo ? di('Si ganas, los puntos deciden cuántos farolillos enciendes.') : N.k === 'pts' ? di('Puntos para cada farolillo.') : di('Palabras para cada farolillo.')), h('p.chori', {}, h('img', { src: 'img/ui/chorizo.webp', alt: '' }), pideChorizo(N))];
+    const meta = () => [faroles(), h('p.paso', {}, N.duelo ? di('Si ganas, los puntos deciden cuántos farolillos enciendes.') : N.k === 'pts' ? di('Puntos para cada farolillo.') : di('Palabras para cada farolillo.')), h('p.chori', {}, h('img', { src: 'img/ui/chorizo.webp', alt: '' }), di('Encuentra al menos la mitad de las palabras y te llevas un chorizo'))];
     const s = U.sheet(di('Nivel {0}', n + 1), U.icon('help', di('Cómo se juega'), () => VB.demo.abre(N.mode, meta)), h('div.puesto', {}, N.duelo ? P.cara({ ...N.rival }, 84, 'happy') : emblem(N.mode), h('div', {}, h('h3', {}, lema(N)), h('p', {}, N.mode === 'plaza' ? `${N.dur} s · ${Math.sqrt(N.size)}×${Math.sqrt(N.size)}` : `${di(m.name)} · ${N.dur} s`))),
       faroles(),
       /* Lo ya ganado en el nivel se ve con sus sellos; el chorizo que falta, con lo que pide. */
       S.c[n] || S.j[n] ? h('div.ganados', {}, S.c[n] ? h('img.chico', { src: 'img/ui/sello_chorizo.webp', alt: di('Chorizo conseguido') }) : null, S.j[n] ? h('img', { src: 'img/ui/sello.webp', alt: di('Jamón conseguido') }) : null) : null,
-      S.c[n] ? null : h('p.chori', {}, h('img', { src: 'img/ui/chorizo.webp', alt: '' }), di('{0} palabras', N.medio)),
+      S.c[n] ? null : h('p.chori', {}, h('img', { src: 'img/ui/chorizo.webp', alt: '' }), di('Chorizo sin conseguir')),
       N.tramp ? h('p.aviso2', {}, h('img', { src: 'img/trampas/tr_globos.webp', alt: '' }), di('Bromas activas')) : null, id ? h('div.premio', {}, P.vista(tp, k, 58, me), h('span', {}, h('small', {}, di(P.tengo(tp, k) ? 'Premio conseguido' : 'Premio de este nivel')), h('b', {}, P.nombre(tp, k)))) : null, pin ? h('p.aviso2', {}, V.img('p_' + pin), di('Premio por superarlo: {0}', di(V.PINATA[pin].t))) : null, N.i === 9 && N.zona.m && !f ? h('p.aviso2', {}, h('img', { src: `img/ui/ico_${N.zona.m}.webp`, alt: '' }), di('Abre un modo nuevo: {0}', di(R.MODES[N.zona.m].name))) : null, moch, U.ticket(di(f ? 'Jugar otra vez' : 'Jugar'), () => { if (moch && moch.falta()) return; s.end(); juega(n, moch ? moch.sel() : []); }));
     s.el.classList.add('nivel'); s.el.querySelector('.ticket').focus({ preventScroll: true }); s.el.addEventListener('pointerdown', e => { if (e.target === s.el) s.end(); }); s.el.querySelectorAll('.face').forEach(e => e.style.setProperty('--c', C.CAST[(N.rival || me).char].color));
   }

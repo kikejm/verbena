@@ -59,19 +59,20 @@
       async K => { if (!K.c) return; K.v.piedras = new Set(K.c.flatMap(x => x[1])); await K.espera(900); K.v.piedras.forEach(i => K.v.T[i].s.kick(4)); K.v.piedras = new Set(); await K.espera(600); const [, p] = deLargo(K.T, 3); await K.traza(p); p.forEach(i => K.v.piedras.add(i)); }
     ],
     tranvia: [
-      async K => { await K.espera(500); K.tranvia(1, 1); await K.espera(1300); K.tranvia(2, -1); },
+      /* Con el dedo en otra fila se sigue trazando; en la del tranvía, se corta. */
+      async K => { const [, p] = deLargo(K.T.filter(x => x[1].every(i => i < 4 || i >= 8)), 4) || deLargo(K.T, 4); for (let k = 1; k <= 2; k++) { K.v.show(p.slice(0, k)); await K.espera(260); } K.tranvia(1, 1); await K.espera(800); await K.traza(p, 210, 3); await K.espera(700); const q = deLargo(K.T.filter(x => x[1].some(i => i >= 8 && i < 12)), 4)[1]; K.v.show(q); await K.espera(600); K.tranvia(2, -1); },
       async K => { await K.espera(500); const T = K.v.T; T[7].st = 'gold'; await K.espera(700); K.tranvia(1, 1); T[7].st = 'norm'; T[4].st = 'gold'; await K.espera(1500); T[4].st = 'norm'; },
       async K => { await K.espera(400); K.tranvia(1, 1); await K.espera(900); const [w, p] = deLargo(resuelve(K.v.letters, K.F.G).filter(x => x[1].some(i => i >= 4 && i < 8)), 4) || deLargo(K.T, 4); await K.traza(p); K.dice('×2 · +' + R.base(w.length) * 2); }
     ],
     caretas: [
-      async K => { const S = K.caretas(); await K.espera(900); const i = [...S][0]; for (let k = 0; k < 2; k++) { K.v.niega(i); await K.espera(700); } },
+      async K => { const S = K.caretas(); await K.espera(900); const i = [...S][0]; for (let k = 0; k < 2; k++) { K.tiembla(i); await K.espera(700); } },
       async K => { const S = K.caretas(), [, p] = deLargo(resuelve(K.F.letters.map((l, i) => (S.has(i) ? '#' : l)), K.F.G).filter(x => x[1].some(i => K.F.G.side[i].some(j => S.has(j)))), 4) || deLargo(K.T, 4); await K.traza(p); const caen = [...new Set(p.flatMap(i => K.F.G.side[i].filter(j => S.has(j))))]; K.v.destapa(caen); caen.forEach(i => S.delete(i)); K.dice('+' + caen.length); },
       async K => { const S = K.caretas(); await K.espera(800); K.v.destapa([...S]); S.clear(); await K.espera(1200); K.F.disfraza(1).forEach(i => S.add(i)); K.v.destapa([], [...S]); await K.espera(800); }
     ],
     fuego: [
       async K => { const [, p] = deLargo(K.T, 4); for (const i of [p[1], p[2], K.F.G.side[p[2]][0]]) { K.prende(i); await K.espera(900); } },
       async K => { const [, p] = deLargo(K.T, 4); K.prende(p[1]); K.prende(p[2]); await K.espera(1100); await K.traza(p); K.v.fuego.arde.delete(p[1]); K.v.fuego.arde.delete(p[2]); K.dice('+2', p[1]); },
-      async K => { K.prende(5); for (let k = 0; k <= 20; k++) { K.edad = k / 20; await K.espera(110); } K.v.fuego.arde.delete(5); K.v.fuego.carbon.add(5); K.v.niega(5); }
+      async K => { K.prende(5); for (let k = 0; k <= 20; k++) { K.edad = k / 20; await K.espera(110); } K.v.fuego.arde.delete(5); K.v.fuego.carbon.add(5); K.tiembla(5); }
     ],
     espejo: [
       async K => { await K.traza(deLargo(K.T, 4)[1]); },
@@ -94,12 +95,14 @@
       const mio = ++turno, vale = () => mio === turno && !fin && cv.isConnected, espera = async ms => { await wait(ms); if (!vale()) throw 0; };
       const K = {
         F, T, c, e, v, espera, edad: 0,
-        async traza(p, ms = 210) { for (let k = 1; k <= p.length; k++) { v.show(p.slice(0, k)); await espera(ms); } await espera(ms); const q = p.slice(); v.drop(); v.mark(q, 'good', 0.8); await espera(450); },
+        async traza(p, ms = 210, desde = 1) { for (let k = desde; k <= p.length; k++) { v.show(p.slice(0, k)); await espera(ms); } await espera(ms); const q = p.slice(); v.drop(); v.mark(q, 'good', 0.8); await espera(450); },
         dice(t, i) { const [x, y] = i === undefined ? [v.cx, v.H - 26] : v.pos(i), el = h('b' + (i === undefined ? '.grande' : ''), { style: { left: x + 'px', top: y + 'px' } }, t); marcas.append(el); setTimeout(() => el.remove(), 1200); },
         revienta(p) { const r = VB.board.refill(F.letters, p, F.seed + 31); F.letters = r.letters; v.letters = r.letters.slice(); p.forEach((i, k) => { v.T[i].fall = { t: -k * 0.04, h: 1 }; }); if (v.bombs) v.bombs = null; },
         marca(p, q) { if (!v.owner) { v.owner = Array(16).fill(null); const C = VB.cast.CAST, otro = yo === 'faro' ? 'boti' : 'faro'; v.colorOf = w => C[w === YO ? yo : otro].color; K.marcas = Array.from({ length: 16 }, () => ({})); } for (const i of p) { const o = v.owner[i], m = K.marcas[i]; if (o && o.fijo) continue; m[q] = (m[q] || 0) + 1; if (o && o.who !== q && m[q] <= m[o.who]) { v.T[i].s.kick(3); continue; } v.owner[i] = { who: q, n: m[q], fijo: m[q] >= 3 }; v.T[i].s.kick(4); } },
         tranvia(fila, dir) { v.corre(R.corre(v.letters, F.G.k, { fila, dir }), { fila, dir }); },
         caretas() { v.tapas = new Set(F.disfraza(0)); return v.tapas; },
+        /* como al tocar una letra que no vale, pero sin sonido ni vibración: aquí no toca nadie */
+        tiembla(i) { v.T[i].x.kick(v.R * 9); },
         prende(i) { v.fuego.arde.set(i, 0); v.T[i].s.kick(7); }
       };
       v.edad = () => K.edad;

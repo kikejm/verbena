@@ -100,8 +100,15 @@
     slide: () => hit(now(), { f: 600, to: 2400, v: 0.12, d: 0.14 })
   };
   const play = (k, ...a) => { if (ac && on.sfx && ac.state === 'running') FX[k](...a); };
-  const buzz = p => { if (on.buzz && navigator.vibrate) try { navigator.vibrate(p); } catch { /* sin vibración */ } };
+  /* Vibración. Va aparte de la música y los efectos. En la app la pone Android con los efectos afinados de cada móvil (y también en silencio); en el navegador, o con una app antigua, navigator.vibrate.
+     iPhone no deja vibrar a una web. «p» es un nombre de VIBRA, unos milisegundos sueltos o un dibujo [vibra, calla, vibra…]. Por debajo de 12 ms muchos motores ni arrancan. */
+  const VIBRA = { letra: 14, palabra: 35, larga: [35, 45, 60] };
+  const puedeVibrar = () => !!((window.VerbenaApp && window.VerbenaApp.vibra) || navigator.vibrate);
+  const buzz = p => {
+    if (!on.buzz) return; const N = window.VerbenaApp, nombre = typeof p === 'number' ? (p <= 12 ? 'letra' : p <= 20 ? 'palabra' : 'fuerte') : typeof p === 'string' ? p : '';
+    try { if (N && N.vibra) N.vibra(nombre || p.join()); else if (navigator.vibrate) navigator.vibrate(VIBRA[nombre] || (nombre ? Math.max(p, 14) || 40 : p)); } catch { /* sin vibración */ }
+  };
   function set(o) { Object.assign(on, o); if (ac) { if (o.music === false) para(); else if (o.music && pedido) music(...pedido); mus.gain.setTargetAtTime(on.music ? 0.5 : 0, ac.currentTime, 0.05); sfx.gain.value = on.sfx ? 1 : 0; } }
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  VB.audio = { get suena() { return suena && { id: suena, nivel: orq.nivel, lista: orq.lista, muestras: Object.keys(orq.muestras).length }; }, boot, play, buzz, music, alista, hush, set, on, level: l => { if (pedido) pedido[1] = l; if (orq) orq.nivel = l; }, duck: d => { if (ac && on.music) mus.gain.setTargetAtTime(d ? 0.18 : 0.5, ac.currentTime, 0.1); } };
+  VB.audio = { get suena() { return suena && { id: suena, nivel: orq.nivel, lista: orq.lista, muestras: Object.keys(orq.muestras).length }; }, boot, play, buzz, puedeVibrar, music, alista, hush, set, on, level: l => { if (pedido) pedido[1] = l; if (orq) orq.nivel = l; }, duck: d => { if (ac && on.music) mus.gain.setTargetAtTime(d ? 0.18 : 0.5, ac.currentTime, 0.1); } };
 }

@@ -29,6 +29,7 @@ const PANTALLAS = {
 
   'camino': P('camino', 0, 0, 'Mapa del camino', '70 niveles en 7 zonas, de abajo arriba. Las nubes tapan las zonas cerradas.'),
   'hoja:nivel': P('camino', 1, 0, 'Ficha del nivel', 'Reto, metas de los tres farolillos, palabras para el chorizo, premio y ventajas que activar.'),
+  'hoja:Cómo se juega': P('camino', 1, 1, 'Cómo se juega el modo', 'El «?» de la ficha: el modo paso a paso en un tablero que juega solo, y al final los farolillos y el chorizo.'),
   'hoja:Faltan farolillos': P('camino', 2, 0, 'Faltan farolillos', 'Sale cuando se acaba una zona sin farolillos suficientes para abrir la siguiente.'),
   'fin': P('camino', 3, 0, 'Resultado del nivel', 'Farolillos ganados, logros que han subido y siguiente nivel.'),
 

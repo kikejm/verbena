@@ -62,7 +62,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
 
   /* Capas de cada ambiente: fondo lejano y primer plano, cada una con su máscara de vida. */
   const img = n => 'img/plaza/' + n + '.webp', capas = k => { const p = amb(k); return p.tent ? ['carpa'] : ['lomas-' + p.foto, 'plaza-' + p.foto]; }, masc = k => { const p = amb(k); return p.tent ? [] : ['vida-lomas-' + (p.zona || 'plaza'), 'vida-plaza-' + (p.zona || 'plaza'), ...tapas(k), ...(p.zona === 'feria' ? ['vagon'] : [])]; }, tapas = k => capas(k).filter(c => VB.ARTE.tapas[c]).map(c => 'tapa-' + c), todo = k => [...capas(k), ...tapas(k), ...(amb(k).zona === 'feria' ? ['vagon'] : [])];
-  const need = n => G.need(img(n)), trim = () => G.trim(new Set([cur, prev].filter(Boolean).flatMap(k => [...capas(k), ...masc(k), ...capas(k).map(c => 'halo-' + c + (amb(k).noche === 1 ? '-n' : ''))]).concat('piezas', amb(cur).zona === 'sevilla' ? 'tranvia' : []).map(img).concat(amb(cur).zona ? 'img/vivas.webp' : [])));
+  const need = n => G.need(img(n)), trim = () => G.trim(new Set([cur, prev].filter(Boolean).flatMap(k => [...capas(k), ...masc(k), ...capas(k).map(c => 'halo-' + c + (amb(k).noche === 1 ? '-n' : ''))]).concat('piezas', amb(cur).zona === 'sevilla' ? ['tranvia', 'hondo-sevilla'] : []).map(img).concat(amb(cur).zona ? 'img/vivas.webp' : [])));
   function aire(m, x, y, w, h, c, k, t, o = [0, 0]) {
     if (k <= 0 || VB.nivel > 1) return; G.flush(); gl.useProgram(N.p); gl.bindBuffer(gl.ARRAY_BUFFER, G.uno); const a = N.a('p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(N.u.q, x, y, w, h); gl.uniform2f(N.u.r, W, H); gl.uniform3fv(N.u.c, hex(c)); gl.uniform2f(N.u.o, ...o); gl.uniform1f(N.u.T, t % 3600); gl.uniform1f(N.u.k, k); gl.uniform1f(N.u.m, m); gl.uniform1i(N.u.rz, 2);
     m ? gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR) : gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); G.suelta();
@@ -75,11 +75,16 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
   function rig(m) { const home = m === 'home', z = home ? Math.max(1.04, H / W * 0.5) : Math.max(1.36, H / W * 0.72), k = W > H ? 0.8 : 1; return { z: home ? Math.min(z, 1.1) || z : Math.max(1, z * k), gy: home ? H * 0.655 : H * 0.36 }; }
   const HOR = 0.62;
 
-  /* El tranvía de Sevilla circula por su vía: se renderizó suelto (arte/andalucia.py) y aquí se acerca desde el fondo, creciendo hacia el punto de fuga de la plaza. */
-  const TRANVIA = { b: [0.7225, 0.61667, 0.87333, 0.81167] };
-  function tranvia(x, y, zw, t, n) {
-    const T = need('tranvia'); if (!T.ok) return; const [x0, y0, x1, y1] = TRANVIA.b, u = (t * 0.07 + 0.44) % 1, s = lerp(0.64, 2.5, u * u), vx = x + zw / 2, vy = y + HOR * zw, px = vx + (x + x0 * zw - vx) * s, py = vy + (y + y0 * zw - vy) * s, w = (x1 - x0) * zw * s, h = (y1 - y0) * zw * s, a = Math.min(1, u * 9), tiembla = VB.calm() ? 0 : Math.abs(Math.sin(t * 11)) * h * 0.004;
+  /* El tranvía de Sevilla circula por su vía: se renderizó suelto (arte/andalucia.py) y aquí se acerca desde el fondo, creciendo hacia el punto de fuga de la plaza.
+     Después se repinta la parte de la plaza que queda más cerca que él (arte/hondo.py): así pasa por detrás de la maceta, los naranjos y los bancos.
+     caja: recuadro de esa lámina de cercanías, en anchos; cerca y lejos: lo que vale blanco y la distancia a la que está el tranvía con escala 1. */
+  const TRANVIA = { b: [0.7225, 0.61667, 0.87333, 0.81167], caja: [0.62, 0.54, 1, 1.14], cerca: 8, lejos: 14.2 };
+  function tranvia(x, y, zw, t, n, base, M, o) {
+    const T = need('tranvia'), Z = need('hondo-sevilla'); if (!T.ok || !Z.ok) return; const [x0, y0, x1, y1] = TRANVIA.b, u = (t * 0.07 + 0.44) % 1, s = lerp(0.76, 2.5, u * u), vx = x + zw / 2, vy = y + HOR * zw, px = vx + (x + x0 * zw - vx) * s, py = vy + (y + y0 * zw - vy) * s, w = (x1 - x0) * zw * s, h = (y1 - y0) * zw * s, a = Math.min(1, u * 9), tiembla = VB.calm() ? 0 : Math.abs(Math.sin(t * 11)) * h * 0.004;
     quad(G.dot, px - w * 0.12, py + h * 0.86, w * 1.24, h * 0.2, { c: [0.25, 0.08, 0.1], a: 0.4 * a }); quad(T, px, py - tiembla, w, h, { c: n ? [1 - 0.55 * n, 1 - 0.58 * n, 1 - 0.34 * n] : null, a });
+    /* el recuadro del tranvía y su sombra, en partes de la plaza, recortado a la lámina de cercanías */
+    const al = base.h / base.w, [c0, c1, c2, c3] = TRANVIA.caja, q = [Math.max(c0, (px - w * 0.12 - x) / zw), Math.max(c1, (py - h * 0.02 - y) / zw), Math.min(c2, (px + w * 1.12 - x) / zw), Math.min(c3, al, (py + h * 1.1 - y) / zw)];
+    if (q[0] < q[2] && q[1] < q[3]) G.fondo(base, M, x, y, zw, zw * al, { ...o, tapa: { tex: Z, um: s * TRANVIA.cerca / TRANVIA.lejos, b: [q[0], q[1] / al, q[2], q[3] / al], t: [(q[0] - c0) / (c2 - c0), (q[1] - c1) / (c3 - c1), (q[2] - c0) / (c2 - c0), (q[3] - c1) / (c3 - c1)] } });
   }
 
   const aspas = (x, y, zw, t, c) => VB.ARTE.molinos.forEach((q, i) => sprite('aspas', x + q[0] * zw, y + q[1] * zw, q[2] * zw, { rot: (i % 2 ? -1 : 1) * (t * (0.32 + i * 0.05) + viento * 0.2) + i, c }));
@@ -105,7 +110,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
     const T = need(p.tent ? 'carpa' : 'plaza-' + p.foto); if (T.ok) {
       const h = zw * T.h / T.w, x = W / 2 - zw / 2 + sway, y = gy - HOR * zw, low = y + h, o = { T: t, g: gust, n, hz: HOR, so: p.tent ? 0 : so }, M = p.tent ? null : need('vida-plaza-' + (p.zona || 'plaza')); if (p.zona) G.vivas(vv['plaza-' + p.zona], 0, x, y, zw, t, { n, v: viento, clave: 'plaza-' + p.zona });
       G.fondo(T, M, x, y, zw, h, o); if (low < H) G.fondo(T, null, x, low - 1, zw, H - low + 2, { ...o, uv: [0, 0.985, 1, 1] }); if (p.zona) piezas('plaza', p, 1, x, y, zw, h, t, T, M, o, { n, v: viento });
-      if (p.zona === 'sevilla' && !p.tent) tranvia(x, y, zw, t, n);
+      if (p.zona === 'sevilla' && !p.tent) tranvia(x, y, zw, t, n, T, M, o);
       if (!p.tent) halo('plaza', p, x, y, zw, h, t);
       if (cohetes(p)) for (const r of rays) espejo(r, t, gy);
     }
@@ -183,7 +188,7 @@ gl_FragColor=vec4(c*a*k,m<.5?a*k:0.);}`;
      pantalla de carga. P: pincel propio. z: 0 detrás de la capa, 1 delante (en las lomas todo va delante). Devuelve si hay algo que pintar. */
   function suelto(P, key, capa, z, w) {
     const g = G, p = amb(key), K = capa + '-' + p.zona, L = p.zona && VB.ARTE.vivas[K], home = !p.zona && capa === 'lomas' && z, tren = p.zona === 'sevilla' && capa === 'plaza' && z; if (!home && !tren && !(L && (capa === 'lomas' ? z : L.some(m => m.z === z)))) return false; G = P;
-    try { if (home) aspas(0, 0, w, 0, [1, 0.74, 0.62]); else { const lomas = capa === 'lomas'; if (lomas && p.zona === 'feria') need('vagon'); const base = (lomas || VB.ARTE.tapas[K]) && need(capa + '-' + p.foto); if (lomas && base.ok) { G.vivas(L, -1, 0, 0, w, 0, {}); G.fondo(base, null, 0, 0, w, w * base.h / base.w, { tapa: null, borra: true }); } for (const q of capa === 'lomas' ? [0, 1] : [z]) if (base && base.ok) piezas(capa, p, q, 0, 0, w, w * base.h / base.w, 0, base, null, {}, {}, true); else G.vivas(L, q, 0, 0, w, 0, { clave: K }); if (tren) tranvia(0, 0, w, 0, 0); } G.flush(); } finally { G = g; } return true;
+    try { if (home) aspas(0, 0, w, 0, [1, 0.74, 0.62]); else { const lomas = capa === 'lomas'; if (lomas && p.zona === 'feria') need('vagon'); const base = (lomas || tren || VB.ARTE.tapas[K]) && need(capa + '-' + p.foto); if (lomas && base.ok) { G.vivas(L, -1, 0, 0, w, 0, {}); G.fondo(base, null, 0, 0, w, w * base.h / base.w, { tapa: null, borra: true }); } for (const q of capa === 'lomas' ? [0, 1] : [z]) if (base && base.ok) piezas(capa, p, q, 0, 0, w, w * base.h / base.w, 0, base, null, {}, {}, true); else G.vivas(L, q, 0, 0, w, 0, { clave: K }); if (tren && base.ok) tranvia(0, 0, w, 0, 0, base, null, { borra: true }); /* en la lámina suelta, lo que tapa al tranvía se le recorta */ } G.flush(); } finally { G = g; } return true;
   }
   /* Sin WebGL (o si el navegador no deja usar las imágenes en él): el mismo pueblo, quieto, como fondo de CSS. */
   function quieta(e) { if (!gl && fija) return; console.warn('Fondo fijo: ' + e.message); gl = null; fija = true; const c = cv.cloneNode(); cv.replaceWith(c); cv = c; theme(); }

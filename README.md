@@ -33,7 +33,9 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 `python3 -m http.server` en esta carpeta y abrir `http://localhost:8000`.
 
 ## Dónde tocar
+- Vibración: `buzz` en `js/audio.js` (`letra`, `palabra`, `larga`); en la app la pone `vibra` de `Juego.java`, así que sus cambios solo llegan con un APK nuevo. iPhone no deja vibrar a una web.
 - Puntos, modos y rivales: `js/rules.js` (n letras valen n − 2; las únicas, por 2).
+- La explicación de la ficha de un nivel, que se abre con el icono del modo (el modo paso a paso, en un tablero que juega solo): `js/demo.js`; los textos de cada paso son los `how` de cada modo en `js/rules.js`.
 - Entrenamiento (sin reloj ni puntos): `js/calma.js` (medidas de cada nivel en `medidas`, premios de cada pueblo en `PREMIOS`); el tablero con un número exacto de palabras, `justo` en `js/board.js`.
 - Banderines: marcas, cierre y bandos en `js/rules.js` (`claim`, `CIERRE`, `bandos`); quién va en cada bando y el refuerzo cuando son impares, en `gentio` de `js/screens.js`.
 - Tamaños de tablero y cantidad de palabras: `js/board.js` (`SIZES`, `DENS`).
@@ -45,7 +47,7 @@ La firma (`verbena.jks` y su clave) no está en el repositorio y no debe estarlo
 - Recordatorio del reto del día: horas y reglas en `android/src/es/verbena/juego/Turno.java`; textos y permiso, en `js/app.js`. Lo pone el propio Android, así que solo llega con un APK nuevo; en el navegador y en iPhone haría falta un servidor de avisos.
 - Modos que se abren en el camino: `m` de cada pueblo en `ZONAS`, en `js/camino.js`. Limitan los niveles y la fiesta contra la peña; en salas y al pasar el móvil están todos.
 - Pantalla de carga: `js/carga.js` y `#boot` en `css/app.css`. Tapa la portada mientras se calculan los giros de los personajes (`templa` en `js/cast.js`) y se ajusta la definición (`juzga` en `js/ritmo.js`). Las piezas que se mueven (aspas, norias, barcos) van en láminas quietas que hace `node tools/miniaturas.js clave`; hay que repetirlo al añadir un pueblo o cambiar esas piezas. Lo que deba salir solo al abrir el juego espera a `VB.carga.abierta`.
-- Profundidad de las piezas móviles: tras cada aspa se repinta lo que la tiene delante. Las máscaras (`img/plaza/tapa-*`, `js/arte-tapas.js`) las calcula `arte/tapas.py proyecto zona` sin tocar los renders; hay que repetirlo si cambia un escenario con aspas. El tren de la montaña rusa de la feria corre por el recorrido apuntado en `js/arte-vida.js` y sus vagones los dibuja `arte/vagon.py`.
+- Profundidad de las piezas móviles: tras cada aspa se repinta lo que la tiene delante. Las máscaras (`img/plaza/tapa-*`, `js/arte-tapas.js`) las calcula `arte/tapas.py proyecto zona` sin tocar los renders; hay que repetirlo si cambia un escenario con aspas. El tren de la montaña rusa de la feria corre por el recorrido apuntado en `js/arte-vida.js` y sus vagones los dibuja `arte/vagon.py`. El tranvía de Sevilla pasa por detrás de lo que tiene delante gracias a `img/plaza/hondo-sevilla.webp`, una lámina de cercanías que saca `arte/hondo.py proyecto`; hay que repetirla si cambia ese escenario.
 - Fondo del menú: `js/fondo.js`. Saca los pueblos de `ZONAS`; al añadir uno, `node tools/miniaturas.js clave` hace su miniatura en `img/fondos`.
 - Nombres del reto del día y el entrenamiento que asoman en la portada: `nombra` en `js/screens.js`, `.nombre` en `css/progreso.css`.
 - Personajes: `js/cast.js`. Decorado: `js/scene.js`. Música: `js/musica.js`. Sonidos y mezcla: `js/audio.js`. Reloj y consumo: `js/ritmo.js`.
